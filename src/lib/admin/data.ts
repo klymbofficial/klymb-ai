@@ -81,6 +81,41 @@ export async function getRegistrations(): Promise<Registration[]> {
  * a seat who never filled it (a seat granted by hand). The learner profile
  * fills in a name, phone or LinkedIn the form left empty.
  */
+/**
+ * Everyone who pressed Enroll on /challenges/claude. That button signs them in
+ * with Google and adds a course.learners row straight away, with no form, so
+ * they never reach course.registrations; this puts them on the Registrations
+ * page beside the form sign-ups. Phone and role come from their profile, when
+ * they have filled one in.
+ */
+export async function getClaudeRegistrations(): Promise<Registration[]> {
+  if (!(await getAdmin())) return [];
+  const sql = db();
+  if (!sql) return [];
+  const { data } = await sql.rows<Registration>`
+    select l.id::text                                                  as id,
+           l.created_at                                                as created_at,
+           coalesce(nullif(l.name, ''), p.name, '')                    as name,
+           l.email                                                     as email,
+           coalesce(p.phone, '')                                       as phone,
+           l.track                                                     as track,
+           case p.status when 'student' then 'Student'
+                         when 'working' then coalesce(nullif(p.job_role, ''), 'Working')
+                         else coalesce(p.job_role, '') end              as job_role,
+           ''                                                          as experience,
+           coalesce(nullif(l.linkedin_url, ''),
+                    case when p.linkedin_slug is not null
+                         then 'https://www.linkedin.com/in/' || p.linkedin_slug end) as linkedin,
+           coalesce(l.cohort_start::text, '')                          as cohort_start
+      from course.learners l
+      left join course.profiles p on p.email = l.email
+     where l.track = 'claude'
+     order by l.created_at desc
+     limit 2000
+  `;
+  return data ?? [];
+}
+
 export async function getSdRegistrations(): Promise<Registration[]> {
   if (!(await getAdmin())) return [];
   const sql = db();
