@@ -216,6 +216,7 @@ button.kc-cta:disabled { cursor: progress; opacity: .75; }
 .kc-days { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 24px; align-items: start; }
 .kc-grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; }
 .kc-sq { aspect-ratio: 1; border-radius: 8px; transition: background-color .25s; cursor: pointer; }
+.kc-sq--locked { display: grid; place-items: center; cursor: not-allowed; background: color-mix(in srgb, var(--kl-ink) 6%, transparent); color: color-mix(in srgb, var(--kl-ink) 38%, transparent); }
 .kc-weekcard { border-radius: 24px; padding: 24px; background: var(--kl-card); border: 1px solid var(--kl-divider); display: grid; gap: 10px; align-content: start; }
 .kc-weekcard .kc-eyebrow { color: var(--kl-red-700); }
 .kc-weekcard p { margin: 0; font-size: 14px; color: color-mix(in srgb, var(--kl-ink) 72%, transparent); }

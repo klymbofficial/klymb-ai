@@ -8,7 +8,7 @@ import "@/components/landing/landing.css";
 import "./claude-challenge.css";
 import { EnrollControl, useChallengeEnrollment } from "./ChallengeEnroll";
 import { SKILLS } from "./claude-chats";
-import { CLAUDE_DAYS } from "./claude-days";
+import { CLAUDE_DAYS, CLAUDE_TOTAL_DAYS } from "./claude-days";
 import { Conversation } from "./Conversation";
 
 const STEPS = [
@@ -52,8 +52,11 @@ function Facts({ d }: { d: CardDetails }) {
   );
 }
 
-const DAYS = CLAUDE_DAYS.length;
+const OPEN_DAYS = CLAUDE_DAYS.length;
 
+const Lock = () => (
+  <svg width="40%" height="40%" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+);
 const Tick = ({ size = 16 }: { size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
 );
@@ -75,6 +78,8 @@ export function ClaudeChallenge({ opens, facts }: { /** "5 December" while the c
   const enrollment = useChallengeEnrollment("claude");
   const [skill, setSkill] = useState(0);
   const [day, setDay] = useState(0);
+  /** A locked square being looked at: days after the open ones show no title. */
+  const [peek, setPeek] = useState<number | null>(null);
 
   const compare = useRef<HTMLDivElement>(null);
   const beforePane = useRef<HTMLDivElement>(null);
@@ -122,7 +127,7 @@ export function ClaudeChallenge({ opens, facts }: { /** "5 December" while the c
     const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; });
     io.observe(el);
     const timer = setInterval(() => {
-      if (visible && !hovering.current) setDay((d) => (d + 1) % DAYS);
+      if (visible && !hovering.current) { setPeek(null); setDay((d) => (d + 1) % OPEN_DAYS); }
     }, 260);
     return () => { io.disconnect(); clearInterval(timer); clearTimeout(hoverTimer.current); };
   }, []);
@@ -158,6 +163,8 @@ export function ClaudeChallenge({ opens, facts }: { /** "5 December" while the c
     hovering.current = true;
     clearTimeout(hoverTimer.current);
     hoverTimer.current = setTimeout(() => { hovering.current = false; }, 2500);
+    if (i >= OPEN_DAYS) { setPeek(i); return; }
+    setPeek(null);
     setDay(i);
   };
 
@@ -246,24 +253,39 @@ export function ClaudeChallenge({ opens, facts }: { /** "5 December" while the c
           </div>
           <div className="kc-days">
             <div ref={grid} className="kc-grid" aria-hidden="true">
-              {CLAUDE_DAYS.map((d, i) => (
-                <span
-                  key={i}
-                  className="kc-sq"
-                  onPointerEnter={() => showDay(i)}
-                  onClick={() => showDay(i)}
-                  style={{
-                    background: i < day ? "var(--kl-red)" : i === day ? "var(--kl-ink)" : "color-mix(in srgb, var(--kl-ink) 10%, transparent)",
-                    outline: d.stage === curDay.stage ? "2px solid var(--kl-red-300)" : "none",
-                    outlineOffset: 1,
-                  }}
-                />
-              ))}
+              {Array.from({ length: CLAUDE_TOTAL_DAYS }, (_, i) => {
+                const open = i < OPEN_DAYS;
+                return (
+                  <span
+                    key={i}
+                    className={open ? "kc-sq" : "kc-sq kc-sq--locked"}
+                    onPointerEnter={() => showDay(i)}
+                    onClick={() => showDay(i)}
+                    style={open ? {
+                      background: peek === null && i < day ? "var(--kl-red)" : peek === null && i === day ? "var(--kl-ink)" : peek !== null ? "var(--kl-red)" : "color-mix(in srgb, var(--kl-ink) 10%, transparent)",
+                      outline: peek === null && CLAUDE_DAYS[i].stage === curDay.stage ? "2px solid var(--kl-red-300)" : "none",
+                      outlineOffset: 1,
+                    } : undefined}
+                  >
+                    {!open && <Lock />}
+                  </span>
+                );
+              })}
             </div>
             <div className="kc-weekcard">
-              <span className="kc-eyebrow">Day {day + 1} · {curDay.stage}</span>
-              <span className="kc-card-title">{curDay.title}</span>
-              <p>Hover any square to see that day.</p>
+              {peek === null ? (
+                <>
+                  <span className="kc-eyebrow">Day {day + 1} · {curDay.stage}</span>
+                  <span className="kc-card-title">{curDay.title}</span>
+                  <p>Hover any square to see that day.</p>
+                </>
+              ) : (
+                <>
+                  <span className="kc-eyebrow">Day {peek + 1} · Locked</span>
+                  <span className="kc-card-title">Opens after day {OPEN_DAYS}</span>
+                  <p>Days {OPEN_DAYS + 1} to {CLAUDE_TOTAL_DAYS} are being updated.</p>
+                </>
+              )}
             </div>
           </div>
         </section>
