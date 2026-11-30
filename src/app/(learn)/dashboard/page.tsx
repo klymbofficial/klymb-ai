@@ -9,7 +9,7 @@ import { ContinueCard, Faq, FirstCourseCard, LibraryRows, MILESTONE_ICONS, Miles
 import { StagePanel, StageProvider, StageRail, StageSwitch, type Stage } from "@/components/dashboard/StageTabs";
 import { LearnerTopBar } from "@/components/learner/LearnerTopBar";
 import { contact } from "@/data/config";
-import { HACKATHON, hackathonPhase } from "@/data/hackathon";
+import { HACKATHON, HACKATHONS, hackathonPhase } from "@/data/hackathon";
 import { myTeam, publishedResults } from "@/lib/hackathon";
 import { loadDashboard, myLibraryCourses } from "@/lib/learner/dashboard";
 import { getLearnerState, getLearnerTracks } from "@/lib/learner/data";
@@ -50,7 +50,10 @@ export default async function DashboardPage() {
   const session = await auth();
   const email = state.state === "enrolled" ? state.learner.email : state.email;
   const places = await getLearnerTracks();
-  const [dash, { profile }, team, results] = await Promise.all([loadDashboard(email, places), readProfile(email, session?.user?.name), myTeam(email), publishedResults()]);
+  const [dash, { profile }, teams, results] = await Promise.all([loadDashboard(email, places), readProfile(email, session?.user?.name), Promise.all(HACKATHONS.map((h) => myTeam(email, h))), publishedResults()]);
+  // The hackathon card follows the one they joined; with both joined it names both and opens the switcher.
+  const joined = HACKATHONS.flatMap((h, i) => (teams[i] ? [{ hackathon: h, team: teams[i]! }] : []));
+  const team = joined[0]?.team ?? null;
   const score = scoreProfile(profile, { hasPhoto: !!session?.user?.image });
   const name = places[0]?.learner.name || session?.user?.name || email.split("@")[0];
   const first = name.split(" ")[0];
@@ -84,8 +87,10 @@ export default async function DashboardPage() {
   const webinarCard = webinarOpen()
     ? { title: WEBINAR.title, status: `${WEBINAR.dateLabel}, ${WEBINAR.timeLabel}. ${dash.webinarRegistered ? "You’re registered." : "Live and free."}`, cta: dash.webinarRegistered ? { label: "See the details", href: "/webinar", solid: false } : { label: "Register free", href: "/webinar", solid: true }, done: dash.webinarRegistered }
     : { title: "Live webinars", status: "The next one will be announced here.", cta: null, done: false };
-  const hackathonCard = team
-    ? { title: HACKATHON.name, status: phase === "live" && !team.entry ? `The build is on. Submit by ${HACKATHON.deadlineLabel}.` : `You’re in${team.name ? ` with ${team.name}` : ""}.`, cta: { label: phase === "live" && !team.entry ? "Submit your entry" : "Go to your team", href: "/learn/hackathon", solid: phase === "live" && !team.entry }, done: true }
+  const hackathonCard = joined.length > 1
+    ? { title: "Both hackathons", status: `You’re in the ${joined.map((j) => j.hackathon.shortName).join(" and the ")}.`, cta: { label: "Go to your teams", href: "/learn/hackathon", solid: false }, done: true }
+    : team
+    ? { title: joined[0].hackathon.name, status: phase === "live" && !team.entry ? `The build is on. Submit by ${joined[0].hackathon.deadlineLabel}.` : `You’re in${team.name ? ` with ${team.name}` : ""}.`, cta: { label: phase === "live" && !team.entry ? "Submit your entry" : "Go to your team", href: `/learn/hackathon?event=${joined[0].hackathon.slug}`, solid: phase === "live" && !team.entry }, done: true }
     : phase === "coming-soon"
       ? { title: HACKATHON.name, status: dash.hackathonInterest ? "Dates are coming soon. We’ll tell you when registration opens." : "48 hours, solo or a team of up to three. Dates are coming soon.", cta: dash.hackathonInterest ? null : { label: "Get notified", href: "/hackathons", solid: true }, done: dash.hackathonInterest }
       : { title: HACKATHON.name, status: phase === "registration" ? "Registration is open: solo or a team of up to three." : "See what’s happening.", cta: { label: phase === "registration" ? "Register" : "See the hackathon", href: "/hackathons", solid: phase === "registration" }, done: false };
