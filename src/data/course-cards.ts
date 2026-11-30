@@ -124,6 +124,29 @@ const aiCohort: LibraryCourse = {
   card: { level: "Intermediate", hours: 40, lessons: 31, rating: 4.7, reviews: 1380, learners: 8900 },
 };
 
+/**
+ * Data Analyst: Governance, Privacy and Security. A text course read by its own
+ * app (src/data/courses/data-analyst), built from the three Assam CDM ToRs (data
+ * steward, DPDP compliance, security readiness) and generalised for any
+ * organisation. Live: it is in LIVE_COURSES. Reading it needs a signed-in account only.
+ */
+const dataAnalyst: LibraryCourse = {
+  slug: "data-analyst",
+  name: "Data Analyst: Governance, Privacy and Security",
+  kind: "Self-paced course",
+  summary: "Query and analyse data, and make it trustworthy, lawful and safe: governance, quality, India's DPDP Act and security.",
+  category: "Data",
+  badge: "New",
+  glyph: "DA",
+  tint: "green",
+  roles: ["reporting-analytics"],
+  industries: ["any-industry"],
+  open: true,
+  free: false,
+  href: "/courses/data-analyst",
+  card: { level: "Beginner", hours: 8, unit: "modules", lessons: 16 },
+};
+
 /** Featured, in the order shown. */
 export const FEATURED = ["claude", "agentic-ai", "ai-cohort", "system-design"];
 
@@ -168,7 +191,7 @@ function fromProgram(p: Program): LibraryCourse {
 }
 
 /** Every card the library can show: the featured ones first, then the rest in catalog order. */
-export const libraryCourses: LibraryCourse[] = [claude, agenticAi, aiCohort, ...programs.map(fromProgram)];
+export const libraryCourses: LibraryCourse[] = [claude, agenticAi, aiCohort, dataAnalyst, ...programs.map(fromProgram)];
 
 /**
  * The courses the live site lists, by library slug. The others are still being
@@ -179,7 +202,7 @@ export const libraryCourses: LibraryCourse[] = [claude, agenticAi, aiCohort, ...
  * This only decides what the library and the dashboard's rows offer. A
  * course's own page and its sign-up link still work for anyone who has them.
  */
-export const LIVE_COURSES: readonly string[] = ["claude", "system-design"];
+export const LIVE_COURSES: readonly string[] = ["claude", "system-design", "data-analyst"];
 
 /** Whether the library lists a course: all of them in development, only the live ones in a production build. */
 export const isListed = (slug: string) => process.env.NODE_ENV === "development" || LIVE_COURSES.includes(slug);

@@ -57,6 +57,7 @@ export function Footer() {
                 ...listed(tracks).map((t) => ({ label: t.name, href: `/tracks/${t.slug}` })),
                 { label: "System Design", href: "/system-design" },
                 ...(isListed("agentic-ai") ? [{ label: "Agentic AI Systems", href: "/courses/agentic-ai" }] : []),
+                ...(isListed("data-analyst") ? [{ label: "Data Analyst course", href: "/courses/data-analyst" }] : []),
                 { label: "Hackathons", href: "/hackathons" },
               ]}
             />

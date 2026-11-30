@@ -27,6 +27,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page("/training-solutions", 0.5, "monthly"),
     ...(listed(challenges).length ? [page("/challenges", 0.8, "monthly")] : []),
     ...(isListed("agentic-ai") ? [page("/courses/agentic-ai", 0.8, "monthly")] : []),
+    ...(isListed("data-analyst") ? [page("/courses/data-analyst", 0.8, "monthly")] : []),
     page("/hackathons", 0.7, "weekly"),
     ...listed(challenges).map((c) => page(`/challenges/${c.slug}`, 0.8, "monthly")),
     page("/system-design", 0.9, "weekly"),
