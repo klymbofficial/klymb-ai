@@ -24,7 +24,7 @@ export const trackImages: Record<TrackSlug, { src: StaticImageData; alt: string 
   "junior-developer": { src: juniorDeveloper, alt: "Colour-highlighted source code on a screen" },
   "reporting-analyst": { src: reportingAnalyst, alt: "An analytics dashboard of charts on a laptop" },
   "ai-product-manager": { src: aiProductManager, alt: "A product lead presenting to a team" },
-  claude: { src: claudeCover, alt: "Cover art for the Claude Challenge" },
+  claude: { src: claudeCover, alt: "Cover art for the Claude AI Bootcamp for Engineers" },
   "artificial-intelligence": { src: aiCover, alt: "Cover art for the Artificial Intelligence challenge" },
   "software-engineering": { src: seCover, alt: "Cover art for the Software Engineering challenge" },
   "data-science": { src: dsCover, alt: "Cover art for the Data Science challenge" },
