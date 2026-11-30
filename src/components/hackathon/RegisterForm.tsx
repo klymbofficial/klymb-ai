@@ -11,6 +11,7 @@ export function RegisterForm({ defaults, maxTeamSize, hackathonSlug }: { default
   const [state, action, pending] = useActionState<FormResult, FormData>(registerForHackathon, null);
   const v = state?.values;
   const [mode, setMode] = useState<"create" | "join">(v?.mode === "join" ? "join" : "create");
+  const [kind, setKind] = useState<"student" | "professional">(v?.participantType === "professional" ? "professional" : "student");
   const e = state?.errors ?? {};
   return (
     <form key={v ? JSON.stringify(v) : "new"} action={action} className="card flex flex-col gap-6 p-6 sm:p-8" noValidate>
@@ -31,11 +32,32 @@ export function RegisterForm({ defaults, maxTeamSize, hackathonSlug }: { default
         ? <TextField id="teamName" label="Team name" optional defaultValue={v?.teamName ?? ""} placeholder="Leave empty if you're solo" />
         : <TextField id="code" label="Team code" defaultValue={v?.code ?? ""} placeholder="ABC234" autoCapitalize="characters" maxLength={8} error={e.code} />}
 
+      <fieldset>
+        <legend className="text-lg font-extrabold">I am a</legend>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          {([["student", "Student"], ["professional", "Working professional"]] as const).map(([k, title]) => (
+            <label key={k} className={`flex cursor-pointer items-center gap-3 rounded-lg border p-4 ${kind === k ? "border-ink bg-surface" : "border-line/40"}`}>
+              <input type="radio" name="participantType" value={k} checked={kind === k} onChange={() => setKind(k)} />
+              <span className="font-bold">{title}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField id="name" label="Full name" defaultValue={v?.name ?? defaults.name} autoComplete="name" error={e.name} />
         <TextField id="phone" label="Phone" type="tel" defaultValue={v?.phone ?? defaults.phone} autoComplete="tel" error={e.phone} />
-        <CollegeField defaultValue={v?.college ?? defaults.college} error={e.college} />
-        <TextField id="graduationYear" label="Graduation year" inputMode="numeric" defaultValue={v?.graduationYear ?? defaults.graduationYear} placeholder="2027" error={e.graduationYear} />
+        {kind === "student" ? (
+          <>
+            <CollegeField defaultValue={v?.college ?? defaults.college} error={e.college} />
+            <TextField id="graduationYear" label="Graduation year" inputMode="numeric" defaultValue={v?.graduationYear ?? defaults.graduationYear} placeholder="2027" error={e.graduationYear} />
+          </>
+        ) : (
+          <>
+            <TextField id="company" label="Company" defaultValue={v?.company ?? ""} autoComplete="organization" error={e.company} />
+            <TextField id="jobTitle" label="Job title" defaultValue={v?.jobTitle ?? ""} autoComplete="organization-title" error={e.jobTitle} />
+          </>
+        )}
       </div>
 
       <div className="flex flex-wrap items-center gap-4">

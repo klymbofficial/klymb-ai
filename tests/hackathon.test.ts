@@ -46,6 +46,14 @@ test("a registrant's details are checked", () => {
   assert.deepEqual(parseMemberDetails(form({ name: "Divya Rao", phone: "+91 98765 43210", college: "COEP", graduationYear: "2027" })).errors, {});
 });
 
+test("a working professional gives a company and job title, not a college", () => {
+  const pro = (extra: Record<string, string>) => parseMemberDetails(form({ name: "Arun Nair", phone: "9876543210", participantType: "professional", ...extra }));
+  assert.deepEqual(Object.keys(pro({}).errors).sort(), ["company", "jobTitle"]);
+  const ok = pro({ company: "Infosys", jobTitle: "Analyst" });
+  assert.deepEqual(ok.errors, {});
+  assert.deepEqual([ok.details.participantType, ok.details.company, ok.details.jobTitle, ok.details.college, ok.details.graduationYear], ["professional", "Infosys", "Analyst", null, null]);
+});
+
 test("an entry needs a known problem, a GitHub repo and https links", () => {
   const ids = HACKATHON.briefs.map((b) => b.id);
   const bad = parseEntry(form({ briefId: "nope", repoUrl: "https://gitlab.com/a/b", liveUrl: "http://x.com", aiLogUrl: "" }), ids);

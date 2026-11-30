@@ -25,8 +25,13 @@ export function FaqAccordion({ items }: { items: readonly Item[] }) {
       setReservedMin(Math.ceil(rows + gaps + Math.max(0, ...next) + 2 * items.length));
     }
     measure();
+    // Answers change size when fonts load or the width changes: measure again each time, so none is clipped.
+    const observer = new ResizeObserver(measure);
+    panelRefs.current.forEach((p) => p && observer.observe(p));
+    btnRefs.current.forEach((b) => b && observer.observe(b));
     window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
+    void document.fonts?.ready.then(measure);
+    return () => { observer.disconnect(); window.removeEventListener("resize", measure); };
   }, [items.length]);
 
   function onKey(e: KeyboardEvent<HTMLButtonElement>, i: number) {

@@ -552,3 +552,13 @@
 }
 .hk .hk-cobrand a { display: inline-flex; align-items: center; gap: 7px; }
 .hk .hk-cobrand a img { width: 28px; height: auto; }
+
+/* The shared Button and the form's accents use the brand red utilities: on the Xpectrum track they go green. */
+.hk.hk--xpectrum .bg-red-strong { background-color: #0f766e; }
+.hk.hk--xpectrum .border-red-strong { border-color: #0f766e; }
+.hk.hk--xpectrum .hover\:bg-red-press:hover { background-color: #0b625c; }
+.hk.hk--xpectrum .hover\:border-red-press:hover { border-color: #0b625c; }
+.hk.hk--xpectrum .text-red-deep, .hk.hk--xpectrum .hover\:text-red-deep:hover { color: #0f766e; }
+.hk.hk--xpectrum .hiw__tab { background: linear-gradient(140deg, #eef7f5 0%, #cfe6e1 55%, #9fcfc6 100%); box-shadow: 3px 5px 9px -4px rgba(15, 118, 110, .3); }
+.hk.hk--xpectrum .hk-prize { box-shadow: 0 0 0 1px rgba(91, 184, 175, .35), 0 6px 18px -8px rgba(15, 118, 110, .6); }
+.hk.hk--xpectrum .hk-lock-msg { --msg-face: #0f766e; }
