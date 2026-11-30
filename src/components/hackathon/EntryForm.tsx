@@ -8,13 +8,14 @@ import { TextField } from "@/components/ui/FormField";
 interface Entry { briefId: string; repoUrl: string; liveUrl: string; aiLogUrl: string; notes: string }
 
 /** The team's submission; any member can save it, and change it until the deadline. */
-export function EntryForm({ briefs, entry, deadlineLabel }: { briefs: { id: string; title: string }[]; entry: Entry | null; deadlineLabel: string }) {
+export function EntryForm({ briefs, entry, deadlineLabel, hackathonSlug }: { briefs: { id: string; title: string }[]; entry: Entry | null; deadlineLabel: string; hackathonSlug: string }) {
   const [state, action, pending] = useActionState<FormResult, FormData>(submitHackathonEntry, null);
   const v = state?.values;
   const e = state?.errors ?? {};
   const val = (k: keyof Entry) => v?.[k] ?? entry?.[k] ?? "";
   return (
     <form key={v ? JSON.stringify(v) : entry?.repoUrl ?? "new"} action={action} className="flex flex-col gap-5" noValidate>
+      <input type="hidden" name="hackathonSlug" value={hackathonSlug} />
       <fieldset>
         <legend className="text-[13px] font-bold">Problem you built for</legend>
         <div className="mt-2 flex flex-col gap-2">

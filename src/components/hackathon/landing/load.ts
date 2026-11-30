@@ -1,7 +1,7 @@
 import "server-only";
 import { headers } from "next/headers";
 import { auth, verifiedEmailFrom } from "@/auth";
-import { hackathonPhase } from "@/data/hackathon";
+import { HACKATHON, hackathonPhase, type HackathonConfig } from "@/data/hackathon";
 import { hasInterest, myTeam, publishedResults } from "@/lib/hackathon";
 import { readProfile } from "@/lib/profile";
 import { inAppBrowser } from "@/lib/sd-offer";
@@ -12,24 +12,25 @@ import { inAppBrowser } from "@/lib/sd-offer";
  * whether they asked to be notified, and the form's prefill. Shared by the
  * public /hackathons and the learner app's /learn/hackathon.
  */
-export async function loadHackathonPage(signin?: string) {
+export async function loadHackathonPage(signin?: string, hackathon: HackathonConfig = HACKATHON) {
   const session = await auth();
   const email = verifiedEmailFrom(session);
-  const results = await publishedResults();
-  const phase = hackathonPhase(results.length > 0);
+  const results = await publishedResults(hackathon);
+  const phase = hackathonPhase(results.length > 0, undefined, hackathon);
   const [team, interested, profile] = email
-    ? await Promise.all([myTeam(email), hasInterest(email), readProfile(email, session?.user?.name).then((r) => r.profile)])
+    ? await Promise.all([myTeam(email, hackathon), hasInterest(email, hackathon), readProfile(email, session?.user?.name).then((r) => r.profile)])
     : [null, false, null];
   const name = profile?.name || session?.user?.name || (email ? email.split("@")[0] : "");
   return {
     session,
     email,
     name,
-    landing: { phase, results, team },
+    landing: { phase, results, team, hackathon },
     mine: {
       phase,
       results,
       team,
+      hackathon,
       email,
       interested,
       defaults: {

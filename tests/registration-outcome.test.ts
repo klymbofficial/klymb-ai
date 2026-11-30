@@ -55,6 +55,7 @@ test("backing out of Google returns to /register with only the track, never anyt
 
 test("backing out of Google from the hackathon or the learner login never lands on the admin sign-in", () => {
   assert.equal(signInFailedPath("http://localhost:3291/hackathons#register"), "/hackathons?signin=failed#register");
+  assert.equal(signInFailedPath("http://localhost:3291/hackathons/xpectrum-workflows#register"), "/hackathons/xpectrum-workflows?signin=failed#register");
   assert.equal(signInFailedPath("https://www.klymb.ai/dashboard"), "/learn/login?error=1");
   assert.equal(signInFailedPath("/learn/hackathon"), "/learn/login?error=1");
   assert.equal(signInFailedPath("/admin"), null);
