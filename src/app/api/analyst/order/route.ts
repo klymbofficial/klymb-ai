@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { currentEmail } from "@/auth";
-import { ANALYST_COURSE, ANALYST_PRICE_PAISE, joinProblems } from "@/lib/analyst-course";
+import { ANALYST_COURSE, ANALYST_PRICE_PAISE, LINKEDIN_MAX, joinProblems } from "@/lib/analyst-course";
 import { db } from "@/lib/db/client";
 import { todayInIndia } from "@/lib/learn";
 import { createOrder, razorpayKeys } from "@/lib/razorpay";
@@ -28,6 +28,7 @@ export async function POST(req: Request) {
     phone: String(body?.phone ?? ""),
     city: clamp(body?.city, 81),
     experience: String(body?.experience ?? ""),
+    linkedin: clamp(body?.linkedin, LINKEDIN_MAX + 1),
     consent: body?.consent === true,
   };
   const problems = joinProblems(input);
@@ -50,11 +51,11 @@ export async function POST(req: Request) {
   // Checked above, so never null: +<country code><number>.
   const contact = phoneOf(input.dial, input.phone)!;
   const saved = await sql.run`
-    insert into course.course_registrations (email, course, name, phone, city, experience, consent_at)
-    values (${email}, ${ANALYST_COURSE}, ${input.name.trim()}, ${contact}, ${input.city.trim()}, ${input.experience}, now())
+    insert into course.course_registrations (email, course, name, phone, city, experience, linkedin, consent_at)
+    values (${email}, ${ANALYST_COURSE}, ${input.name.trim()}, ${contact}, ${input.city.trim()}, ${input.experience}, ${input.linkedin.trim() || null}, now())
     on conflict (email, course) do update
       set name = excluded.name, phone = excluded.phone, city = excluded.city, experience = excluded.experience,
-          consent_at = excluded.consent_at, updated_at = now()
+          linkedin = excluded.linkedin, consent_at = excluded.consent_at, updated_at = now()
   `;
   if (saved.error) {
     console.error("course_registrations save failed:", saved.error.code, saved.error.message);
