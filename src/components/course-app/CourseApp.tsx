@@ -195,7 +195,11 @@ export function CourseApp({ user = null, lessons, enrolled, referral, passes = N
       <div
         ref={scroller}
         onScroll={(e) => e.currentTarget.style.setProperty("--sy", String(Math.round(e.currentTarget.scrollTop)))}
-        className={clsx("flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-y-contain lg:h-dvh lg:px-10 lg:pt-7 lg:pb-10", showTabs ? "pt-3" : "pt-[max(8px,env(safe-area-inset-top))]")}
+        className={clsx(
+          "flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-y-contain lg:h-dvh lg:px-10 lg:pt-7",
+          showTabs ? "pt-3" : "pt-[max(8px,env(safe-area-inset-top))]",
+          s.screen === "player" && s.stage === "done" ? "lg:pb-0" : "lg:pb-10",
+        )}
       >
         {company && showTabs && <CompanyCourseBar company={company} variant="strip" />}
         {s.offline && (

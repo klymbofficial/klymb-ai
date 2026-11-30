@@ -1,5 +1,6 @@
 "use client";
 
+import clsx from "clsx";
 import { useState } from "react";
 import type { Day, DayCopy, Lang } from "@/data/system-design/types";
 import { useLinkedInPost } from "@/components/share/LinkedInPost";
@@ -13,13 +14,13 @@ const UI = {
   en: {
     share: "Share on LinkedIn", tag: "Do this first", title: "Share what you learned, in public",
     body: "Learning in public helps recruiters notice you. Share your thoughts so peer learners can connect with you and grow together.",
-    download: "Download image", post: "Post on LinkedIn", shared: "Shared", template: "Post template", copy: "Copy text", copied: "Copied",
+    download: "Download image", post: "Post on LinkedIn", nextTime: "Next time", shared: "Shared", template: "Post template", copy: "Copy text", copied: "Copied",
     posted: { posted: "Posted on LinkedIn.", app: "Sent to LinkedIn. Tap Post there.", pasted: (link: boolean) => `${link ? "Your post and referral link are in. If LinkedIn shows a link preview, click × on it. " : "Your post is in. "}The image is already in your Downloads: click the photo icon in LinkedIn, choose it, then tap Post.`, text: "Text is in. Attach the downloaded image, then tap Post." },
   },
   hi: {
     share: "LinkedIn par share karo", tag: "Pehle yeh karo", title: "Jo seekha, public mein share karo",
     body: "Public mein seekhne se recruiters ki nazar tum par padti hai. Apni soch share karo, taaki doosre learners tumse judein aur sab saath badhein.",
-    download: "Image download karo", post: "LinkedIn pe post karo", shared: "Share ho gaya", template: "Post ka template", copy: "Text copy karo", copied: "Copy ho gaya",
+    download: "Image download karo", post: "LinkedIn pe post karo", nextTime: "Agli baar", shared: "Share ho gaya", template: "Post ka template", copy: "Text copy karo", copied: "Copy ho gaya",
     posted: { posted: "LinkedIn pe post ho gaya.", app: "LinkedIn pe bhej diya. Wahan Post dabao.", pasted: (link: boolean) => `${link ? "Tumhara post aur referral link aa gaya. LinkedIn link preview dikhaye toh us par × dabao. " : "Tumhara post aa gaya. "}Image pehle se Downloads mein hai: LinkedIn mein photo icon dabao, use chuno, phir Post dabao.`, text: "Text aa gaya. Downloaded image attach karo, phir Post dabao." },
   },
 };
@@ -30,8 +31,9 @@ const UI = {
  * post so it can be read, copied and edited. `onShared` fires once they've posted.
  * The post tags Klymb, and while a buyer can refer it ends with their link.
  */
-export function ShareCard({ lang, id, day, c, shared, onShared, showText = false }: {
-  lang: Lang; id: string; day: Day; c: DayCopy; shared: boolean; onShared: () => void; showText?: boolean;
+export function ShareCard({ lang, id, day, c, shared, onShared, onSkip, showText = false, compact = false }: {
+  lang: Lang; id: string; day: Day; c: DayCopy; shared: boolean; onShared: () => void;
+  onSkip?: () => void; showText?: boolean; compact?: boolean;
 }) {
   const ui = UI[lang];
   const referral = useReferral();
@@ -63,7 +65,13 @@ export function ShareCard({ lang, id, day, c, shared, onShared, showText = false
     } catch { /* the text is on screen to select by hand */ }
   };
   return (
-    <section aria-label={ui.share} className="sd-a-pop flex flex-col gap-4 rounded-2xl border-2 border-sd-accent bg-sd-accent-100 p-4 sm:p-5">
+    <section
+      aria-label={ui.share}
+      className={clsx(
+        "sd-a-pop flex flex-col gap-4 rounded-2xl border-2 border-sd-accent bg-sd-accent-100 p-4 sm:p-5",
+        compact && "lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(250px,380px)] lg:items-start lg:gap-x-6",
+      )}
+    >
       <div className="flex flex-col gap-1.5">
         <div className="flex flex-wrap items-center gap-2">
           <span className="sd-tag sd-tag-accent w-fit rounded-md">{ui.tag}</span>
@@ -73,7 +81,16 @@ export function ShareCard({ lang, id, day, c, shared, onShared, showText = false
         <p className="m-0 max-w-[560px] text-[15px] leading-[1.45] text-pretty">{ui.body}</p>
       </div>
       {/* eslint-disable-next-line @next/next/no-img-element -- the same file the learner downloads */}
-      <img src={image} alt={c.cheatsheet.title} width={1080} height={1350} className="w-full max-w-[420px] border border-sd-divider" />
+      <img
+        src={image}
+        alt={c.cheatsheet.title}
+        width={1080}
+        height={1350}
+        className={clsx(
+          "w-full max-w-[420px] border border-sd-divider",
+          compact && "lg:col-start-2 lg:row-start-1 lg:row-span-5 lg:max-h-[min(52dvh,480px)] lg:w-auto lg:justify-self-end lg:object-contain",
+        )}
+      />
       {showText && (
         <div className="flex flex-col gap-2">
           <h6 className="sd-h6 m-0">{ui.template}</h6>
@@ -84,6 +101,7 @@ export function ShareCard({ lang, id, day, c, shared, onShared, showText = false
       <div className="flex flex-col gap-2 sm:flex-row">
         <a href={image} download={file} onClick={() => track("share", id, "done", { kind: "image" })} className="sd-btn sd-btn-secondary h-11 gap-2"><Icon name="download" size={16} />{ui.download}</a>
         <button type="button" onClick={share} className="sd-btn sd-btn-primary h-11">{ui.post}</button>
+        {onSkip && <button type="button" onClick={onSkip} className="sd-btn sd-btn-secondary h-11">{ui.nextTime}<Icon name="arrowR" size={16} /></button>}
       </div>
       <p role="status" aria-live="polite" className="m-0 text-[13px] empty:hidden">{posted}</p>
       {linkedIn.connect}

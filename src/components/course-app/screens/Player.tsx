@@ -239,7 +239,7 @@ export function Player({ s, act }: { s: CourseState; act: Act }) {
   // The assessment takes the whole column: from the questions on, and while the estimates, build,
   // design and follow-ups are being worked through, the lesson title and the side panel step aside.
   const inAs = s.stage === "prove" && s.checkStage !== "intro";
-  const hideChrome = inAs || assessmentStep(s) > 0 || practiceStep(s, s.cur) > 0;
+  const hideChrome = s.stage === "done" || inAs || assessmentStep(s) > 0 || practiceStep(s, s.cur) > 0;
   const subsOn = !!day && canSubtitle(s) && s.subs;
   const menu = useMenu();
   usePlayerKeys(act, !!day && !s.qcOpen);

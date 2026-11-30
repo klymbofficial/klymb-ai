@@ -32,7 +32,7 @@ function Choice({ options, value, onPick, label }: { options: readonly (readonly
 }
 
 /** End-of-day feedback: a 1–5 rating, was it clear, will you finish, and what to improve. */
-export function Feedback({ lesson, day, lang, sent, onSent }: { lesson: string; day: number; lang: Lang; sent: boolean; onSent: () => void }) {
+export function Feedback({ lesson, day, lang, sent, onSent, compact = false }: { lesson: string; day: number; lang: Lang; sent: boolean; onSent: () => void; compact?: boolean }) {
   const ui = UI[lang];
   const [rating, setRating] = useState(0);
   const [clarity, setClarity] = useState<string | null>(null);
@@ -59,7 +59,7 @@ export function Feedback({ lesson, day, lang, sent, onSent }: { lesson: string; 
   };
 
   return (
-    <div className="flex flex-col gap-4 rounded-xl border-2 border-sd-ink p-4">
+    <div className={clsx("flex flex-col rounded-xl border-2 border-sd-ink", compact ? "gap-3 p-3.5" : "gap-4 p-4")}>
       <div>
         <span className="text-[19px] font-extrabold tracking-[-0.01em]">{ui.title(day)}</span>
         <span className="block text-xs text-sd-n-700">{ui.sub}</span>
@@ -76,7 +76,7 @@ export function Feedback({ lesson, day, lang, sent, onSent }: { lesson: string; 
       <div className="flex flex-col gap-2"><span className="text-sm font-semibold">{ui.finish}</span><Choice options={ui.will} value={willFinish} onPick={setWillFinish} label={ui.finish} /></div>
       <label className="flex flex-col gap-2">
         <span className="text-sm font-semibold">{ui.improve}</span>
-        <textarea value={improve} onChange={(e) => setImprove(e.target.value)} rows={3} maxLength={2000} placeholder={ui.placeholder} className="sd-input text-[15px]" />
+        <textarea value={improve} onChange={(e) => setImprove(e.target.value)} rows={compact ? 2 : 3} maxLength={2000} placeholder={ui.placeholder} className={clsx("sd-input text-[15px]", compact && "h-[60px] min-h-[60px]!")} />
       </label>
       {err && <p role="alert" className="m-0 text-sm font-semibold text-sd-accent-700">{err}</p>}
       <button type="button" disabled={!rating || busy} onClick={send} className="sd-btn sd-btn-primary h-11 self-start gap-2">{busy ? ui.sending : ui.send}<Icon name="arrowR" size={16} /></button>
