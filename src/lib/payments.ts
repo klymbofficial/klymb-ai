@@ -1,5 +1,6 @@
 import "server-only";
 import { type Db } from "@/lib/db/client";
+import { ANALYST_COURSE } from "@/lib/analyst-course";
 import { SD_COURSE } from "@/lib/sd-offer";
 
 /**
@@ -22,7 +23,7 @@ export function recordPaid(sql: Db, orderId: string, paymentId: string) {
       select paid.email, u.id, paid.track, 'payment', paid.id
         from paid
         left join public."User" u on u.email = paid.email
-       where paid.track = ${SD_COURSE}
+       where paid.track in (${SD_COURSE}, ${ANALYST_COURSE})
       on conflict (email, course) do update
         set status = 'active', source = 'payment', payment_id = excluded.payment_id, updated_at = now()
     )

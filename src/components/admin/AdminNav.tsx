@@ -18,6 +18,7 @@ const links = [
   { href: "/admin/companies", label: "Companies" },
   { href: "/admin/catalog", label: "Business catalog" },
   { href: "/admin/system-design", label: "System Design" },
+  { href: "/admin/analyst-course", label: "Data Analyst course" },
   { href: "/admin/hackathon", label: "Hackathon" },
   { href: "/admin/courses", label: "Course preview" },
   { href: "/admin/support", label: "Support" },

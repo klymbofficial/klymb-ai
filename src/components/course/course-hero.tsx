@@ -11,10 +11,12 @@ type Props = {
   tagline: string;
   meta: string;
   orbit: OrbitVisual;
+  /** A course sold by enrolment sends someone without a seat to its join page instead of Module 1. */
+  cta?: { href: string; label: string };
 };
 
 /** Green interactive course header. Server component; the orbit is a client island. */
-export function CourseHero({ course, modules, eyebrow, title, tagline, meta, orbit }: Props) {
+export function CourseHero({ course, modules, eyebrow, title, tagline, meta, orbit, cta }: Props) {
   return (
     <header className="crs-hero">
       <div className="crs-hero-copy">
@@ -23,7 +25,7 @@ export function CourseHero({ course, modules, eyebrow, title, tagline, meta, orb
         <p className="crs-hero-tagline">{tagline}</p>
         <p className="crs-hero-meta">{meta}</p>
         <div className="crs-hero-cta">
-          <CourseStartButton course={course} modules={modules} />
+          {cta ? <Link href={cta.href} className="crs-btn">{cta.label} →</Link> : <CourseStartButton course={course} modules={modules} />}
           <Link href="#modules" className="crs-btn crs-btn-ghost">
             See all modules
           </Link>

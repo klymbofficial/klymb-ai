@@ -3,7 +3,9 @@ import { site } from "@/data/config";
 import { getTrack } from "@/data/tracks";
 import { formatMinor } from "@/lib/pricing";
 import { db } from "@/lib/db/client";
-import { MAIL_SUPPORT, mailReady, sdReceiptEmail, sendMail, thankYouEmail } from "@/lib/mail";
+import { analystOffer } from "@/data/legal";
+import { ANALYST_COURSE } from "@/lib/analyst-course";
+import { MAIL_SUPPORT, analystReceiptEmail, mailReady, sdReceiptEmail, sendMail, thankYouEmail } from "@/lib/mail";
 import { referralFor } from "@/lib/referrals";
 import { sendGroupEmailOnce } from "@/lib/sd-community";
 import { SD_COURSE } from "@/lib/sd-offer";
@@ -30,8 +32,11 @@ export async function sendReceiptOnce(orderId: string) {
   if (!pay) return;
 
   const sd = pay.track === SD_COURSE;
+  const analyst = pay.track === ANALYST_COURSE;
   const { data: reg } = sd
     ? await sql.row<{ name: string }>`select name from course.sd_preregistrations where email = ${pay.email}`
+    : analyst
+    ? await sql.row<{ name: string }>`select name from course.course_registrations where email = ${pay.email} and course = ${ANALYST_COURSE}`
     : await sql.row<{ name: string }>`
         select name from course.registrations
          where email = ${pay.email} and cohort_start = ${pay.cohort_start}
@@ -45,12 +50,16 @@ export async function sendReceiptOnce(orderId: string) {
     supportEmail: MAIL_SUPPORT,
   };
   const referral = sd ? await referralFor(pay.email) : null;
-  const mail = sd ? sdReceiptEmail({ ...details, referral: referral?.state === "open" ? referral : null }) : thankYouEmail({ ...details, trackName: getTrack(pay.track)?.name ?? pay.track });
+  const mail = sd
+    ? sdReceiptEmail({ ...details, referral: referral?.state === "open" ? referral : null })
+    : analyst
+    ? analystReceiptEmail({ ...details, promise: analystOffer.promise, finishing: analystOffer.finishing, notAJob: analystOffer.notAJob, refund: analystOffer.refund })
+    : thankYouEmail({ ...details, trackName: getTrack(pay.track)?.name ?? pay.track });
 
   const sent = await sendMail({
     to: { email: pay.email, name: reg?.name ?? undefined },
     ...mail,
-    kind: sd ? "sd.receipt" : "payment.receipt",
+    kind: sd ? "sd.receipt" : analyst ? "analyst.receipt" : "payment.receipt",
     // The order: a retry after a failed send is the same mail, so ABT-Mailer sends it once.
     idempotencyKey: orderId,
   });

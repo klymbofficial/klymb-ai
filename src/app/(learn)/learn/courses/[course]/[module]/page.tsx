@@ -8,6 +8,8 @@ import { CourseProgressProvider } from "@/components/course/course-progress";
 import { ModuleComplete } from "@/components/course/module-complete";
 import { LearnerTopBar } from "@/components/learner/LearnerTopBar";
 import { COURSES, getCourse } from "@/data/courses/registry";
+import { hasCourseAccess } from "@/lib/access";
+import { ANALYST_JOIN_PATH, isPaidCourse } from "@/lib/analyst-course";
 import { readCourseProgress } from "@/lib/course-progress";
 import { frameModules } from "@/lib/course-frame";
 
@@ -39,6 +41,8 @@ export default async function CourseModulePage({ params }: RouteParams) {
   const email = verifiedEmailFrom(session);
   if (!email) redirect("/learn/login");
   const { course, idx, mod } = r;
+  // A course sold by enrolment opens only for someone who has paid for it.
+  if (isPaidCourse(course.slug) && !(await hasCourseAccess(email, course.slug))) redirect(ANALYST_JOIN_PATH);
   const prev = course.modules[idx - 1];
   const next = course.modules[idx + 1];
   const progress = await readCourseProgress(email, course.slug);

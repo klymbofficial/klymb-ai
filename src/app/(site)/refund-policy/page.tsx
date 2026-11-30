@@ -2,7 +2,7 @@ import { HIDE_MONEY } from "@/lib/site-status";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage, Section } from "@/components/legal/LegalPage";
-import { grievance, refund, sdRefund } from "@/data/legal";
+import { analystOffer, grievance, refund, sdRefund } from "@/data/legal";
 import { allFree, priceFrom, priceTo } from "@/data/tracks";
 import { formatINR } from "@/lib/format";
 
@@ -54,12 +54,31 @@ function SystemDesignReferral({ n }: { n: string }) {
   );
 }
 
+/** The Data Analyst course: a single fee, no refunds but for a duplicate or failed payment, and an interview that is not a job. */
+function AnalystRefund({ n }: { n: string }) {
+  return (
+    <Section n={n} title="Data Analyst course" plain="₹199, paid once. No refunds, except for a duplicate or a failed payment.">
+      <p>{analystOffer.refund}</p>
+      <p>{analystOffer.duplicate}</p>
+      <p>{analystOffer.failed}</p>
+      <p>
+        {analystOffer.promise} {analystOffer.finishing} {analystOffer.notAJob} {analystOffer.interview}
+      </p>
+      <p>
+        To claim, or if you disagree with a decision, write to <a href={`mailto:${grievance.email}`}>{grievance.email}</a>. Nothing in
+        this policy limits your rights under India&apos;s consumer protection law.
+      </p>
+    </Section>
+  );
+}
+
 export default function RefundPolicyPage() {
   if (HIDE_MONEY) {
     return (
       <LegalPage title="Refund Policy" intro={`${sdRefund.headline} ${sdRefund.referral.headline}`}>
         <SystemDesignRefund n="1." />
         <SystemDesignReferral n="2." />
+        <AnalystRefund n="3." />
       </LegalPage>
     );
   }
@@ -70,6 +89,7 @@ export default function RefundPolicyPage() {
     >
       <SystemDesignRefund n="A." />
       <SystemDesignReferral n="B." />
+      <AnalystRefund n="C." />
       {allFree && (
         <p className="mb-8 rounded-card bg-red-tint p-4 text-sm font-semibold text-ink">
           Every Klymb.ai course is free right now: no payment is taken, so there is nothing to refund. This policy applies to paid courses

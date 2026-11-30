@@ -18,7 +18,7 @@ import { frameModules } from "@/lib/course-frame";
  * Each course still needs its own static route (src/app/(site)/courses/<slug>)
  * because /courses/[slug] is the catalogue's program page.
  */
-export async function CourseOverview({ slug }: { slug: string }) {
+export async function CourseOverview({ slug, cta, aboveModules }: { slug: string; cta?: { href: string; label: string }; aboveModules?: React.ReactNode }) {
   const course = getCourse(slug);
   if (!course) notFound();
   if (!isListed(course.slug)) redirect("/courses");
@@ -39,8 +39,11 @@ export async function CourseOverview({ slug }: { slug: string }) {
             tagline={course.tagline}
             meta={course.level}
             orbit={course.hero}
+            cta={cta}
           />
           <p>{course.description}</p>
+
+          {aboveModules}
 
           <h2 id="outcomes">What you will be able to do</h2>
           <ul>

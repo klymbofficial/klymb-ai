@@ -100,6 +100,23 @@ export const refund = {
  *
  * ⚠️ `confirm` marks what should be checked by counsel before the first sale.
  */
+/**
+ * The Data Analyst course: its fee, what it promises and what it does not. One
+ * place, read by the join page, the course page, the refund policy and the
+ * receipt email, so they cannot say different things.
+ */
+export const analystOffer = {
+  /** What is promised, in one line. An interview, never a job. */
+  promise: "Finish the course and we guarantee you an interview for our open roles.",
+  /** What finishing means, checked by the server from saved progress. */
+  finishing: "Mark all 16 modules complete and score 70% or more on every module's quiz. Then ask for your interview from the course page.",
+  notAJob: "An interview is not a job offer. Whether you are hired depends on the interview and on the role.",
+  refund: "The fee is ₹199, paid once. There are no refunds, except for a duplicate or a failed payment.",
+  duplicate: "If you are charged twice for the course by mistake, write to us and we refund the extra payment.",
+  failed: "If money is taken but the course does not open for you, write to us from the email you paid with, with your payment ID. We either open the course or refund the payment.",
+  interview: "If you meet the finishing conditions and we do not arrange your interview, write to us and we will sort it out.",
+} as const;
+
 export const sdRefund = {
   headline: `Finish System Design on schedule, one lesson a day with no missed days, score ${FINAL_MARK}% or higher on the final assessment, and we refund 100% of your fee.`,
   earlyAccess: BUILT_LESSONS.length >= LESSON_TOTAL
