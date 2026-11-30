@@ -170,7 +170,7 @@ export function ClaudeChallenge({ opens, facts }: { /** "5 December" while the c
         <section aria-labelledby="kc-title" className="kc-hero" data-hero="">
           <div className="kc-hero-head">
             <div className="kc-hero-title">
-              <span className="kc-eyebrow kc-kicker">Claude Challenge · 30 days</span>
+              <span className="kc-eyebrow kc-kicker">Claude AI Bootcamp for Engineers · 30 days</span>
               <h1 id="kc-title" className="kc-h1">Same you.<br /><span className="kc-em">30 days</span> apart.</h1>
             </div>
             <div className="kc-hero-aside">
@@ -266,6 +266,14 @@ export function ClaudeChallenge({ opens, facts }: { /** "5 December" while the c
               <p>Hover any square to see that day.</p>
             </div>
           </div>
+        </section>
+
+        <section id="next" aria-labelledby="kc-next" className="kc-section">
+          <h2 id="kc-next" className="kc-h2">What&rsquo;s <span className="kc-em">next.</span></h2>
+          <p className="kc-next-text">
+            The 21-day Advanced course starts from your capstone bot and takes it to production level: searching thousands of documents (RAG with embeddings), building MCP servers, Agent Skills, agents that plan their own steps, grading answers with an AI judge, and deploying and monitoring real apps.
+          </p>
+          <p className="kc-next-text"><b>Keep your course folder.</b> You&rsquo;ll build on it.</p>
         </section>
 
         <section id="start" aria-labelledby="kc-start" className="kc-start" data-hero="">

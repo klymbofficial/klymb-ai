@@ -71,7 +71,7 @@ const SD_LESSONS = MODULES.reduce((n, m) => n + m.lessons.length, 0);
  */
 const claude: LibraryCourse = {
   slug: "claude",
-  name: "Claude Challenge",
+  name: "Claude AI Bootcamp for Engineers",
   kind: "30-day challenge",
   summary: "Master Claude AI in 30 days: one scoped task a day, shipped in public.",
   category: "AI",

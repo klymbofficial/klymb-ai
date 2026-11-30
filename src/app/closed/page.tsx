@@ -21,7 +21,7 @@ export default function ClosedPage() {
         Coming soon
       </p>
       <h1 className="display relative mt-5 max-w-3xl text-[clamp(2.2rem,6vw,4rem)] text-balance">
-        A bigger <span className="text-red-strong">Claude Challenge</span> is on its way.
+        A bigger <span className="text-red-strong">Claude AI Bootcamp for Engineers</span> is on its way.
       </h1>
       <p className="relative mt-5 max-w-xl text-[17px] leading-relaxed text-muted">
         Klymb.ai is taking a short break while we prepare it. Bigger problems, real builds, and a chance to show what you can do.
