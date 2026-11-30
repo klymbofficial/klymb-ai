@@ -124,6 +124,30 @@ const aiCohort: LibraryCourse = {
   card: { level: "Intermediate", hours: 40, lessons: 31, rating: 4.7, reviews: 1380, learners: 8900 },
 };
 
+/**
+ * Data Steward in Government: a text course read by its own app
+ * (src/data/courses/data-steward), written from the Data Steward ToR of the
+ * Assam Centre for Data Management. Eight modules, about 4 hours. Not in
+ * LIVE_COURSES yet, so only `next dev` lists it. No rating or learner counts:
+ * there are no real ones.
+ */
+const dataSteward: LibraryCourse = {
+  slug: "data-steward",
+  name: "Data Steward in Government",
+  kind: "Self-paced course",
+  summary: "Run the day-to-day of data governance: inventories, catalogues, data quality, sharing and reporting.",
+  category: "Data",
+  badge: "New",
+  glyph: "DS",
+  tint: "green",
+  roles: ["reporting-analytics"],
+  industries: ["any-industry"],
+  open: true,
+  free: false,
+  href: "/courses/data-steward",
+  card: { level: "Beginner", hours: 4, unit: "modules", lessons: 8 },
+};
+
 /** Featured, in the order shown. */
 export const FEATURED = ["claude", "agentic-ai", "ai-cohort", "system-design"];
 
@@ -168,7 +192,7 @@ function fromProgram(p: Program): LibraryCourse {
 }
 
 /** Every card the library can show: the featured ones first, then the rest in catalog order. */
-export const libraryCourses: LibraryCourse[] = [claude, agenticAi, aiCohort, ...programs.map(fromProgram)];
+export const libraryCourses: LibraryCourse[] = [claude, agenticAi, aiCohort, dataSteward, ...programs.map(fromProgram)];
 
 /**
  * The courses the live site lists, by library slug. The others are still being
