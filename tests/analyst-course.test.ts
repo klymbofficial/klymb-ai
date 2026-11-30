@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { COURSES } from "../src/data/courses/registry";
 import { ANALYST_ROUTE, PART_WORDS } from "../src/data/analyst-route";
 import { experienceOptions } from "../src/data/program";
@@ -88,6 +88,10 @@ test("the join page's module map names every module of the course, and each part
     assert.ok(PART_WORDS[ANALYST_ROUTE[m.slug].part], `${m.slug}'s part has no words`);
   }
   assert.deepEqual(Object.keys(ANALYST_ROUTE).sort(), course.modules.map((m) => m.slug).sort(), "the map lists a module the course does not have");
+});
+
+test("the hiring partner logo the join page shows is in public/", () => {
+  assert.ok(existsSync("public/partners/digikraft-360.png"));
 });
 
 test("the migration lets the course be paid for and enrolled on", () => {

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -66,19 +67,29 @@ export default async function JoinAnalystCoursePage() {
     const r = ANALYST_ROUTE[m.slug];
     return { n: String(i + 1).padStart(2, "0"), title: r?.short ?? m.title, part: r?.part ?? "Course" };
   });
-  const [promiseHead, promiseTail] = analystOffer.promise.split("interview");
 
   return (
     <div className="mx-auto max-w-[1320px] px-[clamp(16px,4vw,56px)]">
       <section id="join" aria-label="Join" className="grid scroll-mt-24 items-start gap-[clamp(28px,4vw,64px)] pb-[clamp(32px,4vw,56px)] pt-[clamp(32px,5vw,64px)] [grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))]">
         <div className="grid content-start gap-[clamp(20px,2.5vw,32px)]">
-          <span className={eyebrow}>Data Analyst course</span>
+          <span className={`${eyebrow} flex flex-wrap items-center gap-2`}>
+            <span className="rounded-full bg-ink px-2.5 py-[5px] text-paper">Job-oriented</span>Data Analyst course
+          </span>
+          {/* The design's headline said "Get hired." This one says what the course promises: an interview. */}
           <h1 className="display -ml-[0.04em] max-w-[13ch] text-[clamp(44px,6.4vw,104px)] leading-[0.9] tracking-[-0.055em]">
-            Make data <span className="pr-[0.06em] italic text-red-strong">talk.</span>
+            Complete the course. Get the <span className="pr-[0.06em] italic text-red-strong">interview.</span>
           </h1>
           <p className="max-w-[52ch] text-[clamp(17px,1.5vw,21px)] leading-normal text-ink/80">
             {course.modules.length} modules that take you from raw data to clear answers: SQL, statistics, dashboards, and how to keep data safe and trusted.
           </p>
+
+          <div className="grid max-w-[600px] items-center gap-x-[22px] gap-y-4 rounded-[20px] border border-ink/30 bg-white px-5 py-4 shadow-sm [grid-template-columns:auto_minmax(0,1fr)]">
+            <Image src="/partners/digikraft-360.png" alt="Digikraft 360°" width={661} height={293} priority className="block h-auto w-[clamp(120px,14vw,160px)]" />
+            <div className="grid gap-1 border-l border-ink/30 pl-5">
+              <span className="text-xs uppercase tracking-[0.12em] text-red-deep">Hiring partner</span>
+              <span className="text-[15px] leading-snug">Built with Digikraft 360° for the analysts they hire. Finish the course and interview for their open roles.</span>
+            </div>
+          </div>
 
           <dl className="grid max-w-[560px] grid-cols-3 border-t-2 border-ink">
             <div className="grid gap-1 pr-4 pt-3.5"><dt className="order-2 text-[13px] text-ink/70">modules</dt><dd className="display text-[clamp(30px,3.2vw,44px)] leading-none tracking-[-0.04em]">{course.modules.length}</dd></div>
@@ -99,7 +110,7 @@ export default async function JoinAnalystCoursePage() {
 
           <p className="flex max-w-[560px] items-center gap-3 rounded-2xl bg-ink px-[18px] py-3.5 text-[15px] leading-snug text-paper">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="flex-none text-red-soft"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /><rect width="20" height="14" x="2" y="6" rx="2" /></svg>
-            <span>{promiseHead}<strong className="text-red-soft">interview</strong>{promiseTail}</span>
+            <span>Finish all {course.modules.length} modules and you are guaranteed an <strong className="text-red-soft">interview with Digikraft 360°</strong> for their data analyst roles.</span>
           </p>
         </div>
 
