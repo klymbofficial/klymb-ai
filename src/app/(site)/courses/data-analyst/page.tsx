@@ -3,13 +3,13 @@ import { CourseOverview } from "@/components/course/course-overview";
 import { getCourse } from "@/data/courses/registry";
 
 /** A static route, not a /courses/[course] segment: see CourseOverview. */
-const SLUG = "data-steward";
+const SLUG = "data-analyst";
 
 export function generateMetadata(): Metadata {
   const course = getCourse(SLUG);
   return course ? { title: course.title, description: course.tagline } : {};
 }
 
-export default function DataStewardOverviewPage() {
+export default function DataAnalystOverviewPage() {
   return <CourseOverview slug={SLUG} />;
 }

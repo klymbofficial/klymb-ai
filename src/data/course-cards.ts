@@ -125,27 +125,26 @@ const aiCohort: LibraryCourse = {
 };
 
 /**
- * Data Steward in Government: a text course read by its own app
- * (src/data/courses/data-steward), written from the Data Steward ToR of the
- * Assam Centre for Data Management. Eight modules, about 4 hours. Not in
- * LIVE_COURSES yet, so only `next dev` lists it. No rating or learner counts:
- * there are no real ones.
+ * Data Analyst: Governance, Privacy and Security. A text course read by its own
+ * app (src/data/courses/data-analyst), built from the three Assam CDM ToRs (data
+ * steward, DPDP compliance, security readiness) and generalised for any
+ * organisation. Not in LIVE_COURSES yet, so only `next dev` lists it.
  */
-const dataSteward: LibraryCourse = {
-  slug: "data-steward",
-  name: "Data Steward in Government",
+const dataAnalyst: LibraryCourse = {
+  slug: "data-analyst",
+  name: "Data Analyst: Governance, Privacy and Security",
   kind: "Self-paced course",
-  summary: "Run the day-to-day of data governance: inventories, catalogues, data quality, sharing and reporting.",
+  summary: "Query and analyse data, and make it trustworthy, lawful and safe: governance, quality, India's DPDP Act and security.",
   category: "Data",
   badge: "New",
-  glyph: "DS",
+  glyph: "DA",
   tint: "green",
   roles: ["reporting-analytics"],
   industries: ["any-industry"],
   open: true,
   free: false,
-  href: "/courses/data-steward",
-  card: { level: "Beginner", hours: 4, unit: "modules", lessons: 8 },
+  href: "/courses/data-analyst",
+  card: { level: "Beginner", hours: 8, unit: "modules", lessons: 16 },
 };
 
 /** Featured, in the order shown. */
@@ -192,7 +191,7 @@ function fromProgram(p: Program): LibraryCourse {
 }
 
 /** Every card the library can show: the featured ones first, then the rest in catalog order. */
-export const libraryCourses: LibraryCourse[] = [claude, agenticAi, aiCohort, dataSteward, ...programs.map(fromProgram)];
+export const libraryCourses: LibraryCourse[] = [claude, agenticAi, aiCohort, dataAnalyst, ...programs.map(fromProgram)];
 
 /**
  * The courses the live site lists, by library slug. The others are still being

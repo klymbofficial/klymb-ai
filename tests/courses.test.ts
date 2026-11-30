@@ -9,9 +9,10 @@ test("the Agentic AI Systems course has its eight modules, in order", () => {
   assert.equal(new Set(c.modules.map((m) => m.slug)).size, c.modules.length, "two modules share a slug");
 });
 
-test("the Data Steward course lists its modules in order and every module ends with takeaways and references", () => {
-  const c = COURSES.find((x) => x.slug === "data-steward");
-  assert.ok(c, "data-steward is missing");
+test("the Data Analyst course lists its sixteen modules in order, and every module has a quiz, an exercise, takeaways and ends with references", () => {
+  const c = COURSES.find((x) => x.slug === "data-analyst");
+  assert.ok(c, "data-analyst is missing");
+  assert.equal(c.modules.length, 16, "data-analyst should have sixteen modules");
   assert.deepEqual(c.modules.map((m) => m.number), c.modules.map((_, i) => i + 1));
   assert.equal(new Set(c.modules.map((m) => m.slug)).size, c.modules.length, "two modules share a slug");
   for (const m of c.modules) {
