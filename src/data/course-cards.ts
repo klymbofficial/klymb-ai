@@ -128,7 +128,7 @@ const aiCohort: LibraryCourse = {
  * Data Analyst: Governance, Privacy and Security. A text course read by its own
  * app (src/data/courses/data-analyst), built from the three Assam CDM ToRs (data
  * steward, DPDP compliance, security readiness) and generalised for any
- * organisation. Not in LIVE_COURSES yet, so only `next dev` lists it.
+ * organisation. Live: it is in LIVE_COURSES. Reading it needs a signed-in account only.
  */
 const dataAnalyst: LibraryCourse = {
   slug: "data-analyst",
@@ -202,7 +202,7 @@ export const libraryCourses: LibraryCourse[] = [claude, agenticAi, aiCohort, dat
  * This only decides what the library and the dashboard's rows offer. A
  * course's own page and its sign-up link still work for anyone who has them.
  */
-export const LIVE_COURSES: readonly string[] = ["claude", "system-design"];
+export const LIVE_COURSES: readonly string[] = ["claude", "system-design", "data-analyst"];
 
 /** Whether the library lists a course: all of them in development, only the live ones in a production build. */
 export const isListed = (slug: string) => process.env.NODE_ENV === "development" || LIVE_COURSES.includes(slug);

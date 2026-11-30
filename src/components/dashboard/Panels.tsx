@@ -217,7 +217,7 @@ export function LibraryRows({ mine }: { mine: Record<string, MyCourse> }) {
   const order = (a: { mine?: MyCourse }, b: { mine?: MyCourse }) => Number(!!a.mine) - Number(!!b.mine);
   const row = (courses: (LibraryCourse | undefined)[]) =>
     courses.filter((c): c is LibraryCourse => !!c && isListed(c.slug)).map((course) => ({ course, mine: mine[course.slug] })).sort(order);
-  const first = row([...challenges.map((t) => card(t.slug) ?? challengeCard(t)), ...["agentic-ai", "system-design", "ai-cohort"].map(card)]);
+  const first = row([...challenges.map((t) => card(t.slug) ?? challengeCard(t)), ...["agentic-ai", "data-analyst", "system-design", "ai-cohort"].map(card)]);
   const careers = row(tracks.map((t) => card(t.slug)));
   const dsa = row([DSA]);
   // Named for what is in it: with no challenge listed yet, it is just the courses.
