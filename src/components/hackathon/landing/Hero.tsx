@@ -78,6 +78,14 @@ export function Hero({ name, headline, sub, prizePool, countdown, cta, registere
 
   const finePointer = () => window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
+  /** Clicking the padlock takes the visitor to where they act: the registration form, or their team once registered. */
+  function scrollToMine() {
+    const target = document.getElementById(registered ? "your-team" : "register");
+    if (!target) return;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    target.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+  }
+
   return (
     <section className={`hk-hero${msgOpen ? " is-msg-open" : ""}`} aria-labelledby="hk-hero-title" ref={heroRef}>
       <div className="hk-hero__bg" aria-hidden="true" ref={bgRef}>
@@ -142,7 +150,7 @@ export function Hero({ name, headline, sub, prizePool, countdown, cta, registere
             ref={lockRef}
             onPointerEnter={(e) => { if (e.pointerType === "mouse" && finePointer()) setMsgOpen(true); }}
             onFocus={() => { if (finePointer()) setMsgOpen(true); }}
-            onClick={(e) => { e.preventDefault(); setMsgOpen(finePointer() ? true : !msgOpen); }}
+            onClick={(e) => { e.preventDefault(); setMsgOpen(finePointer() ? true : !msgOpen); scrollToMine(); }}
           >
         <svg
           className="hk-lock"
