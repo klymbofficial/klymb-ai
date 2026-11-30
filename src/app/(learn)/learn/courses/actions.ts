@@ -2,6 +2,8 @@
 
 import { currentEmail } from "@/auth";
 import { getCourse } from "@/data/courses/registry";
+import { hasCourseAccess } from "@/lib/access";
+import { isPaidCourse } from "@/lib/analyst-course";
 import { writeCourseProgress } from "@/lib/course-progress";
 import { checkRateLimit } from "@/lib/rate-limit";
 
@@ -14,6 +16,8 @@ export async function saveCourseProgress(course: string, module: string, patch: 
   if (!email) return { ok: false as const };
   const mod = getCourse(course)?.modules.find((m) => m.slug === module);
   if (!mod) return { ok: false as const };
+  // Progress on a paid course counts toward its interview, so only a seat holder can write it.
+  if (isPaidCourse(course) && !(await hasCourseAccess(email, course))) return { ok: false as const };
   const quiz = patch.quiz;
   if (quiz && !(Number.isInteger(quiz.score) && Number.isInteger(quiz.total) && quiz.total > 0 && quiz.total <= 50 && quiz.score >= 0 && quiz.score <= quiz.total)) {
     return { ok: false as const };

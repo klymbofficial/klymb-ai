@@ -274,6 +274,39 @@ export function sdReceiptEmail(p: { name: string; amount: string; paymentId: str
   return { subject, html, text };
 }
 
+/** The Data Analyst course receipt: the seat, how to start, and exactly what the interview needs. */
+export function analystReceiptEmail(p: { name: string; amount: string; paymentId: string; siteUrl: string; supportEmail: string; promise: string; finishing: string; notAJob: string; refund: string }) {
+  const site = esc(p.siteUrl);
+  const subject = "You're in: Data Analyst course";
+  const text = [
+    `Hi ${p.name},`, "",
+    "Your Data Analyst course seat is confirmed. Your payment went through and all 16 modules are open to you now.", "",
+    `Amount paid: ${p.amount}`, `Payment ID: ${p.paymentId}`, "",
+    "What happens next",
+    `1. Open ${p.siteUrl}/courses/data-analyst and sign in with the Google account you paid with.`,
+    "2. Read the modules in your own time. Your progress is saved.",
+    `3. ${p.promise} ${p.finishing}`, "",
+    p.notAJob, p.refund, "",
+    `Questions? Reply to this email or write to ${p.supportEmail}.`, "", "Team Klymb.ai",
+  ].join("\n");
+  const html = layout({
+    site, supportEmail: p.supportEmail,
+    preview: "Payment confirmed. The Data Analyst course is open.",
+    eyebrow: "Payment confirmed",
+    title: `You're in, ${esc(p.name)}.`,
+    intro: `Your <strong style="color:#fff">Data Analyst course</strong> seat is confirmed.`,
+    sections: [
+      `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid ${C.line}">${row("Amount paid", p.amount)}${row("Payment ID", p.paymentId)}</table>${button(`${site}/courses/data-analyst`, "Open the course")}`,
+      `${sectionTitle("What happens next")}<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+        ${step(1, "Sign in with the same Google account", "The account you paid with is the one that holds your seat.")}
+        ${step(2, "Read at your own pace", "All 16 modules are open and your progress is saved.")}
+        ${step(3, "Finish, then ask for your interview", `${esc(p.promise)} ${esc(p.finishing)}`)}
+      </table><p style="color:${C.muted};font-size:13px;margin:16px 0 0">${esc(p.notAJob)} ${esc(p.refund)}</p>`,
+    ],
+  });
+  return { subject, html, text };
+}
+
 /** Sent once per lesson to learners waiting on it: the two-day rule is only fair if they hear it's out. */
 export function sdLessonOutEmail(p: { name: string; day: number; title: string; refundable: boolean; midnight: string; siteUrl: string; supportEmail: string }) {
   const site = esc(p.siteUrl);

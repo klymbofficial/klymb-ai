@@ -24,8 +24,10 @@ const LINKS = [
  */
 export function LandingNav({ site = false }: { site?: boolean }) {
   const base = site ? "/" : "";
-  // The money-back promise is about paid courses; on the free counseling page it would only confuse.
-  const free = usePathname() === "/counseling";
+  // The money-back promise is about the 30-day tracks; on the free counseling page it would only confuse,
+  // and the Data Analyst course has no refunds, so it must not sit beside that fee.
+  const pathname = usePathname();
+  const free = pathname === "/counseling" || pathname.startsWith("/courses/data-analyst");
   const brand = useRef<HTMLAnchorElement>(null);
   const bar = useRef<HTMLDivElement>(null);
 
