@@ -46,7 +46,7 @@ export function HackathonHub({ items }: { items: HubItem[] }) {
             <article key={hackathon.eventId} className={`hkh-card ${xpectrum ? "hkh-card--xpectrum" : "hkh-card--klymb"}`}>
               <div className="hkh-card__top">
                 <div className="hkh-brand">
-                  {xpectrum ? <><b>klymb.ai</b><i>×</i><strong>Xpectrum AI</strong></> : <strong>klymb.ai</strong>}
+                  {xpectrum ? <><b>klymb.ai</b><i>×</i><strong><img src="/partners/xpectrum-logo.svg" alt="" width={30} height={17} />Xpectrum AI</strong></> : <strong>klymb.ai</strong>}
                 </div>
                 <span className="hkh-status"><i aria-hidden="true" />{enrolled ? "You’re enrolled" : PHASE_LABEL[phase]}</span>
               </div>

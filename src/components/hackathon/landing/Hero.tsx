@@ -93,7 +93,7 @@ export function Hero({ name, headline, sub, prizePool, countdown, cta, registere
         {partner && (
           <p className="hk-cobrand">
             <span>klymb.ai</span><b aria-hidden="true">×</b>
-            <a href={partner.url} target="_blank" rel="noopener noreferrer">{partner.name}</a>
+            <a href={partner.url} target="_blank" rel="noopener noreferrer"><img src="/partners/xpectrum-logo.svg" alt="" width={28} height={16} />{partner.name}</a>
           </p>
         )}
         {prizePool && (

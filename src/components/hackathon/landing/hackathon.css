@@ -550,3 +550,5 @@
   .hk .rule:hover, .hk .rule:focus-within { transform: translate(-50%, -50%) rotate(var(--rot)); }
   .hk .hk-lock-msg, .hk .hk-faqi__panel { transition: none; }
 }
+.hk .hk-cobrand a { display: inline-flex; align-items: center; gap: 7px; }
+.hk .hk-cobrand a img { width: 28px; height: auto; }

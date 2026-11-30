@@ -1,0 +1,12 @@
+.hks { padding: 14px clamp(16px, 4vw, 40px) 0; }
+.hks ul { display: flex; flex-wrap: wrap; gap: 8px; max-width: 1080px; margin: 0 auto; }
+.hks-tab { display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px; border: 1px solid rgba(32, 30, 29, .16); border-radius: 999px; background: #fff; color: #201e1d; font-size: .88rem; font-weight: 700; text-decoration: none; transition: background .15s, border-color .15s; }
+.hks-tab:hover { border-color: rgba(32, 30, 29, .4); }
+.hks-tab.is-active { border-color: #83050b; background: #83050b; color: #fff; }
+.hks-tab--xpectrum.is-active { border-color: #0f766e; background: #0f766e; }
+.hks-tab__badge { padding: 2px 8px; border-radius: 999px; background: rgba(38, 162, 105, .14); color: #1b7a4e; font-size: .68rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.hks-tab.is-active .hks-tab__badge { background: rgba(255, 255, 255, .22); color: #fff; }
+.hks-tab:focus-visible { outline: 2px solid #201e1d; outline-offset: 2px; }
+.hks-tab__name { display: inline-flex; align-items: center; gap: 8px; }
+.hks-tab__name img { width: 24px; height: auto; }
+.hks-tab--xpectrum.is-active .hks-tab__name img { filter: brightness(0) invert(1); }

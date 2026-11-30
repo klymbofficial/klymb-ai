@@ -79,3 +79,4 @@
   .hkh-card__copy h2 { font-size: 2.45rem; }
   .hkh-card__foot a { width: 100%; }
 }
+.hkh-brand strong img { display: inline-block; width: 30px; height: auto; margin-right: 7px; vertical-align: -2px; }
