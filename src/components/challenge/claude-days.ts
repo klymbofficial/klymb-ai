@@ -1,19 +1,19 @@
 /**
  * The 30 days of the Claude Challenge, as named in the curriculum documents
- * ("Klymb Claude Challenge: 10-Day Curriculum" and "Days 11–30 Curriculum").
- * `stage` is the level (days 1–10) or phase (days 11–30) the documents give each day.
+ * (days 1–10: the 10-day journey for engineers; days 11–30: "Days 11–30 Curriculum").
+ * `stage` groups the squares: the journey (days 1–10) or the phase (days 11–30).
  */
 export const CLAUDE_DAYS: readonly { title: string; stage: string }[] = [
-  { title: "Prompting That Actually Works", stage: "Foundation" },
-  { title: "Context Engineering", stage: "Foundation" },
-  { title: "Advanced Prompting", stage: "Intermediate" },
-  { title: "Files, File Creation + Research", stage: "Intermediate" },
-  { title: "Build Tools With No Code", stage: "Builder" },
-  { title: "Your Own AI Helper", stage: "Builder" },
-  { title: "Skills: Teach Claude Your Way", stage: "Power user" },
-  { title: "Connectors: Claude Inside Your Apps", stage: "Power user" },
-  { title: "Automations That Remind You", stage: "Automation" },
-  { title: "Your Personal AI System", stage: "Capstone" },
+  { title: "Your First API Call", stage: "10-day journey" },
+  { title: "Build a Chatbot", stage: "10-day journey" },
+  { title: "Prompting for Developers", stage: "10-day journey" },
+  { title: "Getting JSON Back", stage: "10-day journey" },
+  { title: "Images and PDFs", stage: "10-day journey" },
+  { title: "Answer From Your Documents", stage: "10-day journey" },
+  { title: "Tool Use", stage: "10-day journey" },
+  { title: "Test Your AI App", stage: "10-day journey" },
+  { title: "Build Faster with Claude Code", stage: "10-day journey" },
+  { title: "Capstone", stage: "10-day journey" },
   { title: "Lecture to Study Kit / Meeting to Minutes", stage: "Free power user" },
   { title: "Voice Note to Deck, Poster and Carousel", stage: "Free power user" },
   { title: "Claude Inside Your Google Sheet", stage: "Free power user" },
