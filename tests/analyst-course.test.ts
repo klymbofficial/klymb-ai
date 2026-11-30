@@ -2,8 +2,9 @@ import { strict as assert } from "node:assert";
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
 import { COURSES } from "../src/data/courses/registry";
+import { ANALYST_ROUTE, PART_WORDS } from "../src/data/analyst-route";
 import { experienceOptions } from "../src/data/program";
-import { ANALYST_COURSE, ANALYST_PRICE, ANALYST_PRICE_PAISE, interviewStatus, joinProblems } from "../src/lib/analyst-course";
+import { ANALYST_COURSE, ANALYST_PRICE, ANALYST_PRICE_PAISE, interviewStatus, joinProblems, linkedInState } from "../src/lib/analyst-course";
 
 const ok = { name: "Asha Das", dial: "91", phone: "9876543210", city: "Guwahati", experience: experienceOptions[1], consent: true };
 
@@ -29,6 +30,20 @@ test("each missing or invalid field is named, in form order", () => {
   assert.deepEqual(joinProblems({ name: "", dial: "91", phone: "", city: "", experience: "", consent: false }), [
     "your name", "a valid phone number", "your city", "your experience", "your agreement to be contacted",
   ]);
+});
+
+test("the LinkedIn link is optional, and must look like a profile when given", () => {
+  assert.equal(linkedInState(""), "empty");
+  assert.equal(linkedInState("   "), "empty");
+  assert.equal(linkedInState("linkedin.com/in/asha-das"), "ok");
+  assert.equal(linkedInState("https://www.linkedin.com/in/asha-das/"), "ok");
+  assert.equal(linkedInState("https://in.linkedin.com/in/asha-das"), "ok");
+  assert.equal(linkedInState("linkedin.com/company/klymb"), "bad");
+  assert.equal(linkedInState("https://example.com/in/asha-das"), "bad");
+  assert.equal(linkedInState("linkedin.com/in/" + "a".repeat(120)), "bad");
+  assert.deepEqual(joinProblems({ ...ok, linkedin: "" }), []);
+  assert.deepEqual(joinProblems({ ...ok, linkedin: "linkedin.com/in/asha-das" }), []);
+  assert.deepEqual(joinProblems({ ...ok, linkedin: "nope" }), ["a LinkedIn link like linkedin.com/in/your-name, or leave it blank"]);
 });
 
 test("an over-long name or city is refused", () => {
@@ -66,9 +81,24 @@ test("a course with no modules never earns an interview", () => {
   assert.equal(interviewStatus([], { done: [], quiz: {} }).eligible, false);
 });
 
+test("the join page's module map names every module of the course, and each part has words", () => {
+  const course = COURSES.find((c) => c.slug === ANALYST_COURSE)!;
+  for (const m of course.modules) {
+    assert.ok(ANALYST_ROUTE[m.slug], `${m.slug} has no entry in the join page's module map`);
+    assert.ok(PART_WORDS[ANALYST_ROUTE[m.slug].part], `${m.slug}'s part has no words`);
+  }
+  assert.deepEqual(Object.keys(ANALYST_ROUTE).sort(), course.modules.map((m) => m.slug).sort(), "the map lists a module the course does not have");
+});
+
 test("the migration lets the course be paid for and enrolled on", () => {
   const sql = readFileSync("db/migrations/0104_data_analyst_course.sql", "utf8").replace(/--.*$/gm, "");
   assert.match(sql, /payments_track_check[\s\S]*'data-analyst'/);
   assert.match(sql, /enrollments_course_check[\s\S]*'data-analyst'/);
   assert.match(sql, /create table if not exists course\.course_registrations \(/);
+});
+
+test("the LinkedIn column is added as optional", () => {
+  const sql = readFileSync("db/migrations/0105_course_registrations_linkedin.sql", "utf8").replace(/--.*$/gm, "");
+  assert.match(sql, /add column if not exists linkedin text;/);
+  assert.doesNotMatch(sql, /linkedin text not null/);
 });

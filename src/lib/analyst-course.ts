@@ -21,9 +21,19 @@ export const ANALYST_PASS_PERCENT = 70;
 
 /** Shown beside the consent box and kept with the date they ticked it. */
 export const ANALYST_CONSENT =
-  "I agree that Klymb.ai may use my name, phone number, city and experience to contact me about this course and to arrange my interview.";
+  "I agree that Klymb.ai may use my name, phone number, city, experience and LinkedIn profile (if I add one) to contact me about this course and to arrange my interview.";
 
 export const CITY_MAX = 80;
+export const LINKEDIN_MAX = 200;
+
+const LINKEDIN_PROFILE = /^(https?:\/\/)?([a-z]{2,3}\.)?linkedin\.com\/in\/[A-Za-z0-9\-_%]{3,100}\/?$/i;
+
+/** A LinkedIn profile link, optional: blank is fine, anything else must look like linkedin.com/in/your-name. */
+export function linkedInState(value: string): "empty" | "ok" | "bad" {
+  const v = value.trim();
+  if (!v) return "empty";
+  return v.length <= LINKEDIN_MAX && LINKEDIN_PROFILE.test(v) ? "ok" : "bad";
+}
 
 export interface JoinInput {
   name: string;
@@ -31,6 +41,8 @@ export interface JoinInput {
   phone: string;
   city: string;
   experience: string;
+  /** Optional. */
+  linkedin?: string;
   consent: boolean;
 }
 
@@ -43,6 +55,7 @@ export function joinProblems(d: JoinInput): string[] {
   if (!d.city.trim()) out.push("your city");
   else if (d.city.trim().length > CITY_MAX) out.push(`a city under ${CITY_MAX} characters`);
   if (!experienceOptions.includes(d.experience)) out.push("your experience");
+  if (linkedInState(d.linkedin ?? "") === "bad") out.push("a LinkedIn link like linkedin.com/in/your-name, or leave it blank");
   if (!d.consent) out.push("your agreement to be contacted");
   return out;
 }

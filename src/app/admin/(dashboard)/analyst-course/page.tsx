@@ -7,7 +7,7 @@ import { db } from "@/lib/db/client";
 const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "");
 
 interface Row {
-  name: string; email: string; phone: string; city: string; experience: string; created_at: string;
+  name: string; email: string; phone: string; city: string; experience: string; linkedin: string | null; created_at: string;
   paid: boolean; modules_done: number; quizzes: number; interview_requested_at: string | null;
 }
 
@@ -17,7 +17,7 @@ export default async function AdminAnalystCoursePage() {
   const sql = db();
   const { data, error } = sql
     ? await sql.rows<Row>`
-        select r.name, r.email, r.phone, r.city, r.experience, r.created_at, r.interview_requested_at,
+        select r.name, r.email, r.phone, r.city, r.experience, r.linkedin, r.created_at, r.interview_requested_at,
                exists (select 1 from course.enrollments e where e.email = r.email and e.course = r.course and e.status = 'active') as paid,
                (select count(*)::int from course.course_progress p where p.email = r.email and p.course = r.course and p.done_at is not null) as modules_done,
                (select count(*)::int from course.course_progress p where p.email = r.email and p.course = r.course and p.quiz_total > 0 and 100 * p.quiz_score >= 70 * p.quiz_total) as quizzes
@@ -56,7 +56,7 @@ export default async function AdminAnalystCoursePage() {
                   <tr key={r.email} className="border-b border-line/20 align-top">
                     <td className="py-2 pr-4 font-bold">{r.name}</td>
                     <td className="pr-4">{r.email}<br /><span className="text-muted">{r.phone}</span></td>
-                    <td className="pr-4">{r.city}<br /><span className="text-muted">{r.experience}</span></td>
+                    <td className="pr-4">{r.city}<br /><span className="text-muted">{r.experience}</span>{r.linkedin && <><br /><span className="text-muted">{r.linkedin}</span></>}</td>
                     <td className="pr-4">{r.paid ? "Yes" : "Not yet"}</td>
                     <td className="pr-4">{r.modules_done} / 16</td>
                     <td className="pr-4">{r.quizzes} / 16</td>
