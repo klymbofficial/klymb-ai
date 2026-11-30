@@ -9,6 +9,7 @@ export interface AdminTeam {
   id: string;
   code: string;
   name: string | null;
+  /** College for a student, company for a working professional. */
   members: { name: string; email: string; college: string; isLeader: boolean }[];
   entry: { briefId: string; repoUrl: string; liveUrl: string; aiLogUrl: string; notes: string | null; updatedAt: string } | null;
   /** This judge's marks, if they have scored it. */
@@ -27,7 +28,7 @@ export async function adminTeams(judgeEmail: string): Promise<{ teams: AdminTeam
   const [teams, members, entries, scores, results, interest] = await Promise.all([
     sql.rows<{ id: string; code: string; name: string | null }>`select id, code, name from course.hackathon_teams where event_id = ${event} order by created_at`,
     sql.rows<{ team_id: string; name: string; email: string; college: string; is_leader: boolean }>`
-      select team_id, name, email, college, is_leader from course.hackathon_members where event_id = ${event} order by is_leader desc, created_at
+      select team_id, name, email, coalesce(college, company) as college, is_leader from course.hackathon_members where event_id = ${event} order by is_leader desc, created_at
     `,
     sql.rows<{ team_id: string; brief_id: string; repo_url: string; live_url: string; ai_log_url: string; notes: string | null; updated_at: string }>`
       select e.team_id, e.brief_id, e.repo_url, e.live_url, e.ai_log_url, e.notes, e.updated_at

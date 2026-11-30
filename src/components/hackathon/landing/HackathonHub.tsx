@@ -35,7 +35,7 @@ export function HackathonHub({ items }: { items: HubItem[] }) {
         <h1>Two ways to build.<br /><em>Pick your arena.</em></h1>
         <p>Ship a complete product in the live vibe-code sprint, or turn a real process into an agentic workflow with Xpectrum.</p>
         <div className="hkh-legend" aria-label="Hackathon format">
-          <span>Free enrollment</span><span>Solo or teams of 3</span><span>Built for students</span>
+          <span>Free enrollment</span><span>Solo or teams of 3</span><span>Students and professionals</span>
         </div>
       </header>
 
@@ -71,10 +71,10 @@ export function HackathonHub({ items }: { items: HubItem[] }) {
               )}
 
               <div className="hkh-briefs">
-                <p>{xpectrum ? "Choose a workflow" : "What you’ll do"}</p>
+                <p>{xpectrum ? "How it works" : "What you’ll do"}</p>
                 <ul>
                   {xpectrum
-                    ? hackathon.briefs.map((brief) => <li key={brief.id}>{brief.title}</li>)
+                    ? hackathon.steps.map((step) => <li key={step.title}>{step.title}</li>)
                     : <>
                         <li>Pick a problem at kickoff</li>
                         <li>Build with the AI tools you choose</li>
@@ -86,7 +86,7 @@ export function HackathonHub({ items }: { items: HubItem[] }) {
               <div className="hkh-card__foot">
                 <p>{hackathon.registrationClosesLabel}</p>
                 <Link href={`/hackathons/${hackathon.slug}${enrolled ? "#your-team" : "#register"}`}>
-                  {enrolled ? "Open your team" : xpectrum ? "View briefs & enroll" : "View event & register"}
+                  {enrolled ? "Open your team" : xpectrum ? "View event & enroll" : "View event & register"}
                 </Link>
               </div>
             </article>

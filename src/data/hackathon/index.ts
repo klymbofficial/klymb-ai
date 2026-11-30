@@ -69,7 +69,7 @@ export const HACKATHON = {
   ],
   rules: [
     { title: "Solo or teams of up to 3", body: "Enter alone or create a team. One shareable 6-character code joins teammates, three people at most." },
-    { title: "Open to Indian college students", body: "First year through recent graduates. One entry per person, by email." },
+    { title: "Open to students and professionals", body: "College students from first year onwards and working professionals. One entry per person, by email." },
     { title: "Build starts at kickoff", body: "No head starts. Anything pre-built must be disclosed in your submission notes." },
     { title: "Fair play", body: "Use any AI coding tool. Don't submit someone else's work as yours." },
   ],
@@ -80,7 +80,7 @@ export const HACKATHON = {
   ] as const,
 
   faqs: [
-    { q: "Who can take part?", a: "Indian college students from any branch, first year through recent graduates. Enter solo or as a team of up to three." },
+    { q: "Who can take part?", a: "College students from any branch and working professionals. Enter solo or as a team of up to three." },
     { q: "Is it online or offline?", a: "Fully online. 48 hours, from Friday 18 Dec at 8:00 PM IST to Sunday 20 Dec at 8:45 PM IST. Build from anywhere." },
     { q: "What can I win?", a: "A prize pool of up to ₹1,00,000. Winners are announced on this page on Friday, 25 Dec." },
     { q: "Can we use AI tools?", a: "Yes, that's the point. Use any AI tool: Claude, ChatGPT, Gemini, Cursor, Windsurf, Bolt, Lovable, Replit, GitHub Copilot and more." },
@@ -105,7 +105,7 @@ export const XPECTRUM_HACKATHON = {
   brand: "xpectrum" as const,
   partner: { name: "Xpectrum AI", url: "https://xpectrum.dev" },
   registrationOpen: true,
-  briefsVisibleDuringRegistration: true,
+  briefsVisibleDuringRegistration: false,
   maxTeamSize: 3,
 
   // Enrollment is live; build dates will be shared with registered teams.
@@ -117,7 +117,7 @@ export const XPECTRUM_HACKATHON = {
   deadlineLabel: "Submission deadline will be announced before kickoff",
   registrationClosesLabel: "Enrollment is open now",
   resultsLabel: "Winners will be announced after judging",
-  prizePool: "",
+  prizePool: "₹1,00,000",
   prizes: [] as { place: string; reward: string }[],
 
   steps: [
@@ -127,7 +127,7 @@ export const XPECTRUM_HACKATHON = {
     { title: "Share the run", body: "Submit the published workflow, a short walkthrough and evidence that your happy path and edge cases work." },
   ],
   timeline: [
-    { title: "Enrollment", when: "Open now", body: "Register, form your team and explore all three problem statements." },
+    { title: "Enrollment", when: "Open now", body: "Register and form your team. The problem statements are shared with enrolled teams before the build." },
     { title: "Builder access", when: "Before kickoff", body: "Enrolled teams receive the build schedule and Xpectrum onboarding details." },
     { title: "Build window", when: "Dates shared by email", body: "Build, test and publish one production-minded workflow on Xpectrum." },
     { title: "Showcase", when: "After judging", body: "The strongest workflows are showcased by Klymb and Xpectrum." },
@@ -151,8 +151,9 @@ export const XPECTRUM_HACKATHON = {
   faqs: [
     { q: "What is Xpectrum?", a: "Xpectrum is a visual platform for building AI agents and workflows. A Workflow starts from a form, schedule, webhook or app event, runs connected steps and returns structured output." },
     { q: "Do I need to know Xpectrum already?", a: "No. The track is designed for first-time builders. Enrolled teams receive onboarding details before the build window." },
-    { q: "What must I build?", a: "Choose one of the three published problem statements and build the core solution as a Xpectrum Workflow on the visual canvas." },
+    { q: "What must I build?", a: "Choose one of the problem statements shared with enrolled teams and build the core solution as a Xpectrum Workflow on the visual canvas." },
     { q: "Can we write code too?", a: "Yes, when it helps. Custom functions and API calls are welcome, but the workflow logic and orchestration must live in Xpectrum." },
+    { q: "What can I win?", a: "A prize pool of up to ₹1,00,000. Winners will be announced after judging." },
     { q: "Is enrollment free?", a: "Yes. You can enter solo or with a team of up to three." },
     { q: "When does the build start?", a: "Enrollment is open now. The kickoff, deadline and onboarding schedule will be emailed to enrolled teams." },
     { q: "What will judges look for?", a: "A useful workflow, thoughtful orchestration, safe handling of edge cases, and a clear working demonstration." },
