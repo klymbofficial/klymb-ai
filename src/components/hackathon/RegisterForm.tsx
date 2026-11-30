@@ -7,13 +7,14 @@ import { TextField } from "@/components/ui/FormField";
 import { CollegeField } from "./CollegeField";
 
 /** Solo, a new team, or joining one by its code: one form, the person's details prefilled from their profile. */
-export function RegisterForm({ defaults, maxTeamSize }: { defaults: { name: string; phone: string; college: string; graduationYear: string }; maxTeamSize: number }) {
+export function RegisterForm({ defaults, maxTeamSize, hackathonSlug }: { defaults: { name: string; phone: string; college: string; graduationYear: string }; maxTeamSize: number; hackathonSlug: string }) {
   const [state, action, pending] = useActionState<FormResult, FormData>(registerForHackathon, null);
   const v = state?.values;
   const [mode, setMode] = useState<"create" | "join">(v?.mode === "join" ? "join" : "create");
   const e = state?.errors ?? {};
   return (
     <form key={v ? JSON.stringify(v) : "new"} action={action} className="card flex flex-col gap-6 p-6 sm:p-8" noValidate>
+      <input type="hidden" name="hackathonSlug" value={hackathonSlug} />
       <fieldset>
         <legend className="text-lg font-extrabold">How are you entering?</legend>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">

@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
-import { HACKATHON, hackathonPhase, rosterOpen } from "../src/data/hackathon";
+import { HACKATHON, HACKATHONS, XPECTRUM_HACKATHON, hackathonBySlug, hackathonPhase, rosterOpen } from "../src/data/hackathon";
 import { makeTeamCode, normaliseTeamCode, parseEntry, parseMark, parseMemberDetails } from "../src/lib/hackathon-validate";
 
 const form = (o: Record<string, string>) => { const f = new FormData(); for (const [k, v] of Object.entries(o)) f.set(k, v); return f; };
@@ -9,6 +9,14 @@ const dates = { registrationClosesUtc: "2026-12-04T12:30:00Z", kickoffUtc: "2026
 test("no dates means coming soon, whatever the clock says", () => {
   const none = { registrationClosesUtc: null, kickoffUtc: null, deadlineUtc: null };
   assert.equal(hackathonPhase(false, Date.now(), none), "coming-soon");
+});
+
+test("both hackathons have distinct routes and enrollment is open", () => {
+  assert.equal(HACKATHONS.length, 2);
+  assert.equal(new Set(HACKATHONS.map((h) => h.eventId)).size, 2);
+  assert.equal(new Set(HACKATHONS.map((h) => h.slug)).size, 2);
+  assert.equal(hackathonBySlug(XPECTRUM_HACKATHON.slug), XPECTRUM_HACKATHON);
+  assert.equal(hackathonPhase(false, Date.now(), XPECTRUM_HACKATHON), "registration");
 });
 
 test("the phase follows the dates, and published results come last", () => {
@@ -55,4 +63,12 @@ test("marks are whole numbers from 0 to 10", () => {
 test("the briefs carry no other brand", () => {
   assert.equal(HACKATHON.briefs.length, 3);
   assert.ok(!/abtalks|app\.klymb/i.test(JSON.stringify(HACKATHON.briefs)));
+});
+
+test("the Xpectrum briefs are public, workflow-specific and safe to demo", () => {
+  assert.equal(XPECTRUM_HACKATHON.briefs.length, 3);
+  const copy = JSON.stringify(XPECTRUM_HACKATHON.briefs);
+  assert.match(copy, /Xpectrum Workflow/);
+  assert.match(copy, /human approval/i);
+  assert.match(copy, /synthetic/i);
 });

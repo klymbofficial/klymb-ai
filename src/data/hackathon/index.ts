@@ -7,6 +7,7 @@
  * Times are UTC instants; the labels are what the page shows, in IST.
  */
 import briefs from "./briefs.json";
+import xpectrumBriefs from "./briefs-xpectrum.json";
 
 export interface HackathonBrief {
   id: string;
@@ -16,9 +17,15 @@ export interface HackathonBrief {
 }
 
 export const HACKATHON = {
+  slug: "klymb-vibe-code",
   eventId: "klymb-hackathon-1",
   name: "Klymb Vibe Code Hackathon",
+  shortName: "Vibe Code Hackathon",
   tagline: "48 hours. No boilerplate. Just you, your ideas, and AI.",
+  brand: "klymb" as const,
+  partner: null,
+  registrationOpen: true,
+  briefsVisibleDuringRegistration: false,
   maxTeamSize: 3,
 
   // ── Dates: all null while the event is "coming soon" ──────────────
@@ -85,15 +92,94 @@ export const HACKATHON = {
   briefs: briefs as HackathonBrief[],
 };
 
+/**
+ * The co-branded build track. Enrollment opens before dates are announced so
+ * students can form teams and explore the briefs without inventing a schedule.
+ */
+export const XPECTRUM_HACKATHON = {
+  slug: "xpectrum-workflows",
+  eventId: "klymb-xpectrum-workflows-1",
+  name: "Klymb × Xpectrum Workflow Hackathon",
+  shortName: "Xpectrum Workflow Hackathon",
+  tagline: "Turn a real process into a workflow that can run without you.",
+  brand: "xpectrum" as const,
+  partner: { name: "Xpectrum AI", url: "https://xpectrum.dev" },
+  registrationOpen: true,
+  briefsVisibleDuringRegistration: true,
+  maxTeamSize: 3,
+
+  // Enrollment is live; build dates will be shared with registered teams.
+  registrationClosesUtc: null as string | null,
+  rosterLockUtc: null as string | null,
+  kickoffUtc: null as string | null,
+  deadlineUtc: null as string | null,
+  kickoffLabel: "Build dates will be shared with enrolled teams",
+  deadlineLabel: "Submission deadline will be announced before kickoff",
+  registrationClosesLabel: "Enrollment is open now",
+  resultsLabel: "Winners will be announced after judging",
+  prizePool: "",
+  prizes: [] as { place: string; reward: string }[],
+
+  steps: [
+    { title: "Enroll", body: "Join solo or form a team of up to three. Enrollment is free and takes under two minutes." },
+    { title: "Choose a workflow", body: "Pick one problem statement and map the trigger, decisions, human checks and final output." },
+    { title: "Build on Xpectrum", body: "Create and test the workflow on Xpectrum's visual canvas using real branches, structured data and failure paths." },
+    { title: "Share the run", body: "Submit the published workflow, a short walkthrough and evidence that your happy path and edge cases work." },
+  ],
+  timeline: [
+    { title: "Enrollment", when: "Open now", body: "Register, form your team and explore all three problem statements." },
+    { title: "Builder access", when: "Before kickoff", body: "Enrolled teams receive the build schedule and Xpectrum onboarding details." },
+    { title: "Build window", when: "Dates shared by email", body: "Build, test and publish one production-minded workflow on Xpectrum." },
+    { title: "Showcase", when: "After judging", body: "The strongest workflows are showcased by Klymb and Xpectrum." },
+  ],
+  deliverables: [
+    { title: "Published Xpectrum workflow", body: "A working workflow built on Xpectrum and shared in a form the judges can run or review." },
+    { title: "Two-minute walkthrough", body: "Show the trigger, the main path, one edge case and the structured result." },
+    { title: "Build journal", body: "A short public README with your workflow map, test inputs, decisions and anything pre-built." },
+  ],
+  rules: [
+    { title: "Build on Xpectrum", body: "The core experience must be a Xpectrum Workflow, not a separate app with Xpectrum mentioned in the README." },
+    { title: "Solo or teams of up to 3", body: "Enter alone or create a team. Each person may enroll in one team for this track." },
+    { title: "Design for the messy path", body: "Show what happens when data is missing, confidence is low, an integration fails or a person needs to approve." },
+    { title: "Use safe data", body: "Use synthetic or permissioned data only. Never put private customer, patient or student records into a demo." },
+  ],
+  criteria: [
+    { key: "product", title: "Workflow judgment", body: "Does the flow solve a real process with the right boundaries, checks and output?" },
+    { key: "prompting", title: "Orchestration quality", body: "Are models, conditions, tools and human approvals used deliberately?" },
+    { key: "polish", title: "Reliability and demo", body: "Can judges run it, understand it and see how it behaves off the happy path?" },
+  ] as const,
+  faqs: [
+    { q: "What is Xpectrum?", a: "Xpectrum is a visual platform for building AI agents and workflows. A Workflow starts from a form, schedule, webhook or app event, runs connected steps and returns structured output." },
+    { q: "Do I need to know Xpectrum already?", a: "No. The track is designed for first-time builders. Enrolled teams receive onboarding details before the build window." },
+    { q: "What must I build?", a: "Choose one of the three published problem statements and build the core solution as a Xpectrum Workflow on the visual canvas." },
+    { q: "Can we write code too?", a: "Yes, when it helps. Custom functions and API calls are welcome, but the workflow logic and orchestration must live in Xpectrum." },
+    { q: "Is enrollment free?", a: "Yes. You can enter solo or with a team of up to three." },
+    { q: "When does the build start?", a: "Enrollment is open now. The kickoff, deadline and onboarding schedule will be emailed to enrolled teams." },
+    { q: "What will judges look for?", a: "A useful workflow, thoughtful orchestration, safe handling of edge cases, and a clear working demonstration." },
+  ],
+  briefs: xpectrumBriefs as HackathonBrief[],
+};
+
+export const HACKATHONS = [HACKATHON, XPECTRUM_HACKATHON] as const;
+export type HackathonConfig = (typeof HACKATHONS)[number];
+
+export function hackathonBySlug(slug: string): HackathonConfig | null {
+  return HACKATHONS.find((hackathon) => hackathon.slug === slug) ?? null;
+}
+
 export type CriterionKey = (typeof HACKATHON.criteria)[number]["key"];
 
 /** Where the event stands right now, from its dates. */
 export type HackathonPhase = "coming-soon" | "registration" | "closed" | "live" | "judging" | "results";
 
 /** `published` is whether an admin has published the winners (kept in the database, not here). */
-export function hackathonPhase(published: boolean, now = Date.now(), h: Pick<typeof HACKATHON, "kickoffUtc" | "deadlineUtc" | "registrationClosesUtc"> = HACKATHON): HackathonPhase {
+export function hackathonPhase(
+  published: boolean,
+  now = Date.now(),
+  h: Pick<HackathonConfig, "kickoffUtc" | "deadlineUtc" | "registrationClosesUtc"> & { registrationOpen?: boolean } = HACKATHON,
+): HackathonPhase {
   if (published) return "results";
-  if (!h.kickoffUtc || !h.deadlineUtc) return "coming-soon";
+  if (!h.kickoffUtc || !h.deadlineUtc) return h.registrationOpen ? "registration" : "coming-soon";
   const kickoff = Date.parse(h.kickoffUtc), deadline = Date.parse(h.deadlineUtc);
   const closes = h.registrationClosesUtc ? Date.parse(h.registrationClosesUtc) : kickoff;
   if (now < closes) return "registration";
@@ -103,6 +189,6 @@ export function hackathonPhase(published: boolean, now = Date.now(), h: Pick<typ
 }
 
 /** Leaders may still change the roster. */
-export function rosterOpen(now = Date.now(), lock = HACKATHON.rosterLockUtc) {
+export function rosterOpen(now = Date.now(), lock: string | null = HACKATHON.rosterLockUtc) {
   return !lock || now < Date.parse(lock);
 }

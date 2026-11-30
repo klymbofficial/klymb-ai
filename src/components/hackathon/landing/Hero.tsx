@@ -15,6 +15,7 @@ type Props = {
   registered: boolean;
   /** What the padlock says on hover, focus or tap. */
   message: ReactNode;
+  partner: { name: string; url: string } | null;
 };
 
 const CELLS = [
@@ -45,7 +46,7 @@ const SPARKS = [
  * The padlock opens once the visitor is registered, and explains itself on
  * hover, focus or tap.
  */
-export function Hero({ name, headline, sub, prizePool, countdown, cta, registered, message }: Props) {
+export function Hero({ name, headline, sub, prizePool, countdown, cta, registered, message, partner }: Props) {
   const heroRef = useRef<HTMLElement | null>(null);
   const bgRef = useRef<HTMLDivElement | null>(null);
   const lockRef = useRef<HTMLButtonElement | null>(null);
@@ -89,6 +90,12 @@ export function Hero({ name, headline, sub, prizePool, countdown, cta, registere
       </div>
 
       <div className="hk-hero__head">
+        {partner && (
+          <p className="hk-cobrand">
+            <span>klymb.ai</span><b aria-hidden="true">×</b>
+            <a href={partner.url} target="_blank" rel="noopener noreferrer">{partner.name}</a>
+          </p>
+        )}
         {prizePool && (
           <p className="hk-prize"><span className="hk-prize__label">Prize pool</span><span className="hk-prize__value">up to {prizePool}</span></p>
         )}
@@ -101,7 +108,6 @@ export function Hero({ name, headline, sub, prizePool, countdown, cta, registere
           {cta && <Link className="hk-btn hk-btn--primary" href={cta.href}>{cta.label}</Link>}
           <a className="hk-btn hk-btn--ghost" href="#hk-how">
             Learn more
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6" /></svg>
           </a>
         </div>
       </div>

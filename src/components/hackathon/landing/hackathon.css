@@ -52,6 +52,35 @@
   overflow-x: clip;
 }
 
+/* Xpectrum's warm white, forest ink and teal accent, paired with the same Klymb layout. */
+.hk.hk--xpectrum {
+  --hk-red: #0f766e;
+  --hk-red-hover: #0b625c;
+  --hk-red-press: #084f4a;
+  --hk-red-400: #5bb8af;
+  --hk-ink: #15201b;
+  --hk-ink-2: #3f4d46;
+  --hk-muted: #5d6963;
+  --hk-muted-2: #89938e;
+  --hk-tint-bg: #e8f2ef;
+  --hk-tint-fill: #c9e2dc;
+  --hk-tint-line: #d7e6e1;
+  --hk-tint-soft: #e4f1ed;
+  --hk-tint-faint: #f4f8f6;
+  --hk-tint-ghost: #d7e4df;
+  --hk-grid-line: #dfe6e2;
+  --hk-surface: #ffffff;
+  --hk-surface-2: #fdfcfa;
+  --hk-rail: #bac5c0;
+  --hk-count-bg: #dfe8e4;
+  --hk-shadow-paper: 22px 34px 62px -12px rgba(21, 32, 27, .34), 8px 15px 28px -6px rgba(15, 118, 110, .18), 0 2px 4px rgba(21, 32, 27, .12);
+  --hk-shadow-paper-hover: 30px 46px 82px -12px rgba(21, 32, 27, .42), 12px 22px 38px -6px rgba(15, 118, 110, .24), 0 2px 4px rgba(21, 32, 27, .14);
+  --hk-clay-rest: 0 4px 12px rgba(21, 32, 27, .22), inset 0 -4px 12px rgba(0, 0, 0, .16), inset 0 1px 1px rgba(255, 255, 255, .22);
+  --hk-clay-hover: 0 8px 18px rgba(21, 32, 27, .26), inset 0 -4px 12px rgba(0, 0, 0, .14), inset 0 1px 1px rgba(255, 255, 255, .25);
+  --hk-clay-press: 0 2px 6px rgba(21, 32, 27, .18), inset 0 -2px 8px rgba(0, 0, 0, .22), inset 0 3px 8px rgba(0, 0, 0, .12);
+  background: #fdfcfa;
+}
+
 /* Inside the learner app the sidebar replaces the site nav: no bar above the hero from 1024px, the two-row phone bar below it. */
 .hk.hk--app { --hk-nav-h: 104px; }
 @media (min-width: 1024px) { .hk.hk--app { --hk-nav-h: 0px; } }
@@ -127,6 +156,21 @@
 .hk .hk-cell--faint { background: var(--hk-tint-faint); }
 
 .hk .hk-hero__head { position: relative; flex: none; text-align: center; }
+
+.hk .hk-cobrand {
+  display: inline-flex; align-items: center; gap: 10px;
+  margin-bottom: var(--hk-gap-top);
+  padding: 8px 13px;
+  border: 1px solid color-mix(in srgb, var(--hk-ink) 14%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--hk-surface) 92%, transparent);
+  color: var(--hk-ink);
+  font-size: 13px; font-weight: 750;
+  box-shadow: 0 8px 26px -22px rgba(21, 32, 27, .55);
+}
+.hk .hk-cobrand b { color: var(--hk-muted-2); font-weight: 500; }
+.hk .hk-cobrand a { color: var(--hk-red); font-weight: 800; }
+.hk .hk-cobrand a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* Where the original credited its sponsor, this page names the prize pool. */
 .hk .hk-prize {

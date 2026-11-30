@@ -5,7 +5,7 @@ import { notifyMeAboutHackathon } from "@/app/(learn)/learn/hackathon/actions";
 import { Button } from "@/components/ui/Button";
 
 /** "Tell me when it opens", for a signed-in visitor. */
-export function NotifyButton({ already }: { already: boolean }) {
+export function NotifyButton({ already, hackathonSlug }: { already: boolean; hackathonSlug: string }) {
   const [done, setDone] = useState(already);
   const [failed, setFailed] = useState(false);
   const [pending, start] = useTransition();
@@ -18,7 +18,7 @@ export function NotifyButton({ already }: { already: boolean }) {
         disabled={pending}
         aria-busy={pending}
         onClick={() => start(async () => {
-          const r = await notifyMeAboutHackathon();
+          const r = await notifyMeAboutHackathon(hackathonSlug);
           setDone(r.ok);
           setFailed(!r.ok);
         })}

@@ -16,7 +16,7 @@ const COPY = {
  * an app's own browser (Instagram, LinkedIn…), so there it stops before the
  * trip and says how to open the page in a real browser instead.
  */
-export function HackathonSignIn({ purpose, inAppBrowser, failed, bare = false }: { purpose: keyof typeof COPY; inAppBrowser: boolean; failed: boolean; /** Inside another card: no card or heading of its own. */ bare?: boolean }) {
+export function HackathonSignIn({ purpose, inAppBrowser, failed, hackathonSlug, bare = false }: { purpose: keyof typeof COPY; inAppBrowser: boolean; failed: boolean; hackathonSlug: string; /** Inside another card: no card or heading of its own. */ bare?: boolean }) {
   const [blocked, setBlocked] = useState(false);
   const [copied, setCopied] = useState(false);
   const [pending, setPending] = useState(false);
@@ -45,6 +45,7 @@ export function HackathonSignIn({ purpose, inAppBrowser, failed, bare = false }:
           setPending(true);
         }}
       >
+        <input type="hidden" name="hackathonSlug" value={hackathonSlug} />
         <button
           type="submit"
           disabled={pending}

@@ -2,7 +2,7 @@ import { EntryForm } from "@/components/hackathon/EntryForm";
 import { NotifyButton } from "@/components/hackathon/NotifyButton";
 import { RegisterForm } from "@/components/hackathon/RegisterForm";
 import { TeamRoster } from "@/components/hackathon/TeamRoster";
-import { HACKATHON, rosterOpen, type HackathonPhase } from "@/data/hackathon";
+import { rosterOpen, type HackathonConfig, type HackathonPhase } from "@/data/hackathon";
 import type { myTeam, publishedResults } from "@/lib/hackathon";
 import { HackathonSignIn } from "./HackathonSignIn";
 
@@ -19,6 +19,7 @@ type Props = {
   inAppBrowser: boolean;
   /** Came back from Google without signing in. */
   signInFailed: boolean;
+  hackathon: HackathonConfig;
 };
 
 /**
@@ -26,8 +27,7 @@ type Props = {
  * Google, then register (no course needed, any Google account); once in,
  * their team, its code and their entry. Shared by /hackathons and /learn/hackathon.
  */
-export function HackathonMine({ phase, results, team, email, interested, defaults, inAppBrowser, signInFailed }: Props) {
-  const h = HACKATHON;
+export function HackathonMine({ phase, results, team, email, interested, defaults, inAppBrowser, signInFailed, hackathon: h }: Props) {
 
   if (!team) {
     return (
@@ -38,28 +38,28 @@ export function HackathonMine({ phase, results, team, email, interested, default
             <p className="hk-lede">{h.registrationClosesLabel}. Free, and no course needed: solo or a team of up to three, one entry per person.</p>
             <div className="mt-6">
               {email
-                ? <RegisterForm maxTeamSize={h.maxTeamSize} defaults={defaults} />
-                : <HackathonSignIn purpose="register" inAppBrowser={inAppBrowser} failed={signInFailed} />}
+                ? <RegisterForm maxTeamSize={h.maxTeamSize} defaults={defaults} hackathonSlug={h.slug} />
+                : <HackathonSignIn purpose="register" inAppBrowser={inAppBrowser} failed={signInFailed} hackathonSlug={h.slug} />}
             </div>
           </>
         ) : phase === "coming-soon" ? (
           <div className="hk-card">
             <h2 id="register-title" className="text-xl font-extrabold text-ink">The next hackathon is coming</h2>
             <p className="mt-1 mb-5 text-sm text-muted">Dates are being set. Get an email the moment registration opens.</p>
-            {email ? <NotifyButton already={interested} /> : <HackathonSignIn purpose="notify" bare inAppBrowser={inAppBrowser} failed={signInFailed} />}
+            {email ? <NotifyButton already={interested} hackathonSlug={h.slug} /> : <HackathonSignIn purpose="notify" bare inAppBrowser={inAppBrowser} failed={signInFailed} hackathonSlug={h.slug} />}
           </div>
         ) : (
           <div className="hk-card">
             <h2 id="register-title" className="text-xl font-extrabold text-ink">Registration has closed</h2>
             <p className="mt-1 text-sm text-muted">{email ? "You can still follow along on this page." : "Registered already? Sign in to see your team and entry."}</p>
-            {!email && <div className="mt-5"><HackathonSignIn purpose="team" bare inAppBrowser={inAppBrowser} failed={signInFailed} /></div>}
+            {!email && <div className="mt-5"><HackathonSignIn purpose="team" bare inAppBrowser={inAppBrowser} failed={signInFailed} hackathonSlug={h.slug} /></div>}
           </div>
         )}
       </section>
     );
   }
 
-  const canEditRoster = rosterOpen() && (phase === "registration" || phase === "closed");
+  const canEditRoster = rosterOpen(undefined, h.rosterLockUtc) && (phase === "registration" || phase === "closed");
   const placed = results.find((r) => r.teamId === team.id);
 
   return (
@@ -87,14 +87,14 @@ export function HackathonMine({ phase, results, team, email, interested, default
             )}
           </div>
           <div className="mt-5">
-            <TeamRoster canEdit={canEditRoster} iLead={team.me.isLeader} members={team.members.map((m) => ({ id: m.id, name: m.name, isLeader: m.isLeader, isMe: m.email === email }))} />
+            <TeamRoster canEdit={canEditRoster} iLead={team.me.isLeader} hackathonSlug={h.slug} members={team.members.map((m) => ({ id: m.id, name: m.name, isLeader: m.isLeader, isMe: m.email === email }))} />
           </div>
         </div>
 
         <div id="your-entry" className="hk-card">
           <h3 className="text-xl font-extrabold text-ink">Your entry</h3>
           {phase === "live" ? (
-            <div className="mt-5"><EntryForm briefs={h.briefs.map((b) => ({ id: b.id, title: b.title }))} entry={team.entry} deadlineLabel={h.deadlineLabel} /></div>
+            <div className="mt-5"><EntryForm briefs={h.briefs.map((b) => ({ id: b.id, title: b.title }))} entry={team.entry} deadlineLabel={h.deadlineLabel} hackathonSlug={h.slug} /></div>
           ) : team.entry ? (
             <dl className="mt-4 space-y-2 text-sm">
               <div><dt className="inline font-bold">Problem: </dt><dd className="inline">{h.briefs.find((b) => b.id === team.entry!.briefId)?.title}</dd></div>

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import type { CSSProperties, ReactNode } from "react";
 import { Briefs } from "@/components/hackathon/Briefs";
-import { HACKATHON, type HackathonPhase } from "@/data/hackathon";
+import { type HackathonConfig, type HackathonPhase } from "@/data/hackathon";
 import type { myTeam, publishedResults } from "@/lib/hackathon";
 import { FaqAccordion } from "./FaqAccordion";
 import { Hero } from "./Hero";
@@ -26,6 +26,7 @@ type Props = {
   inApp?: boolean;
   /** The person's own part (HackathonMine): registration, or their team. The hero's buttons jump to it. */
   middle: ReactNode;
+  hackathon: HackathonConfig;
 };
 
 /**
@@ -34,9 +35,8 @@ type Props = {
  * soon, registration, the live build, judging, then the winners. The
  * problem statements appear at kickoff.
  */
-export function HackathonLanding({ phase, results, team, inApp = false, middle }: Props) {
-  const h = HACKATHON;
-  const showBriefs = phase === "live" || phase === "judging" || phase === "results";
+export function HackathonLanding({ phase, results, team, hackathon: h, inApp = false, middle }: Props) {
+  const showBriefs = h.briefsVisibleDuringRegistration || phase === "live" || phase === "judging" || phase === "results";
 
   const headline = {
     "coming-soon": "is coming soon",
@@ -70,16 +70,19 @@ export function HackathonLanding({ phase, results, team, inApp = false, middle }
   );
 
   return (
-    <div className={inApp ? "hk hk--app" : "hk"}>
+    <div className={`hk hk--${h.brand}${inApp ? " hk--app" : ""}`}>
       <Hero
         name={h.name}
         headline={headline}
-        sub="A 48-hour online hackathon to build real solutions with AI, solo or in a team of up to three."
+        sub={h.brand === "xpectrum"
+          ? "A co-branded build track for turning a real process into a reliable Xpectrum Workflow, solo or in a team of up to three."
+          : "A 48-hour online hackathon to build real solutions with AI, solo or in a team of up to three."}
         prizePool={h.prizePool}
         countdown={countdown}
         cta={cta}
         registered={Boolean(team)}
         message={message}
+        partner={h.partner}
       />
 
       {middle}
@@ -145,7 +148,7 @@ export function HackathonLanding({ phase, results, team, inApp = false, middle }
       {showBriefs && (
         <section className="hk-section" aria-labelledby="briefs-title">
           <h2 id="briefs-title" className="hk-h2">The problems</h2>
-          <p className="hk-lede">Pick one of three.</p>
+          <p className="hk-lede">Pick one of three{h.brand === "xpectrum" ? " and build it as a Xpectrum Workflow" : ""}.</p>
           <div className="mt-6"><Briefs briefs={h.briefs} /></div>
         </section>
       )}

@@ -6,7 +6,7 @@ import { removeFromTeam } from "@/app/(learn)/learn/hackathon/actions";
 interface Member { id: string; name: string; isLeader: boolean; isMe: boolean }
 
 /** The team, with remove (for the leader) and leave (for a member) while the roster is open. */
-export function TeamRoster({ members, canEdit, iLead }: { members: Member[]; canEdit: boolean; iLead: boolean }) {
+export function TeamRoster({ members, canEdit, iLead, hackathonSlug }: { members: Member[]; canEdit: boolean; iLead: boolean; hackathonSlug: string }) {
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
   const [confirming, setConfirming] = useState<string | null>(null);
@@ -22,7 +22,7 @@ export function TeamRoster({ members, canEdit, iLead }: { members: Member[]; can
                 <span className="flex items-center gap-3 text-sm">
                   <span>{m.isMe ? "Leave the team?" : `Remove ${m.name.split(" ")[0]}?`}</span>
                   <button type="button" disabled={pending} className="font-bold text-red-deep underline underline-offset-2" onClick={() => start(async () => {
-                    const r = await removeFromTeam(m.id);
+                    const r = await removeFromTeam(m.id, hackathonSlug);
                     setConfirming(null);
                     setError(r.ok ? "" : r.message ?? "That didn't work.");
                   })}>{pending ? "Working…" : "Yes"}</button>

@@ -293,8 +293,10 @@ export function signInFailedPath(callback: string | undefined) {
   }
   // Enrolling on a challenge starts with Google too: back to that challenge's page, with a note.
   if (/^\/challenges\/[a-z0-9-]{1,40}$/.test(url.pathname)) return `${url.pathname}?signin=failed`;
-  // The hackathon's own sign-in: back to its registration section, with a note.
+  // A hackathon's own sign-in: back to that event's registration section, with a note.
   if (url.pathname === "/hackathons") return "/hackathons?signin=failed#register";
+  const hackathon = url.pathname.match(/^\/hackathons\/([a-z0-9-]{1,60})$/);
+  if (hackathon) return `/hackathons/${hackathon[1]}?signin=failed#register`;
   // The learner login sends people on to /dashboard, so that counts as a learner sign-in too.
   return url.pathname.startsWith("/learn") || url.pathname.startsWith("/dashboard") ? "/learn/login?error=1" : null;
 }
