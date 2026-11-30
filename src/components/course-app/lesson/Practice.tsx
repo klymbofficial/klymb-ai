@@ -1,6 +1,7 @@
 "use client";
 
 import clsx from "clsx";
+import { useEffect, useState } from "react";
 import type { Day, DayCopy } from "@/data/system-design/types";
 import { ALL_IDS, PRACTICE_KEYS, assessmentParts, assessmentStep, completeNext, isPaywalled, isSoon, lessonSteps, markShared, pad, practiceStart, practiceStep, practiceTotal, score, updateLesson, type CourseState, type LessonProgress, type StepKey } from "@/lib/course-app";
 import { Icon } from "../icons";
@@ -36,6 +37,8 @@ export const UI = {
     complete: "Mark complete", redo: "Do this lesson again", rewatch: "Watch the video again",
     nextLesson: "Next lesson", practise: "Practise extra exercises", practiseSub: "Not mandatory, but highly recommended", practised: "Extra practice done. Do it again any time.", extra: "Extra practice",
     recommended: "Recommended", practiseCard: "Lock it in with extra practice", practiseWhat: "The same ideas, the way an interview asks them:", practiseGo: "Start practice", practiseResume: "Continue practice",
+    wrapup: { share: "Share", practice: "Extra exercise", feedback: "Feedback", cheatsheet: "Cheatsheet" },
+    nextFeedback: "Next: Feedback", nextTime: "Next time", extraDone: "Extra practice complete", finishExtra: "Finish the exercises to continue automatically, or move on now.",
   },
   hi: {
     steps: { watch: "Watch", reveal: "Samjho", prove: "Prove it", estimate: "Estimate", build: "Build it", draw: "Draw it", design: "Design it", follow: "Follow-ups", done: "Done" } as Record<StepKey, string>,
@@ -55,6 +58,8 @@ export const UI = {
     complete: "Mark complete", redo: "Yeh lesson phir se karo", rewatch: "Video phir se dekho",
     nextLesson: "Agla lesson", practise: "Extra exercises practise karo", practiseSub: "Zaroori nahi, par bahut recommended", practised: "Extra practice ho gayi. Kabhi bhi phir se karo.", extra: "Extra practice",
     recommended: "Recommended", practiseCard: "Extra practice se pakka karo", practiseWhat: "Wahi ideas, jaise interview mein poochhe jaate hain:", practiseGo: "Practice shuru karo", practiseResume: "Practice continue karo",
+    wrapup: { share: "Share", practice: "Extra exercise", feedback: "Feedback", cheatsheet: "Cheatsheet" },
+    nextFeedback: "Agla: Feedback", nextTime: "Agli baar", extraDone: "Extra practice complete", finishExtra: "Exercises poore karo aur apne aap aage badho, ya abhi aage jao.",
   },
 };
 export type Ui = (typeof UI)["en"];
@@ -180,6 +185,26 @@ export function InterviewBlock({ c, ui }: { c: DayCopy; ui: Ui }) {
   );
 }
 
+type WrapupStep = "share" | "practice" | "feedback" | "cheatsheet";
+const WRAPUP_STEPS: WrapupStep[] = ["share", "practice", "feedback", "cheatsheet"];
+
+/** The end of a day follows the same one-screen-at-a-time pattern as the lesson. */
+function WrapupProgress({ at, ui }: { at: WrapupStep; ui: Ui }) {
+  const current = WRAPUP_STEPS.indexOf(at);
+  return (
+    <nav aria-label="Day completion steps">
+      <ol className="grid grid-cols-4 gap-1.5">
+        {WRAPUP_STEPS.map((step, i) => (
+          <li key={step}>
+            <span className={clsx("block h-1.5 rounded-full", i <= current ? "bg-sd-accent" : "bg-sd-n-300")} />
+            <span className={clsx("mt-1.5 block text-[10px] font-extrabold tracking-[0.04em] uppercase sm:text-[11px]", i <= current ? "text-sd-ink" : "text-sd-n-600")}>{ui.wrapup[step]}</span>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
 function Unlocked({ s, act, id, day, c, ui, practice, practised, hasNext, onPractise }: {
   s: CourseState; act: Act; id: string; day: Day; c: DayCopy; ui: Ui;
   practice: StepKey | null; practised: boolean; hasNext: boolean; onPractise: (k: StepKey) => void;
@@ -189,11 +214,25 @@ function Unlocked({ s, act, id, day, c, ui, practice, practised, hasNext, onPrac
   const parts = lessonSteps(s, id, day).filter((x) => PRACTICE_KEYS.includes(x.key));
   const left = parts.find((x) => !x.done)?.key ?? null;
   const started = parts.some((x) => x.done);
+  const [wrapup, setWrapup] = useState<WrapupStep>(() => p.feedback ? "cheatsheet" : practised ? "feedback" : p.shared ? "practice" : "share");
+  useEffect(() => {
+    document.getElementById("sd-main")?.parentElement?.scrollTo({ top: 0, behavior: "smooth" });
+  }, [wrapup]);
+  const shared = () => {
+    act((q) => markShared(q, id));
+    setWrapup("practice");
+  };
   return (
-    <div className="flex flex-col gap-6">
-      <ShareCard lang={s.lang} id={id} day={day} c={c} shared={!!p.shared} onShared={() => act((q) => markShared(q, id))} />
-      <div className="flex flex-col gap-2">
-        {left && !practised && (
+    <div className="flex flex-col gap-4">
+      <WrapupProgress at={wrapup} ui={ui} />
+
+      {wrapup === "share" && (
+        <ShareCard lang={s.lang} id={id} day={day} c={c} shared={!!p.shared} onShared={shared} onSkip={() => setWrapup("practice")} compact />
+      )}
+
+      {wrapup === "practice" && (
+        <section className="sd-a-in flex flex-col gap-4">
+          {left && !practised ? (
           <button
             type="button"
             onClick={() => onPractise(left)}
@@ -215,37 +254,55 @@ function Unlocked({ s, act, id, day, c, ui, practice, practised, hasNext, onPrac
             </span>
             <span className="flex items-center gap-1.5 text-sm font-extrabold text-sd-accent-700">{started ? ui.practiseResume : ui.practiseGo}<Icon name="arrowR" size={16} /></span>
           </button>
-        )}
-        <button type="button" onClick={() => act((q) => completeNext(q, false))} className="sd-btn sd-btn-primary h-14 justify-between gap-2 px-[18px] text-base">
-          <span className="flex items-center gap-2"><Icon name="check" size={16} />{hasNext ? ui.nextLesson : ui.complete}</span><Icon name="arrowR" size={18} />
-        </button>
-        {practice && practised && (
-          <button type="button" onClick={() => onPractise(practice)} className="sd-btn sd-btn-secondary min-h-14 flex-col items-start justify-center gap-0 px-[18px] py-2 text-left">
-            <span className="text-base font-extrabold">{ui.practise}</span>
-            <span className="text-xs font-semibold text-sd-n-700">{practised ? ui.practised : ui.practiseSub}</span>
+          ) : (
+            <div className="flex items-center gap-3 rounded-xl border-2 border-sd-ink p-4">
+              <span className="flex size-9 items-center justify-center rounded-md bg-sd-ink text-sd-bg"><Icon name="check" size={18} stroke={3} /></span>
+              <div><p className="m-0 font-extrabold">{ui.extraDone}</p><p className="m-0 text-sm text-sd-n-700">{ui.practised}</p></div>
+            </div>
+          )}
+          <p className="m-0 text-sm text-sd-n-700">{ui.finishExtra}</p>
+          <button type="button" onClick={() => setWrapup("feedback")} className="sd-btn sd-btn-primary h-12 w-full max-w-[280px] justify-between px-[18px] text-base">
+            {ui.nextFeedback}<Icon name="arrowR" size={18} />
           </button>
-        )}
-        {/* Back to the video, progress kept: the day stays passed and "Mark complete" waits under the video. */}
-        <button type="button" onClick={() => act((q) => ({ ...q, t: 0, playing: false, ended: false, stage: "watch" }))} className="sd-btn sd-btn-ghost h-12 gap-2">
-          <Icon name="play" size={16} />{ui.rewatch}
-        </button>
-      </div>
-      <div className="sd-a-pop flex items-end justify-between rounded-xl bg-sd-accent p-4 text-sd-bg">
-        <div className="flex flex-col"><span className="sd-kicker">Day {day.day} complete</span><span className="text-[22px] font-extrabold tracking-[-0.02em]">{ui.scored(score(p.review?.[s.lang] ?? c.post, p.post ?? []), c.post.length)}</span></div>
-        <Icon name="flame" size={32} />
-      </div>
-      {!user && (
-        <div className="flex flex-col gap-3 rounded-xl border-2 border-sd-ink p-4">
-          <StudyBuddy tone="light" size={72} message={ui.savePrompt(day.day)} />
-          <GoogleButton lesson={id} where="day-done" label="Save my progress with Google" className="h-12 border-2 border-sd-ink sm:max-w-[360px]" />
-        </div>
+        </section>
       )}
-      <Feedback lesson={id} day={day.day} lang={s.lang} sent={!!p.feedback} onSent={() => act((q) => updateLesson(q, id, { feedback: true }))} />
-      <CheatsheetBlock c={c} ui={ui} />
-      <InterviewBlock c={c} ui={ui} />
-      <div>
-        <button type="button" onClick={() => act((q) => ({ ...updateLesson(q, id, null), t: 0, playing: false, stage: "watch" }))} className="sd-btn sd-btn-ghost h-12">{ui.redo}</button>
-      </div>
+
+      {wrapup === "feedback" && (
+        <section className="sd-a-in flex flex-col gap-3">
+          <Feedback lesson={id} day={day.day} lang={s.lang} sent={!!p.feedback} compact onSent={() => {
+            act((q) => updateLesson(q, id, { feedback: true }));
+            setWrapup("cheatsheet");
+          }} />
+          <button type="button" onClick={() => setWrapup("cheatsheet")} className="sd-btn sd-btn-secondary h-11 w-full max-w-[220px] gap-2">{ui.nextTime}<Icon name="arrowR" size={16} /></button>
+        </section>
+      )}
+
+      {wrapup === "cheatsheet" && (
+        <section className="sd-a-in flex flex-col gap-3">
+          <div className="flex items-end justify-between rounded-xl bg-sd-accent p-4 text-sd-bg">
+            <div className="flex flex-col"><span className="sd-kicker">Day {day.day} complete</span><span className="text-[22px] font-extrabold tracking-[-0.02em]">{ui.scored(score(p.review?.[s.lang] ?? c.post, p.post ?? []), c.post.length)}</span></div>
+            <Icon name="flame" size={32} />
+          </div>
+          <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
+            <CheatsheetBlock c={c} ui={ui} />
+            <InterviewBlock c={c} ui={ui} />
+          </div>
+          {!user && (
+            <div className="grid items-center gap-3 rounded-xl border-2 border-sd-ink p-3 sm:grid-cols-[1fr_auto]">
+              <StudyBuddy tone="light" size={56} message={ui.savePrompt(day.day)} />
+              <GoogleButton lesson={id} where="day-done" label="Save my progress with Google" className="h-11 border-2 border-sd-ink" />
+            </div>
+          )}
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={() => act((q) => completeNext(q, false))} className="sd-btn sd-btn-primary h-12 gap-2 px-[18px] text-base">
+              <Icon name="check" size={16} />{hasNext ? ui.nextLesson : ui.complete}<Icon name="arrowR" size={18} />
+            </button>
+            {practice && practised && <button type="button" onClick={() => onPractise(practice)} className="sd-btn sd-btn-secondary h-12">{ui.practise}</button>}
+            <button type="button" onClick={() => act((q) => ({ ...q, t: 0, playing: false, ended: false, stage: "watch" }))} className="sd-btn sd-btn-ghost h-12 gap-2"><Icon name="play" size={16} />{ui.rewatch}</button>
+            <button type="button" onClick={() => act((q) => ({ ...updateLesson(q, id, null), t: 0, playing: false, stage: "watch" }))} className="sd-btn sd-btn-ghost h-12">{ui.redo}</button>
+          </div>
+        </section>
+      )}
     </div>
   );
 }
