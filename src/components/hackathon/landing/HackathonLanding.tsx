@@ -145,6 +145,36 @@ export function HackathonLanding({ phase, results, team, hackathon: h, inApp = f
         </div>
       </section>
 
+      <section className="hk-section" id="hk-submit" aria-labelledby="hk-submit-title">
+        <h2 className="hk-h2" id="hk-submit-title">What you submit, and where</h2>
+        <p className="hk-lede">
+          Submit on this page: once the build starts, a &ldquo;Your entry&rdquo; form opens under your team.
+          {h.kickoffLabel && h.deadlineLabel ? ` It opens ${h.kickoffLabel} and closes ${h.deadlineLabel}.` : ""} Any teammate can submit, and you can change it until the deadline.
+        </p>
+        <ol className="hk-cards md:grid-cols-3">
+          {h.deliverables.map((d, i) => (
+            <li key={d.title} className="hk-card">
+              <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-red-deep">{String(i + 1).padStart(2, "0")}</p>
+              <h3 className="mt-2 text-lg font-extrabold text-ink">{d.title}</h3>
+              <p className="mt-1 text-sm leading-relaxed text-muted">{d.body}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="hk-section" id="hk-judging" aria-labelledby="hk-judging-title">
+        <h2 className="hk-h2" id="hk-judging-title">How winners are chosen</h2>
+        <p className="hk-lede">Judges score every entry from 0 to 10 on each of these three, and the highest totals win. {h.resultsLabel}.</p>
+        <ol className="hk-cards md:grid-cols-3">
+          {h.criteria.map((c) => (
+            <li key={c.key} className="hk-card">
+              <h3 className="text-lg font-extrabold text-ink">{c.title}</h3>
+              <p className="mt-1 text-sm leading-relaxed text-muted">{c.body}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
       {showBriefs && (
         <section className="hk-section" aria-labelledby="briefs-title">
           <h2 id="briefs-title" className="hk-h2">The problems</h2>

@@ -7,7 +7,8 @@ import { addInterest, createTeam, joinTeam, publishedResults, removeMember, save
 import { normaliseTeamCode, parseEntry, parseMemberDetails, type DetailErrors, type EntryErrors } from "@/lib/hackathon-validate";
 import { checkRateLimit } from "@/lib/rate-limit";
 
-export type FormResult = { ok?: boolean; message?: string; errors?: DetailErrors & EntryErrors; values?: Record<string, string> } | null;
+/** `href`: where the person should go instead, shown as a link beside the message. */
+export type FormResult = { ok?: boolean; message?: string; href?: string; errors?: DetailErrors & EntryErrors; values?: Record<string, string> } | null;
 
 const typed = (form: FormData) =>
   Object.fromEntries([...form.entries()].filter((e): e is [string, string] => typeof e[1] === "string" && !e[0].startsWith("$")).map(([k, v]) => [k, v.slice(0, 600)]));
@@ -44,7 +45,7 @@ export async function registerForHackathon(_: FormResult, form: FormData): Promi
   const limit = await checkRateLimit(`hackathon_register:${hackathon.eventId}`, { limit: 20, windowMinutes: 60, identity: email });
   if (!limit.allowed) return { message: "Too many tries in an hour. Please wait a few minutes.", values: typed(form) };
   const result = mode === "join" ? await joinTeam(email, details, code!, hackathon) : await createTeam(email, details, teamName, hackathon);
-  if (!result.ok) return { message: result.message, values: typed(form) };
+  if (!result.ok) return { message: result.message, href: result.href, values: typed(form) };
   refresh(hackathon);
   return { ok: true };
 }
@@ -69,7 +70,7 @@ export async function submitHackathonEntry(_: FormResult, form: FormData): Promi
   const email = await currentEmail();
   if (!email) return { message: "Log in again to submit." };
   if ((await phase(hackathon)) !== "live") return { message: "Submissions are only open during the build window." };
-  const { entry, errors } = parseEntry(form, hackathon.briefs.map((b) => b.id));
+  const { entry, errors } = parseEntry(form, hackathon.briefs.map((b) => b.id), hackathon.entryFields);
   if (Object.keys(errors).length) return { errors, message: "Check the fields marked above.", values: typed(form) };
   const limit = await checkRateLimit(`hackathon_entry:${hackathon.eventId}`, { limit: 30, windowMinutes: 60, identity: email });
   if (!limit.allowed) return { message: "Too many saves in an hour. Please wait a few minutes.", values: typed(form) };

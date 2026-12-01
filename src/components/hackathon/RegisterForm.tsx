@@ -62,7 +62,13 @@ export function RegisterForm({ defaults, maxTeamSize, hackathonSlug }: { default
 
       <div className="flex flex-wrap items-center gap-4">
         <Button type="submit" soft disabled={pending} aria-busy={pending}>{pending ? "Registering…" : mode === "join" ? "Join the team" : "Register"}</Button>
-        {state?.message && !pending && <p role="alert" className="text-sm font-semibold text-error">{state.message}</p>}
+        {state?.message && !pending && (
+          <p role="alert" className="text-sm font-semibold text-error">
+            {state.message}
+            {/* A plain link, not next/link: the other hackathon's page must load fresh, not reuse this form. */}
+            {state.href && <> <a href={state.href} className="underline underline-offset-2">Go there →</a></>}
+          </p>
+        )}
       </div>
     </form>
   );

@@ -86,7 +86,7 @@ export function HackathonHub({ items }: { items: HubItem[] }) {
               <div className="hkh-card__foot">
                 <p>{hackathon.registrationClosesLabel}</p>
                 <Link href={`/hackathons/${hackathon.slug}${enrolled ? "#your-team" : "#register"}`}>
-                  {enrolled ? "Open your team" : xpectrum ? "View event & enroll" : "View event & register"}
+                  {enrolled ? "Open your team" : "View event & register"}
                 </Link>
               </div>
             </article>

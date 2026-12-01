@@ -80,3 +80,17 @@ test("the Xpectrum briefs are public, workflow-specific and safe to demo", () =>
   assert.match(copy, /human approval/i);
   assert.match(copy, /synthetic/i);
 });
+
+test("the Xpectrum entry asks for a workflow, a walkthrough and a GitHub build journal", () => {
+  const form = new FormData();
+  form.set("briefId", XPECTRUM_HACKATHON.briefs[0].id);
+  form.set("liveUrl", "https://xpectrum.dev/w/abc");
+  form.set("aiLogUrl", "https://www.loom.com/share/xyz");
+  form.set("repoUrl", "https://example.com/readme");
+  const { entry, errors } = parseEntry(form, XPECTRUM_HACKATHON.briefs.map((b) => b.id), XPECTRUM_HACKATHON.entryFields);
+  assert.equal(entry.liveUrl, "https://xpectrum.dev/w/abc");
+  assert.equal(entry.aiLogUrl, "https://www.loom.com/share/xyz");
+  assert.equal(errors.liveUrl, undefined);
+  assert.equal(errors.aiLogUrl, undefined);
+  assert.match(errors.repoUrl ?? "", /build journal must be a public GitHub repo/);
+});
