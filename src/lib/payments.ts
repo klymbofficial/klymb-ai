@@ -31,6 +31,39 @@ export function recordPaid(sql: Db, orderId: string, paymentId: string) {
   `;
 }
 
+/**
+ * Records money paid outside Razorpay and opens the course it bought, the
+ * same way a checkout does: a paid row plus an active seat tied to it. The
+ * order reference is made here ("manual-…"), so the receipt claim works on it
+ * unchanged. Returns the reference, or null when the write failed.
+ */
+export async function recordManualPayment(sql: Db, p: {
+  email: string; course: typeof SD_COURSE | typeof ANALYST_COURSE; amountPaise: number;
+  note: string | null; addedBy: string; today: string;
+}) {
+  const ref = `manual-${crypto.randomUUID().slice(0, 8)}`;
+  const { data, error } = await sql.row<{ id: string }>`
+    with paid as (
+      insert into course.payments (email, track, cohort_start, amount, currency, amount_inr, razorpay_order_id, status, method, note, added_by)
+      values (${p.email}, ${p.course}, ${p.today}, ${p.amountPaise}, 'INR', ${p.amountPaise}, ${ref}, 'paid', 'manual', ${p.note}, ${p.addedBy})
+      returning id, email, track
+    ), enrolled as (
+      insert into course.enrollments (email, user_id, course, source, payment_id)
+      select paid.email, u.id, paid.track, 'payment', paid.id
+        from paid
+        left join public."User" u on u.email = paid.email
+      on conflict (email, course) do update
+        set status = 'active', source = 'payment', payment_id = excluded.payment_id, updated_at = now()
+    )
+    select id from paid
+  `;
+  if (error || !data) {
+    console.error("manual payment failed:", error?.code, error?.message);
+    return null;
+  }
+  return ref;
+}
+
 /** Marks a payment refunded and ends the access it bought, unless the refund was earned by finishing or by referring friends. */
 export function recordRefund(sql: Db, paymentId: string) {
   return sql.run`

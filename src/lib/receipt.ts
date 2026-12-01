@@ -17,7 +17,7 @@ import { SD_COURSE } from "@/lib/sd-offer";
  * two callers (a retried verify, a later webhook) can never both send. If the
  * send then fails, the claim is released so a later call can try again.
  */
-export async function sendReceiptOnce(orderId: string) {
+export async function sendReceiptOnce(orderId: string, opts: { name?: string } = {}) {
   const sql = db();
   if (!sql || !mailReady()) return;
 
@@ -42,8 +42,10 @@ export async function sendReceiptOnce(orderId: string) {
          where email = ${pay.email} and cohort_start = ${pay.cohort_start}
       `;
 
+  // A payment added by hand has no checkout form behind it, so the admin's typed name stands in.
+  const fullName = opts.name?.trim() || reg?.name || null;
   const details = {
-    name: reg?.name?.split(" ")[0] || "there",
+    name: fullName?.split(" ")[0] || "there",
     amount: formatMinor(pay.amount, pay.currency),
     paymentId: pay.razorpay_payment_id ?? orderId,
     siteUrl: site.url,
@@ -57,7 +59,7 @@ export async function sendReceiptOnce(orderId: string) {
     : thankYouEmail({ ...details, trackName: getTrack(pay.track)?.name ?? pay.track });
 
   const sent = await sendMail({
-    to: { email: pay.email, name: reg?.name ?? undefined },
+    to: { email: pay.email, name: fullName ?? undefined },
     ...mail,
     kind: sd ? "sd.receipt" : analyst ? "analyst.receipt" : "payment.receipt",
     // The order: a retry after a failed send is the same mail, so ABT-Mailer sends it once.
@@ -71,7 +73,7 @@ export async function sendReceiptOnce(orderId: string) {
 
   // A System Design buyer also gets the learners' WhatsApp group, in its own email, once.
   if (sd) {
-    const group = await sendGroupEmailOnce(sql, pay.email, reg?.name ?? null);
+    const group = await sendGroupEmailOnce(sql, pay.email, fullName);
     if (group === "failed") console.error("whatsapp group email failed:", orderId);
   }
 }

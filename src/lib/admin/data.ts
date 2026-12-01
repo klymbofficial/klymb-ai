@@ -260,6 +260,10 @@ export interface PaymentRow {
   currency: string;
   status: "paid" | "refunded";
   razorpay_payment_id: string | null;
+  /** 'manual' when an admin added it for money paid outside Razorpay; it can't be refunded through Razorpay. */
+  method: "razorpay" | "manual";
+  /** How a manual payment was made, as the admin typed it. */
+  note: string | null;
   /** The latest refund an admin asked Razorpay for, from the audit log. */
   refund_request: { by: string; at: string } | null;
   /** Whose link or code this order came through. */
@@ -278,8 +282,8 @@ export async function getPayments(): Promise<PaymentRow[]> {
   if (!(await getAdmin())) return [];
   const sql = db();
   if (!sql) return [];
-  const [{ data }, { data: log }, { data: seats }, { data: passes }, { data: finals }, { data: zones }, { data: claims }] = await Promise.all([
-    sql.rows<Omit<PaymentRow, "refund_request" | "friends" | "referral_earned_at" | "pace" | "refund_claimed_at">>`
+  const [{ data }, { data: log }, { data: seats }, { data: passes }, { data: finals }, { data: zones }, { data: claims }, { data: manual }] = await Promise.all([
+    sql.rows<Omit<PaymentRow, "refund_request" | "friends" | "referral_earned_at" | "pace" | "refund_claimed_at" | "method" | "note">>`
       select id, created_at, email, track, cohort_start, coalesce(amount_inr, case when currency = 'INR' then amount else 0 end) as amount, amount as charged, currency,
              status, razorpay_payment_id, referrer_email as referred_by
         from course.payments
@@ -310,7 +314,10 @@ export async function getPayments(): Promise<PaymentRow[]> {
     sql.rows<{ email: string; timezone: string }>`select email, timezone from course.enrollments where course = ${SD_COURSE}`,
     // On its own, so the page still loads on a database without 0049.
     sql.rows<{ id: string; refund_claimed_at: string }>`select id, refund_claimed_at from course.payments where refund_claimed_at is not null`,
+    // On its own, so the page still loads on a database without 0107.
+    sql.rows<{ id: string; note: string | null }>`select id, note from course.payments where method = 'manual'`,
   ]);
+  const manualNote = new Map((manual ?? []).map((m) => [m.id, m.note]));
   const zoneOf = new Map((zones ?? []).map((z) => [z.email, z.timezone]));
 
   const paceFor = (email: string) => {
@@ -343,6 +350,8 @@ export async function getPayments(): Promise<PaymentRow[]> {
       referral_earned_at: seat?.referral_earned_at ?? null,
       pace: seat ? paceFor(seat.email) : null,
       refund_claimed_at: claimedAt.get(p.id) ?? null,
+      method: manualNote.has(p.id) ? "manual" as const : "razorpay" as const,
+      note: manualNote.get(p.id) ?? null,
     };
   });
 }

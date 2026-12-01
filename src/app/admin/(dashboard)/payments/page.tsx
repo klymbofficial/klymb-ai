@@ -1,8 +1,9 @@
+import { AddPaymentForm } from "@/components/admin/AddPaymentForm";
 import { EmptyState } from "@/components/admin/EmptyState";
 import { PageTitle } from "@/components/admin/PageTitle";
 import { PaymentsTable } from "@/components/admin/PaymentsTable";
 import { StatTile } from "@/components/admin/StatTile";
-import { canRefund, REFUND_EMAIL } from "@/lib/admin/access";
+import { canAddPayment, canRefund, REFUND_EMAIL } from "@/lib/admin/access";
 import { requireAdmin } from "@/lib/admin/auth";
 import { getPayments } from "@/lib/admin/data";
 import { formatINR } from "@/lib/format";
@@ -31,6 +32,7 @@ export default async function AdminPaymentsPage() {
         <StatTile label="Refund pending" value={pending.length} hint="Requested, waiting for Razorpay" tone={pending.length ? "red" : "ink"} />
         <StatTile label="Refunded" value={sum(refunded)} hint={`${refunded.length} refund${refunded.length === 1 ? "" : "s"} confirmed`} tone="muted" />
       </div>
+      {canAddPayment(admin) && <AddPaymentForm />}
       {payments.length === 0 ? (
         <EmptyState title="No payments yet" body="Every course is free right now, so there is nothing to refund. Payments appear here as soon as Razorpay confirms them." />
       ) : (

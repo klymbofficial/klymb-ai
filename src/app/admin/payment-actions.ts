@@ -1,10 +1,17 @@
 "use server";
 
-import { canRefund, REFUND_EMAIL } from "@/lib/admin/access";
+import { revalidatePath } from "next/cache";
+import { canAddPayment, canRefund, REFUND_EMAIL } from "@/lib/admin/access";
 import { getAdmin } from "@/lib/admin/auth";
 import { logAdmin } from "@/lib/admin/audit";
 import { db } from "@/lib/db/client";
 import { razorpayKeys, refundPayment } from "@/lib/razorpay";
+import { ANALYST_COURSE } from "@/lib/analyst-course";
+import { normaliseEmail } from "@/lib/email";
+import { todayInIndia } from "@/lib/learn";
+import { recordManualPayment } from "@/lib/payments";
+import { sendReceiptOnce } from "@/lib/receipt";
+import { SD_COURSE } from "@/lib/sd-offer";
 
 export type RefundResult = { ok: true } | { ok: false; message: string };
 
@@ -40,4 +47,50 @@ export async function refund(id: string, confirmEmail: string): Promise<RefundRe
   if (!result.ok) console.error("refund failed:", pay.razorpay_payment_id, result.message);
   await logAdmin(admin, "payment.refund", pay.email, { payment_id: pay.razorpay_payment_id, ok: result.ok, reason: pay.referral_earned_at ? "referral" : null });
   return result;
+}
+
+export type AddPaymentResult = { ok: true; reference: string } | { ok: false; message: string };
+
+const COURSES = { [SD_COURSE]: "System Design", [ANALYST_COURSE]: "Data Analyst" } as const;
+
+/**
+ * Records a payment made outside Razorpay (bank transfer, PayPal, UPI to the
+ * team), opens the course for that email, and sends the same welcome and
+ * receipt a Razorpay buyer gets. Only REFUND_EMAIL may do it.
+ */
+export async function addManualPayment(input: {
+  email: string; name: string; course: string; amountRupees: number; note: string;
+}): Promise<AddPaymentResult> {
+  const admin = await getAdmin();
+  if (!admin) return { ok: false, message: "Not authorised." };
+  if (!canAddPayment(admin)) return { ok: false, message: `Only ${REFUND_EMAIL} can add payments.` };
+
+  const email = normaliseEmail(input.email);
+  if (!email) return { ok: false, message: "That email doesn't look right." };
+  const name = input.name.trim().slice(0, 120);
+  if (!name) return { ok: false, message: "Add their name, so the email greets them properly." };
+  if (!(input.course in COURSES)) return { ok: false, message: "Pick a course." };
+  const course = input.course as keyof typeof COURSES;
+  const amountPaise = Math.round(Number(input.amountRupees) * 100);
+  if (!Number.isFinite(amountPaise) || amountPaise < 100) return { ok: false, message: "Enter the amount received in rupees (at least ₹1)." };
+  const note = input.note.trim().slice(0, 300) || null;
+
+  const sql = db();
+  if (!sql) return { ok: false, message: "Unavailable right now." };
+
+  // Someone who already holds the course would otherwise get a second paid row and a second welcome.
+  const { data: seat } = await sql.row<{ id: string }>`
+    select id from course.enrollments where email = ${email} and course = ${course} and status = 'active'
+  `;
+  if (seat) return { ok: false, message: `${email} already has ${COURSES[course]}. Nothing was added.` };
+
+  const reference = await recordManualPayment(sql, { email, course, amountPaise, note, addedBy: admin.email, today: todayInIndia() });
+  if (!reference) return { ok: false, message: "Could not add that payment. Please try again." };
+
+  await logAdmin(admin, "payment.manual_add", email, { course, amount: amountPaise, reference, note });
+  // The buyer's receipt and welcome (and, for System Design, the WhatsApp group mail), once.
+  await sendReceiptOnce(reference, { name });
+
+  revalidatePath("/admin/payments");
+  return { ok: true, reference };
 }
