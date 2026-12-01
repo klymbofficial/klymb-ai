@@ -54,7 +54,10 @@ export function PaymentsTable({ rows, canRefund }: { rows: PaymentRow[]; canRefu
                 {formatINR(p.amount / 100)}
                 {p.currency !== "INR" && <span className="block text-xs font-normal text-muted">Paid {formatMinor(p.charged, p.currency)}</span>}
               </td>
-              <td className="px-4 py-3 font-mono text-xs">{p.razorpay_payment_id}</td>
+              <td className="px-4 py-3 font-mono text-xs">
+                {p.method === "manual" ? <span className="font-sans font-bold">Added by hand</span> : p.razorpay_payment_id}
+                {p.note && <span className="block max-w-[14rem] font-sans text-muted">{p.note}</span>}
+              </td>
               <td className="px-4 py-3"><RefundCell payment={p} canRefund={canRefund} /></td>
             </tr>
           ))}
@@ -105,6 +108,17 @@ function RefundCell({ payment, canRefund }: { payment: PaymentRow; canRefund: bo
       <span className="flex flex-col items-start gap-0.5">
         <span className="text-xs font-bold uppercase tracking-wider text-red-deep">Refund pending</span>
         <span className="text-xs text-muted">Requested by {payment.refund_request.by}, {dateTime(payment.refund_request.at)}. Waiting for Razorpay.</span>
+      </span>
+    );
+  }
+  // Paid outside Razorpay, so a refund goes back the way the money came, by hand.
+  if (payment.method === "manual") {
+    return (
+      <span className="flex flex-col items-start gap-0.5">
+        <span className="text-xs font-bold uppercase tracking-wider text-ink">Paid</span>
+        <ReferralBadge payment={payment} />
+        <PaceBadge payment={payment} />
+        <span className="max-w-[16rem] text-xs text-muted">Paid outside Razorpay. Any refund is sent by hand.</span>
       </span>
     );
   }

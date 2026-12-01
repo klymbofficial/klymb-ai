@@ -90,6 +90,9 @@ export function canRefund(admin: { email: string } | null): boolean {
   return admin !== null && normaliseEmail(admin.email) === REFUND_EMAIL;
 }
 
+/** Adding a payment made outside Razorpay is money too, so it follows the refund rule. */
+export const canAddPayment = canRefund;
+
 /** Days until a cohort's 30 days are over, counted from its start date (0 once it has ended). */
 export function daysUntilCohortEnds(cohortStart: string, now: Date = new Date(), length = 30): number {
   const start = Date.parse(`${cohortStart}T00:00:00+05:30`);
