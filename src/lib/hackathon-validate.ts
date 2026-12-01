@@ -56,23 +56,34 @@ export function parseMemberDetails(form: FormData): { details: MemberDetails; er
 export interface EntryDetails { briefId: string; repoUrl: string; liveUrl: string; aiLogUrl: string; notes: string }
 export type EntryErrors = Partial<Record<keyof EntryDetails, string>>;
 
-/** A team's submission. The repo must be on GitHub; every link must be a full https:// address. */
-export function parseEntry(form: FormData, briefIds: string[]): { entry: EntryDetails; errors: EntryErrors } {
+type LinkKey = "repoUrl" | "liveUrl" | "aiLogUrl";
+/** How an event names its three links, and which must be a GitHub repo. */
+export type EntryLinkRule = { key: LinkKey; short: string; github: boolean };
+
+/** The Vibe Code Hackathon's links: a GitHub repo, a live URL, an AI-usage log. */
+const DEFAULT_LINKS: EntryLinkRule[] = [
+  { key: "repoUrl", short: "GitHub repository", github: true },
+  { key: "liveUrl", short: "live URL", github: false },
+  { key: "aiLogUrl", short: "AI-usage log", github: false },
+];
+
+/** A team's submission. Every link must be a full https:// address; a GitHub link must be a repo. */
+export function parseEntry(form: FormData, briefIds: string[], links: EntryLinkRule[] = DEFAULT_LINKS): { entry: EntryDetails; errors: EntryErrors } {
   const errors: EntryErrors = {};
   const briefId = text(form.get("briefId"), 64);
   if (!briefIds.includes(briefId)) errors.briefId = "Choose the problem you built for.";
-  const link = (key: "repoUrl" | "liveUrl" | "aiLogUrl", label: string) => {
+  const urls = { repoUrl: "", liveUrl: "", aiLogUrl: "" };
+  for (const { key, short: name, github } of links) {
+    // "Build journal" reads as "the build journal"; an acronym such as "AI-usage log" keeps its capitals.
+    const short = /^[A-Z]{2}/.test(name) ? name : name.charAt(0).toLowerCase() + name.slice(1);
     const raw = text(form.get(key), 500);
     const url = raw ? safeUrl(raw, 500) : null;
-    if (!url || !url.startsWith("https://")) errors[key] = `Enter the ${label} as a full https:// link.`;
-    return url ?? "";
-  };
-  const repoUrl = link("repoUrl", "GitHub repository");
-  if (!errors.repoUrl && !/^https:\/\/(www\.)?github\.com\/[^/\s]+\/[^/\s]+/.test(repoUrl)) errors.repoUrl = "The repository must be a public GitHub repo: https://github.com/you/project.";
-  const liveUrl = link("liveUrl", "live URL");
-  const aiLogUrl = link("aiLogUrl", "AI-usage log");
+    if (!url || !url.startsWith("https://")) errors[key] = `Enter the ${short} as a full https:// link.`;
+    else if (github && !/^https:\/\/(www\.)?github\.com\/[^/\s]+\/[^/\s]+/.test(url)) errors[key] = `The ${short} must be a public GitHub repo: https://github.com/you/project.`;
+    urls[key] = url ?? "";
+  }
   const notes = typeof form.get("notes") === "string" ? String(form.get("notes")).trim().slice(0, 2000) : "";
-  return { entry: { briefId, repoUrl, liveUrl, aiLogUrl, notes }, errors };
+  return { entry: { briefId, ...urls, notes }, errors };
 }
 
 /** A judge's mark on one criterion: a whole number from 0 to 10. */

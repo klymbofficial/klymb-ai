@@ -9,6 +9,18 @@
 import briefs from "./briefs.json";
 import xpectrumBriefs from "./briefs-xpectrum.json";
 
+/** One link in a team's entry. The three stored columns are shared; each event names them its own way. */
+export interface EntryField {
+  key: "repoUrl" | "liveUrl" | "aiLogUrl";
+  /** The form's label. */
+  label: string;
+  /** The label beside a saved link. */
+  short: string;
+  placeholder: string;
+  /** Must be a github.com repository. */
+  github: boolean;
+}
+
 export interface HackathonBrief {
   id: string;
   title: string;
@@ -67,6 +79,12 @@ export const HACKATHON = {
     { title: "Live deployed URL", body: "Something we can open: Vercel, Netlify or any reachable host. A README-only demo doesn't count." },
     { title: "AI-usage log", body: "A PROMPTS.md in the repo, or exported chat transcripts. This is how we see the build was genuinely vibe-coded." },
   ],
+  /** The entry form's three links, in the order the form asks for them. */
+  entryFields: [
+    { key: "repoUrl", label: "Public GitHub repository", short: "Repository", placeholder: "https://github.com/you/project", github: true },
+    { key: "liveUrl", label: "Live deployed URL", short: "Live", placeholder: "https://", github: false },
+    { key: "aiLogUrl", label: "AI-usage log (PROMPTS.md or chat export)", short: "AI-usage log", placeholder: "https://github.com/you/project/blob/main/PROMPTS.md", github: false },
+  ] as EntryField[],
   rules: [
     { title: "Solo or teams of up to 3", body: "Enter alone or create a team. One shareable 6-character code joins teammates, three people at most." },
     { title: "Open to students and professionals", body: "College students from first year onwards and working professionals. One entry per person, by email." },
@@ -85,6 +103,7 @@ export const HACKATHON = {
     { q: "What can I win?", a: "A prize pool of up to ₹1,00,000. Winners are announced on this page on Friday, 25 Dec." },
     { q: "Can we use AI tools?", a: "Yes, that's the point. Use any AI tool: Claude, ChatGPT, Gemini, Cursor, Windsurf, Bolt, Lovable, Replit, GitHub Copilot and more." },
     { q: "What do we submit?", a: "Three links before the deadline: a public GitHub repo, a live deployed URL, and your AI-usage log (a PROMPTS.md in the repo, or exported chat transcripts)." },
+    { q: "Where do we submit?", a: "On this page. Once the build starts, a \"Your entry\" form opens under your team. Any teammate can submit, and you can change it until the deadline." },
     { q: "How is it judged?", a: "Product judgment: did you pick a sharp problem and ship a coherent answer? Prompting skill: does your AI-usage log show deliberate steering? Polish: does it run live, look intentional and explain itself?" },
     { q: "Is it free?", a: "Yes. Registration and entry are free." },
   ],
@@ -93,8 +112,8 @@ export const HACKATHON = {
 };
 
 /**
- * The co-branded build track. Enrollment opens before dates are announced so
- * students can form teams and explore the briefs without inventing a schedule.
+ * The co-branded build track: the same weekend as the Vibe Code Hackathon,
+ * with its own briefs, deliverables and judging, built on Xpectrum.
  */
 export const XPECTRUM_HACKATHON = {
   slug: "xpectrum-workflows",
@@ -108,15 +127,21 @@ export const XPECTRUM_HACKATHON = {
   briefsVisibleDuringRegistration: false,
   maxTeamSize: 3,
 
-  // Enrollment is live; build dates will be shared with registered teams.
-  registrationClosesUtc: null as string | null,
-  rosterLockUtc: null as string | null,
-  kickoffUtc: null as string | null,
-  deadlineUtc: null as string | null,
-  kickoffLabel: "Build dates will be shared with enrolled teams",
-  deadlineLabel: "Submission deadline will be announced before kickoff",
-  registrationClosesLabel: "Enrollment is open now",
-  resultsLabel: "Winners will be announced after judging",
+  // The same weekend as the Vibe Code Hackathon: Fri 18 Dec 2026 → Sun 20 Dec 2026.
+  // Each UTC instant is IST minus 5:30.
+  /** Enrollment closes at this instant: Fri 18 Dec, 6:00 PM IST. */
+  registrationClosesUtc: "2026-12-18T12:30:00Z" as string | null,
+  /** Leaders may remove a teammate until this instant: the end of Tue 15 Dec IST. */
+  rosterLockUtc: "2026-12-15T18:30:00Z" as string | null,
+  /** The build starts and the problem statements appear: Fri 18 Dec, 8:00 PM IST. */
+  kickoffUtc: "2026-12-18T14:30:00Z" as string | null,
+  /** Submissions close: Sun 20 Dec, 8:00 PM IST. */
+  deadlineUtc: "2026-12-20T14:30:00Z" as string | null,
+  kickoffLabel: "Friday, 18 Dec · 8:00 PM IST",
+  deadlineLabel: "Sunday, 20 Dec · 8:00 PM IST",
+  registrationClosesLabel: "Enrollment closes Friday, 18 Dec · 6:00 PM IST",
+  /** No results date yet: the page says it is still to be announced. */
+  resultsLabel: "Results date to be announced",
   prizePool: "₹1,00,000",
   prizes: [] as { place: string; reward: string }[],
 
@@ -127,16 +152,21 @@ export const XPECTRUM_HACKATHON = {
     { title: "Share the run", body: "Submit the published workflow, a short walkthrough and evidence that your happy path and edge cases work." },
   ],
   timeline: [
-    { title: "Enrollment", when: "Open now", body: "Register and form your team. The problem statements are shared with enrolled teams before the build." },
-    { title: "Builder access", when: "Before kickoff", body: "Enrolled teams receive the build schedule and Xpectrum onboarding details." },
-    { title: "Build window", when: "Dates shared by email", body: "Build, test and publish one production-minded workflow on Xpectrum." },
-    { title: "Showcase", when: "After judging", body: "The strongest workflows are showcased by Klymb and Xpectrum." },
+    { title: "Kickoff", when: "Friday, 18 Dec · 8:00 PM IST", body: "The problem statements appear on this page and the 48-hour build starts. Enrollment closes at 6:00 PM that day." },
+    { title: "Build window", when: "Saturday, 19 Dec", body: "Build, test and publish one production-minded workflow on Xpectrum. Save your entry early and update it as you go." },
+    { title: "Deadline", when: "Sunday, 20 Dec · 8:00 PM IST", body: "Submit your workflow link, walkthrough video and build journal on this page. Late entries don't count." },
+    { title: "Results", when: "To be announced", body: "Winners are announced on this page after judging. The strongest workflows are showcased by Klymb and Xpectrum." },
   ],
   deliverables: [
     { title: "Published Xpectrum workflow", body: "A working workflow built on Xpectrum and shared in a form the judges can run or review." },
     { title: "Two-minute walkthrough", body: "Show the trigger, the main path, one edge case and the structured result." },
     { title: "Build journal", body: "A short public README with your workflow map, test inputs, decisions and anything pre-built." },
   ],
+  entryFields: [
+    { key: "liveUrl", label: "Published Xpectrum workflow link", short: "Workflow", placeholder: "https://", github: false },
+    { key: "aiLogUrl", label: "Two-minute walkthrough video (YouTube, Loom or Google Drive)", short: "Walkthrough", placeholder: "https://", github: false },
+    { key: "repoUrl", label: "Build journal (public GitHub repo with your README)", short: "Build journal", placeholder: "https://github.com/you/project", github: true },
+  ] as EntryField[],
   rules: [
     { title: "Build on Xpectrum", body: "The core experience must be a Xpectrum Workflow, not a separate app with Xpectrum mentioned in the README." },
     { title: "Solo or teams of up to 3", body: "Enter alone or create a team. Each person may enroll in one team for this track." },
@@ -153,9 +183,11 @@ export const XPECTRUM_HACKATHON = {
     { q: "Do I need to know Xpectrum already?", a: "No. The track is designed for first-time builders. Enrolled teams receive onboarding details before the build window." },
     { q: "What must I build?", a: "Choose one of the problem statements shared with enrolled teams and build the core solution as a Xpectrum Workflow on the visual canvas." },
     { q: "Can we write code too?", a: "Yes, when it helps. Custom functions and API calls are welcome, but the workflow logic and orchestration must live in Xpectrum." },
-    { q: "What can I win?", a: "A prize pool of up to ₹1,00,000. Winners will be announced after judging." },
+    { q: "What can I win?", a: "A prize pool of up to ₹1,00,000." },
+    { q: "When are results announced?", a: "On this page, after judging. The results date will be announced soon." },
     { q: "Is enrollment free?", a: "Yes. You can enter solo or with a team of up to three." },
-    { q: "When does the build start?", a: "Enrollment is open now. The kickoff, deadline and onboarding schedule will be emailed to enrolled teams." },
+    { q: "When does it start and end?", a: "Fully online, 48 hours: from Friday 18 Dec at 8:00 PM IST to Sunday 20 Dec at 8:00 PM IST. Enrollment closes Friday 18 Dec at 6:00 PM IST. Onboarding details are emailed to enrolled teams before kickoff." },
+    { q: "Where do we submit?", a: "On this page. Once the build starts, a \"Your entry\" form opens under your team. Add your workflow link, walkthrough video and build journal. Any teammate can submit, and you can change it until the deadline." },
     { q: "What will judges look for?", a: "A useful workflow, thoughtful orchestration, safe handling of edge cases, and a clear working demonstration." },
   ],
   briefs: xpectrumBriefs as HackathonBrief[],

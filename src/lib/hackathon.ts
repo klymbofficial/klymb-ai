@@ -1,5 +1,5 @@
 import "server-only";
-import { HACKATHON, type HackathonConfig } from "@/data/hackathon";
+import { HACKATHON, HACKATHONS, type HackathonConfig } from "@/data/hackathon";
 import { db } from "@/lib/db/client";
 import { makeTeamCode, type EntryDetails, type MemberDetails } from "@/lib/hackathon-validate";
 
@@ -52,7 +52,8 @@ export async function myTeam(email: string, hackathon: HackathonConfig = HACKATH
   };
 }
 
-type Outcome = { ok: true } | { ok: false; message: string };
+/** A failure may carry a link to where the person should go instead. */
+type Outcome = { ok: true } | { ok: false; message: string; href?: string };
 
 /** Starts a team, with them as its leader. A solo entry is a team of one. */
 export async function createTeam(email: string, details: MemberDetails, teamName: string, hackathon: HackathonConfig = HACKATHON): Promise<Outcome> {
@@ -82,7 +83,16 @@ export async function joinTeam(email: string, details: MemberDetails, code: stri
     select id from course.hackathon_teams where event_id = ${EVENT(hackathon)} and code = ${code}
   `;
   warn("team lookup", error);
-  if (!team) return { ok: false, message: "No team has that code. Check it with your team leader." };
+  if (!team) {
+    // Codes belong to one event. A code from the other hackathon is the usual slip: say which one it is.
+    for (const other of HACKATHONS.filter((h) => h.eventId !== hackathon.eventId)) {
+      const { data: there } = await sql.row<{ id: string }>`
+        select id from course.hackathon_teams where event_id = ${EVENT(other)} and code = ${code}
+      `;
+      if (there) return { ok: false, message: `That code is for the ${other.shortName}. Your team is there, so join it on that hackathon's page.`, href: `/learn/hackathon?event=${other.slug}#register` };
+    }
+    return { ok: false, message: "No team has that code. Check it with your team leader." };
+  }
   return addMember(team.id, email, details, false, hackathon);
 }
 

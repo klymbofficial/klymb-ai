@@ -19,11 +19,12 @@ export const metadata: Metadata = { title: "Hackathon", robots: { index: false, 
  */
 export default async function MyHackathonPage({ searchParams }: { searchParams: Promise<{ event?: string }> }) {
   const email = await currentEmail();
-  // Signed out, the public page has the sign-in and comes back to registration.
-  if (!email) redirect("/hackathons#register");
+  const asked = hackathonBySlug((await searchParams).event ?? "");
+  // Signed out, the public page has the sign-in and comes back to registration:
+  // that event's own page when the link names one, else the page that lists both.
+  if (!email) redirect(asked ? `/hackathons/${asked.slug}#register` : "/hackathons#register");
 
   const enrolledIn = await Promise.all(HACKATHONS.map(async (hackathon) => ({ hackathon, enrolled: Boolean(await myTeam(email, hackathon)) })));
-  const asked = hackathonBySlug((await searchParams).event ?? "");
   const hackathon = asked ?? enrolledIn.find((i) => i.enrolled)?.hackathon ?? HACKATHON;
 
   const { session, name, landing, mine } = await loadHackathonPage(undefined, hackathon);

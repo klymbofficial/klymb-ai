@@ -94,16 +94,16 @@ export function HackathonMine({ phase, results, team, email, interested, default
         <div id="your-entry" className="hk-card">
           <h3 className="text-xl font-extrabold text-ink">Your entry</h3>
           {phase === "live" ? (
-            <div className="mt-5"><EntryForm briefs={h.briefs.map((b) => ({ id: b.id, title: b.title }))} entry={team.entry} deadlineLabel={h.deadlineLabel} hackathonSlug={h.slug} /></div>
+            <div className="mt-5"><EntryForm briefs={h.briefs.map((b) => ({ id: b.id, title: b.title }))} entry={team.entry} deadlineLabel={h.deadlineLabel} hackathonSlug={h.slug} fields={h.entryFields} /></div>
           ) : team.entry ? (
             <dl className="mt-4 space-y-2 text-sm">
               <div><dt className="inline font-bold">Problem: </dt><dd className="inline">{h.briefs.find((b) => b.id === team.entry!.briefId)?.title}</dd></div>
-              {([["Repository", team.entry.repoUrl], ["Live", team.entry.liveUrl], ["AI-usage log", team.entry.aiLogUrl]] as const).map(([l, u]) => (
+              {h.entryFields.map((f) => [f.short, team.entry![f.key]] as const).map(([l, u]) => (
                 <div key={l}><dt className="inline font-bold">{l}: </dt><dd className="inline"><a href={u} target="_blank" rel="noopener noreferrer" className="break-all underline underline-offset-2">{u}</a></dd></div>
               ))}
             </dl>
           ) : (
-            <p className="mt-2 text-sm text-muted">{phase === "registration" || phase === "closed" || phase === "coming-soon" ? `Submissions open at kickoff${h.kickoffLabel ? `: ${h.kickoffLabel}` : ""}.` : "No entry was submitted."}</p>
+            <p className="mt-2 text-sm text-muted">{phase === "registration" || phase === "closed" || phase === "coming-soon" ? `You'll submit here. The form opens at kickoff${h.kickoffLabel ? `, ${h.kickoffLabel}` : ""}, and stays open until ${h.deadlineLabel || "the deadline"}.` : "No entry was submitted."}</p>
           )}
         </div>
       </div>
