@@ -11,6 +11,8 @@ export interface CouponRow {
   opened?: number;
   /** The intern who made it, when one did. */
   intern?: string | null;
+  /** Its share link; an intern's carries their code so the sale is credited to them. */
+  link?: string;
 }
 
 const input = "border border-line/60 bg-white px-3 py-2 text-sm focus:border-ink focus:outline-none";
@@ -44,7 +46,7 @@ export function CouponsAdmin({ rows, siteUrl, rules, full }: { rows: CouponRow[]
                     <div className="font-mono font-semibold">{r.code}</div>
                     {r.intern && <div className="text-xs font-semibold text-ink">By {r.intern} · intern</div>}
                     {r.note && <div className="text-xs text-muted">{r.note}</div>}
-                    <CopyLink url={`${siteUrl}/system-design?coupon=${r.code}`} />
+                    <CopyLink url={r.link ?? `${siteUrl}/system-design?coupon=${r.code}`} />
                   </td>
                   <td className="whitespace-nowrap px-4 py-3">₹{r.price.toLocaleString("en-IN")}</td>
                   <td className="whitespace-nowrap px-4 py-3">{r.used}{r.max_uses !== null ? ` of ${r.max_uses}` : ""}</td>

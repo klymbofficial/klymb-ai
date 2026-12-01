@@ -7,7 +7,7 @@ import { inrPaiseOf, minorUnits, priceIn } from "@/lib/pricing";
 import { createOrder, razorpayKeys } from "@/lib/razorpay";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { couponOf, couponProblem, findCoupon, withCoupon } from "@/lib/sd-coupons";
-import { findInternCode } from "@/lib/intern-codes";
+import { couponMakerInternCode, findInternCode } from "@/lib/intern-codes";
 import { internCodeOf } from "@/lib/internship";
 import { referrerOf } from "@/lib/referrals";
 import { SD_COURSE, campaignOf, claimProblems, linkedInProblem, phoneOf, refOf, referralProblem, sdPriceFor, sdPriceNow, type SdRole } from "@/lib/sd-offer";
@@ -97,10 +97,13 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Could not start the payment. Please try again." }, { status: 500 });
   }
 
-  // The intern whose link they came through, if it's a live code and not their own. Never blocks the purchase.
+  // The intern this sale counts for, if any, never the buyer themself. A coupon an intern made credits that
+  // intern, even when typed by hand; otherwise the intern whose link they came through. Never blocks the purchase.
+  const couponIntern = couponCode ? await couponMakerInternCode(sql, couponCode).catch(() => null) : null;
   const internTyped = internCodeOf(body?.intern);
-  const internHit = internTyped ? await findInternCode(sql, internTyped).catch(() => null) : null;
-  const internCode = internHit?.data && internHit.data.email !== email ? internHit.data.code : null;
+  const internHit = !couponIntern?.data && internTyped ? await findInternCode(sql, internTyped).catch(() => null) : null;
+  const internFound = couponIntern?.data ?? internHit?.data ?? null;
+  const internCode = internFound && internFound.email !== email ? internFound.code : null;
 
   // Where they pay from. `country` from the form only counts on a local machine, for trying other currencies.
   const market = await marketOf(await visitorCountry(body?.country));

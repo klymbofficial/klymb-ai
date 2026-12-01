@@ -54,3 +54,12 @@ test("an intern's code must stay within the owner's lowest price and people cap"
   assert.match(repCouponProblem({ price: 399, maxUses: 0 }, rules, 1999) ?? "", /1 to 10 people/);
   assert.match(repCouponProblem({ price: 399, maxUses: 5 }, null, 1999) ?? "", /aren't open/);
 });
+
+test("an intern's coupon link carries their code; emails in their opens list are partly hidden", async () => {
+  const { couponLink, maskEmail, furthest } = await import("../src/lib/sd-coupon-opens");
+  assert.equal(couponLink("https://klymb.ai", "ROHAN399", "ROHAN27"), "https://klymb.ai/system-design?coupon=ROHAN399&by=ROHAN27");
+  assert.equal(couponLink("https://klymb.ai", "KLYMB499"), "https://klymb.ai/system-design?coupon=KLYMB499");
+  assert.equal(maskEmail("rohan.k@gmail.com"), "ro***@gmail.com");
+  assert.equal(furthest(["view", "form_start", "paid"]), "Paid");
+  assert.equal(furthest(["view", "coupon"]), "Applied the code");
+});

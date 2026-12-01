@@ -4,20 +4,14 @@ import { EmptyState } from "@/components/admin/EmptyState";
 import { PageTitle } from "@/components/admin/PageTitle";
 import { requireOwner } from "@/lib/admin/auth";
 import { db } from "@/lib/db/client";
+import { couponLink, furthest, type CouponOpener } from "@/lib/sd-coupon-opens";
 import { findCouponRules } from "@/lib/sd-coupons";
 import { SD_OFFER } from "@/lib/sd-offer";
 import { site } from "@/data/config";
 
 const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 
-/** How far someone got on the offer page, furthest first. */
-const FURTHEST: [string, string][] = [
-  ["paid", "Paid"], ["rzp_failed", "Payment failed"], ["rzp_closed", "Closed Razorpay"], ["rzp_open", "Opened Razorpay"], ["order_failed", "Order failed"],
-  ["google", "Went to sign in"], ["claim", "Tapped Claim"], ["blocked", "Told to leave Instagram's browser"], ["coupon", "Applied the code"], ["form_start", "Started the form"], ["view", "Opened the page"],
-];
-const furthest = (steps: string[]) => FURTHEST.find(([k]) => steps.includes(k))?.[1] ?? "Opened the page";
-
-interface Opener { code: string; anon_id: string; email: string | null; first_at: string; last_at: string; steps: string[]; city: string | null; country: string | null; in_app: boolean }
+type Opener = CouponOpener;
 
 export default async function CouponsPage() {
   await requireOwner();
@@ -46,8 +40,13 @@ export default async function CouponsPage() {
     : { data: null, error: null };
   // The limits for interns' codes (undefined hides the form until 0108 has run), and who the interns are.
   const rules = sql ? await findCouponRules(sql) : null;
-  const reps = sql ? ((await sql.rows<{ email: string; name: string | null }>`select email, name from course.sales_reps`).data ?? []) : [];
-  const internOf = (email: string) => { const r = reps.find((x) => x.email === email); return r ? r.name || r.email.split("@")[0] : null; };
+  const reps = sql
+    ? ((await sql.rows<{ email: string; name: string | null; code: string | null }>`
+        select r.email, r.name, ic.code from course.sales_reps r left join course.intern_codes ic on ic.email = r.email and ic.active
+      `).data ?? [])
+    : [];
+  const repOf = (email: string) => reps.find((x) => x.email === email);
+  const internOf = (email: string) => { const r = repOf(email); return r ? r.name || r.email.split("@")[0] : null; };
 
   return (
     <>
@@ -60,7 +59,7 @@ export default async function CouponsPage() {
         <EmptyState title="Coupons aren't set up yet" body="Run db/migrations/0039_sd_coupons.sql in the Neon SQL editor once, then reload this page." />
       ) : (
         <>
-          <CouponsAdmin rows={(data ?? []).map((r) => ({ ...r, opened: byCode.get(r.code)?.length ?? 0, intern: internOf(r.created_by) }))} siteUrl={site.url} rules={!rules || rules.error ? undefined : rules.data} full={SD_OFFER.full} />
+          <CouponsAdmin rows={(data ?? []).map((r) => ({ ...r, opened: byCode.get(r.code)?.length ?? 0, intern: internOf(r.created_by), link: couponLink(site.url, r.code, repOf(r.created_by)?.code) }))} siteUrl={site.url} rules={!rules || rules.error ? undefined : rules.data} full={SD_OFFER.full} />
           <section className="mt-10" aria-labelledby="opened-title">
             <h2 id="opened-title" className="mb-1 text-lg font-extrabold">Who opened each link</h2>
             <p className="mb-4 text-sm text-muted">Everyone who opened the offer page with a code, newest first, and how far they got. Open a trail to see everything they did. People who turned analytics off in the cookie banner aren&apos;t counted.</p>

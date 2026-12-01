@@ -9,6 +9,15 @@ export function findInternCode(sql: Db, code: string) {
   `;
 }
 
+/** The live intern code of whoever made this coupon, when an intern with a link made it. */
+export function couponMakerInternCode(sql: Db, coupon: string) {
+  return sql.row<{ code: string; email: string }>`
+    select ic.code, ic.email from course.sd_coupons c
+      join course.intern_codes ic on ic.email = c.created_by and ic.active
+     where c.code = ${coupon}
+  `;
+}
+
 /** A code for this person: their existing one, or a new one from their name. */
 export async function ensureInternCode(sql: Db, p: { email: string; name: string; by: string }): Promise<string | null> {
   const { data: have, error } = await sql.row<{ code: string }>`select code from course.intern_codes where email = ${p.email}`;

@@ -5,14 +5,26 @@ import { createRepCoupon, setRepCouponPaused } from "@/app/sales/coupon-actions"
 import { input } from "@/components/admin/sales/styles";
 import type { CouponRules } from "@/lib/sd-coupons";
 
-export interface RepCouponRow { code: string; price: number; max_uses: number | null; paused_at: string | null; note: string | null; created_at: string; used: number }
+export interface RepCouponRow { code: string; price: number; max_uses: number | null; paused_at: string | null; note: string | null; created_at: string; used: number; link?: string }
+
+/** One person who opened one of the intern's links, with their email partly hidden. */
+export interface RepCouponOpen { code: string; id: string; who: string; place: string; got: string; paid: boolean; last_at: string }
+
+const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 
 const status = (r: RepCouponRow) => (r.paused_at ? "Paused" : r.max_uses !== null && r.used >= r.max_uses ? "Used up" : "Active");
 
 /** The intern's form for a new code, and their codes with link, uses and pause. */
-export function RepCoupons({ rules, full, rows, siteUrl }: { rules: CouponRules | null; full: number; rows: RepCouponRow[]; siteUrl: string }) {
+export function RepCoupons({ rules, full, rows, opens, credited }: { rules: CouponRules | null; full: number; rows: RepCouponRow[]; opens: RepCouponOpen[]; credited: boolean }) {
+  const byCode = new Map<string, RepCouponOpen[]>();
+  for (const o of opens) byCode.set(o.code, [...(byCode.get(o.code) ?? []), o]);
   return (
     <div className="flex flex-col gap-8">
+      {!credited && rows.length > 0 && (
+        <p role="note" className="border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+          You don&apos;t have your personal link yet, so sales through your codes aren&apos;t credited to you. Ask your manager to set it up.
+        </p>
+      )}
       {rules ? <Create rules={rules} full={full} /> : (
         <div className="card p-6 text-sm">
           <p className="font-bold">Coupon codes aren&apos;t open yet</p>
@@ -22,7 +34,7 @@ export function RepCoupons({ rules, full, rows, siteUrl }: { rules: CouponRules 
       <div className="card overflow-x-auto">
         <table className="w-full min-w-[560px] text-left text-sm">
           <thead className="border-b border-line/30 text-xs uppercase tracking-wider text-muted">
-            <tr><th className="px-4 py-3">Code</th><th className="px-4 py-3">Price</th><th className="px-4 py-3">Used</th><th className="px-4 py-3">Status</th><th className="px-4 py-3" /></tr>
+            <tr><th className="px-4 py-3">Code and link</th><th className="px-4 py-3">Price</th><th className="px-4 py-3">Opened by</th><th className="px-4 py-3">Paid</th><th className="px-4 py-3">Status</th><th className="px-4 py-3" /></tr>
           </thead>
           <tbody className="divide-y divide-line/20">
             {rows.map((r) => {
@@ -32,19 +44,57 @@ export function RepCoupons({ rules, full, rows, siteUrl }: { rules: CouponRules 
                   <td className="px-4 py-3">
                     <div className="font-mono font-semibold">{r.code}</div>
                     {r.note && <div className="text-xs text-muted">{r.note}</div>}
-                    <CopyLink url={`${siteUrl}/system-design?coupon=${r.code}`} />
+                    {r.link && (
+                      <>
+                        <div className="mt-1 max-w-[22rem] break-all font-mono text-[11px] text-muted">{r.link}</div>
+                        <CopyLink url={r.link} />
+                      </>
+                    )}
                   </td>
                   <td className="whitespace-nowrap px-4 py-3">₹{r.price.toLocaleString("en-IN")} <span className="text-xs text-muted">({Math.round((1 - r.price / full) * 100)}% off)</span></td>
+                  <td className="whitespace-nowrap px-4 py-3">{byCode.get(r.code)?.length ? <a href={`#opened-${r.code}`} className="underline">{byCode.get(r.code)!.length} {byCode.get(r.code)!.length === 1 ? "person" : "people"}</a> : <span className="text-muted">Not yet</span>}</td>
                   <td className="whitespace-nowrap px-4 py-3">{r.used}{r.max_uses !== null ? ` of ${r.max_uses}` : ""}</td>
                   <td className="whitespace-nowrap px-4 py-3 text-xs font-semibold">{st}</td>
                   <td className="px-4 py-3"><Pause code={r.code} paused={!!r.paused_at} /></td>
                 </tr>
               );
             })}
-            {!rows.length && <tr><td colSpan={5} className="px-4 py-6 text-center text-muted">You haven&apos;t made any codes yet.</td></tr>}
+            {!rows.length && <tr><td colSpan={6} className="px-4 py-6 text-center text-muted">You haven&apos;t made any codes yet.</td></tr>}
           </tbody>
         </table>
       </div>
+      {rows.length > 0 && (
+        <section aria-labelledby="opened-title">
+          <h2 id="opened-title" className="mb-1 text-lg font-extrabold">Who opened your links</h2>
+          <p className="mb-4 text-sm text-muted">Everyone who opened the course page with one of your codes, newest first, and how far they got. Follow up with the ones who started but didn&apos;t pay. People who turned analytics off aren&apos;t counted.</p>
+          {byCode.size === 0 ? (
+            <p className="card px-4 py-6 text-center text-sm text-muted">No one has opened your links yet.</p>
+          ) : (
+            [...byCode.entries()].map(([code, people]) => (
+              <div key={code} id={`opened-${code}`} className="card mb-4 overflow-x-auto">
+                <p className="border-b border-line/25 px-4 py-2.5 text-sm"><span className="font-mono font-bold">{code}</span> · {people.length} {people.length === 1 ? "person" : "people"} · {people.filter((p) => p.paid).length} paid</p>
+                <table className="w-full min-w-[520px] text-left text-sm">
+                  <thead className="text-xs uppercase tracking-wider text-muted">
+                    <tr><th className="px-4 py-2">Who</th><th className="px-4 py-2">Got as far as</th><th className="px-4 py-2">Last seen</th></tr>
+                  </thead>
+                  <tbody className="divide-y divide-line/20">
+                    {people.map((p) => (
+                      <tr key={p.id}>
+                        <td className="px-4 py-2.5">
+                          <div className="font-semibold">{p.who}</div>
+                          {p.place && <div className="text-xs text-muted">{p.place}</div>}
+                        </td>
+                        <td className={`whitespace-nowrap px-4 py-2.5 text-xs font-semibold ${p.paid ? "text-emerald-700" : ""}`}>{p.got}</td>
+                        <td className="whitespace-nowrap px-4 py-2.5 text-xs">{when(p.last_at)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ))
+          )}
+        </section>
+      )}
     </div>
   );
 }
