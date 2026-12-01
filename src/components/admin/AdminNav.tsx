@@ -26,11 +26,12 @@ const links = [
 ];
 
 // Owners and sales managers only: Sales holds every lead's number and notes.
-// It opens into its two halves: students (B2C) and companies (B2B).
+// It opens into students (B2C), companies (B2B) and the interns who sell (Sales team).
 const salesLink = { href: "/admin/sales", label: "Sales" };
 const salesChildren = [
   { href: "/admin/sales", label: "B2C · Students" },
   { href: "/admin/sales/b2b", label: "B2B · Companies" },
+  { href: "/admin/sales/team", label: "Sales team" },
 ];
 
 const linkClass = (active: boolean) => clsx(
@@ -38,13 +39,14 @@ const linkClass = (active: boolean) => clsx(
   active ? "bg-red-strong text-white" : "text-white/70 hover:bg-white/10 hover:text-white",
 );
 
-/** Sales with its B2C and B2B pages beneath, open whenever you are inside Sales. */
+/** Sales with its B2C, B2B and team pages beneath, open whenever you are inside Sales. */
 function SalesGroup({ pathname }: { pathname: string }) {
   const inSales = pathname.startsWith("/admin/sales");
   // Follows the page (open inside Sales) until someone clicks it.
   const [manual, setManual] = useState<boolean | null>(null);
   const open = manual ?? inSales;
   const b2b = pathname.startsWith("/admin/sales/b2b");
+  const team = pathname.startsWith("/admin/sales/team");
   return (
     <li className="flex gap-1 lg:block">
       <button
@@ -65,7 +67,7 @@ function SalesGroup({ pathname }: { pathname: string }) {
       {open && (
         <ul id="admin-sales-menu" className="flex gap-1 lg:mt-0.5 lg:flex-col lg:gap-0.5 lg:border-l lg:border-white/15 lg:pl-2 lg:ml-3">
           {salesChildren.map((c) => {
-            const active = c.href === "/admin/sales/b2b" ? b2b : inSales && !b2b;
+            const active = c.href === "/admin/sales/b2b" ? b2b : c.href === "/admin/sales/team" ? team : inSales && !b2b && !team;
             return (
               <li key={c.href}>
                 <Link href={c.href} aria-current={active ? "page" : undefined} className={linkClass(active)}>{c.label}</Link>
