@@ -1,13 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { createCoupon, deleteCoupon, setCouponPaused, type CouponInput } from "@/app/admin/coupon-actions";
+import { clearCouponRules, createCoupon, deleteCoupon, setCouponPaused, setCouponRules, type CouponInput } from "@/app/admin/coupon-actions";
+import type { CouponRules } from "@/lib/sd-coupons";
 
 export interface CouponRow {
   code: string; price: number; max_uses: number | null; ends_at: string | null; paused_at: string | null;
   note: string | null; created_by: string; created_at: string; used: number;
   /** People (by browser) who opened the offer page with this code. */
   opened?: number;
+  /** The intern who made it, when one did. */
+  intern?: string | null;
 }
 
 const input = "border border-line/60 bg-white px-3 py-2 text-sm focus:border-ink focus:outline-none";
@@ -21,11 +24,12 @@ function status(r: CouponRow, now: number) {
   return "Active";
 }
 
-export function CouponsAdmin({ rows, siteUrl }: { rows: CouponRow[]; siteUrl: string }) {
+export function CouponsAdmin({ rows, siteUrl, rules, full }: { rows: CouponRow[]; siteUrl: string; rules: CouponRules | null | undefined; full: number }) {
   const [now] = useState(() => Date.now());
   return (
     <div className="flex flex-col gap-8">
       <Create />
+      {rules !== undefined && <InternLimits rules={rules} full={full} />}
       <div className="card overflow-x-auto">
         <table className="w-full min-w-[720px] text-left text-sm">
           <thead className="border-b border-line/30 text-xs uppercase tracking-wider text-muted">
@@ -38,6 +42,7 @@ export function CouponsAdmin({ rows, siteUrl }: { rows: CouponRow[]; siteUrl: st
                 <tr key={r.code} className={st === "Active" ? "" : "text-muted"}>
                   <td className="px-4 py-3">
                     <div className="font-mono font-semibold">{r.code}</div>
+                    {r.intern && <div className="text-xs font-semibold text-ink">By {r.intern} · intern</div>}
                     {r.note && <div className="text-xs text-muted">{r.note}</div>}
                     <CopyLink url={`${siteUrl}/system-design?coupon=${r.code}`} />
                   </td>
@@ -164,5 +169,72 @@ function Remove({ code, used }: { code: string; used: number }) {
       </button>
       {error && <span role="alert" className="text-xs text-error">{error}</span>}
     </span>
+  );
+}
+
+/**
+ * The limits for codes sales interns make at /sales/coupons: the lowest price
+ * and how many people one code can be used by. Without them interns can't
+ * make codes.
+ */
+function InternLimits({ rules, full }: { rules: CouponRules | null; full: number }) {
+  const [minPrice, setMinPrice] = useState(String(rules?.min_price ?? ""));
+  const [maxUses, setMaxUses] = useState(String(rules?.max_uses ?? "10"));
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
+  return (
+    <form
+      className="card flex flex-col gap-4 p-5"
+      aria-labelledby="intern-limits"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        setBusy(true);
+        setMsg(null);
+        const r = await setCouponRules({ minPrice, maxUses });
+        setBusy(false);
+        setMsg(r.ok ? { ok: true, text: "Saved. Interns can make codes within these limits." } : { ok: false, text: r.message });
+      }}
+    >
+      <div>
+        <h2 id="intern-limits" className="text-lg font-extrabold">Sales interns&apos; codes</h2>
+        <p className="mt-1 text-sm text-muted">
+          {rules
+            ? `Interns can make their own codes at klymb.ai/sales from ₹${rules.min_price.toLocaleString("en-IN")} up to ₹${(full - 1).toLocaleString("en-IN")}, each for up to ${rules.max_uses} ${rules.max_uses === 1 ? "person" : "people"}. Their codes work straight away and appear in the list below with their name.`
+            : "Interns can't make codes yet. Set the lowest price they may offer and how many people one code can be used by."}
+          {" "}Changing these doesn&apos;t touch codes already made; pause any you don&apos;t want.
+        </p>
+      </div>
+      <div className="flex flex-wrap gap-3">
+        <label className="flex flex-[1_1_160px] flex-col gap-1 text-xs font-bold">
+          Lowest price (₹)
+          <input required type="number" min={1} max={full - 1} step={1} placeholder="e.g. 299" value={minPrice} onChange={(e) => setMinPrice(e.target.value)} className={input} />
+        </label>
+        <label className="flex flex-[1_1_160px] flex-col gap-1 text-xs font-bold">
+          People per code, at most
+          <input required type="number" min={1} max={10000} step={1} value={maxUses} onChange={(e) => setMaxUses(e.target.value)} className={input} />
+        </label>
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="submit" disabled={busy} className="bg-ink px-4 py-2 text-xs font-bold uppercase tracking-wider text-paper disabled:opacity-50">{busy ? "Saving…" : rules ? "Save limits" : "Let interns make codes"}</button>
+        {rules && (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={async () => {
+              if (!window.confirm("Stop interns making new codes? Codes they already made keep working until you pause them.")) return;
+              setBusy(true);
+              const r = await clearCouponRules();
+              setBusy(false);
+              setMsg(r.ok ? { ok: true, text: "Interns can't make new codes now." } : { ok: false, text: r.message });
+            }}
+            className="rounded-md border border-line/50 px-3 py-2 text-xs font-bold uppercase tracking-wider hover:bg-surface disabled:opacity-50"
+          >
+            Stop new intern codes
+          </button>
+        )}
+        {msg && <p role={msg.ok ? "status" : "alert"} className={`text-xs font-semibold ${msg.ok ? "text-ink" : "text-error"}`}>{msg.text}</p>}
+      </div>
+    </form>
   );
 }

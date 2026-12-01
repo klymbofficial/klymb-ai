@@ -51,3 +51,27 @@ export function findCoupon(sql: Db, code: string) {
       from course.sd_coupons c where c.code = ${code}
   `;
 }
+
+/** The limits an owner sets for coupon codes made by sales interns. */
+export interface CouponRules { min_price: number; max_uses: number }
+
+/**
+ * Why an intern can't make this code, if anything: the price must be from the
+ * owner's lowest price up to (not including) the full price, and the number of
+ * people from 1 up to the owner's cap. Blank uses means the cap.
+ */
+export function repCouponProblem(i: { price: number; maxUses: number }, rules: CouponRules | null, full: number) {
+  if (!rules) return "Coupon codes aren't open to interns yet. Ask your manager to set the limits.";
+  if (!Number.isInteger(i.price) || i.price < rules.min_price || i.price >= full) {
+    return `The price must be a whole number of rupees from ${rules.min_price} to ${full - 1}.`;
+  }
+  if (!Number.isInteger(i.maxUses) || i.maxUses < 1 || i.maxUses > rules.max_uses) {
+    return `A code can be used by 1 to ${rules.max_uses} people.`;
+  }
+  return null;
+}
+
+/** The limits, or null when an owner hasn't set them. `error.code` 42P01 means the migration hasn't run. */
+export function findCouponRules(sql: Db) {
+  return sql.row<CouponRules>`select min_price, max_uses from course.sales_coupon_rules where id`;
+}

@@ -41,3 +41,16 @@ test("the coupon rides along through the trip to Google", () => {
   assert.equal(offerPath(null, true, null, "KLYMB499"), "/system-design?claim=1&coupon=KLYMB499");
   assert.equal(offerPath("ig", false), "/system-design?utm_campaign=ig");
 });
+
+test("an intern's code must stay within the owner's lowest price and people cap", async () => {
+  const { repCouponProblem } = await import("../src/lib/sd-coupons");
+  const rules = { min_price: 299, max_uses: 10 };
+  assert.equal(repCouponProblem({ price: 299, maxUses: 10 }, rules, 1999), null);
+  assert.equal(repCouponProblem({ price: 1998, maxUses: 1 }, rules, 1999), null);
+  assert.match(repCouponProblem({ price: 298, maxUses: 5 }, rules, 1999) ?? "", /from 299 to 1998/);
+  assert.match(repCouponProblem({ price: 1999, maxUses: 5 }, rules, 1999) ?? "", /from 299/);
+  assert.match(repCouponProblem({ price: 349.5, maxUses: 5 }, rules, 1999) ?? "", /whole number/);
+  assert.match(repCouponProblem({ price: 399, maxUses: 11 }, rules, 1999) ?? "", /1 to 10 people/);
+  assert.match(repCouponProblem({ price: 399, maxUses: 0 }, rules, 1999) ?? "", /1 to 10 people/);
+  assert.match(repCouponProblem({ price: 399, maxUses: 5 }, null, 1999) ?? "", /aren't open/);
+});

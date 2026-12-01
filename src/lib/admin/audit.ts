@@ -15,6 +15,7 @@ export type AuditAction =
   | "coupon.pause"
   | "coupon.resume"
   | "coupon.delete"
+  | "coupon.rules"
   | "admin.add"
   | "admin.remove"
   | "ticket.status"

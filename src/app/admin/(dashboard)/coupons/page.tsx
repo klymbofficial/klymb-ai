@@ -4,6 +4,7 @@ import { EmptyState } from "@/components/admin/EmptyState";
 import { PageTitle } from "@/components/admin/PageTitle";
 import { requireOwner } from "@/lib/admin/auth";
 import { db } from "@/lib/db/client";
+import { findCouponRules } from "@/lib/sd-coupons";
 import { SD_OFFER } from "@/lib/sd-offer";
 import { site } from "@/data/config";
 
@@ -43,19 +44,23 @@ export default async function CouponsPage() {
           from course.sd_coupons c order by c.created_at desc limit 200
       `
     : { data: null, error: null };
+  // The limits for interns' codes (undefined hides the form until 0108 has run), and who the interns are.
+  const rules = sql ? await findCouponRules(sql) : null;
+  const reps = sql ? ((await sql.rows<{ email: string; name: string | null }>`select email, name from course.sales_reps`).data ?? []) : [];
+  const internOf = (email: string) => { const r = reps.find((x) => x.email === email); return r ? r.name || r.email.split("@")[0] : null; };
 
   return (
     <>
       <PageTitle
         eyebrow="System Design"
         title="Coupons"
-        intro={`Make a code that sets the System Design price below ₹${SD_OFFER.full.toLocaleString("en-IN")}. Buyers type it at checkout, or open its link, which fills it in. It works alongside a friend's referral code. Uses count paid orders only. Owners only; every change is in Admin activity.`}
+        intro={`Make a code that sets the System Design price below ₹${SD_OFFER.full.toLocaleString("en-IN")}. Buyers type it at checkout, or open its link, which fills it in. It works alongside a friend's referral code. Uses count paid orders only. Sales interns can make their own codes within the limits you set below. Every change is in Admin activity.`}
       />
       {error?.code === "42P01" ? (
         <EmptyState title="Coupons aren't set up yet" body="Run db/migrations/0039_sd_coupons.sql in the Neon SQL editor once, then reload this page." />
       ) : (
         <>
-          <CouponsAdmin rows={(data ?? []).map((r) => ({ ...r, opened: byCode.get(r.code)?.length ?? 0 }))} siteUrl={site.url} />
+          <CouponsAdmin rows={(data ?? []).map((r) => ({ ...r, opened: byCode.get(r.code)?.length ?? 0, intern: internOf(r.created_by) }))} siteUrl={site.url} rules={!rules || rules.error ? undefined : rules.data} full={SD_OFFER.full} />
           <section className="mt-10" aria-labelledby="opened-title">
             <h2 id="opened-title" className="mb-1 text-lg font-extrabold">Who opened each link</h2>
             <p className="mb-4 text-sm text-muted">Everyone who opened the offer page with a code, newest first, and how far they got. Open a trail to see everything they did. People who turned analytics off in the cookie banner aren&apos;t counted.</p>
