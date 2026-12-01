@@ -27,8 +27,8 @@ export function RepCoupons({ rules, full, rows, opens, credited }: { rules: Coup
       )}
       {rules ? <Create rules={rules} full={full} /> : (
         <div className="card p-6 text-sm">
-          <p className="font-bold">Coupon codes aren&apos;t open yet</p>
-          <p className="mt-1 text-muted">Your manager hasn&apos;t set the limits for interns&apos; codes. Ask them to.</p>
+          <p className="font-bold">Coupon codes aren&apos;t on for you yet</p>
+          <p className="mt-1 text-muted">Ask your manager to turn them on. Codes you made before keep working.</p>
         </div>
       )}
       <div className="card overflow-x-auto">
@@ -51,7 +51,7 @@ export function RepCoupons({ rules, full, rows, opens, credited }: { rules: Coup
                       </>
                     )}
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3">₹{r.price.toLocaleString("en-IN")} <span className="text-xs text-muted">({Math.round((1 - r.price / full) * 100)}% off)</span></td>
+                  <td className="whitespace-nowrap px-4 py-3">₹{r.price.toLocaleString("en-IN")} <span className="text-xs text-muted">({r.price >= full ? "full price" : `${Math.round((1 - r.price / full) * 100)}% off`})</span></td>
                   <td className="whitespace-nowrap px-4 py-3">{byCode.get(r.code)?.length ? <a href={`#opened-${r.code}`} className="underline">{byCode.get(r.code)!.length} {byCode.get(r.code)!.length === 1 ? "person" : "people"}</a> : <span className="text-muted">Not yet</span>}</td>
                   <td className="whitespace-nowrap px-4 py-3">{r.used}{r.max_uses !== null ? ` of ${r.max_uses}` : ""}</td>
                   <td className="whitespace-nowrap px-4 py-3 text-xs font-semibold">{st}</td>
@@ -100,7 +100,7 @@ export function RepCoupons({ rules, full, rows, opens, credited }: { rules: Coup
 }
 
 function Create({ rules, full }: { rules: CouponRules; full: number }) {
-  const blank = { code: "", price: String(rules.min_price), maxUses: String(rules.max_uses), note: "" };
+  const blank = { price: String(full), maxUses: String(rules.max_uses), note: "" };
   const [f, setF] = useState(blank);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -116,31 +116,27 @@ function Create({ rules, full }: { rules: CouponRules; full: number }) {
         const r = await createRepCoupon(f);
         setBusy(false);
         if (!r.ok) return setMsg({ ok: false, text: r.message });
-        setMsg({ ok: true, text: `${f.code.trim().toUpperCase()} is live. Copy its link below and send it.` });
+        setMsg({ ok: true, text: `${r.code} is live. Copy its link below and send it.` });
         setF(blank);
       }}
     >
       <p className="text-sm text-muted">
-        Your limits: price from <b className="text-ink">₹{rules.min_price.toLocaleString("en-IN")}</b> to ₹{(full - 1).toLocaleString("en-IN")}, and each code for up to <b className="text-ink">{rules.max_uses} {rules.max_uses === 1 ? "person" : "people"}</b>.
+        Your limits: price from <b className="text-ink">₹{rules.min_price.toLocaleString("en-IN")}</b> to ₹{full.toLocaleString("en-IN")} (full price, no discount), and each code for up to <b className="text-ink">{rules.max_uses} {rules.max_uses === 1 ? "person" : "people"}</b>. The code itself is made for you.
       </p>
       <div className="flex flex-wrap gap-3">
-        <label className="flex flex-[2_1_200px] flex-col gap-1 text-xs font-bold">
-          Code
-          <input required maxLength={20} placeholder="e.g. ROHAN399" value={f.code} onChange={(e) => set("code", e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))} className={`${input} font-mono`} />
-        </label>
-        <label className="flex flex-[1_1_120px] flex-col gap-1 text-xs font-bold">
+        <label className="flex flex-[1_1_140px] flex-col gap-1 text-xs font-bold">
           Price (₹)
-          <input required type="number" min={rules.min_price} max={full - 1} step={1} value={f.price} onChange={(e) => set("price", e.target.value)} className={input} />
+          <input required type="number" min={rules.min_price} max={full} step={1} value={f.price} onChange={(e) => set("price", e.target.value)} className={input} />
         </label>
         <label className="flex flex-[1_1_140px] flex-col gap-1 text-xs font-bold">
           How many people
           <input required type="number" min={1} max={rules.max_uses} step={1} value={f.maxUses} onChange={(e) => set("maxUses", e.target.value)} className={input} />
         </label>
+        <label className="flex flex-[2_1_220px] flex-col gap-1 text-xs font-bold">
+          Note for you (optional)
+          <input maxLength={120} placeholder="Who it's for, e.g. ABES batch" value={f.note} onChange={(e) => set("note", e.target.value)} className={input} />
+        </label>
       </div>
-      <label className="flex flex-col gap-1 text-xs font-bold">
-        Note for you (optional)
-        <input maxLength={120} placeholder="Who it's for, e.g. ABES batch" value={f.note} onChange={(e) => set("note", e.target.value)} className={input} />
-      </label>
       <div className="flex flex-wrap items-center gap-3">
         <button type="submit" disabled={busy} className="bg-ink px-4 py-2 text-xs font-bold uppercase tracking-wider text-paper disabled:opacity-50">{busy ? "Saving…" : "Make code"}</button>
         {msg && <p role={msg.ok ? "status" : "alert"} className={`text-xs font-semibold ${msg.ok ? "text-ink" : "text-error"}`}>{msg.text}</p>}

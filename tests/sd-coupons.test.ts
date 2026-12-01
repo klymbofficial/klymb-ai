@@ -42,22 +42,40 @@ test("the coupon rides along through the trip to Google", () => {
   assert.equal(offerPath("ig", false), "/system-design?utm_campaign=ig");
 });
 
-test("an intern's code must stay within the owner's lowest price and people cap", async () => {
+test("an intern's code must stay within their lowest price and the people cap, up to full price", async () => {
   const { repCouponProblem } = await import("../src/lib/sd-coupons");
   const rules = { min_price: 299, max_uses: 10 };
   assert.equal(repCouponProblem({ price: 299, maxUses: 10 }, rules, 1999), null);
-  assert.equal(repCouponProblem({ price: 1998, maxUses: 1 }, rules, 1999), null);
-  assert.match(repCouponProblem({ price: 298, maxUses: 5 }, rules, 1999) ?? "", /from 299 to 1998/);
-  assert.match(repCouponProblem({ price: 1999, maxUses: 5 }, rules, 1999) ?? "", /from 299/);
+  assert.equal(repCouponProblem({ price: 1999, maxUses: 1 }, rules, 1999), null);
+  assert.match(repCouponProblem({ price: 298, maxUses: 5 }, rules, 1999) ?? "", /from 299 to 1999/);
+  assert.match(repCouponProblem({ price: 2000, maxUses: 5 }, rules, 1999) ?? "", /from 299/);
   assert.match(repCouponProblem({ price: 349.5, maxUses: 5 }, rules, 1999) ?? "", /whole number/);
   assert.match(repCouponProblem({ price: 399, maxUses: 11 }, rules, 1999) ?? "", /1 to 10 people/);
   assert.match(repCouponProblem({ price: 399, maxUses: 0 }, rules, 1999) ?? "", /1 to 10 people/);
   assert.match(repCouponProblem({ price: 399, maxUses: 5 }, null, 1999) ?? "", /aren't open/);
 });
 
-test("an intern's coupon link carries their code; emails in their opens list are partly hidden", async () => {
+test("coupons are on per intern, with their own lowest price winning over the default", async () => {
+  const { repCouponRules } = await import("../src/lib/sd-coupons");
+  const rules = { min_price: 299, max_uses: 10 };
+  assert.equal(repCouponRules(rules, { coupons_on: false, coupon_min_price: null }), null);
+  assert.equal(repCouponRules(rules, null), null);
+  assert.equal(repCouponRules(null, { coupons_on: true, coupon_min_price: 499 }), null);
+  assert.deepEqual(repCouponRules(rules, { coupons_on: true, coupon_min_price: null }), rules);
+  assert.deepEqual(repCouponRules(rules, { coupons_on: true, coupon_min_price: 999 }), { min_price: 999, max_uses: 10 });
+});
+
+test("intern codes are random, six characters, valid and without look-alike characters", async () => {
+  const { couponOf, randomCouponCode } = await import("../src/lib/sd-coupons");
+  for (let i = 0; i < 200; i++) {
+    const c = randomCouponCode();
+    assert.equal(couponOf(c), c);
+    assert.match(c, /^[A-HJKMNP-Z2-9]{6}$/);
+  }
+});
+
+test("a coupon link names only the code; emails in their opens list are partly hidden", async () => {
   const { couponLink, maskEmail, furthest } = await import("../src/lib/sd-coupon-opens");
-  assert.equal(couponLink("https://klymb.ai", "ROHAN399", "ROHAN27"), "https://klymb.ai/system-design?coupon=ROHAN399&by=ROHAN27");
   assert.equal(couponLink("https://klymb.ai", "KLYMB499"), "https://klymb.ai/system-design?coupon=KLYMB499");
   assert.equal(maskEmail("rohan.k@gmail.com"), "ro***@gmail.com");
   assert.equal(furthest(["view", "form_start", "paid"]), "Paid");

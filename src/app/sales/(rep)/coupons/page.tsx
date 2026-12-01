@@ -5,7 +5,7 @@ import { site } from "@/data/config";
 import { requireSalesUser } from "@/lib/admin/auth";
 import { db } from "@/lib/db/client";
 import { couponLink, furthest, maskEmail, type CouponOpener } from "@/lib/sd-coupon-opens";
-import { findCouponRules } from "@/lib/sd-coupons";
+import { findCouponRules, findRepCouponAccess, repCouponRules } from "@/lib/sd-coupons";
 import { SD_OFFER } from "@/lib/sd-offer";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +14,9 @@ export const dynamic = "force-dynamic";
 export default async function RepCouponsPage() {
   const user = await requireSalesUser();
   const sql = db();
-  const rules = sql ? await findCouponRules(sql) : null;
+  // Their limits: none unless an owner set the defaults and turned coupons on for them.
+  const [rules, access] = sql ? await Promise.all([findCouponRules(sql), findRepCouponAccess(sql, user.email)]) : [null, null];
+  const mine = repCouponRules(rules?.data ?? null, access?.data ?? null);
   const rows = sql
     ? ((await sql.rows<RepCouponRow>`
         select c.code, c.price, c.max_uses, c.paused_at, c.note, c.created_at,
@@ -23,7 +25,7 @@ export default async function RepCouponsPage() {
          order by c.created_at desc limit 200
       `).data ?? [])
     : [];
-  // Their own link code, so sales through their coupon links are credited to them.
+  // Sales with their codes are credited through their personal link code, found at checkout; without one, nothing is credited.
   const internCode = sql ? ((await sql.row<{ code: string }>`select code from course.intern_codes where email = ${user.email} and active`).data?.code ?? null) : null;
   // Who opened each of their links, one row per code and browser, newest first. Emails are partly hidden.
   const codes = rows.map((r) => r.code);
@@ -49,10 +51,10 @@ export default async function RepCouponsPage() {
       <PageTitle
         eyebrow="Coupons"
         title="Your offer codes"
-        intro={`Make a code that lowers the System Design price for the people you're talking to. Full price is ₹${SD_OFFER.full.toLocaleString("en-IN")}. A code works as soon as you make it; share its link and the code fills in at checkout. Used counts paid orders only. Sales through your codes count as yours, in Earnings.`}
+        intro={`Make a code for the people you're talking to: at full price just to track the sale, or lower within your limit. Full price is ₹${SD_OFFER.full.toLocaleString("en-IN")}. Each code is random and works as soon as you make it; share its link and it fills in at checkout. Used counts paid orders only. Sales through your codes count as yours, in Earnings.`}
       />
       <RepTabs current="coupons" />
-      <RepCoupons rules={rules?.data ?? null} full={SD_OFFER.full} rows={rows.map((r) => ({ ...r, link: couponLink(site.url, r.code, internCode) }))} opens={opens} credited={!!internCode} />
+      <RepCoupons rules={mine} full={SD_OFFER.full} rows={rows.map((r) => ({ ...r, link: couponLink(site.url, r.code) }))} opens={opens} credited={!!internCode} />
     </>
   );
 }

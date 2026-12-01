@@ -4,11 +4,15 @@ import { PageTitle } from "@/components/admin/PageTitle";
 import { RangeTabs } from "@/components/admin/RangeTabs";
 import { StatTile } from "@/components/admin/StatTile";
 import { StageBadge } from "@/components/admin/sales/SalesTabs";
+import { RepCouponAccess } from "@/components/admin/sales/RepCouponAccess";
 import { RemoveRep } from "@/components/admin/sales/TeamForms";
 import { MoveOpenLeads, RepTargetForm } from "@/components/admin/sales/TeamPerformanceForms";
 import { requireSalesAdmin } from "@/lib/admin/auth";
 import { getOwners } from "@/lib/admin/sales";
 import { getRepProfile } from "@/lib/admin/sales-team";
+import { db } from "@/lib/db/client";
+import { findCouponRules } from "@/lib/sd-coupons";
+import { SD_OFFER } from "@/lib/sd-offer";
 import { formatINR } from "@/lib/format";
 import { monthLabel } from "@/lib/internship";
 import { CHANNELS, istToday, labelOf, STAGES } from "@/lib/sales";
@@ -26,6 +30,15 @@ export default async function SalesRepPage({ params, searchParams }: { params: P
   const key = isTeamRange(raw) ? raw : "month";
   const [profile, owners] = await Promise.all([getRepProfile(email, key), getOwners()]);
   if (!profile) notFound();
+  // Coupon access: null until 0109 has run, so the card can say so.
+  const sql = db();
+  const [rules, access, made] = sql
+    ? await Promise.all([
+        findCouponRules(sql),
+        sql.row<{ coupons_on: boolean; coupon_min_price: number | null }>`select coupons_on, coupon_min_price from course.sales_reps where email = ${email}`,
+        sql.row<{ n: number }>`select count(*)::int as n from course.sd_coupons where created_by = ${email}`,
+      ])
+    : [null, null, null];
   const { rep: r, range, days, leads, activity } = profile;
   const name = r.name ?? r.email.split("@")[0];
   const month = monthLabel(range.month.slice(0, 7));
@@ -90,6 +103,25 @@ export default async function SalesRepPage({ params, searchParams }: { params: P
           <p className="mt-3 text-xs text-muted">Sales through their klymb.ai/i/ link, 20% commission. Codes and payouts are in <Link href="/admin/internship/commissions" className="font-bold underline">Internship</Link>.</p>
         </section>
       </div>
+
+      {profile.rep.active && (
+        <section aria-labelledby="coupons" className="card mt-6 p-5">
+          <h2 id="coupons" className="display text-xl">Coupon codes</h2>
+          {access?.error || rules?.error ? (
+            <p className="mt-2 text-sm text-muted">Coupon access can be set once db/migrations/0109_sales_rep_coupon_access.sql has run.</p>
+          ) : (
+            <RepCouponAccess
+              email={email}
+              on={access?.data?.coupons_on ?? false}
+              minPrice={access?.data?.coupon_min_price ?? null}
+              defaultMin={rules?.data?.min_price ?? null}
+              maxUses={rules?.data?.max_uses ?? null}
+              full={SD_OFFER.full}
+              codes={made?.data?.n ?? 0}
+            />
+          )}
+        </section>
+      )}
 
       <section aria-labelledby="days" className="card mt-6 p-5">
         <h2 id="days" className="display text-xl">Last 30 days</h2>

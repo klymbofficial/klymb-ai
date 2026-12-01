@@ -3,9 +3,8 @@
  * Admin › Coupons and an intern's /sales/coupons so both say the same thing.
  */
 
-/** The link for a code. An intern's code also carries their own code, so the sale is credited to them. */
-export const couponLink = (siteUrl: string, code: string, internCode?: string | null) =>
-  `${siteUrl}/system-design?coupon=${code}${internCode ? `&by=${internCode}` : ""}`;
+/** The link for a code. It names only the code: an intern's sale is credited at checkout from who made the code. */
+export const couponLink = (siteUrl: string, code: string) => `${siteUrl}/system-design?coupon=${code}`;
 
 /** How far someone got on the offer page, furthest first. */
 export const FURTHEST: [string, string][] = [

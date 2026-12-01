@@ -11,7 +11,7 @@ export interface CouponRow {
   opened?: number;
   /** The intern who made it, when one did. */
   intern?: string | null;
-  /** Its share link; an intern's carries their code so the sale is credited to them. */
+  /** Its share link. An intern's sale is credited at checkout from who made the code, so the link names nobody. */
   link?: string;
 }
 
@@ -195,22 +195,22 @@ function InternLimits({ rules, full }: { rules: CouponRules | null; full: number
         setMsg(null);
         const r = await setCouponRules({ minPrice, maxUses });
         setBusy(false);
-        setMsg(r.ok ? { ok: true, text: "Saved. Interns can make codes within these limits." } : { ok: false, text: r.message });
+        setMsg(r.ok ? { ok: true, text: "Saved. Turn coupons on for each intern in Sales team." } : { ok: false, text: r.message });
       }}
     >
       <div>
-        <h2 id="intern-limits" className="text-lg font-extrabold">Sales interns&apos; codes</h2>
+        <h2 id="intern-limits" className="text-lg font-extrabold">Sales interns&apos; codes: defaults</h2>
         <p className="mt-1 text-sm text-muted">
           {rules
-            ? `Interns can make their own codes at klymb.ai/sales from ₹${rules.min_price.toLocaleString("en-IN")} up to ₹${(full - 1).toLocaleString("en-IN")}, each for up to ${rules.max_uses} ${rules.max_uses === 1 ? "person" : "people"}. Their codes work straight away and appear in the list below with their name.`
-            : "Interns can't make codes yet. Set the lowest price they may offer and how many people one code can be used by."}
+            ? `Interns you turn coupons on for (Sales team › the intern) make random codes at klymb.ai/sales from ₹${rules.min_price.toLocaleString("en-IN")} up to ₹${full.toLocaleString("en-IN")} (full price, to track the sale), each for up to ${rules.max_uses} ${rules.max_uses === 1 ? "person" : "people"}. You can give one intern a different lowest price there. Their codes work straight away and appear below with their name.`
+            : "Interns can't make codes yet. Set the default lowest price and how many people one code can be used by, then turn coupons on for each intern in Sales team."}
           {" "}Changing these doesn&apos;t touch codes already made; pause any you don&apos;t want.
         </p>
       </div>
       <div className="flex flex-wrap gap-3">
         <label className="flex flex-[1_1_160px] flex-col gap-1 text-xs font-bold">
-          Lowest price (₹)
-          <input required type="number" min={1} max={full - 1} step={1} placeholder="e.g. 299" value={minPrice} onChange={(e) => setMinPrice(e.target.value)} className={input} />
+          Default lowest price (₹)
+          <input required type="number" min={1} max={full} step={1} placeholder="e.g. 299" value={minPrice} onChange={(e) => setMinPrice(e.target.value)} className={input} />
         </label>
         <label className="flex flex-[1_1_160px] flex-col gap-1 text-xs font-bold">
           People per code, at most
@@ -218,7 +218,7 @@ function InternLimits({ rules, full }: { rules: CouponRules | null; full: number
         </label>
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        <button type="submit" disabled={busy} className="bg-ink px-4 py-2 text-xs font-bold uppercase tracking-wider text-paper disabled:opacity-50">{busy ? "Saving…" : rules ? "Save limits" : "Let interns make codes"}</button>
+        <button type="submit" disabled={busy} className="bg-ink px-4 py-2 text-xs font-bold uppercase tracking-wider text-paper disabled:opacity-50">{busy ? "Saving…" : rules ? "Save defaults" : "Save defaults"}</button>
         {rules && (
           <button
             type="button"

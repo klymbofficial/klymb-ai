@@ -86,7 +86,7 @@ export async function setCouponRules(i: { minPrice: string; maxUses: string }): 
   const admin = await getAdmin();
   if (!admin?.owner) return { ok: false, message: "Only owners can change these limits." };
   const minPrice = Number(i.minPrice);
-  if (!Number.isInteger(minPrice) || minPrice < 1 || minPrice >= SD_OFFER.full) return { ok: false, message: `The lowest price must be a whole number of rupees, from 1 to ${SD_OFFER.full - 1}.` };
+  if (!Number.isInteger(minPrice) || minPrice < 1 || minPrice > SD_OFFER.full) return { ok: false, message: `The lowest price must be a whole number of rupees, from 1 to ${SD_OFFER.full}.` };
   const maxUses = Number(i.maxUses);
   if (!Number.isInteger(maxUses) || maxUses < 1 || maxUses > 10000) return { ok: false, message: "People per code must be a whole number from 1 to 10,000." };
   const sql = db();
@@ -113,6 +113,31 @@ export async function clearCouponRules(): Promise<Result> {
   if (error) return { ok: false, message: "That could not be saved." };
   await logAdmin(admin, "coupon.rules", null, { off: true });
   revalidatePath("/admin/coupons");
+  revalidatePath("/sales/coupons");
+  return { ok: true };
+}
+
+/**
+ * Turns coupon codes on or off for one sales intern, with their own lowest
+ * price (blank = the default). Off stops new codes; ones already made keep
+ * working until paused. Owners only.
+ */
+export async function setRepCouponAccess(i: { email: string; on: boolean; minPrice: string }): Promise<Result> {
+  const admin = await getAdmin();
+  if (!admin?.owner) return { ok: false, message: "Only owners can change coupon access." };
+  const minPrice = i.minPrice.trim() ? Number(i.minPrice) : null;
+  if (minPrice !== null && (!Number.isInteger(minPrice) || minPrice < 1 || minPrice > SD_OFFER.full)) {
+    return { ok: false, message: `Their lowest price must be a whole number of rupees from 1 to ${SD_OFFER.full}, or blank for the default.` };
+  }
+  const sql = db();
+  if (!sql) return { ok: false, message: "Unavailable right now." };
+  const { data, error } = await sql.run`
+    update course.sales_reps set coupons_on = ${i.on}, coupon_min_price = ${minPrice} where email = ${i.email.trim().toLowerCase()}
+  `;
+  if (error) return { ok: false, message: error.code === "42703" ? "Run db/migrations/0109_sales_rep_coupon_access.sql first." : "That could not be saved." };
+  if (!data) return { ok: false, message: "That intern isn't on the team." };
+  await logAdmin(admin, "coupon.rules", i.email, { on: i.on, minPrice });
+  revalidatePath("/admin/sales/team/[email]", "page");
   revalidatePath("/sales/coupons");
   return { ok: true };
 }
