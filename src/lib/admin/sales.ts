@@ -248,10 +248,10 @@ export interface SalesReport {
 
 const n = (v: unknown) => Number(v ?? 0);
 
-export async function getSalesReport(key: PeriodKey): Promise<SalesReport | null> {
+export async function getSalesReport(key: PeriodKey, month?: string): Promise<SalesReport | null> {
   if (!(await getSalesAdmin())) return null;
   const sql = db();
-  const p = period(key);
+  const p = period(key, new Date(), month);
   const empty: SalesReport = {
     period: p, ready: false,
     outreach: { total: 0, prev: 0, byChannel: {} }, conversations: { total: 0, prev: 0 }, newLeads: { total: 0, prev: 0 },
@@ -298,7 +298,7 @@ export async function getSalesReport(key: PeriodKey): Promise<SalesReport | null
           union all
           select signed_at from course.sales_leads where kind = 'b2b' and stage = 'signed'
         ) signed`,
-    key === "mtd"
+    key !== "ytd"
       ? sql.row<{ enrolments: number; b2b: number; hackathons: number; webinars: number }>`
           select enrolments, b2b, hackathons, webinars from course.sales_targets where month = ${p.month}::date`
       : sql.row<{ enrolments: number; b2b: number; hackathons: number; webinars: number }>`

@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
-import { canWorkLead, formatPhone, normalisePhone, pace, parseCsv, parseLeadsCsv, period } from "../src/lib/sales";
+import { canWorkLead, formatPhone, normalisePhone, pace, parseCsv, parseLeadsCsv, pastMonths, period, reportRange } from "../src/lib/sales";
 
 test("phones become digits with a country code, Indian by default", () => {
   assert.equal(normalisePhone("98765 43210"), "919876543210");
@@ -59,6 +59,28 @@ test("MTD just after midnight IST on the 1st belongs to the new month", () => {
 test("YTD is the Indian financial year", () => {
   assert.equal(period("ytd", new Date("2026-11-13T04:30:00Z")).start.toISOString(), "2026-03-31T18:30:00.000Z");
   assert.equal(period("ytd", new Date("2027-02-01T04:30:00Z")).label, "FY 2026–27");
+});
+
+test("a finished month is the whole month in IST, compared with the whole month before", () => {
+  const p = period("month", new Date("2026-12-01T10:00:00Z"), "2026-11");
+  assert.equal(p.label, "November 2026");
+  assert.equal(p.start.toISOString(), "2026-10-31T18:30:00.000Z");
+  assert.equal(p.end.toISOString(), "2026-11-30T18:30:00.000Z");
+  assert.equal(p.prevStart.toISOString(), "2026-09-30T18:30:00.000Z");
+  assert.equal(p.prevEnd.toISOString(), p.start.toISOString());
+  assert.equal(p.month, "2026-11-01");
+  assert.equal(p.prevLabel, "October");
+});
+
+test("past months start with the month sales started and never include this month", () => {
+  assert.deepEqual(pastMonths(new Date("2026-11-20T10:00:00Z")), []);
+  assert.deepEqual(pastMonths(new Date("2026-12-01T10:00:00Z")).map((m) => m.key), ["2026-11"]);
+  assert.deepEqual(pastMonths(new Date("2027-02-03T10:00:00Z")).map((m) => m.key), ["2027-01", "2026-12", "2026-11"]);
+  const now = new Date("2026-12-01T10:00:00Z");
+  assert.deepEqual(reportRange("2026-11", now), { key: "month", month: "2026-11" });
+  assert.deepEqual(reportRange("2026-12", now), { key: "mtd" });
+  assert.deepEqual(reportRange("2026-10", now), { key: "mtd" });
+  assert.deepEqual(reportRange("ytd", now), { key: "ytd" });
 });
 
 test("pace is linear through the month", () => {

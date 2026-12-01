@@ -235,43 +235,62 @@ function istMidnight(y: number, m: number, d: number): Date {
   return new Date(Date.UTC(y, m, d) - IST);
 }
 
-export type PeriodKey = "mtd" | "ytd";
+export type PeriodKey = "mtd" | "ytd" | "month";
 
 export interface Period {
   key: PeriodKey;
   label: string;
   start: Date;
   end: Date;
-  /** The same stretch one month (MTD) or one financial year (YTD) earlier. */
+  /** The same stretch one month (MTD) or one financial year (YTD) earlier; for a past month, the whole month before it. */
   prevStart: Date;
   prevEnd: Date;
-  /** For MTD: first of the month as YYYY-MM-DD, for the target lookup. */
+  /** First of the month as YYYY-MM-DD, for the target lookup (MTD and a past month). */
   month: string;
   dayOfMonth: number;
   daysInMonth: number;
+  /** What the comparison is against, for the hints: "same days last month", "October". */
+  prevLabel: string;
 }
+
+const monthName = (y: number, m: number, opts: Intl.DateTimeFormatOptions = { month: "long", year: "numeric" }) =>
+  new Intl.DateTimeFormat("en-IN", { ...opts, timeZone: "UTC" }).format(new Date(Date.UTC(y, m, 1)));
 
 /**
  * MTD runs from the 1st of this month (IST) to now. YTD is the Indian
  * financial year, from 1 April. The comparison is the same number of days
  * one period earlier, so a half-month is never compared with a whole one.
+ * A past month ("month" with YYYY-MM) is the whole month, compared with the
+ * whole month before it.
  */
-export function period(key: PeriodKey, now: Date = new Date()): Period {
+export function period(key: PeriodKey, now: Date = new Date(), ym?: string): Period {
   const local = new Date(now.getTime() + IST);
   const y = local.getUTCFullYear();
   const m = local.getUTCMonth();
+
+  if (key === "month" && ym && /^\d{4}-\d{2}$/.test(ym)) {
+    const [py, pm] = [Number(ym.slice(0, 4)), Number(ym.slice(5, 7)) - 1];
+    const days = new Date(Date.UTC(py, pm + 1, 0)).getUTCDate();
+    return {
+      key, label: monthName(py, pm),
+      start: istMidnight(py, pm, 1), end: istMidnight(py, pm + 1, 1),
+      prevStart: istMidnight(py, pm - 1, 1), prevEnd: istMidnight(py, pm, 1),
+      month: `${ym}-01`, dayOfMonth: days, daysInMonth: days,
+      prevLabel: monthName(py, pm - 1, { month: "long" }),
+    };
+  }
+
   const daysInMonth = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
   const dayOfMonth = local.getUTCDate();
   const month = `${y}-${String(m + 1).padStart(2, "0")}-01`;
 
-  if (key === "mtd") {
+  if (key !== "ytd") {
     const start = istMidnight(y, m, 1);
     const prevStart = istMidnight(y, m - 1, 1);
     const prevMonthDays = new Date(Date.UTC(y, m, 0)).getUTCDate();
     const elapsed = now.getTime() - start.getTime();
     const prevEnd = new Date(Math.min(prevStart.getTime() + elapsed, istMidnight(y, m - 1, prevMonthDays + 1).getTime()));
-    const label = new Intl.DateTimeFormat("en-IN", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(y, m, 1)));
-    return { key, label, start, end: now, prevStart, prevEnd, month, dayOfMonth, daysInMonth };
+    return { key: "mtd", label: monthName(y, m), start, end: now, prevStart, prevEnd, month, dayOfMonth, daysInMonth, prevLabel: "same days last month" };
   }
 
   const fyYear = m >= 3 ? y : y - 1;
@@ -279,7 +298,31 @@ export function period(key: PeriodKey, now: Date = new Date()): Period {
   const prevStart = istMidnight(fyYear - 1, 3, 1);
   const prevEnd = new Date(prevStart.getTime() + (now.getTime() - start.getTime()));
   const label = `FY ${fyYear}–${String((fyYear + 1) % 100).padStart(2, "0")}`;
-  return { key, label, start, end: now, prevStart, prevEnd, month, dayOfMonth, daysInMonth };
+  return { key, label, start, end: now, prevStart, prevEnd, month, dayOfMonth, daysInMonth, prevLabel: "same days last year" };
+}
+
+/**
+ * Finished months the Report can show on their own, newest first, as
+ * { key: "YYYY-MM", label }. They start with the month sales started.
+ */
+export function pastMonths(now: Date = new Date(), from: string = PAID_COUNTED_FROM): { key: string; label: string; short: string }[] {
+  const local = new Date(now.getTime() + IST);
+  const first = new Date(new Date(from).getTime() + IST);
+  const out: { key: string; label: string; short: string }[] = [];
+  let y = local.getUTCFullYear(), m = local.getUTCMonth() - 1;
+  while (y > first.getUTCFullYear() || (y === first.getUTCFullYear() && m >= first.getUTCMonth())) {
+    if (m < 0) { y -= 1; m += 12; continue; }
+    out.push({ key: `${y}-${String(m + 1).padStart(2, "0")}`, label: monthName(y, m), short: monthName(y, m, { month: "short" }) });
+    m -= 1;
+  }
+  return out;
+}
+
+/** The Report's ?range=: "mtd", "ytd" or a finished month as YYYY-MM. Anything else is MTD. */
+export function reportRange(raw: string | undefined, now: Date = new Date()): { key: PeriodKey; month?: string } {
+  if (raw === "ytd") return { key: "ytd" };
+  if (raw && pastMonths(now).some((x) => x.key === raw)) return { key: "month", month: raw };
+  return { key: "mtd" };
 }
 
 /**

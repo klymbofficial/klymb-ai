@@ -1,20 +1,22 @@
 import Link from "next/link";
 import { PageTitle } from "@/components/admin/PageTitle";
-import { RangeTabs } from "@/components/admin/RangeTabs";
 import { StatTile } from "@/components/admin/StatTile";
 import { SyncWhatsApp, TargetEditor } from "@/components/admin/sales/SalesForms";
+import { ReportRange } from "@/components/admin/sales/ReportRange";
 import { SalesTabs, StageBadge } from "@/components/admin/sales/SalesTabs";
 import { requireSalesAdmin } from "@/lib/admin/auth";
 import { captureWebsiteLeads } from "@/lib/admin/sales-capture";
 import { getOwners, getSalesReport } from "@/lib/admin/sales";
 import { whatsappSyncStatus } from "@/lib/admin/whatsapp-sync";
 import { formatINR } from "@/lib/format";
-import { CHANNELS, labelOf, pace, PAID_COUNTED_FROM, SOURCES, STAGES, WHATSAPP_BY } from "@/lib/sales";
+import { CHANNELS, labelOf, pace, PAID_COUNTED_FROM, pastMonths, reportRange, SOURCES, STAGES, WHATSAPP_BY } from "@/lib/sales";
 
-const vs = (cur: number, prev: number, what: string) => {
-  if (!prev) return cur ? `New this ${what}` : `Nothing yet this ${what}`;
+/** "+20% vs same days last month (5)", or for a finished month "+20% vs October (5)". */
+const vs = (cur: number, prev: number, p: { key: string; label: string; prevLabel: string }) => {
+  const span = p.key === "month" ? `in ${p.label.split(" ")[0]}` : p.key === "ytd" ? "this year" : "this month";
+  if (!prev) return cur ? `New ${span}` : p.key === "month" ? `Nothing ${span}` : `Nothing yet ${span}`;
   const d = Math.round(((cur - prev) / prev) * 100);
-  return `${d >= 0 ? "+" : ""}${d}% vs same days last ${what} (${prev})`;
+  return `${d >= 0 ? "+" : ""}${d}% vs ${p.prevLabel} (${prev})`;
 };
 const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}%` : "—");
 
@@ -22,11 +24,12 @@ export default async function SalesReportPage({ searchParams }: { searchParams: 
   await requireSalesAdmin();
   // Website form fills arrive as leads before anything is read.
   await captureWebsiteLeads();
-  const key = (await searchParams).range === "ytd" ? "ytd" : "mtd";
-  const [r, owners, wa] = await Promise.all([getSalesReport(key), getOwners(), whatsappSyncStatus()]);
+  const range = reportRange((await searchParams).range);
+  const key = range.key;
+  const [r, owners, wa] = await Promise.all([getSalesReport(key, range.month), getOwners(), whatsappSyncStatus()]);
   if (!r) return null;
   const p = r.period;
-  const unit = key === "mtd" ? "month" : "year";
+  const past = key === "month";
   const who = (email: string) => email === WHATSAPP_BY ? "WhatsApp dashboard" : owners.find((o) => o.email === email)?.name ?? email.split("@")[0];
   const t = r.target;
   const enrolPace = t && key === "mtd" ? pace(r.enrolments.total, t.enrolments, p.dayOfMonth, p.daysInMonth) : null;
@@ -36,11 +39,13 @@ export default async function SalesReportPage({ searchParams }: { searchParams: 
     <>
       <PageTitle
         eyebrow="Sales"
-        title={`${key === "mtd" ? "Month to date" : "Year to date"} · ${p.label}`}
-        intro={key === "mtd"
-          ? `Day ${p.dayOfMonth} of ${p.daysInMonth}. Compared with the same ${p.dayOfMonth} days of last month.`
-          : "Financial year from 1 April, compared with the same stretch of the year before."}
-        actions={<RangeTabs param="range" current={key} options={[{ key: "mtd", label: "MTD" }, { key: "ytd", label: "YTD" }]} />}
+        title={`${past ? "Full month" : key === "mtd" ? "Month to date" : "Year to date"} · ${p.label}`}
+        intro={past
+          ? `All of ${p.label}, compared with the whole of ${p.prevLabel}. Pipeline, potential conversions, open leads and follow-ups are as they stand today.`
+          : key === "mtd"
+            ? `Day ${p.dayOfMonth} of ${p.daysInMonth}. Compared with the same ${p.dayOfMonth} days of last month.`
+            : "Financial year from 1 April, compared with the same stretch of the year before."}
+        actions={<ReportRange current={range.month ?? key} months={pastMonths()} />}
       />
       <SalesTabs current="report" />
       <div className="mb-4"><SyncWhatsApp syncedAt={wa.synced_at} lastError={wa.last_error} configured={wa.configured} /></div>
@@ -65,13 +70,18 @@ export default async function SalesReportPage({ searchParams }: { searchParams: 
               <div className="mt-3 h-3 w-full bg-surface" role="img" aria-label={`${r.enrolments.total} of ${t.enrolments}`}>
                 <div className="relative h-full bg-ink" style={{ width: `${Math.min(100, (r.enrolments.total / Math.max(1, t.enrolments)) * 100)}%` }} />
               </div>
+              {past && (
+                <p className={`mt-2 text-sm font-semibold ${r.enrolments.total >= t.enrolments ? "text-emerald-800" : "text-red-deep"}`}>
+                  {r.enrolments.total >= t.enrolments ? "Target hit." : `Missed by ${t.enrolments - r.enrolments.total}.`}
+                </p>
+              )}
               {enrolPace && (
                 <p className={`mt-2 text-sm font-semibold ${enrolPace.onPace ? "text-emerald-800" : "text-red-deep"}`}>
                   {enrolPace.onPace ? "On pace" : "Behind pace"}: {enrolPace.expected} expected by today.
                   {r.enrolments.total < t.enrolments && ` Need ${enrolPace.needPerDay} a day from here.`}
                 </p>
               )}
-              <p className="mt-1 text-xs text-muted">{formatINR(r.enrolments.revenue)} collected · {vs(r.enrolments.total, r.enrolments.prev, unit)}</p>
+              <p className="mt-1 text-xs text-muted">{formatINR(r.enrolments.revenue)} collected · {vs(r.enrolments.total, r.enrolments.prev, p)}</p>
             </div>
             <div className="flex flex-col gap-3 text-sm">
               <p><span className="display nums text-2xl">{r.b2bSigned.total}</span><span className="text-muted"> / {t.b2b} B2B deals signed</span></p>
@@ -85,10 +95,10 @@ export default async function SalesReportPage({ searchParams }: { searchParams: 
 
       {/* Funnel */}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        <StatTile label="Total outreach" value={r.outreach.total} hint={vs(r.outreach.total, r.outreach.prev, unit)} />
+        <StatTile label="Total outreach" value={r.outreach.total} hint={vs(r.outreach.total, r.outreach.prev, p)} />
         <StatTile label="Conversations" value={r.conversations.total} hint={`${pct(r.conversations.total, r.outreach.total)} of outreach`} />
         <StatTile label="Potential conversions" value={r.hotNow} hint="Shown interest or need follow-up, right now" tone="red" />
-        <StatTile label="New leads" value={r.newLeads.total} hint={vs(r.newLeads.total, r.newLeads.prev, unit)} />
+        <StatTile label="New leads" value={r.newLeads.total} hint={vs(r.newLeads.total, r.newLeads.prev, p)} />
         <Link href="/admin/sales/leads?due=1&owner=" className="contents">
           <StatTile label="Follow-ups due" value={r.dueToday} hint="Today or overdue, whole team" tone={r.dueToday ? "red" : "muted"} />
         </Link>
