@@ -70,10 +70,16 @@ test("an intern's totals count paid and refunded sales, and subtract payouts", a
   assert.equal(dec.owed, 40000);
 });
 
-test("intern codes come from the first name and are checked by shape", async () => {
+test("intern codes are random, say nothing about the intern, and are checked by shape", async () => {
   const { makeInternCode, internCodeOf, internLink } = await import("../src/lib/internship");
-  assert.equal(makeInternCode("Rohan Sharma", () => 0.2), "ROHAN28");
-  assert.equal(makeInternCode("À", () => 0), "KLYMB10");
+  assert.equal(makeInternCode(() => 0), "AAAAAAAA");
+  assert.equal(makeInternCode(() => 0.999999), "99999999");
+  const codes = new Set(Array.from({ length: 200 }, () => makeInternCode()));
+  assert.ok(codes.size > 190);
+  for (const c of codes) {
+    assert.match(c, /^[A-HJKMNP-Z2-9]{8}$/);
+    assert.equal(internCodeOf(c), c);
+  }
   assert.equal(internCodeOf(" rohan27 "), "ROHAN27");
   assert.equal(internCodeOf("x"), null);
   assert.equal(internLink("https://www.klymb.ai", "ROHAN27"), "https://www.klymb.ai/i/ROHAN27");
@@ -84,4 +90,12 @@ test("the commissions migration is safe to run twice and keeps emails lowercase"
   assert.match(sql, /intern_codes_email_lowercase check \(email = lower\(email\)\)/);
   assert.match(sql, /add column if not exists intern_code/);
   assert.doesNotMatch(sql, /create table (?!if not exists)/);
+});
+
+test("the random-codes migration keeps old codes as aliases and swaps only once", () => {
+  const sql = readFileSync("db/migrations/0115_intern_random_codes.sql", "utf8");
+  assert.match(sql, /create table if not exists course\.intern_code_aliases/);
+  assert.match(sql, /if exists \(select 1 from course\.intern_code_aliases\) then\s+return;/);
+  assert.match(sql, /insert into course\.intern_code_aliases \(code, email\) values \(r\.code, r\.email\)/);
+  assert.match(sql, /'ABCDEFGHJKMNPQRSTUVWXYZ23456789'/);
 });

@@ -91,11 +91,18 @@ export function internCodeOf(value: unknown) {
   return /^[A-Z0-9]{4,20}$/.test(code) ? code : null;
 }
 
-/** A new code from their first name and two digits, e.g. ROHAN27. */
-export function makeInternCode(name: string, random: () => number = Math.random) {
-  const first = name.normalize("NFKD").replace(/[^A-Za-z ]/g, "").trim().split(/\s+/)[0]?.toUpperCase().slice(0, 10) ?? "";
-  const base = first.length >= 2 ? first : "KLYMB";
-  return `${base}${String(Math.floor(random() * 90) + 10)}`;
+/** Letters and digits for intern codes, without look-alikes (0/O, 1/I/L). */
+const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+
+/** A new random code, e.g. K7Q2XM9P: nothing in it says whose link it is. */
+export function makeInternCode(random: () => number = secureRandom) {
+  let code = "";
+  for (let i = 0; i < 8; i++) code += CODE_ALPHABET[Math.floor(random() * CODE_ALPHABET.length)];
+  return code;
+}
+
+function secureRandom() {
+  return crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32;
 }
 
 /** The share link for a code. */
