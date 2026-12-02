@@ -688,6 +688,114 @@ export function noteEmail(p: { subject: string; preview: string; eyebrow: string
   return { subject: p.subject, html, text };
 }
 
+/** `hex` moved toward `to` by `t` (0..1), as #rrggbb. */
+function mixHex(hex: string, to: string, t: number) {
+  const a = hex.replace("#", ""), b = to.replace("#", "");
+  const ch = (i: number) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, "0");
+  return `#${ch(0)}${ch(2)}${ch(4)}`;
+}
+
+/**
+ * The welcome email for a new company member, drawn as a boarding pass for
+ * the company's workspace (user, 2 Dec 2026): a hero in the company's colour
+ * with a rising "climb" skyline, a perforated pass with their details, three
+ * steps as a staircase and one button. Tables and inline styles only, so it
+ * holds in Gmail and Outlook; gradients and rounded corners fall back to flat.
+ */
+function welcomePass(o: {
+  site: string; brand: MailBrand; accent: string; preview: string; firstName: string | null; intro: string;
+  email: string; role: "admin" | "employee"; setupUrl: string; help: string;
+}) {
+  const a = o.accent;
+  const deep = mixHex(a, "#000000", 0.45);
+  const page = mixHex(a, "#ffffff", 0.9);
+  const soft = mixHex(a, "#ffffff", 0.82);
+  const glow = mixHex(a, "#ffffff", 0.55);
+  const name = esc(o.brand.name);
+  const font = "-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+  const mono = "'SFMono-Regular',Menlo,Consolas,'Liberation Mono',monospace";
+
+  const mark = o.brand.logoUrl
+    ? `<img src="${esc(o.brand.logoUrl)}" height="28" alt="${name}" style="display:block;border:0;height:28px;width:auto">`
+    : `<span style="font-size:15px;font-weight:800;color:${deep};letter-spacing:-0.2px">${name}</span>`;
+
+  // The climb: bars rising left to right, the last one carrying the flag.
+  const heights = [10, 16, 13, 22, 19, 30, 26, 38, 34, 48, 44, 60];
+  const skyline = heights.map((h, i) => {
+    const last = i === heights.length - 1;
+    return `<td valign="bottom" width="${(100 / heights.length).toFixed(2)}%" style="padding:0 3px">${last ? `<div style="font-size:18px;line-height:18px;text-align:center;padding-bottom:4px">&#x1F6A9;</div>` : ""}<div style="height:${h}px;line-height:${h}px;font-size:1px;background:${mixHex(deep, "#ffffff", 0.2 + i * 0.065)};border-radius:4px 4px 0 0">&nbsp;</div></td>`;
+  }).join("");
+
+  // The perforation between the pass's stub and its body: two bites and a dashed line.
+  const notch = (side: "l" | "r") =>
+    `<td width="16" style="width:16px;padding:0"><div style="width:16px;height:32px;background:${page};border-radius:${side === "l" ? "0 16px 16px 0" : "16px 0 0 16px"}">&nbsp;</div></td>`;
+  const perforation = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff"><tr>${notch("l")}<td style="padding:0 6px"><div style="border-top:2px dashed ${soft};height:0;line-height:0;font-size:0">&nbsp;</div></td>${notch("r")}</tr></table>`;
+
+  const field = (label: string, value: string, monoValue = false) =>
+    `<div style="font-size:10px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:${C.muted}">${label}</div>
+     <div style="margin-top:4px;font-size:15px;font-weight:700;color:${C.ink};${monoValue ? `font-family:${mono};font-size:14px;` : ""}word-break:break-all">${value}</div>`;
+
+  // Three steps as a staircase: each one a little higher than the last.
+  const steps: [string, string][] = [["Tap the button", "Below, on this email."], ["Pick a password", "Eight characters or more."], ["You're in", "Straight into your workspace."]];
+  const stair = steps.map(([title, body], i) => `<td valign="bottom" width="33%" style="width:33%;padding:0 ${i < 2 ? "8px" : "0"} 0 0">
+      <div style="font-size:13px;font-weight:800;color:${C.ink};line-height:1.3">${title}</div>
+      <div style="font-size:12px;color:${C.muted};line-height:1.4;margin:2px 0 10px">${body}</div>
+      <div style="height:${28 + i * 26}px;background:${i === 2 ? a : soft};background-image:${i === 2 ? `linear-gradient(160deg,${a},${deep})` : "none"};border-radius:10px 10px 0 0;padding:10px 12px 0">
+        <span style="font-family:${mono};font-size:20px;font-weight:800;color:${i === 2 ? "#ffffff" : deep}">0${i + 1}</span>
+      </div></td>`).join("");
+
+  return `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light"></head>
+<body style="margin:0;padding:0;background:${page};font-family:${font};color:${C.ink}">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(o.preview)}&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${page};background-image:radial-gradient(circle at 15% 0%,${soft} 0,${page} 45%);padding:32px 12px 40px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:580px;text-align:left">
+
+<tr><td style="background:${a};background-image:linear-gradient(145deg,${mixHex(a, "#ffffff", 0.12)} 0%,${a} 45%,${deep} 100%);border-radius:24px 24px 0 0;padding:28px 30px 0">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+    <td><span style="display:inline-block;background:#ffffff;border-radius:999px;padding:8px 16px">${mark}</span></td>
+    <td align="right" style="font-family:${mono};font-size:11px;font-weight:700;letter-spacing:2px;color:${glow}">WORKSPACE PASS</td>
+  </tr></table>
+  <div style="margin-top:30px;font-size:12px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:${glow}">${o.role === "admin" ? "Your workspace is ready" : "You're invited"}</div>
+  <div style="margin-top:8px;font-size:38px;line-height:1.05;font-weight:900;letter-spacing:-1.2px;color:#ffffff">Welcome aboard${o.firstName ? `,<br>${esc(o.firstName)}` : ""}.</div>
+  <div style="margin-top:14px;font-size:15px;line-height:1.6;color:${mixHex(a, "#ffffff", 0.85)};max-width:440px">${esc(o.intro.replace(/^Welcome aboard! /, ""))}</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:26px;table-layout:fixed"><tr>${skyline}</tr></table>
+</td></tr>
+
+<tr><td style="background:#ffffff;padding:24px 30px 20px">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+    <td valign="top" style="padding:0 12px 14px 0">${field("Passenger", o.firstName ? esc(o.firstName) : "You")}</td>
+    <td valign="top" style="padding:0 0 14px">${field("Destination", name)}</td>
+  </tr><tr>
+    <td valign="top" style="padding:0 12px 0 0">${field("Boarding with", esc(o.email), true)}</td>
+    <td valign="top">${field("Seat", o.role === "admin" ? "Administrator" : "Learner")}</td>
+  </tr></table>
+</td></tr>
+
+<tr><td style="padding:0">${perforation}</td></tr>
+
+<tr><td style="background:#ffffff;padding:22px 30px 8px">
+  <div style="font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:${a}">Your climb starts here</div>
+  <div style="margin-top:4px;font-size:20px;font-weight:900;letter-spacing:-0.4px;color:${C.ink}">Three steps. About a minute.</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:18px"><tr>${stair}</tr></table>
+  <div style="height:4px;line-height:4px;font-size:1px;background:${deep};border-radius:2px">&nbsp;</div>
+</td></tr>
+
+<tr><td align="center" style="background:#ffffff;padding:26px 30px 6px">
+  <table role="presentation" cellpadding="0" cellspacing="0" width="100%"><tr><td align="center" style="border-radius:999px;background:${a};background-image:linear-gradient(90deg,${a},${deep})">
+    <a href="${o.setupUrl}" style="display:block;padding:17px 28px;font-size:16px;font-weight:800;letter-spacing:0.2px;color:#ffffff;text-decoration:none">Set up your account &nbsp;&rarr;</a>
+  </td></tr></table>
+  <div style="margin-top:12px;font-family:${mono};font-size:11px;letter-spacing:1px;color:${C.muted}">JUST FOR YOU &middot; ONE USE &middot; 7 DAYS</div>
+</td></tr>
+
+<tr><td style="background:#ffffff;border-radius:0 0 24px 24px;padding:22px 30px 26px">
+  <div style="font-size:15px;line-height:1.6;color:${C.ink}">We're glad to have you with us.<br><strong>The ${name} team</strong></div>
+  <div style="margin-top:18px;padding-top:16px;border-top:1px solid ${C.line};font-size:13px;line-height:1.6;color:${C.muted}">${o.help}</div>
+</td></tr>
+
+<tr><td align="center" style="padding:20px 10px 0;font-size:12px;color:${mixHex(a, "#6b6866", 0.6)}">Powered by ${wordmark(o.site, C.ink)}</td></tr>
+</table></td></tr></table></body></html>`;
+}
+
 /**
  * The welcome for a new company member ("set up your account"), in the company's look: their
  * logo and name in the header, their color where it is readable, and their
@@ -728,20 +836,11 @@ export function companyInviteEmail(p: { email: string; name: string | null; role
     "Regards,", company, "",
     help,
   ].join("\n");
-  const list = `<ol style="margin:0 0 16px;padding-left:22px;font-size:15px;line-height:1.6;color:${C.ink}">${steps.map((s) => `<li style="margin:0 0 6px">${esc(s)}</li>`).join("")}</ol>`;
-  const html = letter({
-    brand, preview: p.role === "admin" ? `Welcome aboard. Your ${company} workspace is ready.` : `Welcome aboard. ${company} has set up a learning workspace for you.`,
-    blocks: [
-      para(esc(greeting)),
-      para(esc(intro)),
-      para("Setting up your account takes about a minute:"),
-      list,
-      details([["Your work email", p.email]]),
-      action(esc(setup), "Set up your account", accent),
-      para("This link is just for you. It works once, for the next 7 days.", 13, C.muted),
-      para("We're glad to have you with us."),
-    ],
-    signOff: [company],
+  const html = welcomePass({
+    site: p.siteUrl, brand, accent,
+    preview: p.role === "admin" ? `Welcome aboard. Your ${company} workspace is ready.` : `Welcome aboard. ${company} has set up a learning workspace for you.`,
+    firstName: p.name ? p.name.trim().split(/\s+/)[0] : null,
+    intro, email: p.email, role: p.role, setupUrl: setup,
     help: p.company.supportEmail
       ? `Questions about your workspace? Write to ${textLink(`mailto:${esc(p.company.supportEmail)}`, esc(p.company.supportEmail))}${p.company.supportText ? ` (${esc(p.company.supportText)})` : ""}.`
       : esc(help),
