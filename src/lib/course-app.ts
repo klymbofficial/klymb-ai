@@ -9,6 +9,7 @@ import {
   type QuickCheck,
 } from "@/data/system-design/course-app";
 import type { Day, Lang, Question as ChoiceQuestion } from "@/data/system-design/types";
+import { GLOSSARY_EXTRA, type GlossaryTerm } from "@/data/system-design/glossary";
 import type { Board } from "@/lib/canvas";
 import { canTake, lockedMessage, paceOf, type SdProgress } from "@/lib/sd-pace";
 
@@ -22,7 +23,7 @@ export type Screen =
   | "splash" | "onboard" | "commit" | "course" | "progress" | "refer" | "profile"
   | "player" | "quiz" | "results" | "notifs" | "recap";
 export type Tab = "course" | "progress" | "refer" | "profile";
-export type PlayerTab = "lessons" | "qna" | "notes";
+export type PlayerTab = "lessons" | "qna" | "notes" | "glossary";
 /** "pre" is the retired course baseline; only the final assessment ("post") is taken now. */
 export type QuizKind = "pre" | "post";
 export type Answer = number | number[] | string;
@@ -337,6 +338,39 @@ export const setLessons = (lessons: Record<string, LessonContent>) => { content 
 /** The lesson's full content, or undefined while it's coming soon or unpaid. */
 export const dayOf = (id: string) => content[id]?.day;
 export const isSoon = (id: string) => !BUILT_LESSONS.includes(id);
+
+/** One glossary word, with the days that teach it (none for the extra basics). */
+export interface GlossaryEntry extends GlossaryTerm { days: number[] }
+
+/**
+ * Every technical word in the course, A–Z: each day's "The words from today",
+ * then the basics the days use without defining (GLOSSARY_EXTRA). A word taught
+ * on more than one day is listed once, with every day. Only the days this
+ * viewer has are in `content`, so a free viewer sees Day 1's words and the basics.
+ */
+export function glossary(lang: Lang): GlossaryEntry[] {
+  const byTerm = new Map<string, GlossaryEntry>();
+  const key = (term: string) => term.trim().toLowerCase();
+  for (const id of ALL_IDS) {
+    const d = dayOf(id);
+    for (const item of d?.copy[lang].explain?.items ?? []) {
+      const seen = byTerm.get(key(item.term));
+      if (seen) { if (!seen.days.includes(d!.day)) seen.days.push(d!.day); }
+      else byTerm.set(key(item.term), { ...item, days: [d!.day] });
+    }
+  }
+  for (const item of GLOSSARY_EXTRA[lang]) if (!byTerm.has(key(item.term))) byTerm.set(key(item.term), { ...item, days: [] });
+  return [...byTerm.values()].sort((a, b) => a.term.localeCompare(b.term, "en", { sensitivity: "base" }));
+}
+
+/** Glossary words matching a search, in the term first, then in the meaning or example. */
+export function searchGlossary(entries: GlossaryEntry[], query: string): GlossaryEntry[] {
+  const q = query.trim().toLowerCase();
+  if (!q) return entries;
+  const inTerm = entries.filter((e) => e.term.toLowerCase().includes(q));
+  const inText = entries.filter((e) => !inTerm.includes(e) && `${e.what} ${e.example}`.toLowerCase().includes(q));
+  return [...inTerm, ...inText];
+}
 /** Out, but this viewer hasn't bought it. */
 export const isPaywalled = (id: string) => !isSoon(id) && !content[id];
 export const quickCheckOf = (id: string) => content[id]?.quickCheck;

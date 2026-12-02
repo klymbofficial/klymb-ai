@@ -9,6 +9,7 @@ import {
 } from "@/lib/course-app";
 import { Icon } from "../icons";
 import { Community } from "../lesson/Community";
+import { Glossary } from "../lesson/Glossary";
 import { LessonStage } from "../lesson/Practice";
 import { Revisit } from "../lesson/Revisit";
 import { Tour } from "../lesson/Tour";
@@ -233,6 +234,7 @@ export function Player({ s, act }: { s: CourseState; act: Act }) {
     ["lessons", "Lessons"],
     ["qna", "Q&A"],
     ["notes", `Notes (${(s.notes[s.cur] ?? []).length})`],
+    ["glossary", "Glossary"],
   ];
   const shownTabs = day ? tabs : tabs.filter(([v]) => v !== "qna");
   // The video holds the column on the "watch" step, and for lessons with no content yet.
@@ -306,6 +308,7 @@ export function Player({ s, act }: { s: CourseState; act: Act }) {
             {s.ptab === "lessons" && <CourseLessons s={s} act={act} />}
             {s.ptab === "qna" && day && <Community key={s.cur} lesson={s.cur} day={day} lang={s.lang} />}
             {s.ptab === "notes" && <Notes s={s} act={act} />}
+            {s.ptab === "glossary" && <Glossary lang={s.lang} />}
           </div>
         </div>}
 
