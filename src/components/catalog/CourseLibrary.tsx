@@ -8,6 +8,7 @@ import { FEATURED, listedCourses, type LibraryCourse, type MyCourse } from "@/da
 import { CompactSearch } from "./CompactSearch";
 import { CourseFilter, FEATURED_VIEW, STATUS, type Facets, type Sort, type Status } from "./CourseFilter";
 import { LibraryCard } from "./LibraryCard";
+import { UpcomingClimb } from "./UpcomingClimb";
 
 const tagsOf = (c: LibraryCourse) =>
   [...c.roles.map((r) => getRole(r)?.name), ...c.industries.map((i) => getIndustry(i)?.name)].filter(Boolean).join(" · ");
@@ -150,6 +151,9 @@ export function CourseLibrary({ frame = "site" }: { frame?: "site" | "learner" }
           ))}
         </nav>
       )}
+
+      {/* The upcoming AI Engineering courses, while the page shows its opening view; a search or filter hides it. */}
+      {!filtered && <UpcomingClimb />}
 
       <section ref={listTop} aria-labelledby="grid-title" className="flex flex-col gap-4">
         {/* `contents` on phones, so the sticky bar's containing box is the whole list, not this wrapper. */}

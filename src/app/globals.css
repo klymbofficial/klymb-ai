@@ -436,3 +436,15 @@ h1, h2, h3, h4, h5, h6 { font-family: var(--font-heading); }
 }
 :where(button):disabled { cursor: not-allowed; }
 [aria-busy="true"] { cursor: progress; }
+
+/* The library's climb (components/catalog/UpcomingClimb): the ridge rises, the trails draw, the next camp breathes. */
+@media (prefers-reduced-motion: no-preference) {
+  .climb .climb-rock { transform-origin: 50% 100%; animation: climb-rise .9s cubic-bezier(.2,.7,.2,1) both; }
+  .climb .climb-trail { animation: climb-march 1.6s linear infinite; }
+  .climb .climb-pulse { animation: climb-pulse 2s ease-out infinite; }
+  .climb .climb-detail { animation: climb-in .35s ease-out both; }
+}
+@keyframes climb-rise { from { transform: scaleY(.6); opacity: 0 } }
+@keyframes climb-march { to { stroke-dashoffset: -18 } }
+@keyframes climb-pulse { from { transform: scale(.8); opacity: .8 } to { transform: scale(2); opacity: 0 } }
+@keyframes climb-in { from { opacity: 0; transform: translateY(6px) } }
