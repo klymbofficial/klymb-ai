@@ -688,49 +688,137 @@ export function noteEmail(p: { subject: string; preview: string; eyebrow: string
   return { subject: p.subject, html, text };
 }
 
+/** `hex` moved toward `to` by `t` (0..1), as #rrggbb. */
+function mixHex(hex: string, to: string, t: number) {
+  const a = hex.replace("#", ""), b = to.replace("#", "");
+  const ch = (i: number) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, "0");
+  return `#${ch(0)}${ch(2)}${ch(4)}`;
+}
+
 /**
- * "You've been added" for a company member, in the company's look: their
+ * The welcome email for a new company member (user, 2 Dec 2026: "normal text,
+ * professional"): a tinted page, a header in the company's colour, the
+ * account details, three numbered steps and one button. Tables and inline
+ * styles only, so it holds in Gmail and Outlook; gradients and rounded
+ * corners fall back to flat.
+ */
+function welcomeCard(o: {
+  site: string; brand: MailBrand; accent: string; preview: string; title: string; subtitle: string;
+  greeting: string; intro: string; details: [string, string][]; steps: string[]; setupUrl: string; notice: string;
+  signOff: string; help: string;
+}) {
+  const a = o.accent;
+  const deep = mixHex(a, "#000000", 0.35);
+  const page = mixHex(a, "#ffffff", 0.93);
+  const soft = mixHex(a, "#ffffff", 0.9);
+  const light = mixHex(a, "#ffffff", 0.8);
+  const name = esc(o.brand.name);
+  const font = "-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+
+  const mark = o.brand.logoUrl
+    ? `<img src="${esc(o.brand.logoUrl)}" height="28" alt="${name}" style="display:block;border:0;height:28px;width:auto">`
+    : `<span style="font-size:15px;font-weight:700;color:${deep}">${name}</span>`;
+
+  const rows = o.details.map(([k, v], i) =>
+    `<tr><td style="padding:10px 16px 10px 0;font-size:14px;color:${C.muted};white-space:nowrap;vertical-align:top;${i ? `border-top:1px solid ${light};` : ""}">${esc(k)}</td><td style="padding:10px 0;font-size:14px;font-weight:600;color:${C.ink};word-break:break-all;vertical-align:top;${i ? `border-top:1px solid ${light};` : ""}">${esc(v)}</td></tr>`).join("");
+
+  const steps = o.steps.map((s, i) =>
+    `<tr><td style="padding:0 14px 14px 0;vertical-align:top;width:28px"><div style="width:28px;height:28px;border-radius:14px;background:${a};color:#ffffff;font-size:13px;font-weight:700;line-height:28px;text-align:center">${i + 1}</div></td><td style="padding:4px 0 14px;font-size:15px;line-height:1.5;color:${C.ink};vertical-align:top">${esc(s)}</td></tr>`).join("");
+
+  return `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light"></head>
+<body style="margin:0;padding:0;background:${page};font-family:${font};color:${C.ink}">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(o.preview)}&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${page};padding:32px 12px 40px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:580px;text-align:left">
+
+<tr><td style="background:${a};background-image:linear-gradient(135deg,${a} 0%,${deep} 100%);border-radius:16px 16px 0 0;padding:26px 32px 30px">
+  <span style="display:inline-block;background:#ffffff;border-radius:8px;padding:8px 14px">${mark}</span>
+  <div style="margin-top:26px;font-size:28px;line-height:1.2;font-weight:700;color:#ffffff">${esc(o.title)}</div>
+  <div style="margin-top:8px;font-size:15px;line-height:1.5;color:${mixHex(a, "#ffffff", 0.82)}">${esc(o.subtitle)}</div>
+</td></tr>
+
+<tr><td style="background:#ffffff;padding:28px 32px 6px">
+  <p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:${C.ink}">${esc(o.greeting)}</p>
+  <p style="margin:0 0 22px;font-size:15px;line-height:1.6;color:${C.ink}">${esc(o.intro)}</p>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${soft};border-radius:10px"><tr><td style="padding:6px 18px">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table>
+  </td></tr></table>
+</td></tr>
+
+<tr><td style="background:#ffffff;padding:24px 32px 4px">
+  <div style="font-size:16px;font-weight:700;color:${C.ink};margin-bottom:14px">To get started</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${steps}</table>
+</td></tr>
+
+<tr><td style="background:#ffffff;padding:8px 32px 4px">
+  <table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="border-radius:8px;background:${a}">
+    <a href="${o.setupUrl}" style="display:inline-block;padding:14px 28px;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none">Set up your account</a>
+  </td></tr></table>
+  <p style="margin:14px 0 0;font-size:13px;line-height:1.5;color:${C.muted}">${esc(o.notice)}</p>
+</td></tr>
+
+<tr><td style="background:#ffffff;border-radius:0 0 16px 16px;padding:24px 32px 28px">
+  <p style="margin:0;font-size:15px;line-height:1.6;color:${C.ink}">Kind regards,<br>${esc(o.signOff)}</p>
+  <div style="margin-top:20px;padding-top:16px;border-top:1px solid ${C.line};font-size:13px;line-height:1.6;color:${C.muted}">${o.help}</div>
+</td></tr>
+
+<tr><td align="center" style="padding:20px 10px 0;font-size:12px;color:${C.muted}">Powered by ${wordmark(o.site, C.ink)}</td></tr>
+</table></td></tr></table></body></html>`;
+}
+
+/**
+ * The welcome for a new company member ("set up your account"), in the company's look: their
  * logo and name in the header, their color where it is readable, and their
  * name in the sender. The verified sending address stays unchanged.
  */
-export function companyInviteEmail(p: { email: string; name: string | null; role: "admin" | "employee"; company: CompanyBrand; resend?: boolean; siteUrl: string; supportEmail: string }) {
+export function companyInviteEmail(p: { email: string; name: string | null; role: "admin" | "employee"; company: CompanyBrand; setupUrl: string; resend?: boolean; siteUrl: string; supportEmail: string }) {
   const company = p.company.name;
   const accent = readableBrandColor(p.company.brandColor) ?? C.maroon;
   // Emails need an absolute address; a logo served by Klymb arrives as a path.
   const logoUrl = p.company.logoUrl?.startsWith("/") ? `${p.siteUrl}${p.company.logoUrl}` : p.company.logoUrl;
   const brand: MailBrand = { name: company, logoUrl, color: accent };
-  const signIn = p.company.slug ? `${p.siteUrl}/org/${p.company.slug}/sign-in` : `${p.siteUrl}/org/sign-in`;
+  // A one-time link (0112): getting this email proves the mailbox, so no code is asked for.
+  const setup = p.setupUrl;
   // Questions about the workspace go to the company's own contact when it has published one.
   const help = p.company.supportEmail
     ? `Questions? Write to ${p.company.supportEmail}${p.company.supportText ? ` (${p.company.supportText})` : ""}. For trouble with Klymb itself, write to ${p.supportEmail}.`
     : `Questions? Reply to this email or write to ${p.supportEmail}.`;
 
-  const subject = p.resend ? `Reminder: your invitation to ${company}` : `Invitation to join ${company}`;
+  const subject = p.resend ? `Reminder: set up your ${company} account` : `Invitation to set up your ${company} account`;
   const intro = p.role === "admin"
-    ? `You have been added as an administrator of the ${company} workspace.`
-    : `${company} has given you access to its workspace.`;
-  const how = "Sign in with the email address below. We will email you a 6-digit code, so no password is needed.";
+    ? `You have been added as an administrator of the ${company} workspace on Klymb. From there you can invite your team, assign courses and follow everyone's progress.`
+    : `${company} has invited you to its learning workspace on Klymb, where you can access the courses assigned to you and track your progress.`;
+  const steps = [
+    "Select Set up your account below.",
+    "Choose a password.",
+    "You will be signed in to your workspace. Next time, sign in with your work email and password.",
+  ];
+  const notice = "For your security, this link is personal and can be used once within 7 days.";
+  const signOff = `The ${company} team`;
   const greeting = p.name ? `Dear ${p.name},` : "Hello,";
+  const details: [string, string][] = [
+    ...(p.name ? [["Name", p.name] as [string, string]] : []),
+    ["Work email", p.email],
+    ["Organisation", company],
+    ["Role", p.role === "admin" ? "Administrator" : "Learner"],
+  ];
   const text = [
     greeting, "",
     intro, "",
-    how, "",
-    `Email: ${p.email}`,
-    `Sign in: ${signIn}`, "",
-    "Regards,", company, "",
+    ...details.map(([k, v]) => `${k}: ${v}`), "",
+    "To get started:",
+    ...steps.map((s, i) => `${i + 1}. ${s}`), "",
+    `Set up your account: ${setup}`,
+    notice, "",
+    "Kind regards,", signOff, "",
     help,
   ].join("\n");
-  const html = letter({
-    brand, preview: intro,
-    blocks: [
-      para(esc(greeting)),
-      para(esc(intro)),
-      para(how),
-      details([["Email", p.email]]),
-      action(esc(signIn), "Sign in", accent),
-      para(`Or copy this address into your browser: ${textLink(esc(signIn), esc(signIn))}`, 13, C.muted),
-    ],
-    signOff: [company],
+  const html = welcomeCard({
+    site: p.siteUrl, brand, accent,
+    preview: p.role === "admin" ? `Your ${company} workspace is ready to set up.` : `${company} has invited you to set up your account.`,
+    title: `Welcome to ${company}`,
+    subtitle: p.role === "admin" ? "Your administrator account is ready to set up." : "Your account is ready to set up.",
+    greeting, intro, details, steps, setupUrl: setup, notice, signOff,
     help: p.company.supportEmail
       ? `Questions about your workspace? Write to ${textLink(`mailto:${esc(p.company.supportEmail)}`, esc(p.company.supportEmail))}${p.company.supportText ? ` (${esc(p.company.supportText)})` : ""}.`
       : esc(help),
