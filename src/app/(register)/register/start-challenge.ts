@@ -11,6 +11,7 @@ import { saveLearnerTimeZone } from "@/lib/learner/zone";
 import { enrolLearner } from "@/lib/learner/enrolment";
 import { enrolmentClient } from "@/lib/learner/enrolment-db";
 import { getLearnerState } from "@/lib/learner/data";
+import { CLAUDE_WHATSAPP_GROUP } from "@/lib/claude-community";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { startDateFor } from "@/lib/release";
 import { clamp, LIMITS } from "@/lib/validation";
@@ -105,4 +106,10 @@ export async function challengeStatus(track: string): Promise<"enrolled" | "othe
 export async function signInToEnroll(track: string) {
   const found = openChallenge(track);
   if (found) await signIn("google", { redirectTo: `/challenges/${found.slug}` });
+}
+
+/** The Claude learners' WhatsApp group, for someone enrolled on the Claude track only; null for anyone else. */
+export async function claudeGroupLink(): Promise<string | null> {
+  const { state } = await getLearnerState("claude");
+  return state === "enrolled" ? CLAUDE_WHATSAPP_GROUP : null;
 }

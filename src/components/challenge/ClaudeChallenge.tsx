@@ -7,6 +7,7 @@ import type { CardDetails } from "@/data/course-cards";
 import "@/components/landing/landing.css";
 import "./claude-challenge.css";
 import { EnrollControl, useChallengeEnrollment } from "./ChallengeEnroll";
+import { ClaudeShareKit } from "./ClaudeShareKit";
 import { SKILLS } from "./claude-chats";
 import { CLAUDE_DAYS, CLAUDE_TOTAL_DAYS } from "./claude-days";
 import { Conversation } from "./Conversation";
@@ -185,6 +186,9 @@ export function ClaudeChallenge({ opens, facts }: { /** "5 December" while the c
               {facts && <Facts d={facts} />}
             </div>
           </div>
+
+          {/* Enrolled: the WhatsApp group and the "I'm joining" poster to share, before anything else. */}
+          {enrollment.phase === "enrolled" && <ClaudeShareKit />}
 
           <div
             ref={compare}

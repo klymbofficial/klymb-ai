@@ -564,7 +564,7 @@ export function welcomeEmail(p: { name: string; trackName: string; becomes: stri
 
 /** The welcome for a 60-day challenge: no checkpoints or interview prep, a task a day in public and a weekly quiz. */
 /** `opensOn` ("5 December") is set while the challenge takes enrolments but has not opened. */
-export function challengeWelcomeEmail(p: { name: string; challengeName: string; siteUrl: string; supportEmail: string; opensOn?: string }) {
+export function challengeWelcomeEmail(p: { name: string; challengeName: string; siteUrl: string; supportEmail: string; opensOn?: string; /** The learners' WhatsApp group, for a challenge that has one. */ group?: string; /** The challenge page, where the share kit is. */ sharePath?: string }) {
   const site = esc(p.siteUrl);
   const subject = `Welcome to Klymb.ai, ${p.name}`;
   const text = [
@@ -577,6 +577,10 @@ export function challengeWelcomeEmail(p: { name: string; challengeName: string; 
     "One scoped task a day, usually under an hour.",
     "Push the work to GitHub and post about it on LinkedIn: both links are your submission.",
     "A short quiz at the end of every week, marked straight away.", "",
+    ...(p.group
+      ? ["Join the WhatsApp group", `Updates, help and other learners: ${p.group}`, "",
+        "Tell your network you're joining", `Make your "I'm joining" poster and post it on LinkedIn and in the group. The prompt and caption are here: ${p.siteUrl}${p.sharePath ?? "/dashboard"}`, ""]
+      : []),
     "One small thing: reply to this email with a quick \"hi\". It keeps our reminders out of your spam folder.", "",
     `Sign in any time with this email: ${p.siteUrl}/learn`, "",
     `Questions? Reply to this email or write to ${p.supportEmail}.`, "", "Team Klymb.ai",
@@ -594,6 +598,8 @@ export function challengeWelcomeEmail(p: { name: string; challengeName: string; 
         ${step(2, "Built in public", "Push the work to your GitHub repository and post about it on LinkedIn. Both links are your submission.")}
         ${step(3, "A quiz every week", "A short multiple-choice quiz at the end of each week, marked straight away with the reasons.")}
       </table>
+      ${p.group ? `${sectionTitle("Join the WhatsApp group")}<div style="font-size:14px;line-height:1.6;color:${C.ink};margin:0 0 4px">Updates, help and other learners, all in one place.</div>${button(esc(p.group), "Join the WhatsApp group")}
+      <div style="height:22px"></div>${sectionTitle("Tell your network you're joining")}<div style="font-size:14px;line-height:1.6;color:${C.ink};margin:0 0 4px">Turn a photo into an “I’m joining” poster with ChatGPT or Gemini, then post it on LinkedIn and in the group. The prompt and the caption are ready to copy.</div>${button(`${site}${esc(p.sharePath ?? "/dashboard")}`, "Get the poster prompt")}<div style="height:18px"></div>` : ""}
       <div style="margin:4px 0 18px;padding:14px 16px;border-radius:12px;background:${C.paper};font-size:13px;line-height:1.6;color:${C.ink}"><strong>One small thing:</strong> reply to this email with a quick “hi”. It tells your inbox we are someone you know, so your daily reminders never land in spam.</div>
       <div style="font-size:13px;line-height:1.6;color:${C.muted};margin:4px 0 12px">Sign in any time at <a href="${site}/learn" style="color:${C.maroon};font-weight:600">klymb.ai/learn</a> with this email, using Continue with Google.</div>`,
     ],

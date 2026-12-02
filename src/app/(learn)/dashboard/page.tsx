@@ -8,8 +8,10 @@ import { DaySky, SkyGreeting } from "@/components/dashboard/DaySky";
 import { ContinueCard, Faq, FirstCourseCard, LibraryRows, MILESTONE_ICONS, MilestoneCard, ProgressCard, StageHeader } from "@/components/dashboard/Panels";
 import { StagePanel, StageProvider, StageRail, StageSwitch, type Stage } from "@/components/dashboard/StageTabs";
 import { LearnerTopBar } from "@/components/learner/LearnerTopBar";
+import { ClaudeShareKit } from "@/components/challenge/ClaudeShareKit";
 import { contact } from "@/data/config";
 import { HACKATHON, HACKATHONS, hackathonPhase } from "@/data/hackathon";
+import { CLAUDE_WHATSAPP_GROUP } from "@/lib/claude-community";
 import { myTeam, publishedResults } from "@/lib/hackathon";
 import { loadDashboard, myLibraryCourses } from "@/lib/learner/dashboard";
 import { getLearnerState, getLearnerTracks } from "@/lib/learner/data";
@@ -62,6 +64,8 @@ export default async function DashboardPage() {
   const earned = dash.badges.filter((b) => b.earned).length;
   const phase = hackathonPhase(results.length > 0);
   const { minute, today } = dash;
+  // On the Claude bootcamp: its WhatsApp group and the poster to share.
+  const onClaude = state.state === "enrolled" && state.tracks.includes("claude");
 
   // Streak for the greeting: consecutive India-time days with progress, up to today or yesterday.
   const days = new Set(Object.keys(dash.activity));
@@ -137,6 +141,7 @@ export default async function DashboardPage() {
                   sub="Pick up where you left off, keep the streak, and start something new."
                   aside={<Link href="#test-skills" className="inline-flex min-h-11 items-center gap-1 text-sm font-bold hover:text-red-deep">Next: Test skills →</Link>}
                 />
+                {onClaude && <ClaudeShareKit group={CLAUDE_WHATSAPP_GROUP} />}
                 <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
                   {featured ? <ContinueCard featured={featured} others={others} /> : <FirstCourseCard email={email} contactEmail={contact.email} />}
                   <div className="flex flex-col gap-5">
