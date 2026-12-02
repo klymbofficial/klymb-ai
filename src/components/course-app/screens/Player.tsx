@@ -308,7 +308,7 @@ export function Player({ s, act }: { s: CourseState; act: Act }) {
             {s.ptab === "lessons" && <CourseLessons s={s} act={act} />}
             {s.ptab === "qna" && day && <Community key={s.cur} lesson={s.cur} day={day} lang={s.lang} />}
             {s.ptab === "notes" && <Notes s={s} act={act} />}
-            {s.ptab === "glossary" && <Glossary lang={s.lang} />}
+            {s.ptab === "glossary" && <Glossary key={s.cur} id={s.cur} lang={s.lang} />}
           </div>
         </div>}
 

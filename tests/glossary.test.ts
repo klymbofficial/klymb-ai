@@ -1,7 +1,7 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
 import { GLOSSARY_EXTRA } from "../src/data/system-design/glossary";
-import { glossary, searchGlossary, setLessons } from "../src/lib/course-app";
+import { dayGlossary, dayOf, glossary, glossaryKeys, searchGlossary, setLessons } from "../src/lib/course-app";
 import { lessonContent } from "../src/lib/sd-lessons";
 
 setLessons(lessonContent(true));
@@ -33,4 +33,25 @@ test("search finds the term first, then words in the meaning", () => {
   assert.ok(hits[0].term.toLowerCase().includes("token"));
   assert.ok(hits.some((e) => !e.term.toLowerCase().includes("token")), "meanings that mention tokens come after");
   assert.equal(searchGlossary(glossary("en"), "  ").length, glossary("en").length);
+});
+
+test("a basic is spotted by its short forms", () => {
+  assert.deepEqual(glossaryKeys("LLM (large language model)"), ["LLM (large language model)", "LLM", "large language model"]);
+  assert.deepEqual(glossaryKeys("SQL vs NoSQL"), ["SQL vs NoSQL", "SQL", "NoSQL"]);
+  assert.deepEqual(glossaryKeys("Pub/sub"), ["Pub/sub"], "no three-letter fragments like “sub”");
+});
+
+test("a day's glossary: the words it teaches in lesson order, then only basics its lesson mentions", () => {
+  for (const lang of ["en", "hi"] as const) {
+    for (const id of ["0-0", "2-1"]) {
+      const { taught, basics } = dayGlossary(id, lang);
+      const day = dayOf(id)!;
+      assert.deepEqual(taught.map((e) => e.term), (day.copy[lang].explain?.items ?? []).map((i) => i.term), `${lang} ${id}: taught words in order`);
+      assert.ok(basics.every((e) => !e.days.length), "basics are only the extra words");
+    }
+  }
+  const rag = dayGlossary("2-1", "en").basics.map((e) => e.term);
+  assert.ok(rag.includes("Semantic search"), "Day 18 talks about semantic search");
+  assert.ok(!rag.includes("Prompt") || /prompt/i.test(JSON.stringify(Object.values(dayOf("2-1")!.copy.en))), "never matched on a field name");
+  assert.deepEqual(dayGlossary("no-such-day", "en"), { taught: [], basics: [] });
 });
