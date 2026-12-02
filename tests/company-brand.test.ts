@@ -85,7 +85,7 @@ test("both invite senders pass the company's published brand", () => {
   assert.match(read("src/app/admin/company-actions.ts"), /company: \(await loadCompanyBrand\(sql, id\)\) \?\?/);
   assert.match(read("src/lib/company/invite.ts"), /publishedBrand\(sql, companyId\)/);
   const people = read("src/app/org/[slug]/(workspace)/people/actions.ts");
-  assert.match(people, /sendCompanyInvite\(\{ email: p\.email, name: p\.name, company, role: p\.role \}\)/);
+  assert.match(people, /sendCompanyInvite\(\{ companyId, email: p\.email, name: p\.name, company, role: p\.role \}\)/);
 });
 
 test("resend is admin-only, for active people, and limited per person and per admin before anything is sent", () => {

@@ -232,14 +232,17 @@ test("migration 0073 keeps a draft and a published version, both JSON objects, s
 
 // ── The invite email ────────────────────────────────────────
 
-test("an invite links to the company's own sign-in page, with its logo on Klymb's address and its support contact", () => {
+test("an invite carries a one-time setup link (no code), with its logo on Klymb's address and its support contact", () => {
   // mail.ts is server-only, so its template is checked as written.
   const mail = read("src/lib/mail.ts");
   const fn = mail.slice(mail.indexOf("export function companyInviteEmail"), mail.indexOf("/** The line under every reminder"));
-  assert.match(fn, /p\.company\.slug \? `\$\{p\.siteUrl\}\/org\/\$\{p\.company\.slug\}\/sign-in` : `\$\{p\.siteUrl\}\/org\/sign-in`/);
+  assert.match(fn, /action\(esc\(setup\), "Set up your account", accent\)/);
+  assert.doesNotMatch(fn, /6-digit|sign-in code/i);
   assert.match(fn, /p\.company\.logoUrl\?\.startsWith\("\/"\) \? `\$\{p\.siteUrl\}\$\{p\.company\.logoUrl\}`/);
   assert.match(fn, /Questions about your workspace\? Write to/);
   assert.match(fn, /esc\(p\.company\.supportEmail\)/);
   const invite = read("src/lib/company/invite.ts");
+  assert.match(invite, /issueSetupLink\(sql, p\.companyId, p\.email\)/);
+  assert.match(invite, /\/org\/\$\{slug\}\/setup\?t=\$\{token\}/);
   assert.match(invite, /slug: brand\.slug,\s*supportEmail: brand\.supportEmail, supportText: brand\.supportText/);
 });

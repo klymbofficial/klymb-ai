@@ -78,8 +78,8 @@ async function addPlanned(slug: string, people: Parameters<typeof planAdd>[0], v
   return {
     ok: true,
     message: added === 1
-      ? `${plan.add[0].email} ${back ? "is back in" : "was added to"} your company and will get an email with how to sign in.`
-      : `${added} people were added${back ? ` (${back} of them returning)` : ""}. Each will get an email with how to sign in.`,
+      ? `${plan.add[0].email} ${back ? "is back in" : "was added to"} your company and will get a welcome email to set up their account.`
+      : `${added} people were added${back ? ` (${back} of them returning)` : ""}. Each will get a welcome email to set up their account.`,
   };
 }
 
@@ -87,7 +87,7 @@ async function addPlanned(slug: string, people: Parameters<typeof planAdd>[0], v
 function invite(people: PlannedPerson[], companyId: string, companyName: string) {
   after(async () => {
     const company = await brandOf(companyId, companyName);
-    for (const p of people) await sendCompanyInvite({ email: p.email, name: p.name, company, role: p.role });
+    for (const p of people) await sendCompanyInvite({ companyId, email: p.email, name: p.name, company, role: p.role });
   });
 }
 
@@ -197,13 +197,13 @@ export async function resendInvite(slug: string, rawEmail: string): Promise<Peop
   if (!perHr.allowed) return { ok: false, message: "You've resent a lot of invites in the last hour. Please try again later." };
 
   const sent = await sendCompanyInvite({
-    email, name: target.name, role: target.roles.includes("admin") ? "admin" : "employee", resend: true,
+    companyId: hr.companyId, email, name: target.name, role: target.roles.includes("admin") ? "admin" : "employee", resend: true,
     company: await brandOf(hr.companyId, hr.companyName),
   });
   await logCompany(hr, "company.invite_resend", { email, delivered: sent });
   return sent
     ? { ok: true, message: `The invite was sent to ${email} again.` }
-    : { ok: false, message: `The invite to ${email} couldn't be sent just now. Tell them to sign in at klymb.ai/org/sign-in with this email.` };
+    : { ok: false, message: `The invite to ${email} couldn't be sent just now. Please try again in a few minutes.` };
 }
 
 /**

@@ -689,46 +689,57 @@ export function noteEmail(p: { subject: string; preview: string; eyebrow: string
 }
 
 /**
- * "You've been added" for a company member, in the company's look: their
+ * The welcome for a new company member ("set up your account"), in the company's look: their
  * logo and name in the header, their color where it is readable, and their
  * name in the sender. The verified sending address stays unchanged.
  */
-export function companyInviteEmail(p: { email: string; name: string | null; role: "admin" | "employee"; company: CompanyBrand; resend?: boolean; siteUrl: string; supportEmail: string }) {
+export function companyInviteEmail(p: { email: string; name: string | null; role: "admin" | "employee"; company: CompanyBrand; setupUrl: string; resend?: boolean; siteUrl: string; supportEmail: string }) {
   const company = p.company.name;
   const accent = readableBrandColor(p.company.brandColor) ?? C.maroon;
   // Emails need an absolute address; a logo served by Klymb arrives as a path.
   const logoUrl = p.company.logoUrl?.startsWith("/") ? `${p.siteUrl}${p.company.logoUrl}` : p.company.logoUrl;
   const brand: MailBrand = { name: company, logoUrl, color: accent };
-  const signIn = p.company.slug ? `${p.siteUrl}/org/${p.company.slug}/sign-in` : `${p.siteUrl}/org/sign-in`;
+  // A one-time link (0112): getting this email proves the mailbox, so no code is asked for.
+  const setup = p.setupUrl;
   // Questions about the workspace go to the company's own contact when it has published one.
   const help = p.company.supportEmail
     ? `Questions? Write to ${p.company.supportEmail}${p.company.supportText ? ` (${p.company.supportText})` : ""}. For trouble with Klymb itself, write to ${p.supportEmail}.`
     : `Questions? Reply to this email or write to ${p.supportEmail}.`;
 
-  const subject = p.resend ? `Reminder: your invitation to ${company}` : `Invitation to join ${company}`;
+  const subject = p.resend ? `Reminder: set up your ${company} account` : `Welcome to ${company}, let's set up your account`;
   const intro = p.role === "admin"
-    ? `You have been added as an administrator of the ${company} workspace.`
-    : `${company} has given you access to its workspace.`;
-  const how = "Sign in with the email address below. We will email you a 6-digit code, so no password is needed.";
-  const greeting = p.name ? `Dear ${p.name},` : "Hello,";
+    ? `Welcome aboard! You are now an administrator of the ${company} workspace on Klymb. From here you can bring in your team, give them courses and see how everyone is doing.`
+    : `Welcome aboard! ${company} has set up a learning workspace for you on Klymb. It's where you will find what your team has picked for you and keep track of your progress.`;
+  const steps = [
+    "Click Set up your account below.",
+    "Choose a password.",
+    "That's it, you're in. Next time, sign in with your work email and that password.",
+  ];
+  const greeting = p.name ? `Hi ${p.name},` : "Hi there,";
   const text = [
     greeting, "",
     intro, "",
-    how, "",
-    `Email: ${p.email}`,
-    `Sign in: ${signIn}`, "",
+    "Setting up your account takes about a minute:",
+    ...steps.map((s, i) => `${i + 1}. ${s}`), "",
+    `Your work email: ${p.email}`,
+    `Set up your account: ${setup}`,
+    "This link is just for you. It works once, for the next 7 days.", "",
+    "We're glad to have you with us.", "",
     "Regards,", company, "",
     help,
   ].join("\n");
+  const list = `<ol style="margin:0 0 16px;padding-left:22px;font-size:15px;line-height:1.6;color:${C.ink}">${steps.map((s) => `<li style="margin:0 0 6px">${esc(s)}</li>`).join("")}</ol>`;
   const html = letter({
-    brand, preview: intro,
+    brand, preview: p.role === "admin" ? `Welcome aboard. Your ${company} workspace is ready.` : `Welcome aboard. ${company} has set up a learning workspace for you.`,
     blocks: [
       para(esc(greeting)),
       para(esc(intro)),
-      para(how),
-      details([["Email", p.email]]),
-      action(esc(signIn), "Sign in", accent),
-      para(`Or copy this address into your browser: ${textLink(esc(signIn), esc(signIn))}`, 13, C.muted),
+      para("Setting up your account takes about a minute:"),
+      list,
+      details([["Your work email", p.email]]),
+      action(esc(setup), "Set up your account", accent),
+      para("This link is just for you. It works once, for the next 7 days.", 13, C.muted),
+      para("We're glad to have you with us."),
     ],
     signOff: [company],
     help: p.company.supportEmail
