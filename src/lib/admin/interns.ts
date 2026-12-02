@@ -18,17 +18,24 @@ async function board(email: string | null): Promise<InternBoard | null> {
     sql.rows<Intern>`
       select c.code, c.email, coalesce(r.name, a.name) as name, c.active,
              (select count(distinct e.anon_id)::int from course.sd_events e
-               where e.event = 'offer' and e.step = 'view' and e.props->>'intern' = c.code) as visits
+               where e.event = 'offer' and e.step = 'view'
+                 and (e.props->>'intern' = c.code
+                      or e.props->>'intern' in (select a.code from course.intern_code_aliases a where a.email = c.email))) as visits
         from course.intern_codes c
         left join course.sales_reps r on r.email = c.email
         left join lateral (select name from course.internship_applications x where x.email = c.email order by created_at desc limit 1) a on true
        where (${email}::text is null or c.email = ${email})
        order by c.created_at
     `,
+    // A sale made through an intern's old code (course.intern_code_aliases) is
+    // reported under their current code, so it stays with them.
     sql.rows<CreditedSale>`
-      select p.intern_code, coalesce(p.amount_inr, case when p.currency = 'INR' then p.amount else 0 end) as amount, p.status, p.created_at, p.email
+      select c.code as intern_code, coalesce(p.amount_inr, case when p.currency = 'INR' then p.amount else 0 end) as amount, p.status, p.created_at, p.email
         from course.payments p
-        join course.intern_codes c on c.code = p.intern_code
+        join (select code, email from course.intern_codes
+              union all
+              select code, email from course.intern_code_aliases) k on k.code = p.intern_code
+        join course.intern_codes c on c.email = k.email
        where p.intern_code is not null and (${email}::text is null or c.email = ${email})
        order by p.created_at desc
     `,
