@@ -38,7 +38,7 @@ export default async function CompanySignInPage({ searchParams }: { searchParams
           <CompanySignInForm next={next} />
         </div>
         <ul className="mt-6 space-y-2 text-xs text-muted">
-          <li>First time here, or forgot your password? Email yourself a code, then set a password in Settings.</li>
+          <li>First time here? Use the Set up your account button in your welcome email. Forgot your password? Email yourself a code, then set a new one in Settings.</li>
           <li>Admins manage people and teams. Track course progress in Upskill.</li>
           <li>
             Not invited by a company? <Link href="/dashboard" className="font-semibold text-ink underline underline-offset-2">Sign in to your course</Link> instead.

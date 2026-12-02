@@ -155,7 +155,7 @@ export function UploadCsv({ slug, free }: { slug: string; free: number }) {
             ))}
           </ul>
         )}
-        <p className="text-xs text-muted">Each person gets an email with how to sign in.</p>
+        <p className="text-xs text-muted">Each person gets a welcome email to set up their account.</p>
         <div className="flex flex-wrap items-center gap-2">
           {n > 0 && <button type="button" onClick={add} disabled={busy !== null} className={submit}>{busy === "add" ? "Adding…" : `Add ${n} ${n === 1 ? "person" : "people"}`}</button>}
           <button type="button" onClick={() => { reset(); setResult(null); }} disabled={busy !== null} className="px-3 py-2 text-xs font-bold underline underline-offset-4">Choose another file</button>

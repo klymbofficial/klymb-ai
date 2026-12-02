@@ -55,7 +55,7 @@ export default async function WorkspaceSignInPage({ params, searchParams }: Prop
           <CompanySignInForm next={next} />
         </div>
         <ul className="mt-6 space-y-2 text-xs text-muted">
-          <li>First time here, or forgot your password? Email yourself a 6-digit code, then set a password in Settings. Still stuck? Try the other work email you may have been invited with.</li>
+          <li>First time here? Use the Set up your account button in your welcome email. Forgot your password? Email yourself a 6-digit code, then set a new one in Settings. Still stuck? Try the other work email you may have been invited with.</li>
           <li><BrandSupport brand={brand} /></li>
           <li>
             Here for your own Klymb courses? <Link href="/learn" className="font-semibold text-ink underline underline-offset-2">Sign in to your course</Link> instead.

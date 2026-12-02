@@ -147,7 +147,7 @@ export async function addFirstHr(id: string, rawEmail: string, rawName: string):
 
   // Adding them has worked by now; the email is a courtesy and never undoes it.
   const sent = await sendCompanyInvite({
-    email: email.value, name, role: "admin",
+    companyId: id, email: email.value, name, role: "admin",
     company: (await loadCompanyBrand(sql, id)) ?? { name: c.name, logoUrl: c.logo_url, brandColor: c.brand_color },
   });
 
@@ -155,7 +155,7 @@ export async function addFirstHr(id: string, rawEmail: string, rawName: string):
   return {
     ok: true,
     message: sent
-      ? `${email.value} is the company's admin and has been emailed how to sign in.`
-      : `${email.value} is the company's admin. The invite email couldn't be sent, so tell them to sign in at /org/sign-in.`,
+      ? `${email.value} is the company's admin and has been sent a welcome email to set up their account.`
+      : `${email.value} is the company's admin. The welcome email couldn't be sent just now; it can be resent from the company's People page.`,
   };
 }

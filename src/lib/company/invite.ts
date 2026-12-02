@@ -3,18 +3,30 @@ import { site } from "@/data/config";
 import { grievance } from "@/data/legal";
 import type { CompanyBrand } from "@/lib/company/brand";
 import { publishedBrand } from "@/lib/company/branding-data";
-import type { Db } from "@/lib/db/client";
+import { db, type Db } from "@/lib/db/client";
+import { issueSetupLink } from "@/lib/company/setup-link";
 import { companyInviteEmail, sendMail } from "@/lib/mail";
 
 /**
- * The "you've been added" email for a company member, in the company's look,
- * with the way to sign in. Used by Klymb admin (first company admin) and by company admins
- * (People page, including Resend). Never throws: adding the person has
+ * The welcome email for a company member, in the company's look, with a
+ * one-time "Set up your account" link (0112): no code needed. Used by Klymb
+ * admin (first company admin) and by company admins (People page, including
+ * Resend, which voids the older link). Never throws: adding the person has
  * already worked, the email is a courtesy.
  */
-export async function sendCompanyInvite(p: { email: string; name: string | null; company: CompanyBrand; role: "admin" | "employee"; resend?: boolean }) {
-  const { fromName, ...mail } = companyInviteEmail({ ...p, siteUrl: site.url, supportEmail: grievance.email });
+export async function sendCompanyInvite(p: { companyId: string; email: string; name: string | null; company: CompanyBrand; role: "admin" | "employee"; resend?: boolean }) {
   try {
+    // Without a link the email would have nothing to set up with: count it as not sent.
+    const sql = db();
+    if (!sql) return false;
+    const slug = p.company.slug ?? (await sql.row<{ slug: string }>`select slug from course.companies where id = ${p.companyId}`).data?.slug;
+    const token = slug ? await issueSetupLink(sql, p.companyId, p.email) : null;
+    if (!token) {
+      console.error("company invite email failed: setup link not issued");
+      return false;
+    }
+    const setupUrl = `${site.url}/org/${slug}/setup?t=${token}`;
+    const { fromName, ...mail } = companyInviteEmail({ ...p, setupUrl, siteUrl: site.url, supportEmail: grievance.email });
     // No idempotency key: Resend is meant to send the email again.
     const sent = await sendMail({ to: { email: p.email, ...(p.name ? { name: p.name } : {}) }, fromName, ...mail, kind: "company.invite" });
     if (!sent.ok) console.error("company invite email failed:", sent.reason);
