@@ -98,7 +98,7 @@ export default async function InternCommissionsPage({ searchParams }: { searchPa
                 return (
                   <details key={r.code} className="card px-4 py-3 text-sm">
                     <summary className="cursor-pointer font-bold">
-                      {r.name ?? r.email} <span className="font-normal text-muted">· {sales.filter((x) => x.status === "paid" || x.status === "refunded").length} sales · {rupees(r.t.earned)} earned · {rupees(r.t.paid)} paid · {r.visits} opened the link</span>
+                      {r.name ?? r.email} <span className="font-normal text-muted">· {r.t.sales} {r.t.sales === 1 ? "sale" : "sales"} · {rupees(r.t.earned)} earned · {rupees(r.t.paid)} paid · {r.visits} {r.visits === 1 ? "person" : "people"} opened the link</span>
                     </summary>
                     <div className="mt-3 overflow-x-auto">
                       <table className="w-full min-w-[560px] text-left text-xs">

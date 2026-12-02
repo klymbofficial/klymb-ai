@@ -1,6 +1,7 @@
 import "server-only";
 import { getSalesAdmin } from "@/lib/admin/auth";
 import { db } from "@/lib/db/client";
+import { signLinkBuyers } from "@/lib/sales-link-buyers";
 
 /**
  * Website forms become leads, the way a CRM's form capture works: every
@@ -60,6 +61,8 @@ export async function captureWebsiteLeads(opts: { cron?: boolean } = {}): Promis
   if (data?.latest) {
     await sql.run`update course.sales_sync_state set cursor_at = ${data.latest}, synced_at = now() where source = 'website'`;
   }
+  // Buyers through an intern's link first, so their lead goes to that intern.
+  await signLinkBuyers(sql);
   await signPaidLeads(sql);
   return data?.added ?? 0;
 }

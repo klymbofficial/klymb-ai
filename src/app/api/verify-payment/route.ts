@@ -4,6 +4,7 @@ import { recordPaid } from "@/lib/payments";
 import { razorpayKeys, signatureValid } from "@/lib/razorpay";
 import { sendReceiptOnce } from "@/lib/receipt";
 import { creditReferrer } from "@/lib/referrals";
+import { signLinkBuyers } from "@/lib/sales-link-buyers";
 
 const field = (v: unknown) => (typeof v === "string" && v.length > 0 && v.length <= 200 ? v : null);
 
@@ -33,7 +34,7 @@ export async function POST(req: Request) {
 
   // The thank-you email goes after the response, so the learner is not kept waiting on it.
   // The referrer's credit goes then too, and the webhook is the retry if it fails.
-  after(() => Promise.all([sendReceiptOnce(orderId), creditReferrer(sql, orderId)]));
+  after(() => Promise.all([sendReceiptOnce(orderId), creditReferrer(sql, orderId), signLinkBuyers(sql, orderId)]));
 
   return NextResponse.json({ ok: true });
 }
