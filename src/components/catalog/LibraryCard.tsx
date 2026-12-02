@@ -172,11 +172,12 @@ export function LibraryCard({ course: c, mine }: { course: LibraryCourse; mine?:
         )}
 
         <div className="mt-auto pt-4">
+          {/* Clicks go through to the card's link: the hover filter lifts this label above the link's cover, so it must not catch them. */}
           <span
             aria-hidden={linked || undefined}
             className={clsx(
               "grid h-10 place-items-center rounded-lg border text-[15px] font-semibold transition-[filter]",
-              linked && "cursor-pointer",
+              linked && "pointer-events-none",
               c.open && linked && "border-red-deep bg-red-deep text-white group-hover:brightness-[0.92]",
               c.open && !linked && "border-[#dcdad9] bg-[#f4f3f3] text-muted",
               !c.open && "border-[#c8c5c4] bg-card text-ink group-hover:brightness-[0.92]",
