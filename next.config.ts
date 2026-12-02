@@ -15,7 +15,8 @@ const isDev = process.env.NODE_ENV === "development";
  *   i.ytimg.com                 YouTube thumbnails on learner day pages
  *   *.googleusercontent.com     Google profile images on signed-in accounts
  *   *.razorpay.com              Razorpay Checkout: its script, its payment frame and its API
- *   *.r2.cloudflarestorage.com  System Design videos, played from signed R2 links
+ *   *.r2.cloudflarestorage.com  System Design videos, played from signed R2 links; custom-course
+ *                               videos, uploaded by the Klymb team with signed PUT links
  *   connect.facebook.net        Meta Pixel script, loaded only after OK on the cookie notice
  *   www.facebook.com            Meta Pixel events
  *   *.clarity.ms                Microsoft Clarity heatmaps and recordings, loaded only after OK on the cookie notice
@@ -40,6 +41,7 @@ const csp = [
   "media-src 'self' https://*.r2.cloudflarestorage.com",
   [
     "connect-src 'self'",
+    "https://*.r2.cloudflarestorage.com",
     "https://*.supabase.co",
     "wss://*.supabase.co",
     "https://www.google-analytics.com",
