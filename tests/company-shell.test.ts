@@ -28,6 +28,13 @@ describe("the sidebar's sections", () => {
     assert.deepEqual(shape(member(["admin"])), [[null, ["Assessments", "Upskill", "People", "Team", "Library"]]]);
   });
 
+  test("custom courses live under Upskill, not in the sidebar; admins and heads open them from there", async () => {
+    const { seesCustomCourses } = await import("../src/lib/custom-course/access");
+    assert.equal(seesCustomCourses(member(["company_head"])), true);
+    assert.equal(seesCustomCourses(member(["employee"])), false);
+    assert.match(read("src/app/org/[slug]/(workspace)/learning/page.tsx"), /learning\/custom/);
+  });
+
   test("the workspace home opens Assessments, or Upskill for those who don't see them", async () => {
     const { homeFor } = await import("../src/lib/company/nav");
     assert.equal(homeFor(member(["admin"])), "/org/acme/assessments");

@@ -7,6 +7,7 @@ import { EmptyPanel, LoadError } from "@/components/company/OrgPanels";
 import { AssignCourseButton } from "@/components/company/UpskillPeople";
 import { isAdmin, viewOf } from "@/lib/company/access";
 import { seesCatalog } from "@/lib/company/catalog";
+import { seesCustomCourses } from "@/lib/custom-course/access";
 import { requireCompany } from "@/lib/company/auth";
 import { loadProgress } from "@/lib/company/progress-data";
 import { assignContext } from "@/lib/company/upskill-assign";
@@ -43,6 +44,7 @@ export default async function LearningPage({ params }: { params: Promise<{ slug:
         meta={view === "team" ? "Courses your team is taking, and how each person is doing." : "Courses your company tracks, and how each person is doing."}
         actions={
           <>
+            {seesCustomCourses(member) && <Link href={`/org/${member.companySlug}/learning/custom`} className="inline-flex min-h-10 items-center px-2 text-sm font-semibold text-[#1f4fd1] underline-offset-4 hover:underline">Custom courses</Link>}
             {seesCatalog(member) && <Link href={`/org/${member.companySlug}/learning/courses`} className="inline-flex min-h-10 items-center px-2 text-sm font-semibold text-[#1f4fd1] underline-offset-4 hover:underline">Browse catalog</Link>}
             {assign && <AssignCourseButton slug={member.companySlug} course={SYSTEM_DESIGN.title} people={assign.people} teams={assign.teams} canEveryone={assign.canEveryone} />}
           </>
