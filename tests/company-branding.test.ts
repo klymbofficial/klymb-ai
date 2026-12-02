@@ -236,10 +236,10 @@ test("an invite carries a one-time setup link (no code), with its logo on Klymb'
   // mail.ts is server-only, so its template is checked as written.
   const mail = read("src/lib/mail.ts");
   const fn = mail.slice(mail.indexOf("export function companyInviteEmail"), mail.indexOf("/** The line under every reminder"));
-  assert.match(fn, /welcomePass\(\{/);
+  assert.match(fn, /welcomeCard\(\{/);
   assert.match(fn, /setupUrl: setup,/);
-  const pass = mail.slice(mail.indexOf("function welcomePass"), mail.indexOf("export function companyInviteEmail"));
-  assert.match(pass, /<a href="\$\{o\.setupUrl\}"[^>]*>Set up your account/);
+  const pass = mail.slice(mail.indexOf("function welcomeCard"), mail.indexOf("export function companyInviteEmail"));
+  assert.match(pass, /<a href="\$\{o\.setupUrl\}"[^>]*>Set up your account</);
   assert.doesNotMatch(pass, /6-digit|sign-in code/i);
   assert.doesNotMatch(fn, /6-digit|sign-in code/i);
   assert.match(fn, /p\.company\.logoUrl\?\.startsWith\("\/"\) \? `\$\{p\.siteUrl\}\$\{p\.company\.logoUrl\}`/);
