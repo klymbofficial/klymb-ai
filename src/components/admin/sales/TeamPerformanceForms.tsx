@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { moveOpenLeads, saveRepTarget } from "@/app/admin/sales-team-actions";
+import { moveOpenLeads, saveRepDailyOutreach, saveRepTarget } from "@/app/admin/sales-team-actions";
 import { input } from "@/components/admin/sales/styles";
 
 const button = "bg-ink px-4 py-2 text-xs font-bold uppercase tracking-wider text-paper disabled:opacity-50";
@@ -32,6 +32,36 @@ export function RepTargetForm({ email, month, monthLabel, initial }: { email: st
         <input inputMode="numeric" pattern="[0-9]*" value={value} onChange={(e) => setValue(e.target.value)} placeholder="e.g. 10" className={`${input} w-32`} />
       </label>
       <button type="submit" disabled={busy} className={button}>{busy ? "Saving…" : "Save target"}</button>
+      {msg && <p role={msg.ok ? "status" : "alert"} className={`w-full text-xs font-semibold ${msg.ok ? "text-emerald-800" : "text-error"}`}>{msg.text}</p>}
+    </form>
+  );
+}
+
+/** How many messages or calls an intern should make each day. Clearing the box removes it. */
+export function DailyOutreachForm({ email, initial }: { email: string; initial: number | null }) {
+  const router = useRouter();
+  const [value, setValue] = useState(initial === null ? "" : String(initial));
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  return (
+    <form
+      className="flex flex-wrap items-end gap-3"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        setBusy(true);
+        setMsg(null);
+        const r = await saveRepDailyOutreach(email, value);
+        setBusy(false);
+        if (!r.ok) return setMsg({ ok: false, text: r.message });
+        setMsg({ ok: true, text: value.trim() ? "Saved." : "Daily target cleared." });
+        router.refresh();
+      }}
+    >
+      <label className="flex flex-col gap-1 text-xs font-bold">
+        Outreach a day (messages and calls)
+        <input inputMode="numeric" pattern="[0-9]*" value={value} onChange={(e) => setValue(e.target.value)} placeholder="e.g. 30" className={`${input} w-32`} />
+      </label>
+      <button type="submit" disabled={busy} className={button}>{busy ? "Saving…" : "Save daily target"}</button>
       {msg && <p role={msg.ok ? "status" : "alert"} className={`w-full text-xs font-semibold ${msg.ok ? "text-emerald-800" : "text-error"}`}>{msg.text}</p>}
     </form>
   );

@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
-import { isTeamRange, monthOfTarget, percent, targetOf, targetPace, teamRange } from "../src/lib/sales-team";
+import { dailyOutreachOf, isTeamRange, monthOfTarget, percent, signupsNeededToday, splitEqually, targetOf, targetPace, teamRange } from "../src/lib/sales-team";
 
 // Wednesday 10 December 2026, 15:00 India time.
 const now = new Date("2026-12-10T09:30:00Z");
@@ -65,4 +65,29 @@ test("percent and range keys", () => {
   assert.equal(percent(1, 0), "—");
   assert.ok(isTeamRange("week"));
   assert.ok(!isTeamRange("ytd"));
+});
+
+test("sign-ups needed today spread what's left over the days left, today included", () => {
+  // 20 a month, 5 signed before the 10th of a 31-day month: 15 over 22 days.
+  assert.equal(signupsNeededToday(20, 5, 10, 31), 1);
+  assert.equal(signupsNeededToday(30, 0, 31, 31), 30);
+  assert.equal(signupsNeededToday(10, 12, 15, 30), 0);
+  assert.equal(signupsNeededToday(null, 0, 1, 30), null);
+  assert.equal(signupsNeededToday(0, 0, 1, 30), null);
+});
+
+test("a daily outreach target is a whole number from 1 to 1,000", () => {
+  assert.equal(dailyOutreachOf("30"), 30);
+  assert.equal(dailyOutreachOf(" 5 "), 5);
+  assert.equal(dailyOutreachOf("0"), null);
+  assert.equal(dailyOutreachOf("1001"), null);
+  assert.equal(dailyOutreachOf("2.5"), null);
+  assert.equal(dailyOutreachOf(""), null);
+});
+
+test("an equal split gives the first people the extras and uses every lead once", () => {
+  const parts = splitEqually([1, 2, 3, 4, 5, 6, 7], ["a", "b", "c"]);
+  assert.deepEqual(parts.map((p) => p.ids), [[1, 2, 3], [4, 5], [6, 7]]);
+  assert.deepEqual(splitEqually([1], ["a", "b"]).map((p) => p.ids.length), [1, 0]);
+  assert.deepEqual(splitEqually([1, 2], []), []);
 });

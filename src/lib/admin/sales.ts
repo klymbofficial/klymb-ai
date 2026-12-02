@@ -84,6 +84,19 @@ export async function getLeadLists(): Promise<{ list: string; n: number }[]> {
   return data ?? [];
 }
 
+/** Open leads in a list that nobody owns yet: what "Share this list" would give out. Owners only. */
+export async function getListUnassigned(list: string): Promise<number> {
+  if (!(await getSalesAdmin())) return 0;
+  const sql = db();
+  if (!sql) return 0;
+  const { data, error } = await sql.row<{ n: number }>`
+    select count(*)::int as n from course.sales_leads
+     where trim(source_detail) = ${list.trim()} and owner_email is null and stage not in ('signed', 'rejected')
+  `;
+  if (error) console.error("list unassigned read failed:", error.code, error.message);
+  return data?.n ?? 0;
+}
+
 export async function getOwners(): Promise<Owner[]> {
   if (!(await getSalesUser())) return [];
   const sql = db();

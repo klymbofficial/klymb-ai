@@ -8,7 +8,8 @@ import { AutoSelect, LeadSearch } from "@/components/admin/sales/LeadSearch";
 import { AssignForm, SelectAll } from "@/components/admin/sales/TeamForms";
 import { requireSalesAdmin } from "@/lib/admin/auth";
 import { captureWebsiteLeads } from "@/lib/admin/sales-capture";
-import { getLeadLists, getLeads, getOwners } from "@/lib/admin/sales";
+import { getLeadLists, getLeads, getListUnassigned, getOwners } from "@/lib/admin/sales";
+import { ShareList } from "@/components/admin/sales/ShareList";
 import { CHANNELS, formatPhone, istToday, labelOf, SOURCES, STAGES, WHATSAPP_BY } from "@/lib/sales";
 
 type Search = { stage?: string; source?: string; list?: string; owner?: string; by?: string; due?: string; q?: string; add?: string };
@@ -24,10 +25,11 @@ export default async function SalesLeadsPage({ searchParams }: { searchParams: P
   const due = sp.due === "1";
   // "Due today" is your own list unless an owner is picked.
   const owner = sp.owner ?? (due ? admin.email : "");
-  const [leads, owners, lists] = await Promise.all([
+  const [leads, owners, lists, listUnassigned] = await Promise.all([
     getLeads({ stage: sp.stage, source: sp.source, list: sp.list, owner: owner || undefined, by: sp.by, due, q: sp.q }),
     getOwners(),
     getLeadLists(),
+    sp.list ? getListUnassigned(sp.list) : Promise.resolve(0),
   ]);
   const today = istToday();
   const filtered = Boolean(sp.stage || sp.source || sp.list || sp.owner || sp.by || sp.q);
@@ -85,6 +87,8 @@ export default async function SalesLeadsPage({ searchParams }: { searchParams: P
         {filtered && <Link href={due ? "/admin/sales/leads?due=1" : "/admin/sales/leads"} className="text-xs font-bold underline underline-offset-4">Clear filters</Link>}
         <span className="w-full text-xs text-muted sm:ml-auto sm:w-auto">{leads.length === 500 ? "First 500" : `${leads.length} ${leads.length === 1 ? "lead" : "leads"}`} · tick leads to assign them</span>
       </form>
+
+      {sp.list && !due && <ShareList list={sp.list} unassigned={listUnassigned} people={owners} />}
 
       {leads.length === 0 ? (
         <EmptyState
