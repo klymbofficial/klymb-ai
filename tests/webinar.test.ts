@@ -90,3 +90,10 @@ test("the day word follows the calendar day in US Central time", () => {
   assert.equal(word("2026-12-05T08:00:00+05:30"), "Tomorrow");
   assert.equal(word("2026-12-03T12:00:00-06:00"), "");
 });
+
+test("a webinar set in another time zone also gives its start in IST", async () => {
+  const { WEBINAR: w, webinarIstStart } = await import("../src/lib/webinar");
+  const ist = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit", hour12: true }).format(new Date(w.startsAt));
+  assert.equal(webinarIstStart(), (w.timeZone as string) === "Asia/Kolkata" ? "" : `${ist} IST`);
+  if (w.startsAt === "2026-12-05T09:00:00-06:00") assert.equal(webinarIstStart(), "8:30 PM IST");
+});

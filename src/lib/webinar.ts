@@ -52,6 +52,13 @@ export interface WebinarPrice { amount: number; currency: string; label: string 
 /** "Free" or "$1", as the page and the ticket say it. */
 export const webinarFee = () => WEBINAR.price?.label ?? "Free";
 
+/** "8:30 PM IST": the start for viewers in India, or "" when the labels are already in IST. */
+export function webinarIstStart() {
+  if ((WEBINAR.timeZone as string) === "Asia/Kolkata") return "";
+  const t = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit", hour12: true }).format(new Date(WEBINAR.startsAt));
+  return `${t} IST`;
+}
+
 export const webinarStart = () => new Date(WEBINAR.startsAt).getTime();
 export const webinarEnd = () => new Date(WEBINAR.endsAt).getTime();
 

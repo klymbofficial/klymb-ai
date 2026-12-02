@@ -17,7 +17,7 @@ import { loadDashboard, myLibraryCourses } from "@/lib/learner/dashboard";
 import { getLearnerState, getLearnerTracks } from "@/lib/learner/data";
 import { readProfile } from "@/lib/profile";
 import { scoreProfile } from "@/lib/profile-score";
-import { WEBINAR, webinarOpen } from "@/lib/webinar";
+import { WEBINAR, webinarIstStart, webinarOpen } from "@/lib/webinar";
 
 export const metadata: Metadata = { title: "Dashboard", robots: { index: false, follow: false } };
 
@@ -89,7 +89,7 @@ export default async function DashboardPage() {
         ? { title: `${quiz.title}: week ${quiz.week}`, status: "Ready now. It’s on the week’s last day.", cta: { label: `Take the week ${quiz.week} quiz`, href: quiz.href, solid: true }, done: false }
         : { title: `${quiz.title}: week ${quiz.week}`, status: `Opens when you finish week ${quiz.week}.`, cta: { label: "Open the challenge", href: quiz.href.replace(/\/day\/\d+$/, ""), solid: false }, done: false };
   const webinarCard = webinarOpen()
-    ? { title: WEBINAR.title, status: `${WEBINAR.dateLabel}, ${WEBINAR.timeLabel}. ${dash.webinarRegistered ? "You’re registered." : "Live and free."}`, cta: dash.webinarRegistered ? { label: "See the details", href: "/webinar", solid: false } : { label: "Register free", href: "/webinar", solid: true }, done: dash.webinarRegistered }
+    ? { title: WEBINAR.title, status: `${WEBINAR.dateLabel}, ${WEBINAR.timeLabel}${webinarIstStart() ? ` (${webinarIstStart()})` : ""}. ${dash.webinarRegistered ? "You’re registered." : WEBINAR.price ? `Live, ${WEBINAR.price.label}.` : "Live and free."}`, cta: dash.webinarRegistered ? { label: "See the details", href: "/webinar", solid: false } : { label: WEBINAR.price ? `Register for ${WEBINAR.price.label}` : "Register free", href: "/webinar", solid: true }, done: dash.webinarRegistered }
     : { title: "Live webinars", status: "The next one will be announced here.", cta: null, done: false };
   const hackathonCard = joined.length > 1
     ? { title: "Both hackathons", status: `You’re in the ${joined.map((j) => j.hackathon.shortName).join(" and the ")}.`, cta: { label: "Go to your teams", href: "/learn/hackathon", solid: false }, done: true }
