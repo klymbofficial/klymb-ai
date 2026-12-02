@@ -363,6 +363,34 @@ export function glossary(lang: Lang): GlossaryEntry[] {
   return [...byTerm.values()].sort((a, b) => a.term.localeCompare(b.term, "en", { sensitivity: "base" }));
 }
 
+/** The words a basic is spotted by in lesson text: "LLM (large language model)" by LLM or large language model, "SQL vs NoSQL" by SQL or NoSQL. */
+export function glossaryKeys(term: string): string[] {
+  const parts = term.split(/\s*(?:[(),/]|\bvs\b)\s*/i).map((t) => t.trim()).filter((t) => t.length >= 4 || /^[A-Z]{2,}$/.test(t));
+  return [...new Set([term, ...parts])];
+}
+
+/** Every string inside a lesson's copy, joined: its words, never its field names. */
+const textOf = (v: unknown): string => typeof v === "string" ? v : Array.isArray(v) ? v.map(textOf).join("\n") : v && typeof v === "object" ? Object.values(v).map(textOf).join("\n") : "";
+
+const mentions = (text: string, key: string) =>
+  new RegExp(`(^|[^\\p{L}\\p{N}])${key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?=$|[^\\p{L}\\p{N}])`, "iu").test(text);
+
+/**
+ * One day's words: the ones it teaches, in the lesson's order, then the basics
+ * its lesson mentions (by a word like "LLM" or "tokenization"), A–Z. Empty for
+ * a day this viewer doesn't have.
+ */
+export function dayGlossary(id: string, lang: Lang): { taught: GlossaryEntry[]; basics: GlossaryEntry[] } {
+  const d = dayOf(id);
+  if (!d) return { taught: [], basics: [] };
+  const all = glossary(lang);
+  const byTerm = new Map(all.map((e) => [e.term.trim().toLowerCase(), e]));
+  const taught = (d.copy[lang].explain?.items ?? []).map((i) => byTerm.get(i.term.trim().toLowerCase())).filter((e): e is GlossaryEntry => !!e);
+  const text = textOf(d.copy[lang]);
+  const basics = all.filter((e) => !e.days.length && glossaryKeys(e.term).some((k) => mentions(text, k)));
+  return { taught, basics };
+}
+
 /** Glossary words matching a search, in the term first, then in the meaning or example. */
 export function searchGlossary(entries: GlossaryEntry[], query: string): GlossaryEntry[] {
   const q = query.trim().toLowerCase();
