@@ -6,7 +6,7 @@ import { StatTile } from "@/components/admin/StatTile";
 import { StageBadge } from "@/components/admin/sales/SalesTabs";
 import { RepCouponAccess } from "@/components/admin/sales/RepCouponAccess";
 import { RemoveRep } from "@/components/admin/sales/TeamForms";
-import { MoveOpenLeads, RepTargetForm } from "@/components/admin/sales/TeamPerformanceForms";
+import { DailyOutreachForm, MoveOpenLeads, RepTargetForm } from "@/components/admin/sales/TeamPerformanceForms";
 import { requireSalesAdmin } from "@/lib/admin/auth";
 import { getOwners } from "@/lib/admin/sales";
 import { getRepProfile } from "@/lib/admin/sales-team";
@@ -39,6 +39,8 @@ export default async function SalesRepPage({ params, searchParams }: { params: P
         sql.row<{ n: number }>`select count(*)::int as n from course.sd_coupons where created_by = ${email}`,
       ])
     : [null, null, null];
+  // Daily outreach target: an error (42703) until 0114 has run.
+  const daily = sql ? await sql.row<{ daily_outreach: number | null }>`select daily_outreach from course.sales_reps where email = ${email}` : null;
   const { rep: r, range, days, leads, activity } = profile;
   const name = r.name ?? r.email.split("@")[0];
   const month = monthLabel(range.month.slice(0, 7));
@@ -86,6 +88,16 @@ export default async function SalesRepPage({ params, searchParams }: { params: P
             {profile.targetsReady
               ? <RepTargetForm email={r.email} month={range.month} monthLabel={month} initial={r.target} />
               : <p className="text-xs text-muted">Targets can be set once db/migrations/0107_sales_rep_targets.sql has run.</p>}
+          </div>
+          <div className="mt-4 border-t border-line/20 pt-4">
+            <p className="mb-3 text-sm">
+              Today: <b className="nums">{days.at(-1)?.outreach ?? 0}</b>
+              {daily?.data?.daily_outreach ? <> of <b className="nums">{daily.data.daily_outreach}</b> outreach a day</> : " outreach, no daily target set"}.
+              <span className="block text-xs text-muted">They see both targets on their Today page at /sales.</span>
+            </p>
+            {daily && !daily.error
+              ? <DailyOutreachForm email={r.email} initial={daily.data?.daily_outreach ?? null} />
+              : <p className="text-xs text-muted">A daily target can be set once db/migrations/0114_sales_rep_daily_outreach.sql has run.</p>}
           </div>
         </section>
 

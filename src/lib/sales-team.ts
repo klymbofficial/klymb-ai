@@ -86,3 +86,40 @@ export function targetOf(value: unknown): number | null {
 
 /** A YYYY-MM-01 month, or null. */
 export const monthOfTarget = (value: unknown) => (typeof value === "string" && /^\d{4}-(0[1-9]|1[0-2])-01$/.test(value) ? value : null);
+
+/** A daily outreach target typed into the form: a whole number from 1 to 1,000, or null. */
+export function dailyOutreachOf(value: unknown): number | null {
+  const s = String(value ?? "").trim();
+  if (!/^\d{1,4}$/.test(s)) return null;
+  const n = Number(s);
+  return n >= 1 && n <= 1000 ? n : null;
+}
+
+/**
+ * Sign-ups an intern needs today to stay on their monthly target: what was
+ * left at the start of today, spread over the days left including today.
+ * Signing today doesn't move it, so they can see it met. Null without a target.
+ */
+export function signupsNeededToday(target: number | null, signedBeforeToday: number, dayOfMonth: number, daysInMonth: number): number | null {
+  if (target === null || target <= 0) return null;
+  const left = Math.max(0, target - signedBeforeToday);
+  const days = Math.max(1, daysInMonth - dayOfMonth + 1);
+  return Math.ceil(left / days);
+}
+
+/**
+ * Shares leads out equally, in order, among people: the first ones get one
+ * more when it doesn't divide. Returns each person's slice of the ids.
+ */
+export function splitEqually<T>(ids: T[], people: string[]): { email: string; ids: T[] }[] {
+  if (people.length === 0) return [];
+  const base = Math.floor(ids.length / people.length);
+  const extra = ids.length % people.length;
+  let at = 0;
+  return people.map((email, i) => {
+    const n = base + (i < extra ? 1 : 0);
+    const slice = ids.slice(at, at + n);
+    at += n;
+    return { email, ids: slice };
+  });
+}
