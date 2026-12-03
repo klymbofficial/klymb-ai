@@ -29,6 +29,7 @@ import { WeeklyQuiz } from "@/components/learner/WeeklyQuiz";
 import { bestQuizScores, publicQuiz } from "@/lib/challenge-quiz";
 import { requireLearner, type Submission } from "@/lib/learner/data";
 import { dayLock } from "@/lib/access";
+import { requireClaudeWelcome } from "@/lib/claude-setup";
 import { opensLater } from "@/lib/release";
 import { DayLocked, DayPaywall } from "@/components/learner/DayPaywall";
 import { ClaudeDayView } from "@/components/challenge/claude-day/ClaudeDayView";
@@ -81,6 +82,8 @@ export default async function LearnDayPage({
     const state = await requireLearner(slug);
     // Not on this track (or on none): the dashboard explains, a 404 would not.
     if (state.state === "not-enrolled") redirect("/learn");
+    // The Claude bootcamp asks for phone, LinkedIn and the WhatsApp group before any day (user, 3 Dec).
+    if (slug === "claude") await requireClaudeWelcome(state.learner.id, `/learn/tracks/claude/day/${day}`);
     viewer = { ...state.learner, submissions: state.submissions };
   }
   const q = preview ? "?preview=1" : "";

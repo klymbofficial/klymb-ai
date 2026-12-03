@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { challengeStatus, signInToEnroll, startChallenge } from "@/app/(register)/register/start-challenge";
 import { ChallengeConsent } from "@/components/home/ChallengeConsent";
@@ -45,6 +46,7 @@ export function useChallengeEnrollment(slug: string): Enrollment {
   const [error, setError] = useState<string | null>(null);
   const [, startTransition] = useTransition();
   const arrived = useRef(false);
+  const router = useRouter();
 
   const run = useCallback((pressed: boolean) => {
     setError(null);
@@ -61,6 +63,8 @@ export function useChallengeEnrollment(slug: string): Enrollment {
       if (result.ok) {
         // Enrolling on a challenge is its registration: keep it in the same GA count the form feeds.
         trackEvent("register_submit", { track_slug: slug, enrolled: true, repeat: !result.created });
+        // A step before the course (the Claude welcome): straight there, still showing "Enrolling…".
+        if (result.next) return router.push(result.next);
         setPhase("enrolled");
         return;
       }
@@ -83,7 +87,7 @@ export function useChallengeEnrollment(slug: string): Enrollment {
       rememberPress(slug);
       await signInToEnroll(slug);
     });
-  }, [slug]);
+  }, [router, slug]);
 
   // Once, on arrival: finish a press made before signing in, or else show whether they are already on it.
   useEffect(() => {

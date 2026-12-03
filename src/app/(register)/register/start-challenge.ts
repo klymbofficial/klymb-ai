@@ -12,6 +12,7 @@ import { enrolLearner } from "@/lib/learner/enrolment";
 import { enrolmentClient } from "@/lib/learner/enrolment-db";
 import { getLearnerState } from "@/lib/learner/data";
 import { CLAUDE_WHATSAPP_GROUP } from "@/lib/claude-community";
+import { CLAUDE_WELCOME_PATH, claudeWelcomeOf } from "@/lib/claude-setup";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { startDateFor } from "@/lib/release";
 import { clamp, LIMITS } from "@/lib/validation";
@@ -22,6 +23,8 @@ export type StartResult =
       ok: true;
       /** This call made the place; false when they were already on the challenge. */
       created: boolean;
+      /** Where to send them now, when there is a step before the course: the Claude welcome. */
+      next?: string;
     }
   | {
       ok: false;
@@ -85,7 +88,14 @@ export async function startChallenge(track: string): Promise<StartResult> {
   // Welcomed once, after the response so the page never waits on email: only the call that made the place sends it.
   if (outcome === "created") after(() => sendWelcome({ email, name, track: found.slug }));
 
-  return { ok: true, created: outcome === "created" };
+  // The Claude bootcamp asks for phone, LinkedIn and the WhatsApp group first (user, 3 Dec).
+  let next: string | undefined;
+  if (found.slug === "claude") {
+    const state = await getLearnerState("claude");
+    if (state.state === "enrolled" && !(await claudeWelcomeOf(state.learner.id)).done) next = CLAUDE_WELCOME_PATH;
+  }
+
+  return { ok: true, created: outcome === "created", ...(next ? { next } : {}) };
 }
 
 /** The challenge this name stands for, when it takes enrolments here. */
