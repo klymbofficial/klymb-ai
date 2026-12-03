@@ -4,6 +4,7 @@ import { recordPaid, recordRefund } from "@/lib/payments";
 import { webhookAction, webhookSignatureValid } from "@/lib/razorpay-webhook";
 import { sendReceiptOnce } from "@/lib/receipt";
 import { creditReferrer } from "@/lib/referrals";
+import { signLinkBuyers } from "@/lib/sales-link-buyers";
 import { confirmWebinarSeat, sendWebinarConfirmation } from "@/lib/webinar-seat";
 
 /**
@@ -45,7 +46,7 @@ export async function POST(req: Request) {
       const worth = await sql.run`update course.payments set amount_inr = ${action.inr} where razorpay_order_id = ${action.orderId}`;
       if (worth.error) console.error("webhook INR value failed:", action.orderId, worth.error.code);
     }
-    after(() => sendReceiptOnce(action.orderId));
+    after(() => Promise.all([sendReceiptOnce(action.orderId), signLinkBuyers(sql, action.orderId)]).then(() => undefined));
     // A webinar ticket is not in course.payments, so the lines above leave it alone; this confirms its seat.
     const ticket = await confirmWebinarSeat(sql, action.orderId, action.paymentId);
     if (ticket.error) {
