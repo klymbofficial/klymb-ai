@@ -11,7 +11,12 @@ import { useEffect, useRef } from "react";
  * This deters casual copying; it can't stop a determined person with a camera,
  * which is what the watermark is for.
  */
-export function ContentGuard({ email, children }: { email: string; children: React.ReactNode }) {
+export function ContentGuard({ email, watermark = true, children }: {
+  email: string;
+  /** The tiled email-and-date stamp. Off where a track asks for a clean page (the Claude bootcamp); the copy guard stays. */
+  watermark?: boolean;
+  children: React.ReactNode;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const stamp = `${email} · ${new Intl.DateTimeFormat("en-IN", { dateStyle: "medium" }).format(new Date())}`;
 
@@ -44,11 +49,11 @@ export function ContentGuard({ email, children }: { email: string; children: Rea
   return (
     <div ref={ref} className="content-guard relative">
       {children}
-      <div
+      {watermark && <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-[40] print:hidden"
         style={{ backgroundImage: `url("data:image/svg+xml,${encodeURIComponent(svg)}")` }}
-      />
+      />}
     </div>
   );
 }

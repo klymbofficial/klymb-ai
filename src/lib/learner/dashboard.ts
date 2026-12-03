@@ -126,6 +126,8 @@ function trackCourse(learner: Learner, submissions: Submission[]): DashCourse {
   };
   if (!curriculum) return { ...base, note: "Day 1 opens soon.", action: { label: challenge ? "Open challenge" : "Open track", href: home } };
   const opens = opensLater(learner.track);
+  // The Claude bootcamp's Day 0 (setup) is open before the course is (user, 3 Dec).
+  if (opens && learner.track === "claude") return { ...base, note: `Day 0 is open now. Day 1 opens ${releaseDay(opens)}.`, action: { label: "Start Day 0", href: `${home}/setup` } };
   if (opens) return { ...base, note: `Day 1 opens ${releaseDay(opens)}.`, action: { label: "Open challenge", href: home } };
   const next = nextDayFor(days, total);
   if (!next) return { ...base, complete: true, action: { label: challenge ? "Review the challenge" : "Review the track", href: home } };

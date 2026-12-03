@@ -78,8 +78,15 @@ export default async function TrackHomePage({ params }: { params: Promise<{ slug
           <h1 className="display mt-4 text-4xl text-balance">You&apos;re enrolled. Day 1 opens on {releaseDay(opens)}.</h1>
           <p className="mt-4 text-muted">
             It opens at 12:00 AM India time. Come back then and sign in with{" "}
-            <strong className="text-ink">{learner.email}</strong>. There is nothing else to do until then.
+            <strong className="text-ink">{learner.email}</strong>.{" "}
+            {learner.track === "claude" ? "Until then, Day 0 is open: set up your laptop so Day 1 starts with code." : "There is nothing else to do until then."}
           </p>
+          {/* The Claude bootcamp's Day 0 (setup) opens on enrolment, before the course (user, 3 Dec). */}
+          {learner.track === "claude" && (
+            <Link href={`/learn/tracks/${learner.track}/setup`} className="mt-8 inline-flex items-center gap-2 rounded-xl bg-[#03535F] px-6 py-3 font-semibold text-white shadow-[0_8px_20px_rgba(3,83,95,0.25)] transition-all hover:-translate-y-0.5 hover:bg-[#02454F]">
+              Start Day 0: Welcome &amp; Setup <span aria-hidden="true">→</span>
+            </Link>
+          )}
           <p className="mt-6 text-sm text-muted">
             Questions? <Link href={`mailto:${contact.email}`} className="font-semibold underline underline-offset-2">{contact.email}</Link>
           </p>
