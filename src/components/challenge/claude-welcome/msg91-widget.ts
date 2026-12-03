@@ -84,6 +84,19 @@ async function ready<T>(get: () => T | undefined, ms = 5000): Promise<T> {
   throw new Error("widget method missing");
 }
 
+/**
+ * What to tell the learner when MSG91 won't send. Its errors come back as
+ * { message, type: "error", code }, sometimes inside apiResponse. "IPBlocked"
+ * (408) is MSG91's per-network limit, not a wrong number: seen 3 Dec, when
+ * testing from one office connection used it up.
+ */
+export function sendProblem(error: unknown, again = false): string {
+  const e = (error && typeof error === "object" ? error : {}) as { message?: unknown; apiResponse?: { message?: unknown } };
+  const reason = String(e.apiResponse?.message ?? e.message ?? "");
+  if (/ip\s*blocked/i.test(reason)) return "Too many codes have been requested from your internet connection. Try again later, or switch to mobile data.";
+  return again ? "We couldn't send another code. Try again." : "We couldn't send a code to that number. Check it and try again.";
+}
+
 const call = (fn: (ok: Callback, fail: Callback) => void) => new Promise<unknown>((resolve, reject) => fn(resolve, reject));
 
 /** Sends a code to `phone` (+<country code><number>). */
