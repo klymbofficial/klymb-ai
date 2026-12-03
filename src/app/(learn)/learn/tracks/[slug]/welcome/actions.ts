@@ -5,6 +5,7 @@ import { getLearnerState } from "@/lib/learner/data";
 import { normaliseLinkedinSlug } from "@/lib/learner/evidence";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { verifyAccessToken } from "@/lib/msg91";
+import { PHONE_OTP_REQUIRED } from "@/lib/phone-otp";
 import { INDIA_DIAL, phoneOf } from "@/lib/sd-offer";
 
 /**
@@ -31,14 +32,15 @@ async function claudeLearner() {
 /**
  * Step 1: their phone, as +<country code><number>. Required.
  *
- * An Indian number is saved only with a code checked by MSG91 (`accessToken`
- * from the OTP widget), and then counts as verified. Numbers elsewhere are
- * saved as typed, as on app.klymb.ai, which only sends codes in India.
+ * While the code step is on (lib/phone-otp.ts), an Indian number is saved
+ * only with a code checked by MSG91 (`accessToken` from the OTP widget), and
+ * then counts as verified. Otherwise numbers are saved as typed.
  */
 export async function saveWelcomePhone(dial: string, number: string, accessToken?: string): Promise<WelcomeResult> {
   const phone = phoneOf(dial, number);
   if (!phone) return failed("That number doesn't look right. Check it and try again.");
-  const india = phone.startsWith(`+${INDIA_DIAL}`);
+  // Off for now (lib/phone-otp.ts): every number is saved as typed.
+  const india = PHONE_OTP_REQUIRED && phone.startsWith(`+${INDIA_DIAL}`);
 
   if (india) {
     if (typeof accessToken !== "string" || !accessToken || accessToken.length > 4000) return failed("Enter the code we sent to your phone.");
@@ -96,7 +98,7 @@ export async function finishWelcome(joined: boolean): Promise<WelcomeResult> {
        set details_done_at = coalesce(details_done_at, now()),
            whatsapp_joined_at = case when ${joined === true}::boolean then coalesce(whatsapp_joined_at, now()) else whatsapp_joined_at end
      where id = ${me.learner.id}
-       and phone is not null and (phone not like '+91%' or phone_verified_at is not null)
+       and phone is not null and (${!PHONE_OTP_REQUIRED}::boolean or phone not like '+91%' or phone_verified_at is not null)
      returning id
   `;
   if (error) {

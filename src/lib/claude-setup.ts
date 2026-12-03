@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getAdmin } from "@/lib/admin/auth";
 import { db } from "@/lib/db/client";
 import { getLearnerState } from "@/lib/learner/data";
+import { PHONE_OTP_REQUIRED } from "@/lib/phone-otp";
 
 /**
  * Day 0 of the Claude bootcamp (setup: the welcome video, the starter kit) is
@@ -51,8 +52,8 @@ export async function claudeWelcomeOf(learnerId: string): Promise<ClaudeWelcome>
   `;
   const row = data?.[0];
   if (error || !row) return skip;
-  // An Indian number without its code is asked for again.
-  const phone = row.phone && (!row.phone.startsWith("+91") || row.phone_verified_at) ? row.phone : null;
+  // While codes are on, an Indian number without its code is asked for again.
+  const phone = row.phone && (!PHONE_OTP_REQUIRED || !row.phone.startsWith("+91") || row.phone_verified_at) ? row.phone : null;
   return { done: !!row.details_done_at, phone, linkedinSlug: row.linkedin_slug };
 }
 

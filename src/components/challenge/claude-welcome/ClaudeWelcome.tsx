@@ -6,7 +6,8 @@ import { ChevronDown, ChevronLeft } from "lucide-react";
 import { finishWelcome, saveWelcomeLinkedin, saveWelcomePhone, type WelcomeResult } from "@/app/(learn)/learn/tracks/[slug]/welcome/actions";
 import { normaliseLinkedinSlug } from "@/lib/learner/evidence";
 import { DIAL_CODES, INDIA_DIAL, phoneOf } from "@/lib/sd-offer";
-import { checkCode, OTP_LENGTH, otpConfigured, resendCode, sendCode } from "./msg91-widget";
+import { PHONE_OTP_REQUIRED } from "@/lib/phone-otp";
+import { checkCode, OTP_LENGTH, otpConfigured, resendCode, sendCode, sendProblem } from "./msg91-widget";
 import "./claude-welcome.css";
 
 const RESEND_AFTER = 30;
@@ -100,6 +101,8 @@ export function ClaudeWelcome({
   const linkedinTyped = linkedin.trim().length > 0;
   const linkedinOk = !linkedinTyped || !!normaliseLinkedinSlug(linkedin);
   const india = dial === INDIA_DIAL;
+  /** An SMS code first: Indian numbers, while the code step is switched on (lib/phone-otp.ts). */
+  const needsCode = india && PHONE_OTP_REQUIRED;
   const nextLabel = next.endsWith("/setup") ? "Start Day 0" : `Continue to Day ${next.split("/").pop()}`;
 
   const submitPhone = (e: React.FormEvent) => {
@@ -107,13 +110,13 @@ export function ClaudeWelcome({
     const phone = phoneOf(dial, number);
     if (!phone || busy) return;
     // Outside India the number is saved as typed (app.klymb.ai sends codes in India only).
-    if (!india) return save("main", () => saveWelcomePhone(dial, number), () => go(1));
+    if (!needsCode) return save("main", () => saveWelcomePhone(dial, number), () => go(1));
     if (!otpConfigured) return setError("Phone verification isn't set up yet. Please try again a little later.");
     setError(null);
     setBusy("main");
     sendCode(phone).then(
       () => { setBusy(null); setCode(""); setDirection("fwd"); setSentTo(phone); setWait(RESEND_AFTER); },
-      () => { setBusy(null); setError("We couldn't send a code to that number. Check it and try again."); },
+      (e) => { setBusy(null); setError(sendProblem(e)); },
     );
   };
 
@@ -145,7 +148,7 @@ export function ClaudeWelcome({
     if (wait > 0 || busy) return;
     setError(null);
     setWait(RESEND_AFTER);
-    resendCode().catch(() => { setWait(0); setError("We couldn't send another code. Try again."); });
+    resendCode().catch((e) => { setWait(0); setError(sendProblem(e, true)); });
   };
 
   const changeNumber = () => {
@@ -247,7 +250,7 @@ export function ClaudeWelcome({
             <p className="text-[15px] font-semibold text-[#1f9d55]">✓ You&apos;re enrolled, {firstName}.</p>
             <h1 className="mt-2 font-heading text-[32px] leading-[1.1] font-bold tracking-[-0.02em] text-ink sm:text-[40px]">What&apos;s your phone number?</h1>
             <p className="mt-3 text-[17px] leading-snug text-[#6e6e73]">
-              For bootcamp reminders and updates. We never share it.{india && " We'll text you a code to confirm it."}
+              For bootcamp reminders and updates. We never share it.{needsCode && " We'll text you a code to confirm it."}
             </p>
             <div className="mt-8 flex gap-2">
               {/* The list names each country; closed, it shows just the flag and code. */}
@@ -284,7 +287,7 @@ export function ClaudeWelcome({
             <div className="mt-8 flex flex-col gap-3">
               {alert}
               <button type="submit" disabled={!phoneOk || !!busy} aria-busy={busy === "main"} className={primary}>
-                {busy === "main" ? <Spinner /> : india ? "Send code" : "Continue"}
+                {busy === "main" ? <Spinner /> : needsCode ? "Send code" : "Continue"}
               </button>
             </div>
           </form>
