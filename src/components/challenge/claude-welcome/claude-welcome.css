@@ -1,0 +1,25 @@
+/* The Claude bootcamp welcome steps (ClaudeWelcome.tsx): each question slides in the way it was reached. */
+
+.cw-step { animation: 420ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.cw-fwd { animation-name: cw-in-right; }
+.cw-back { animation-name: cw-in-left; }
+
+@keyframes cw-in-right { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes cw-in-left { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+
+.cw-pop { animation: cw-pop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) 80ms both; }
+@keyframes cw-pop { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+
+.cw-tick { stroke-dasharray: 24; stroke-dashoffset: 24; animation: cw-draw 380ms ease-out 420ms forwards; }
+@keyframes cw-draw { to { stroke-dashoffset: 0; } }
+
+.cw-shake { animation: cw-shake 360ms ease-in-out; }
+@keyframes cw-shake { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+
+.cw-spin { animation: cw-spin 700ms linear infinite; }
+@keyframes cw-spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .cw-step, .cw-pop, .cw-shake { animation: none; }
+  .cw-tick { animation: none; stroke-dashoffset: 0; }
+}

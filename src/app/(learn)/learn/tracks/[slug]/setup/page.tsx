@@ -10,6 +10,7 @@ import { LearnerTopBar } from "@/components/learner/LearnerTopBar";
 import { CLAUDE_DAY0, CLAUDE_DAY0_DOWNLOADS } from "@/data/challenges/claude-day0";
 import { getCurriculum } from "@/data/curricula";
 import { getAdmin } from "@/lib/admin/auth";
+import { requireClaudeWelcome } from "@/lib/claude-setup";
 import { requireLearner } from "@/lib/learner/data";
 
 export const metadata: Metadata = { title: "Day 0 · Welcome & Setup", robots: { index: false, follow: false } };
@@ -36,6 +37,8 @@ export default async function ClaudeSetupPage({
   } else {
     const state = await requireLearner(TRACK);
     if (state.state === "not-enrolled") redirect("/learn");
+    // Phone, LinkedIn and the WhatsApp group come first (user, 3 Dec).
+    await requireClaudeWelcome(state.learner.id, `/learn/tracks/${TRACK}/setup`);
     viewer = state.learner;
   }
 
