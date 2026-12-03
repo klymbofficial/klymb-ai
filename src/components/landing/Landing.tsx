@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { footerLinks } from "@/data/program";
 import { ChatButton } from "./ChatButton";
+import { ClientLogos } from "./ClientLogos";
 import { CloseBanner } from "./CloseBanner";
 import { Faq } from "./Faq";
 import { Hero } from "./Hero";
@@ -31,6 +32,7 @@ export function Landing() {
           {/* landing.css shows one: HeroPhone up to 760px wide, Hero above. */}
           <Hero />
           <HeroPhone />
+          <ClientLogos />
         </div>
         <WhySteps />
         <div className="kl-wrap">
