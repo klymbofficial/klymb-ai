@@ -31,6 +31,9 @@ import { requireLearner, type Submission } from "@/lib/learner/data";
 import { dayLock } from "@/lib/access";
 import { opensLater } from "@/lib/release";
 import { DayLocked, DayPaywall } from "@/components/learner/DayPaywall";
+import { ClaudeDayView } from "@/components/challenge/claude-day/ClaudeDayView";
+import { CLAUDE_TOTAL_DAYS } from "@/components/challenge/claude-days";
+import { CLAUDE_DAY0 } from "@/data/challenges/claude-day0";
 import deskImage from "@/assets/day-desk.png";
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
@@ -148,6 +151,38 @@ export default async function LearnDayPage({
   const lastOfWeek = entry.day === Math.max(...courseDays.filter((d) => d.week === entry.week).map((d) => d.day));
   const quiz = isChallenge && lastOfWeek ? publicQuiz(track.slug, entry.week) : undefined;
   const best = quiz && !preview ? (await bestQuizScores(viewer.id))[entry.week] : undefined;
+  // The Claude bootcamp keeps app.klymb.ai's day design (user, 3 Dec).
+  const claudeDesign = viewer.track === "claude";
+  const prevDay = courseDays.find((d) => d.day === dayNumber - 1);
+
+  const submitArea = preview ? (
+    <p className="rounded-lg bg-surface p-4 text-sm text-muted">Preview: submitting is turned off. Learners submit their link and answers here.</p>
+  ) : (
+    <>
+      {/* When a submission would be refused for want of GitHub or LinkedIn, ask for them here: it is checked against them. */}
+      <DayAccountsCard
+        track={viewer.track}
+        githubUsername={viewer.github_username ?? null}
+        linkedinSlug={viewer.linkedin_slug ?? null}
+        githubUrl={viewer.github_url ?? null}
+        linkedinUrl={viewer.linkedin_url ?? null}
+        needsLinkedin={isChallenge || LINKEDIN_POST_DAYS.includes(entry.day)}
+      />
+      <DaySubmission
+        day={entry.day}
+        submission={submission}
+        needsLinkedinPost={isChallenge || LINKEDIN_POST_DAYS.includes(entry.day)}
+        nextDay={next?.day}
+        trackSlug={viewer.track}
+      />
+    </>
+  );
+  const weeklyQuiz = quiz && (
+    <>
+      {preview && <p className="mb-5 rounded-lg bg-surface p-4 text-sm text-muted">Preview: submitting is refused, since you are not on this challenge.</p>}
+      <WeeklyQuiz track={track.slug} quiz={quiz} best={best} />
+    </>
+  );
 
   return (
     <div className="bg-card">
@@ -196,14 +231,39 @@ export default async function LearnDayPage({
           </div>
         </aside>
 
-        <main className="order-1 min-w-0 px-4 py-6 sm:px-10 sm:py-10 lg:order-2 xl:px-16"><ContentGuard email={viewer.email}>
+        <main className={`order-1 min-w-0 px-4 py-6 sm:px-10 sm:py-10 lg:order-2 xl:px-16 ${claudeDesign ? "bg-[#F4F4F4]" : ""}`}><ContentGuard email={viewer.email} watermark={!claudeDesign}>
           {/* The sidebar below the content on phones, so the day comes first: its way back is here. */}
           <div className="mb-6 lg:hidden">
             <Link href={preview ? "/admin/courses" : base} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold underline underline-offset-4 hover:text-red-deep">
               <ArrowLeft aria-hidden="true" className="size-3.5" /> Back to track
             </Link>
-            <p className="text-sm text-muted">Day {entry.day} of {courseDays.length} · Week {entry.week} · {percent}% complete</p>
+            {/* The Claude banner says which day this is, out of the bootcamp's own 30. */}
+            {!claudeDesign && <p className="text-sm text-muted">Day {entry.day} of {courseDays.length} · Week {entry.week} · {percent}% complete</p>}
           </div>
+          {claudeDesign ? (
+            <div className="mx-auto w-full max-w-5xl">
+              {!preview && (
+                <div className="mb-6">
+                  <DayStatus day={entry.day} submittedAt={submission?.submitted_at ?? null} next={next ? { day: next.day, title: next.title } : null} base={base} />
+                </div>
+              )}
+              <ClaudeDayView
+                entry={entry}
+                moduleName={courseModules.find((m) => m.week === entry.week)?.name}
+                submitted={!!submission}
+                knowledgeCheck={entry.quiz.length > 0 ? <KnowledgeCheck day={entry.day} questions={entry.quiz} saved={submission?.quiz_answers ?? null} /> : undefined}
+                submit={submitArea}
+                weeklyQuiz={weeklyQuiz || undefined}
+                totalDays={CLAUDE_TOTAL_DAYS}
+                nav={{
+                  // Day 1 looks back to Day 0, the setup page that sits apart from the numbered days.
+                  prev: prevDay ? { href: `${base}/day/${prevDay.day}${q}`, day: prevDay.day, title: prevDay.title }
+                    : entry.day === 1 ? { href: `${base}/setup${q}`, day: 0, title: CLAUDE_DAY0.title } : null,
+                  next: next ? { href: `${base}/day/${next.day}${q}`, day: next.day, title: next.title } : null,
+                }}
+              />
+            </div>
+          ) : (<>
           <div className="grid items-center gap-8 xl:grid-cols-[1.15fr_1fr]">
               <div className="relative z-10">
                 <Appear y={8} className="flex flex-wrap items-center gap-3">
@@ -299,28 +359,7 @@ export default async function LearnDayPage({
                   <dd className="mt-1">{entry.reviewerChecks}</dd>
                 </div>
               </dl>
-              {preview ? (
-                <p className="rounded-lg bg-surface p-4 text-sm text-muted">Preview: submitting is turned off. Learners submit their link and answers here.</p>
-              ) : (
-              <>
-              {/* When a submission would be refused for want of GitHub or LinkedIn, ask for them here: it is checked against them. */}
-              <DayAccountsCard
-                track={viewer.track}
-                githubUsername={viewer.github_username ?? null}
-                linkedinSlug={viewer.linkedin_slug ?? null}
-                githubUrl={viewer.github_url ?? null}
-                linkedinUrl={viewer.linkedin_url ?? null}
-                needsLinkedin={isChallenge || LINKEDIN_POST_DAYS.includes(entry.day)}
-              />
-              <DaySubmission
-                day={entry.day}
-                submission={submission}
-                needsLinkedinPost={isChallenge || LINKEDIN_POST_DAYS.includes(entry.day)}
-                nextDay={next?.day}
-                trackSlug={viewer.track}
-              />
-              </>
-              )}
+              {submitArea}
             </Section>
           </div>
 
@@ -360,11 +399,11 @@ export default async function LearnDayPage({
           {quiz && (
             <div className="mt-16">
               <Section title="Weekly quiz" icon={SquareCheck}>
-                {preview && <p className="mb-5 rounded-lg bg-surface p-4 text-sm text-muted">Preview: submitting is refused, since you are not on this challenge.</p>}
-                <WeeklyQuiz track={track.slug} quiz={quiz} best={best} />
+                {weeklyQuiz}
               </Section>
             </div>
           )}
+          </>)}
         </ContentGuard></main>
       </div>
     </div>

@@ -24,12 +24,16 @@ function r2(): AwsClient | null {
   return client;
 }
 
-/** A signed, expiring link to one object, or null when R2 isn't set up here. */
-export async function signedLink(key: string, seconds = LINK_SECONDS): Promise<string | null> {
+/**
+ * A signed, expiring link to one object, or null when R2 isn't set up here.
+ * `download`: a file name to save it as, so the browser downloads it rather than opening it.
+ */
+export async function signedLink(key: string, seconds = LINK_SECONDS, download?: string): Promise<string | null> {
   const c = r2();
   if (!c) return null;
   const url = new URL(`https://${process.env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com/${BUCKET}/${key}`);
   url.searchParams.set("X-Amz-Expires", String(seconds));
+  if (download) url.searchParams.set("response-content-disposition", `attachment; filename="${download.replace(/["\\]/g, "")}"`);
   const signed = await c.sign(new Request(url, { method: "GET" }), { aws: { signQuery: true } });
   return signed.url;
 }

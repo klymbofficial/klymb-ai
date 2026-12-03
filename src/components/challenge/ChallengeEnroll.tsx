@@ -129,6 +129,15 @@ export function EnrollControl({
       <div role="status" className="flex max-w-sm flex-col gap-1">
         <p className="text-lg font-extrabold">✓ You&apos;re enrolled.</p>
         <p className="text-sm font-semibold">{opens ? `Day 1 opens ${opens}.` : "Day 1 is open."}</p>
+        {/* The Claude bootcamp's Day 0 (setup) is open from enrolment, before Day 1 (user, 3 Dec). */}
+        {opens && slug === "claude" && (
+          <Link
+            href={`/learn/tracks/${slug}/setup`}
+            className="mt-2 mb-1 inline-flex w-fit items-center gap-2 rounded-xl bg-[#03535F] px-5 py-2.5 text-sm font-semibold text-white! no-underline! shadow-[0_6px_16px_rgba(3,83,95,0.25)] transition-all hover:-translate-y-0.5 hover:bg-[#02454F]"
+          >
+            Start Day 0: Welcome &amp; Setup <span aria-hidden="true">→</span>
+          </Link>
+        )}
         <Link href={opens ? "/dashboard" : `/learn/tracks/${slug}`} className="text-sm font-bold underline underline-offset-4">
           {opens ? "Go to your dashboard" : "Open your challenge"}
         </Link>

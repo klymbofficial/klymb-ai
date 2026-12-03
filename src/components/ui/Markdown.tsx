@@ -10,15 +10,16 @@ export function Markdown({ text, className }: { text: string; className?: string
   return <div className={className}>{blocks(text.replace(/\r\n/g, "\n"))}</div>;
 }
 
-type Line = { indent: number; kind: "ul" | "ol" | "p"; text: string };
+/** `start`: an "ol" line's own number, so a list picked up again after a code block keeps counting. */
+type Line = { indent: number; kind: "ul" | "ol" | "p"; text: string; start?: number };
 
 function parse(line: string): Line {
   const indent = line.match(/^\s*/)![0].length;
   const body = line.trim();
   const ul = body.match(/^[-*•]\s+(.*)$/);
   if (ul) return { indent, kind: "ul", text: ul[1] };
-  const ol = body.match(/^\d+[.)]\s+(.*)$/);
-  if (ol) return { indent, kind: "ol", text: ol[1] };
+  const ol = body.match(/^(\d+)[.)]\s+(.*)$/);
+  if (ol) return { indent, kind: "ol", text: ol[2], start: Number(ol[1]) };
   return { indent, kind: "p", text: body };
 }
 
@@ -78,7 +79,7 @@ function list(lines: Line[]): ReactNode {
   }
   const Tag = lines[0].kind === "ol" ? "ol" : "ul";
   return (
-    <Tag className={`mt-3 space-y-1.5 pl-5 ${Tag === "ol" ? "list-decimal" : "list-disc"}`}>
+    <Tag start={Tag === "ol" && lines[0].start !== 1 ? lines[0].start : undefined} className={`mt-3 space-y-1.5 pl-5 ${Tag === "ol" ? "list-decimal" : "list-disc"}`}>
       {items.map((it, i) => (
         <li key={i}>
           {inline(it.line.text)}
