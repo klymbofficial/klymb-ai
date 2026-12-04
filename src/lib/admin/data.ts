@@ -85,7 +85,8 @@ export async function getRegistrations(): Promise<Registration[]> {
  * Everyone who pressed Enroll on /challenges/claude. That button signs them in
  * with Google and adds a course.learners row straight away, with no form, so
  * they never reach course.registrations; this puts them on the Registrations
- * page beside the form sign-ups. Phone and role come from their profile, when
+ * page beside the form sign-ups. Phone is the one from the welcome steps, else
+ * their profile's; role comes from their profile, when
  * they have filled one in.
  */
 export async function getClaudeRegistrations(): Promise<Registration[]> {
@@ -97,7 +98,7 @@ export async function getClaudeRegistrations(): Promise<Registration[]> {
            l.created_at                                                as created_at,
            coalesce(nullif(l.name, ''), p.name, '')                    as name,
            l.email                                                     as email,
-           coalesce(p.phone, '')                                       as phone,
+           coalesce(nullif(l.phone, ''), p.phone, '')                  as phone,
            l.track                                                     as track,
            case p.status when 'student' then 'Student'
                          when 'working' then coalesce(nullif(p.job_role, ''), 'Working')
