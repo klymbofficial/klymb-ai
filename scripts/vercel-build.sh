@@ -9,6 +9,9 @@
 # on 2026-11-02, so anything unexpected stops the build here.
 set -e
 
+# Before anything else: a banned personal name must never reach the live site.
+node scripts/check-banned-names.mjs
+
 case "$VERCEL_ENV" in
   production)
     if [ -z "$DATABASE_MIGRATE_URL" ]; then
