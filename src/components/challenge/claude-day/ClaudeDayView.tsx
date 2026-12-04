@@ -72,7 +72,7 @@ export type DayDownload = { label: string; href: string; note: string; primary?:
  * quiz, the submission, the weekly quiz) come in from the page, which owns them.
  */
 export function ClaudeDayView({
-  entry, moduleName, totalDays, submitted, knowledgeCheck, submit, weeklyQuiz, nav, downloads,
+  entry, moduleName, totalDays, submitted, knowledgeCheck, submit, weeklyQuiz, nav, downloads, community,
 }: {
   entry: CurriculumDay;
   moduleName?: string;
@@ -85,6 +85,8 @@ export function ClaudeDayView({
   weeklyQuiz?: ReactNode;
   nav: { prev: NavDay; next: NavDay };
   downloads?: readonly DayDownload[];
+  /** Day 0: the WhatsApp group and the "I'm joining" LinkedIn post, after the starter kit. */
+  community?: ReactNode;
 }) {
   const setupDay = entry.day === 0;
   const difficulty = entry.tags[0];
@@ -168,6 +170,12 @@ export function ClaudeDayView({
               </li>
             ))}
           </ul>
+        </DayCard>
+      )}
+
+      {community && (
+        <DayCard title="Join the group, tell your network" subtitle="The WhatsApp group, then your post on LinkedIn" icon={<Share2 aria-hidden="true" />} defaultOpen>
+          {community}
         </DayCard>
       )}
 
