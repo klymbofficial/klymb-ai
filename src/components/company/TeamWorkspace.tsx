@@ -1,7 +1,8 @@
 "use client";
 
 import clsx from "clsx";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { personTimeline } from "@/app/org/[slug]/(workspace)/insights/actions";
 import { removePerson, resendInvite, type PeopleResult } from "@/app/org/[slug]/(workspace)/people/actions";
 import { AddOne, Note, RemovedList, RolesEditor, UploadCsv } from "@/components/company/MemberForms";
 import { Badge, BTN_PRIMARY, BTN_SECONDARY, OrgPageHead, PANEL, SearchBox } from "@/components/company/HiringParts";
@@ -10,6 +11,7 @@ import { Overlay, useConfirm } from "@/components/company/Overlay";
 import { CreateTeam, LeadForm, MoveOne } from "@/components/company/TeamForms";
 import { ROLE_LABEL } from "@/lib/company/access";
 import type { CompanyPeople, PersonRow, TeamRow } from "@/lib/company/people-data";
+import { agoWords, JOURNEY_FILTERS, matchesFilter, PROBLEM_HINT, PROBLEM_LABEL, type Journey, type JourneyFilter, type TimelineEvent } from "@/lib/company/journey";
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 const PAGE = 30;
@@ -25,13 +27,21 @@ const inTeam = (people: PersonRow[], id: string) => people.filter((p) => p.team_
  * the invite or remove them. Adding (one person or a CSV) and creating a team
  * open in overlays, so the page itself stays a list.
  */
-export function TeamWorkspace({ slug, me, data, addAdmin }: { slug: string; me: string; data: CompanyPeople; addAdmin: boolean }) {
+export function TeamWorkspace({ slug, me, data, status, now: nowIso, addAdmin }: {
+  slug: string; me: string; data: CompanyPeople;
+  /** Each person's journey by email (Insights); null when it couldn't be read, and the columns are left out. */
+  status: Record<string, Journey> | null;
+  now: string;
+  addAdmin: boolean;
+}) {
+  const now = new Date(nowIso);
   const [adding, setAdding] = useState<null | "employee" | "admin">(addAdmin ? "admin" : null);
   const [creating, setCreating] = useState(false);
   const [teamId, setTeamId] = useState<string | null>(null);
   const [email, setEmail] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<string | "all">("all");
+  const [stage, setStage] = useState<JourneyFilter>("all");
   const [page, setPage] = useState(0);
 
   const used = data.active.length;
@@ -43,6 +53,7 @@ export function TeamWorkspace({ slug, me, data, addAdmin }: { slug: string; me: 
   const q = query.trim().toLowerCase();
   const matching = data.active.filter((p) =>
     (filter === "all" || (filter === "none" ? !p.team_id : p.team_id === filter)) &&
+    (!status || stage === "all" || (!!status[p.email] && matchesFilter(status[p.email], stage))) &&
     (!q || p.email.includes(q) || (p.name ?? "").toLowerCase().includes(q)),
   );
   const pages = Math.max(1, Math.ceil(matching.length / PAGE));
@@ -88,6 +99,14 @@ export function TeamWorkspace({ slug, me, data, addAdmin }: { slug: string; me: 
         <div className="flex flex-wrap items-center gap-3 border-b border-line/25 px-4 py-3">
           <h3 id="members-title" className="mr-auto text-base font-semibold nums">Members ({matching.length})</h3>
           <SearchBox label="Search members" placeholder="Search by name or email" value={query} onChange={(v) => { setQuery(v); setPage(0); }} />
+          {status && (
+            <label className="flex items-center">
+              <span className="sr-only">Status</span>
+              <select value={stage} onChange={(e) => { setStage(e.target.value as JourneyFilter); setPage(0); }} className="min-h-10 rounded-md border border-line/50 bg-white px-3 text-sm">
+                {JOURNEY_FILTERS.map((f) => <option key={f.key} value={f.key}>{f.key === "all" ? "All statuses" : f.label}</option>)}
+              </select>
+            </label>
+          )}
           {data.teams.length > 0 && (
             <label className="flex items-center">
               <span className="sr-only">Team</span>
@@ -103,7 +122,7 @@ export function TeamWorkspace({ slug, me, data, addAdmin }: { slug: string; me: 
           </button>
         </div>
         {shown.length === 0 ? (
-          <p className="px-4 py-8 text-center text-sm text-muted">{used === 0 ? "Nobody yet. Press + to add someone." : "Nobody matches that search."}</p>
+          <p className="px-4 py-8 text-center text-sm text-muted">{used === 0 ? "Nobody yet. Press + to add someone." : "Nobody matches these filters."}</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
@@ -113,6 +132,8 @@ export function TeamWorkspace({ slug, me, data, addAdmin }: { slug: string; me: 
                   <th className="px-4 py-3 font-semibold">Name</th>
                   <th className="px-4 py-3 font-semibold">Email</th>
                   <th className="px-4 py-3 font-semibold">Team</th>
+                  {status && <th className="px-4 py-3 font-semibold">Status</th>}
+                  {status && <th className="px-4 py-3 font-semibold">Last active</th>}
                   <th className="px-4 py-3 font-semibold">Added</th>
                 </tr>
               </thead>
@@ -132,6 +153,8 @@ export function TeamWorkspace({ slug, me, data, addAdmin }: { slug: string; me: 
                     </td>
                     <td className="max-w-64 truncate px-4 py-3" title={p.email}>{p.email}</td>
                     <td className="px-4 py-3">{p.team_name ?? <span className="text-muted">—</span>}</td>
+                    {status && <td className="px-4 py-3"><StatusBadges journey={status[p.email]} /></td>}
+                    {status && <td className="whitespace-nowrap px-4 py-3 text-muted nums">{status[p.email] ? agoWords(status[p.email].lastActive, now) : "—"}</td>}
                     <td className="whitespace-nowrap px-4 py-3 text-muted nums">{day(p.added_at)}</td>
                   </tr>
                 ))}
@@ -163,9 +186,63 @@ export function TeamWorkspace({ slug, me, data, addAdmin }: { slug: string; me: 
       </Overlay>
 
       <Overlay open={person !== null} onClose={() => setEmail(null)} title={person?.name ?? person?.email ?? ""} description={person?.name ? person.email : undefined} kind="drawer" size="md">
-        {person && <PersonPanel slug={slug} me={me} person={person} teams={data.teams} onRemoved={() => setEmail(null)} />}
+        {person && <PersonPanel slug={slug} me={me} person={person} journey={status?.[person.email] ?? null} now={now} teams={data.teams} onRemoved={() => setEmail(null)} />}
       </Overlay>
     </>
+  );
+}
+
+/** The status, and a second badge when there's something to act on after they've joined. */
+function StatusBadges({ journey: j }: { journey: Journey | undefined }) {
+  if (!j) return <span className="text-muted">—</span>;
+  const second = j.problem && j.label !== PROBLEM_LABEL[j.problem];
+  return (
+    <span className="flex flex-wrap gap-1">
+      <Badge tone={j.tone}>{j.label}</Badge>
+      {second && <Badge tone="amber">{PROBLEM_LABEL[j.problem!]}</Badge>}
+    </span>
+  );
+}
+
+/** One person's history, loaded when their drawer opens. */
+function Activity({ slug, email, journey: j, now }: { slug: string; email: string; journey: Journey | null; now: Date }) {
+  const [events, setEvents] = useState<TimelineEvent[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    let live = true;
+    personTimeline(slug, email).then((r) => {
+      if (!live) return;
+      if (r.ok) setEvents(r.events); else setError(r.message);
+    }).catch(() => live && setError("This can't be loaded right now."));
+    return () => { live = false; };
+  }, [slug, email]);
+
+  const when = (iso: string) => new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
+  return (
+    <section className="flex flex-col gap-3">
+      <h3 className="text-sm font-semibold">Activity</h3>
+      {j && (
+        <div className="flex flex-col gap-1.5 text-sm">
+          <StatusBadges journey={j} />
+          {j.problem && <p className="text-xs text-muted">{PROBLEM_HINT[j.problem]}.</p>}
+          <p className="text-xs text-muted nums">
+            Last active: {agoWords(j.lastActive, now).toLowerCase()} · {j.activeDays} active day{j.activeDays === 1 ? "" : "s"}
+            {j.assigned ? ` · ${j.lessonsPassed} of ${j.totalLessons} lessons` : ""}
+          </p>
+        </div>
+      )}
+      {error ? <p role="alert" className="text-xs font-semibold text-error">{error}</p> : !events ? <p className="text-xs text-muted">Loading…</p> : (
+        <ol className="relative ml-1.5 border-l border-line/40">
+          {events.map((e, i) => (
+            <li key={`${e.at}-${i}`} className="relative pb-3 pl-4 last:pb-0">
+              <span aria-hidden="true" className={clsx("absolute -left-[5px] top-1.5 size-2.5 rounded-full", { blue: "bg-blue-600", green: "bg-green-700", amber: "bg-amber-600", red: "bg-red-700", grey: "bg-slate-400" }[e.tone])} />
+              <p className="text-sm font-semibold">{e.title}</p>
+              <p className="text-xs text-muted nums">{when(e.at)}{e.detail ? ` · ${e.detail}` : ""}</p>
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
   );
 }
 
@@ -223,7 +300,7 @@ function TeamPanel({ slug, team, people, onOpen }: { slug: string; team: TeamRow
 }
 
 /** One member: what they do, their team, and resend or remove. */
-function PersonPanel({ slug, me, person, teams, onRemoved }: { slug: string; me: string; person: PersonRow; teams: TeamRow[]; onRemoved: () => void }) {
+function PersonPanel({ slug, me, person, journey, now, teams, onRemoved }: { slug: string; me: string; person: PersonRow; journey: Journey | null; now: Date; teams: TeamRow[]; onRemoved: () => void }) {
   const [busy, setBusy] = useState<null | "remove" | "resend">(null);
   const [result, setResult] = useState<PeopleResult | null>(null);
   const [confirm, dialog] = useConfirm();
@@ -252,6 +329,9 @@ function PersonPanel({ slug, me, person, teams, onRemoved }: { slug: string; me:
         <dt className="text-muted">Team</dt><dd>{person.team_name ?? "No team"}</dd>
         <dt className="text-muted">Added</dt><dd className="nums">{day(person.added_at)}</dd>
       </dl>
+      <section className="border-t border-line/20 pt-5">
+        <Activity slug={slug} email={person.email} journey={journey} now={now} />
+      </section>
       <section className="border-t border-line/20 pt-5">
         <RolesEditor key={person.roles.join()} slug={slug} person={person} onDone={setResult} />
       </section>

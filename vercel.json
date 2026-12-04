@@ -3,6 +3,7 @@
   "regions": ["hnd1"],
   "crons": [
     { "path": "/api/cron/sd-reminders", "schedule": "30 14 * * *" },
-    { "path": "/api/cron/batch-reminders", "schedule": "30 3 * * *" }
+    { "path": "/api/cron/batch-reminders", "schedule": "30 3 * * *" },
+    { "path": "/api/cron/company-activity", "schedule": "0 4 * * *" }
   ]
 }

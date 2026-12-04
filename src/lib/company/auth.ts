@@ -1,5 +1,6 @@
 import "server-only";
 import { notFound } from "next/navigation";
+import { after } from "next/server";
 import { cache } from "react";
 import { auth, companyEmailFrom } from "@/auth";
 import { allowCompany, hasRole, isAdmin, resolveMember, resolveMemberships, type CompanyMember, type CompanyRole } from "@/lib/company/access";
@@ -8,6 +9,7 @@ import { membershipsLookup, workspaceLookup } from "@/lib/company/lookup";
 import { sessionCutoff } from "@/lib/company/settings-data";
 import { sessionAllowed } from "@/lib/company/settings-rules";
 import { hasCompanyAssignment } from "@/lib/access";
+import { recordVisit } from "@/lib/company/activity-store";
 import { db } from "@/lib/db/client";
 
 /**
@@ -84,6 +86,10 @@ export const getWorkspaceMember = cache(async (slug: string): Promise<CompanyMem
 export async function requireCompany(slug: string, roles?: readonly CompanyRole[]): Promise<CompanyMember> {
   const member = await getWorkspaceMember(slug);
   if (!allowCompany(member, slug, roles)) notFound();
+  // That they were here today, for Insights (0119). After the response, and
+  // at most one write per person every few minutes, so it never slows a page.
+  const sql = db();
+  if (sql) after(() => recordVisit(sql, member.companyId, member.email));
   return member;
 }
 

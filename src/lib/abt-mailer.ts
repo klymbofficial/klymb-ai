@@ -1,4 +1,4 @@
-import { createHmac } from "node:crypto";
+import { createHmac, timingSafeEqual } from "node:crypto";
 
 /**
  * Mail through ABT-Mailer, the team's SES sender (github.com/manuVrtti/ABT-mailer,
@@ -67,6 +67,23 @@ export function signAbtMailerRequest(body: string, secret: string, nowMs: number
     "X-ABTalks-Timestamp": ts,
     "X-ABTalks-Signature": `v1=${sig}`,
   };
+}
+
+/** How old a signed callback may be, either way, before it is refused as a replay. */
+export const CALLBACK_SKEW_SECONDS = 300;
+
+/**
+ * True when a callback from ABT-Mailer carries a valid signature: the same
+ * scheme as our requests to it (HMAC-SHA256 of `${timestamp}.${body}` with
+ * ABT_MAILER_HMAC_SECRET, sent as `v1=<hex>`), and a timestamp within
+ * CALLBACK_SKEW_SECONDS of now. Constant-time.
+ */
+export function abtMailerCallbackValid(body: string, timestamp: string | null, signature: string | null, secret: string, nowMs: number = Date.now()): boolean {
+  if (!secret || !timestamp || !signature || !/^\d{1,12}$/.test(timestamp)) return false;
+  if (Math.abs(nowMs / 1000 - Number(timestamp)) > CALLBACK_SKEW_SECONDS) return false;
+  const want = Buffer.from(`v1=${createHmac("sha256", secret).update(`${timestamp}.${body}`).digest("hex")}`);
+  const given = Buffer.from(signature);
+  return given.length === want.length && timingSafeEqual(given, want);
 }
 
 /** ABT-Mailer answers 200 with a `status`; only "enqueued" and "duplicate" mean the mail is on its way. */

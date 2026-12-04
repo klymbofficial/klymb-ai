@@ -69,6 +69,21 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       },
     }),
   ],
+  events: {
+    // A company member signing in, by any method, counts for their company's
+    // Insights (0119). Anyone else writes nothing. Never blocks the sign-in.
+    async signIn({ user }) {
+      const email = normaliseEmail(user?.email);
+      if (!email) return;
+      try {
+        const [{ db }, { recordSignin }] = await Promise.all([import("@/lib/db/client"), import("@/lib/company/activity-store")]);
+        const sql = db();
+        if (sql) await recordSignin(sql, email);
+      } catch (e) {
+        console.error("sign-in activity not recorded:", e instanceof Error ? e.message : e);
+      }
+    },
+  },
   callbacks: {
     ...authConfig.callbacks,
     // One device per learner: a second device may sign in, but it doesn't take the

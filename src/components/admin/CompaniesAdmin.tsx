@@ -103,9 +103,31 @@ function CompanyCard({ company: c }: { company: CompanyRow }) {
           <strong>{c.members}</strong> of <strong>{c.seat_count}</strong> seats used
         </p>
       </header>
+      <ActivityLine company={c} />
       <SettingsForm company={c} />
       <HrForm company={c} />
     </section>
+  );
+}
+
+const QUIET_DAYS = 14;
+
+/** How the company's people are getting on, so a quiet account is easy to spot. Counts only. */
+function ActivityLine({ company: c }: { company: CompanyRow }) {
+  const a = c.activity;
+  if (!a) return <p className="text-xs text-muted">Activity can&apos;t be read right now.</p>;
+  if (a.people === 0) return <p className="text-xs text-muted">Nobody added yet.</p>;
+  const quietDays = a.daysQuiet;
+  const quiet = quietDays === null || quietDays >= QUIET_DAYS;
+  return (
+    <p className="flex flex-wrap items-center gap-x-4 gap-y-1 border-y border-line/20 py-2 text-sm nums">
+      <span><strong>{a.joined}</strong> of {a.people} signed in</span>
+      <span><strong>{a.activeWeek}</strong> active this week</span>
+      {a.emailProblems > 0 && <span className="font-semibold text-error">{a.emailProblems} email{a.emailProblems === 1 ? "" : "s"} not delivered</span>}
+      <span className="text-muted">Last active: {quietDays === null ? "never" : quietDays === 0 ? "today" : `${quietDays} day${quietDays === 1 ? "" : "s"} ago`}</span>
+      {quiet && <span className="rounded bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-900">Going quiet</span>}
+      <a href={`/admin/b2b-activity/${c.slug}`} className="ml-auto text-xs font-bold underline underline-offset-4">See activity</a>
+    </p>
   );
 }
 

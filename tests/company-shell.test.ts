@@ -24,8 +24,8 @@ describe("the sidebar's sections", () => {
     ]);
   });
 
-  test("an admin: Assessments, Upskill, People, Team, Library; Branding is Settings in the account menu", () => {
-    assert.deepEqual(shape(member(["admin"])), [[null, ["Assessments", "Upskill", "People", "Team", "Library"]]]);
+  test("an admin: Assessments, Upskill, People, Team, Insights, Library; Branding is Settings in the account menu", () => {
+    assert.deepEqual(shape(member(["admin"])), [[null, ["Assessments", "Upskill", "People", "Team", "Insights", "Library"]]]);
   });
 
   test("custom courses live under Upskill, not in the sidebar; admins and heads open them from there", async () => {
