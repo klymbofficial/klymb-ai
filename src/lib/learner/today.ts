@@ -18,7 +18,7 @@ export type TodayAction =
   | { kind: "paced"; day: number };
 
 export function todayAction({
-  days, submissions, price, paid, today, timeZone,
+  days, submissions, price, paid, today, timeZone, admin = false,
 }: {
   days: { day: number }[];
   submissions: { day: number; submitted_at: string }[];
@@ -28,13 +28,15 @@ export function todayAction({
   today: string;
   /** The learner's time zone, India time when not given. */
   timeZone?: string;
+  /** A Klymb admin on a challenge: nothing is locked or paced. */
+  admin?: boolean;
 }): TodayAction {
   const done = new Set(submissions.map((s) => s.day));
   const next = days.find((d) => !done.has(d.day));
   if (!next) return { kind: "complete", total: days.length };
 
-  const lock = dayLockFor({ day: next.day, price, paid, submittedDays: done });
+  const lock = dayLockFor({ day: next.day, price, paid, submittedDays: done, admin });
   if (lock === "pay") return { kind: "pay", day: next.day };
-  if (newDaysOn(today, next.day, submissions, timeZone) >= MAX_NEW_DAYS_PER_DAY) return { kind: "paced", day: next.day };
+  if (!admin && newDaysOn(today, next.day, submissions, timeZone) >= MAX_NEW_DAYS_PER_DAY) return { kind: "paced", day: next.day };
   return { kind: "open", day: next.day, started: done.size > 0 };
 }

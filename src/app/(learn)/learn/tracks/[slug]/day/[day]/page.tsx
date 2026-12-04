@@ -28,7 +28,7 @@ import { Markdown } from "@/components/ui/Markdown";
 import { WeeklyQuiz } from "@/components/learner/WeeklyQuiz";
 import { bestQuizScores, publicQuiz } from "@/lib/challenge-quiz";
 import { requireLearner, type Submission } from "@/lib/learner/data";
-import { dayLock } from "@/lib/access";
+import { adminOnChallenge, dayLock } from "@/lib/access";
 import { requireClaudeWelcome } from "@/lib/claude-setup";
 import { opensLater } from "@/lib/release";
 import { DayLocked, DayPaywall } from "@/components/learner/DayPaywall";
@@ -92,8 +92,8 @@ export default async function LearnDayPage({
   // Each track's own 30 days; a track without a built course waits on the dashboard.
   const curriculum = getCurriculum(viewer.track);
   if (!getTrack(viewer.track)?.contentLive || !curriculum) redirect("/learn");
-  // Not out yet: the track page says when. An admin preview still opens.
-  if (!preview && opensLater(viewer.track)) redirect(base);
+  // Not out yet: the track page says when. An admin preview, or an admin taking the challenge, still opens.
+  if (!preview && opensLater(viewer.track) && !(await adminOnChallenge(viewer.email, viewer.track))) redirect(base);
   const { days: courseDays, modules: courseModules } = curriculum;
   const session = await auth();
   const coach = topicsFor(viewer.track).length > 0 ? `${base}/coach` : undefined;

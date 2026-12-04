@@ -25,6 +25,12 @@ test("a submitted day stays open for review", () => {
   assert.equal(dayLockFor({ day: 4, price: 6999, paid: false, submittedDays: [4] }), "open");
 });
 
+test("an admin on a challenge opens any day: out of order and unpaid", () => {
+  assert.equal(dayLockFor({ day: 9, price: 0, paid: false, submittedDays: [1], admin: true }), "open");
+  assert.equal(dayLockFor({ day: 30, price: 6999, paid: false, submittedDays: [], admin: true }), "open");
+  assert.equal(dayLockFor({ day: 9, price: 0, paid: false, submittedDays: [1], admin: false }), "previous");
+});
+
 test("the next day is the first one not submitted, and none once all are in", () => {
   assert.equal(nextDayFor([], 30), 1);
   assert.equal(nextDayFor([1, 2, 3], 30), 4);

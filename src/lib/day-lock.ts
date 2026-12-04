@@ -5,8 +5,12 @@ export type DayLock = "open" | "previous" | "pay";
  * N-1 is submitted, so nobody skips ahead. On a paid track Days 2 to 30 also
  * need a paid seat; payment is asked first. A day already submitted always
  * stays open for review.
+ *
+ * `admin`: a Klymb admin taking a challenge opens every day, in any order,
+ * without paying (see adminOnChallenge).
  */
-export function dayLockFor({ day, price, paid, submittedDays }: { day: number; price: number; paid: boolean; submittedDays: Iterable<number> }): DayLock {
+export function dayLockFor({ day, price, paid, submittedDays, admin = false }: { day: number; price: number; paid: boolean; submittedDays: Iterable<number>; admin?: boolean }): DayLock {
+  if (admin) return "open";
   const done = new Set(submittedDays);
   if (day <= 1 || done.has(day)) return "open";
   if (price > 0 && !paid) return "pay";
