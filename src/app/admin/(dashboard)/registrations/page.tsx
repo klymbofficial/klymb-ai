@@ -1,8 +1,9 @@
 import { EmptyState } from "@/components/admin/EmptyState";
-import { canSendClaudeLinkedinAsk, ClaudeLinkedinShare } from "@/components/admin/ClaudeLinkedinShare";
 import { PageTitle } from "@/components/admin/PageTitle";
 import { RegistrationsTable } from "@/components/admin/RegistrationsTable";
 import { getAdmin } from "@/lib/admin/auth";
+import { canSendClaudeLinkedinAsk } from "@/lib/claude-linkedin-ask";
+import { CLAUDE_WHATSAPP_GROUP } from "@/lib/claude-community";
 import { getClaudeRegistrations, getLearnerProgress, getRegistrations, getSdRegistrations } from "@/lib/admin/data";
 
 export default async function AdminRegistrationsPage() {
@@ -18,12 +19,11 @@ export default async function AdminRegistrationsPage() {
         eyebrow="Pipeline"
         title="Registrations"
         intro="Everyone who has registered interest. Search, filter by track (System Design and the Claude challenge included), and export what you need."
-        actions={canSendClaudeLinkedinAsk(admin?.email) ? <ClaudeLinkedinShare /> : undefined}
       />
       {registrations.length === 0 ? (
         <EmptyState title="Nothing here yet" body="Registrations from the public form land here instantly, newest first." />
       ) : (
-        <RegistrationsTable rows={registrations} enrolled={enrolled} />
+        <RegistrationsTable rows={registrations} enrolled={enrolled} claudeGroup={canSendClaudeLinkedinAsk(admin?.email) ? CLAUDE_WHATSAPP_GROUP : undefined} />
       )}
     </>
   );
