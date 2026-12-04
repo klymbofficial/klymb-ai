@@ -13,7 +13,7 @@ import { TodayCard } from "@/components/learner/TodayCard";
 import { learnerButton } from "@/components/learner/learner-ui";
 import { todayAction } from "@/lib/learner/today";
 import { StudyBuddy } from "@/components/learner/StudyBuddy";
-import { hasPaid } from "@/lib/access";
+import { adminOnChallenge, hasPaid } from "@/lib/access";
 import { dayLockFor } from "@/lib/day-lock";
 import { ProgressRing } from "@/components/learner/ProgressRing";
 import { CourseOfflineCache } from "@/components/pwa/CourseOfflineCache";
@@ -67,8 +67,10 @@ export default async function TrackHomePage({ params }: { params: Promise<{ slug
       </>
     );
   }
+  // A Klymb admin taking a challenge has every day open, even before the release.
+  const admin = await adminOnChallenge(learner.email, learner.track);
   // Enrolled before the release: nothing of the course is shown until it opens.
-  const opens = opensLater(learner.track);
+  const opens = admin ? null : opensLater(learner.track);
   if (opens) {
     return (
       <>
@@ -110,13 +112,13 @@ export default async function TrackHomePage({ params }: { params: Promise<{ slug
     date: cohortDayDate(learner.cohort_start, d.day),
     submitted: doneDays.has(d.day),
     // Same rules as the day page: in order, and Days 2+ need a paid seat on a paid track.
-    lock: ((l) => (l === "open" ? undefined : l))(dayLockFor({ day: d.day, price: track.price, paid, submittedDays: doneDays })),
+    lock: ((l) => (l === "open" ? undefined : l))(dayLockFor({ day: d.day, price: track.price, paid, submittedDays: doneDays, admin })),
   }));
 
   // What to do today, from the learner's own submissions. Once every day is
   // submitted there is no next day: the page says the track is complete.
   const zone = await learnerTimeZone(db(), learner.id);
-  const action = todayAction({ days, submissions, price: track.price, paid, today: todayIn(zone), timeZone: zone });
+  const action = todayAction({ days, submissions, price: track.price, paid, today: todayIn(zone), timeZone: zone, admin });
   const todayDay = action.kind === "complete" ? null : days.find((d) => d.day === action.day) ?? null;
   const todayEntry = todayDay ? curriculum.days.find((d) => d.day === todayDay.day) ?? null : null;
   const focusDay = todayDay?.day ?? days[days.length - 1].day;

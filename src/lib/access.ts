@@ -1,6 +1,9 @@
 import "server-only";
+import { getTrack } from "@/data/tracks";
+import { getAdmin } from "@/lib/admin/auth";
 import { dayLockFor } from "@/lib/day-lock";
 import { db } from "@/lib/db/client";
+import { normaliseEmail } from "@/lib/email";
 
 /**
  * Day 1 is free on every paid track; Days 2 to 30 need a paid seat. Free
@@ -125,8 +128,22 @@ export async function lessonPasses(email: string, course: string) {
 
 export type { DayLock } from "@/lib/day-lock";
 
+/**
+ * Whether this learner is a Klymb admin taking a challenge. Admins open any
+ * day of a challenge whether or not it is locked: in any order, unpaid, and
+ * without the daily pace. Only challenges, and only when the signed-in admin
+ * (admin_users, read per request) is the learner themself.
+ */
+export async function adminOnChallenge(email: string, track: string) {
+  if (getTrack(track)?.kind !== "challenge") return false;
+  const admin = await getAdmin();
+  return !!admin && admin.email === normaliseEmail(email);
+}
+
 /** The day lock for a learner, with their payment looked up only when it matters. */
 export async function dayLock({ email, track, price, day, submittedDays }: { email: string; track: string; price: number; day: number; submittedDays: number[] }) {
   const needsPayment = price > 0 && day > 1 && !submittedDays.includes(day);
-  return dayLockFor({ day, price, paid: needsPayment ? await hasPaid(email, track) : true, submittedDays });
+  const needsAdmin = day > 1 && !submittedDays.includes(day);
+  const admin = needsAdmin && (await adminOnChallenge(email, track));
+  return dayLockFor({ day, price, paid: needsPayment && !admin ? await hasPaid(email, track) : true, submittedDays, admin });
 }
