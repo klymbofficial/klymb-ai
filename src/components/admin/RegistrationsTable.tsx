@@ -5,6 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import clsx from "clsx";
 import { allTracks as tracks } from "@/data/tracks";
 import { enrollRegistration } from "@/app/admin/enroll";
+import { markClaudeGroupMembers } from "@/app/admin/claude-group-actions";
 import type { Registration, SdSeat } from "@/lib/admin/data";
 import { fillMessage } from "@/components/admin/sales/WhatsAppMessage";
 import { CLAUDE_LINKEDIN_MESSAGE } from "@/lib/claude-linkedin-ask";
@@ -33,6 +34,22 @@ export function RegistrationsTable({ rows, enrolled, claudeGroup }: { rows: Regi
   // Filters live in the URL, so a filtered view can be linked or reloaded.
   const [query, setQuery] = useState(params.get("q") ?? "");
   const [track, setTrack] = useState(params.get("track") ?? "");
+  // Claude senders only: hide learners already in the WhatsApp group, and the paste box that marks them.
+  const [hideInGroup, setHideInGroup] = useState(false);
+  const [pasted, setPasted] = useState("");
+  const [marking, setMarking] = useState(false);
+  const [markNote, setMarkNote] = useState("");
+
+  async function markGroup() {
+    setMarking(true);
+    setMarkNote("");
+    const result = await markClaudeGroupMembers(pasted);
+    setMarking(false);
+    if (!result.ok) return setMarkNote(result.message);
+    setMarkNote(`${result.numbers} numbers read, ${result.matched} more Claude learners marked In group.`);
+    setPasted("");
+    router.refresh();
+  }
 
   function sync(next: { q?: string; track?: string }) {
     const sp = new URLSearchParams(params.toString());
@@ -45,9 +62,10 @@ export function RegistrationsTable({ rows, enrolled, claudeGroup }: { rows: Regi
     return rows.filter(
       (r) =>
         (!track || r.track === track) &&
+        !(hideInGroup && r.in_group) &&
         (!q || `${r.name} ${r.email} ${r.phone} ${r.job_role}`.toLowerCase().includes(q)),
     );
-  }, [rows, query, track]);
+  }, [rows, query, track, hideInGroup]);
 
   function exportCsv() {
     const header = ["Registered", "Name", "Email", "Phone", "Track", "Current role", "Experience", "LinkedIn", "System Design seat"];
@@ -99,6 +117,31 @@ export function RegistrationsTable({ rows, enrolled, claudeGroup }: { rows: Regi
         </p>
       </div>
 
+      {claudeGroup && (
+        <div className="flex flex-wrap items-start gap-4 border border-line/40 bg-card p-3 text-sm">
+          <label className="flex items-center gap-2 font-bold">
+            <input type="checkbox" checked={hideInGroup} onChange={(e) => setHideInGroup(e.target.checked)} />
+            Hide Claude learners already in the WhatsApp group
+          </label>
+          <details className="min-w-[260px] flex-1">
+            <summary className="cursor-pointer font-bold">Mark who&apos;s in the group</summary>
+            <p className="mt-2 text-xs text-muted">Paste phone numbers from the group&apos;s member list, one per line. Claude learners with a matching number are marked In group.</p>
+            <textarea
+              value={pasted} onChange={(e) => setPasted(e.target.value)} rows={5} spellCheck={false}
+              placeholder={"+91 70588 33165\n+91 84460 31306"}
+              className="mt-2 w-full rounded-lg border border-line/40 bg-paper px-3 py-2 font-mono text-xs focus:border-ink/60 focus:outline-none"
+            />
+            <button
+              type="button" onClick={markGroup} disabled={marking || !pasted.trim()}
+              className="mt-2 bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-800 disabled:opacity-50"
+            >
+              {marking ? "Marking…" : "Mark In group"}
+            </button>
+            {markNote && <p role="status" className="mt-2 text-xs font-semibold">{markNote}</p>}
+          </details>
+        </div>
+      )}
+
       {enrolError && <p role="alert" className="border-2 border-error bg-error-tint p-3 text-sm font-semibold text-error">{enrolError}</p>}
 
       <div className="card overflow-x-auto">
@@ -120,7 +163,12 @@ export function RegistrationsTable({ rows, enrolled, claudeGroup }: { rows: Regi
                 <td className="max-w-[18rem] p-3 break-words">
                   <a href={`mailto:${r.email}`} className="underline underline-offset-2 hover:text-red-deep">{r.email}</a>
                   <span className="block text-xs text-muted">{r.phone}</span>
-                  {claudeGroup && r.track === "claude" && r.phone.replace(/\D/g, "").length >= 8 && (
+                  {claudeGroup && r.track === "claude" && (
+                    <span className={clsx("mt-1.5 mr-1.5 inline-block border px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider", r.in_group ? "border-emerald-700 text-emerald-800" : "border-line text-muted")}>
+                      {r.in_group ? "In group" : "Not in group"}
+                    </span>
+                  )}
+                  {claudeGroup && r.track === "claude" && !r.in_group && r.phone.replace(/\D/g, "").length >= 8 && (
                     <a
                       href={linkedinAskHref(r, claudeGroup)} target="_blank" rel="noopener noreferrer"
                       className="mt-1.5 inline-block bg-emerald-700 px-2.5 py-1 text-xs font-bold text-white hover:bg-emerald-800"
