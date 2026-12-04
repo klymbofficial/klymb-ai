@@ -37,6 +37,8 @@ export type AuditAction =
   | "company.course_assign"
   | "company.course_unassign"
   | "company.upskill_reminder"
+  | "company.auto_emails_set"
+  | "company.people_export"
   | "company.jd_read"
   | "company.ai_review_suggest"
   | "company.ai_review_setting"

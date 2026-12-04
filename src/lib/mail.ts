@@ -881,6 +881,57 @@ export function upskillReminderEmail(p: {
 }
 
 /**
+ * The Monday summary for a company's admins (user, 4 Dec 2026): how many have
+ * signed in, who is active, and the few people who need a nudge, with a link
+ * to Insights. Counts and names of their own colleagues only.
+ */
+export function companyWeeklySummaryEmail(p: {
+  name: string | null; company: CompanyBrand; weekOf: string;
+  people: number; joined: number; activeThisWeek: number; completed: number;
+  attention: { who: string; why: string }[]; attentionTotal: number;
+  insightsUrl: string; siteUrl: string; supportEmail: string;
+}) {
+  const company = p.company.name;
+  const accent = readableBrandColor(p.company.brandColor) ?? C.maroon;
+  const logoUrl = p.company.logoUrl?.startsWith("/") ? `${p.siteUrl}${p.company.logoUrl}` : p.company.logoUrl;
+  const brand: MailBrand = { name: company, logoUrl, color: accent };
+  const subject = `${company}: ${p.joined} of ${p.people} signed in, ${p.activeThisWeek} active this week`;
+  const intro = `Here is how your people got on in the week of ${p.weekOf}.`;
+  const rows: [string, string][] = [
+    ["Signed in", `${p.joined} of ${p.people}`],
+    ["Active this week", String(p.activeThisWeek)],
+    ["Completed a course", String(p.completed)],
+    ["Need a nudge", String(p.attentionTotal)],
+  ];
+  const more = p.attentionTotal > p.attention.length ? `…and ${p.attentionTotal - p.attention.length} more on Insights.` : null;
+  const greeting = p.name ? `Dear ${p.name},` : "Hello,";
+  const help = `You get this because you are an admin of ${company} on Klymb. Turn it off on the Insights page. Questions? Write to ${p.supportEmail}.`;
+  const text = [
+    greeting, "", intro, "",
+    ...rows.map(([k, v]) => `${k}: ${v}`), "",
+    ...(p.attention.length ? ["Need a nudge:", ...p.attention.map((a) => `- ${a.who}: ${a.why}`), ...(more ? [more] : []), ""] : []),
+    `Open Insights: ${p.insightsUrl}`, "", "Regards,", "Klymb.ai", "", help,
+  ].join("\n");
+  const html = letter({
+    brand, preview: subject,
+    blocks: [
+      para(esc(greeting)),
+      para(esc(intro)),
+      details(rows),
+      ...(p.attention.length ? [
+        para("<strong>Need a nudge</strong>", 15),
+        details(p.attention.map((a) => [a.who, a.why])),
+        ...(more ? [para(esc(more), 13, C.muted)] : []),
+      ] : []),
+      action(esc(p.insightsUrl), "Open Insights", accent),
+    ],
+    signOff: ["Klymb.ai"],
+    help: esc(help),
+  });
+  return { subject, html, text, fromName: inviteSenderName(company) };
+}
+
+/**
  * An external candidate's invitation or an employee's assigned assessment,
  * plus follow-up emails (a reminder, a new link, a new time). Always says
  * three things apart: when the batch opens, the last moment to start, and

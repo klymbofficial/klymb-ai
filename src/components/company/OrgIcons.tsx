@@ -3,6 +3,7 @@ import type { OrgNavIcon } from "@/lib/company/nav";
 /** Line icons for the company workspace. Decorative: the text beside each one says what it is. */
 const PATHS: Record<OrgNavIcon | "support" | "menu" | "close" | "clock" | "calendar" | "test" | "search" | "plus" | "mail" | "eye" | "invite" | "report" | "collapse" | "expand" | "signout" | "settings" | "billing" | "chevron", React.ReactNode> = {
   overview: <path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />,
+  insights: <path d="M4 20V10M10 20V4M16 20v-7M21 20H3" />,
   people: (
     <>
       <circle cx="9" cy="8" r="3.5" />

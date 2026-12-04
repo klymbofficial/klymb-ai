@@ -4,7 +4,7 @@ import { seesLibrary } from "@/lib/company/library-rules";
 import { seesHiring } from "@/lib/company/batch-rules";
 
 /** The icon a sidebar link draws (src/components/company/OrgIcons.tsx). */
-export type OrgNavIcon = "overview" | "people" | "teams" | "learning" | "assessments" | "batches" | "library" | "branding";
+export type OrgNavIcon = "overview" | "people" | "teams" | "learning" | "assessments" | "batches" | "library" | "branding" | "insights";
 
 export interface OrgNavItem {
   href: string;
@@ -39,6 +39,8 @@ export function navGroupsFor(member: CompanyMember, own: { myAssessments?: boole
     ...(own.myAssessments ? [item(`${base}/my-assessments`, "My assessments", "assessments")] : []),
     ...(seesHiring(member) ? [item(`${base}/people`, "People", "people")] : []),
     ...(admin ? [item(`${base}/teams`, "Team", "teams")] : []),
+    // Who set up, signed in and is learning (user, 4 Dec): admins only.
+    ...(admin ? [item(`${base}/insights`, "Insights", "insights")] : []),
     ...(seesLibrary(member) ? [item(`${base}/library`, "Library", "library")] : []),
   ];
   return [{ label: null, items }];
