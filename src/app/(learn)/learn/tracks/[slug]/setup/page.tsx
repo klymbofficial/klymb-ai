@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { auth } from "@/auth";
+import { ClaudeShareKit } from "@/components/challenge/ClaudeShareKit";
 import { ClaudeDayView } from "@/components/challenge/claude-day/ClaudeDayView";
 import { CLAUDE_TOTAL_DAYS } from "@/components/challenge/claude-days";
 import { ContentGuard } from "@/components/learner/ContentGuard";
@@ -10,6 +11,7 @@ import { LearnerTopBar } from "@/components/learner/LearnerTopBar";
 import { CLAUDE_DAY0, CLAUDE_DAY0_DOWNLOADS } from "@/data/challenges/claude-day0";
 import { getCurriculum } from "@/data/curricula";
 import { getAdmin } from "@/lib/admin/auth";
+import { CLAUDE_WHATSAPP_GROUP } from "@/lib/claude-community";
 import { requireClaudeWelcome } from "@/lib/claude-setup";
 import { requireLearner } from "@/lib/learner/data";
 
@@ -63,6 +65,7 @@ export default async function ClaudeSetupPage({
             totalDays={CLAUDE_TOTAL_DAYS}
             submitted={false}
             downloads={CLAUDE_DAY0_DOWNLOADS.map((d) => ({ label: d.label, note: d.note, primary: d.primary, href: `/api/claude-kit/${d.file}` }))}
+            community={<ClaudeShareKit group={CLAUDE_WHATSAPP_GROUP} bare />}
             nav={{ prev: null, next: day1 ? { href: `${base}/day/1${q}`, day: 1, title: day1.title } : null }}
           />
         </ContentGuard>

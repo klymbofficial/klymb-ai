@@ -37,8 +37,9 @@ function CopyBlock({ label, value }: { label: string; value: string }) {
  * then make an "I'm joining" poster from a photo and post it on LinkedIn and
  * in the group. `group` comes from the server for an enrolled learner; left
  * out, it is asked for, and the button only shows if the server says they're in.
+ * `bare` drops the card and heading, for a page that puts it in a card of its own (Day 0).
  */
-export function ClaudeShareKit({ group: given, className = "" }: { group?: string | null; className?: string }) {
+export function ClaudeShareKit({ group: given, className = "", bare = false }: { group?: string | null; className?: string; bare?: boolean }) {
   const [group, setGroup] = useState<string | null>(given ?? null);
   useEffect(() => {
     if (given !== undefined) return;
@@ -47,12 +48,20 @@ export function ClaudeShareKit({ group: given, className = "" }: { group?: strin
     return () => { live = false; };
   }, [given]);
 
+  const Wrap = bare ? "div" : "section";
   return (
-    <section aria-labelledby="claude-share-title" className={`rounded-2xl border border-ink/10 bg-white p-5 text-ink shadow-[0_10px_30px_-18px_rgba(0,0,0,0.35)] sm:p-7 ${className}`}>
-      <p className="text-xs font-extrabold tracking-[0.14em] text-red-deep uppercase">You&apos;re in. Two quick things</p>
-      <h2 id="claude-share-title" className="mt-2 text-2xl font-extrabold sm:text-3xl">Join the group, then tell your network.</h2>
+    <Wrap
+      aria-labelledby={bare ? undefined : "claude-share-title"}
+      className={bare ? `text-ink ${className}` : `rounded-2xl border border-ink/10 bg-white p-5 text-ink shadow-[0_10px_30px_-18px_rgba(0,0,0,0.35)] sm:p-7 ${className}`}
+    >
+      {!bare && (
+        <>
+          <p className="text-xs font-extrabold tracking-[0.14em] text-red-deep uppercase">You&apos;re in. Two quick things</p>
+          <h2 id="claude-share-title" className="mt-2 text-2xl font-extrabold sm:text-3xl">Join the group, then tell your network.</h2>
+        </>
+      )}
 
-      <div className="mt-5 flex flex-col gap-3 rounded-xl bg-[#e9f8ef] p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className={`${bare ? "" : "mt-5 "}flex flex-col gap-3 rounded-xl bg-[#e9f8ef] p-4 sm:flex-row sm:items-center sm:justify-between`}>
         <div>
           <p className="font-bold">1. Join the bootcamp WhatsApp group</p>
           <p className="text-sm text-muted">Updates, help and other learners, all in one place.</p>
@@ -84,6 +93,6 @@ export function ClaudeShareKit({ group: given, className = "" }: { group?: strin
       <a href="https://www.linkedin.com/feed/?shareActive=true" target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex min-h-11 items-center justify-center rounded-lg bg-[#0a66c2] px-5 font-bold text-white hover:bg-[#0954a0]">
         Open LinkedIn to post
       </a>
-    </section>
+    </Wrap>
   );
 }
