@@ -5,6 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "dev:test": "AUTH_URL=http://localhost:${PORT:-3292} next dev -p ${PORT:-3292}",
+    "check:names": "node scripts/check-banned-names.mjs",
+    "prebuild": "node scripts/check-banned-names.mjs",
     "build": "next build",
     "vercel-build": "sh scripts/vercel-build.sh",
     "start": "next start",
