@@ -4,6 +4,12 @@
  * button opens WhatsApp with this typed in and the admin picks the group or a
  * broadcast list there.
  */
+import { normaliseEmail } from "@/lib/email";
+
+/** Only these admins see the button (the Klymb account and Sarthak, 4 Dec), not every admin. */
+const SENDERS = ["klymbofficial@gmail.com", "sarthakgupta.ksj@gmail.com"];
+export const canSendClaudeLinkedinAsk = (email: unknown) => SENDERS.includes(normaliseEmail(email) ?? "");
+
 export const CLAUDE_LINKEDIN_MESSAGE = `Hi everyone 👋
 
 One small ask from Team Klymb.ai: *tell LinkedIn you're joining the Claude AI Engineer Bootcamp* 🚀
