@@ -1,4 +1,5 @@
 import { EmptyState } from "@/components/admin/EmptyState";
+import { ClaudeLinkedinShare } from "@/components/admin/ClaudeLinkedinShare";
 import { PageTitle } from "@/components/admin/PageTitle";
 import { RegistrationsTable } from "@/components/admin/RegistrationsTable";
 import { getClaudeRegistrations, getLearnerProgress, getRegistrations, getSdRegistrations } from "@/lib/admin/data";
@@ -15,6 +16,7 @@ export default async function AdminRegistrationsPage() {
         eyebrow="Pipeline"
         title="Registrations"
         intro="Everyone who has registered interest. Search, filter by track (System Design and the Claude challenge included), and export what you need."
+        actions={<ClaudeLinkedinShare />}
       />
       {registrations.length === 0 ? (
         <EmptyState title="Nothing here yet" body="Registrations from the public form land here instantly, newest first." />
