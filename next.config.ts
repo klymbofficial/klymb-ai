@@ -152,6 +152,18 @@ const nextConfig: NextConfig = {
         destination: `${site.url}/:path*`,
         permanent: true,
       },
+      /**
+       * app.klymb.ai, the old platform, is retired: every link to it lands on
+       * the homepage here. Its pages (/dashboard, /login…) don't exist on this
+       * site, so keeping the path would only show a 404. Takes effect once the
+       * app.klymb.ai domain is attached to this Vercel project.
+       */
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: site.retiredAppHost }],
+        destination: `${site.url}/`,
+        permanent: true,
+      },
     ];
   },
 };
