@@ -19,6 +19,8 @@ export interface Registration {
   cohort_start: string;
   /** System Design only: where their seat stands. "not-paid" filled the checkout form and never paid. */
   sd_status?: SdSeat;
+  /** Claude only: in the bootcamp WhatsApp group (pressed Join on the welcome step, or marked by an admin). */
+  in_group?: boolean;
 }
 
 export type SdSeat = "active" | "refunded" | "revoked" | "not-paid";
@@ -107,7 +109,8 @@ export async function getClaudeRegistrations(): Promise<Registration[]> {
            coalesce(nullif(l.linkedin_url, ''),
                     case when p.linkedin_slug is not null
                          then 'https://www.linkedin.com/in/' || p.linkedin_slug end) as linkedin,
-           coalesce(l.cohort_start::text, '')                          as cohort_start
+           coalesce(l.cohort_start::text, '')                          as cohort_start,
+           l.whatsapp_joined_at is not null                            as in_group
       from course.learners l
       left join course.profiles p on p.email = l.email
      where l.track = 'claude'

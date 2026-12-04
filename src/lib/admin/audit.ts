@@ -6,6 +6,7 @@ export type AuditAction =
   | "learner.status"
   | "learner.remove"
   | "learner.device_reset"
+  | "learner.whatsapp_group"
   | "payment.refund"
   | "payment.manual_add"
   | "sd.whatsapp_announce"
