@@ -4,12 +4,14 @@ import { INDIA_DIAL, linkedInProblem, phoneOf, phoneProblem, type SdRole } from 
 /**
  * The sales internship on /internship: three months, commission only, 20% of
  * what each buyer actually pays, credited through the intern's personal link.
- * The next intake gets a new `batch`, so its applications sit apart.
+ * The next intake gets a new `batch`, so its applications sit apart. The
+ * start moved from 1 to 15 December 2026; the batch id stayed "2026-12" so
+ * everyone who applied before the move stays in the same list.
  */
 export const INTERNSHIP = {
   batch: "2026-12",
-  startsAt: "2026-12-01T00:00:00+05:30",
-  startsLabel: "1 December 2026",
+  startsAt: "2026-12-15T00:00:00+05:30",
+  startsLabel: "15 December 2026",
   months: 3,
   commissionPct: 20,
 } as const;
