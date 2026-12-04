@@ -6,15 +6,22 @@ import clsx from "clsx";
 import { allTracks as tracks } from "@/data/tracks";
 import { enrollRegistration } from "@/app/admin/enroll";
 import type { Registration, SdSeat } from "@/lib/admin/data";
+import { fillMessage } from "@/components/admin/sales/WhatsAppMessage";
+import { CLAUDE_LINKEDIN_MESSAGE } from "@/lib/claude-linkedin-ask";
 
 const SD = "system-design" as const;
 const trackName = (slug: string) => (slug === SD ? "System Design" : tracks.find((t) => t.slug === slug)?.name ?? slug);
 const SEAT: Record<SdSeat, string> = { active: "Enrolled", refunded: "Refunded", revoked: "Revoked", "not-paid": "Not paid" };
 const roleName = (r: Registration) => (r.track === SD ? (r.job_role === "student" ? "Student" : r.job_role === "working" ? "Working" : "") : r.job_role);
 
+/** WhatsApp chat with this Claude learner, the LinkedIn ask typed in with their first name. */
+const linkedinAskHref = (r: Registration, group: string) =>
+  `https://wa.me/${r.phone.replace(/\D/g, "")}?text=${encodeURIComponent(fillMessage(CLAUDE_LINKEDIN_MESSAGE, r.name).replace("{group}", group))}`;
+
 const csvCell = (v: string) => `"${String(v ?? "").replace(/"/g, '""')}"`;
 
-export function RegistrationsTable({ rows, enrolled }: { rows: Registration[]; enrolled: string[] }) {
+/** `claudeGroup`: set only for the admins allowed to send the Claude LinkedIn ask; turns on its WhatsApp button per learner. */
+export function RegistrationsTable({ rows, enrolled, claudeGroup }: { rows: Registration[]; enrolled: string[]; claudeGroup?: string }) {
   const [justEnrolled, setJustEnrolled] = useState<string[]>([]);
   const [enrolling, setEnrolling] = useState("");
   const [enrolError, setEnrolError] = useState("");
@@ -113,6 +120,14 @@ export function RegistrationsTable({ rows, enrolled }: { rows: Registration[]; e
                 <td className="max-w-[18rem] p-3 break-words">
                   <a href={`mailto:${r.email}`} className="underline underline-offset-2 hover:text-red-deep">{r.email}</a>
                   <span className="block text-xs text-muted">{r.phone}</span>
+                  {claudeGroup && r.track === "claude" && r.phone.replace(/\D/g, "").length >= 8 && (
+                    <a
+                      href={linkedinAskHref(r, claudeGroup)} target="_blank" rel="noopener noreferrer"
+                      className="mt-1.5 inline-block bg-emerald-700 px-2.5 py-1 text-xs font-bold text-white hover:bg-emerald-800"
+                    >
+                      WhatsApp: LinkedIn ask
+                    </a>
+                  )}
                 </td>
                 <td className="p-3"><span className="border border-ink/40 px-2 py-0.5 text-xs font-bold whitespace-nowrap">{trackName(r.track)}</span></td>
                 <td className="p-3 text-xs">{roleName(r)}<span className="block text-muted">{r.experience}</span></td>
