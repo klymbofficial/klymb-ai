@@ -53,6 +53,8 @@ export const site = {
   url: "https://www.klymb.ai",
   /** The production alias Vercel gives the project; permanently redirected to `url`. */
   vercelAlias: "klymb-ai.vercel.app",
+  /** The old platform's address; every path on it is permanently redirected to the homepage. */
+  retiredAppHost: "app.klymb.ai",
 };
 
 export const contact = {
