@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth, verifiedEmailFrom } from "@/auth";
-import { AnalystJoinForm } from "@/components/analyst/AnalystJoinForm";
+import { AnalystPayForm } from "@/components/analyst/AnalystPayForm";
 import { AnalystRoute, type RouteTile } from "@/components/analyst/AnalystRoute";
 import { AnalystSignIn } from "@/components/analyst/AnalystSignIn";
 import { ANALYST_OPENINGS } from "@/data/analyst-openings";
@@ -13,10 +13,10 @@ import { isListed } from "@/data/course-cards";
 import { getCourse } from "@/data/courses/registry";
 import { analystOffer } from "@/data/legal";
 import { hasCourseAccess } from "@/lib/access";
-import { ANALYST_COURSE, ANALYST_PATH, ANALYST_PRICE, freePreview } from "@/lib/analyst-course";
+import { ANALYST_COURSE, ANALYST_PATH, ANALYST_PRICE, ANALYST_WELCOME_PATH, freePreview } from "@/lib/analyst-course";
 import { readRegistration } from "@/lib/analyst-registration";
 import { formatINR } from "@/lib/format";
-import { INDIA_DIAL, inAppBrowser, splitPhone } from "@/lib/sd-offer";
+import { inAppBrowser } from "@/lib/sd-offer";
 
 export const metadata: Metadata = {
   title: "Join the Data Analyst course",
@@ -30,8 +30,9 @@ const check = (
 
 /**
  * Where the Data Analyst course is joined and bought. Signed out: Google
- * sign-in, which comes back here. Signed in, not enrolled: the join form, free,
- * which opens the free part of Module 1; the fee is not mentioned. Enrolled
+ * sign-in, which goes on to the enrolment steps (ANALYST_WELCOME_PATH), free,
+ * which open the free part of Module 1; the fee is not mentioned. Signed in
+ * but not enrolled: sent to those steps. Enrolled
  * but not paid (they reached the end of the free part, or opened a later
  * module): the fee and the payment window. With a seat: straight to the course. The site header above is the
  * site's own; the page below it follows the Claude Design join layout.
@@ -47,20 +48,13 @@ export default async function JoinAnalystCoursePage() {
 
   // Enrolled (free) already? Then this page is the pay step.
   const saved = email ? await readRegistration(email) : null;
+  // Signed in but not enrolled: the one-question-a-screen steps do that.
+  if (email && !saved) redirect(ANALYST_WELCOME_PATH);
   const paying = !!saved;
   // After paying they carry on where the free part stopped.
   const firstLocked = freePreview(course.modules[0].blocks).length;
   const nextSection = course.modules[0].blocks[firstLocked];
   const resume = nextSection?.type === "h2" ? `${first}#${nextSection.id}` : first;
-  const { dial, number } = splitPhone(saved?.phone);
-  const initial = {
-    name: saved?.name ?? session?.user?.name ?? "",
-    dial: saved ? dial : INDIA_DIAL,
-    phone: saved ? number : "",
-    city: saved?.city ?? "",
-    experience: saved?.experience ?? "",
-    linkedin: saved?.linkedin ?? "",
-  };
   const inApp = inAppBrowser((await headers()).get("user-agent") ?? "");
 
   const tiles: RouteTile[] = course.modules.map((m, i) => {
@@ -118,7 +112,7 @@ export default async function JoinAnalystCoursePage() {
 
         <div className="rounded-3xl bg-surface p-[clamp(20px,3vw,32px)] shadow-card">
           {email
-            ? <AnalystJoinForm initial={initial} email={email} firstModuleHref={paying ? resume : first} mode={paying ? "pay" : "enrol"} modules={course.modules.length} />
+            ? <AnalystPayForm email={email} resumeHref={resume} modules={course.modules.length} />
             : <AnalystSignIn inApp={inApp} />}
         </div>
       </section>

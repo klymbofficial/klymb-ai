@@ -23,6 +23,13 @@ export const ANALYST_PASS_PERCENT = 70;
 export const ANALYST_CONSENT =
   "I agree that Klymb.ai may use my name, phone number, city, experience and LinkedIn profile (if I add one) to contact me about this course and to arrange my interview.";
 
+/** Under the last enrolment step: pressing it is the agreement (user, 5 Dec: no checkbox, as on Apple's setup screens). */
+export const ANALYST_CONSENT_LINE =
+  "By continuing, you agree that Klymb.ai may use your name, phone number, city, experience and LinkedIn profile (if you add one) to contact you about this course and to arrange your interview.";
+
+/** The step-by-step enrolment, after Google sign-in. */
+export const ANALYST_WELCOME_PATH = "/learn/data-analyst/welcome";
+
 export const CITY_MAX = 80;
 export const LINKEDIN_MAX = 200;
 

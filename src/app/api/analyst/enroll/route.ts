@@ -1,20 +1,23 @@
 import { NextResponse } from "next/server";
-import { currentEmail } from "@/auth";
+import { auth, verifiedEmailFrom } from "@/auth";
 import { joinProblems } from "@/lib/analyst-course";
 import { readJoinInput, saveRegistration } from "@/lib/analyst-registration";
 import { db } from "@/lib/db/client";
 import { checkRateLimit } from "@/lib/rate-limit";
 
 /**
- * Free enrolment in the Data Analyst course: saves the join form for the
- * signed-in Google account, which opens the free part of Module 1. No payment
+ * Free enrolment in the Data Analyst course: saves the welcome steps' answers
+ * (phone, city, experience, LinkedIn) with the Google account's name and email, which opens the free part of Module 1. No payment
  * here; the fee is asked for only when they reach the end of that free part.
  */
 export async function POST(req: Request) {
-  const email = await currentEmail();
+  const session = await auth();
+  const email = verifiedEmailFrom(session);
   if (!email) return NextResponse.json({ error: "Please sign in with Google again." }, { status: 401 });
 
-  const input = readJoinInput((await req.json().catch(() => null)) as Record<string, unknown> | null);
+  // The name is the Google account's, not something the steps ask for.
+  const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
+  const input = readJoinInput({ ...body, name: session?.user?.name || email.split("@")[0] });
   const problems = joinProblems(input);
   if (problems.length) return NextResponse.json({ error: `Add ${problems.join(", ")}.` }, { status: 400 });
 

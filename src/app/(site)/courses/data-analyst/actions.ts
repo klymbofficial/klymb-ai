@@ -1,16 +1,16 @@
 "use server";
 
 import { currentEmail, signIn } from "@/auth";
-import { ANALYST_COURSE, ANALYST_JOIN_PATH, interviewStatus } from "@/lib/analyst-course";
+import { ANALYST_COURSE, ANALYST_WELCOME_PATH, interviewStatus } from "@/lib/analyst-course";
 import { hasCourseAccess } from "@/lib/access";
 import { getCourse } from "@/data/courses/registry";
 import { db } from "@/lib/db/client";
 import { readCourseProgress } from "@/lib/course-progress";
 import { checkRateLimit } from "@/lib/rate-limit";
 
-/** Google sign-in that returns to the join page, where the form and the payment window are. */
+/** Google sign-in that goes on to the enrolment steps (enrolled already: those send them to Module 1). */
 export async function signInForAnalyst() {
-  await signIn("google", { redirectTo: ANALYST_JOIN_PATH });
+  await signIn("google", { redirectTo: ANALYST_WELCOME_PATH });
 }
 
 export type InterviewResult =
