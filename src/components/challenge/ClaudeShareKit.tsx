@@ -61,13 +61,13 @@ export function ClaudeShareKit({ group: given, className = "", bare = false }: {
         </>
       )}
 
-      <div className={`${bare ? "" : "mt-5 "}flex flex-col gap-3 rounded-xl bg-[#e9f8ef] p-4 sm:flex-row sm:items-center sm:justify-between`}>
+      <div className={`${bare ? "" : "mt-5 "}flex flex-col gap-3 rounded-xl bg-red-tint p-4 sm:flex-row sm:items-center sm:justify-between`}>
         <div>
           <p className="font-bold">1. Join the bootcamp WhatsApp group</p>
           <p className="text-sm text-muted">Updates, help and other learners, all in one place.</p>
         </div>
         {group ? (
-          <a href={group} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 flex-none items-center justify-center rounded-lg bg-[#1f9d55] px-5 font-bold text-white hover:bg-[#178246]">
+          <a href={group} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 flex-none items-center justify-center rounded-lg bg-red px-5 font-bold text-white hover:bg-red-press">
             Join the WhatsApp group
           </a>
         ) : (

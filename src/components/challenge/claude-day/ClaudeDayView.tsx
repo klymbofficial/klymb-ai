@@ -15,8 +15,8 @@ const CHIPS = [
   { label: "KLYMB AI", href: "https://www.linkedin.com/company/abtalks-on-ai/" },
 ] as const;
 
-const button = "inline-flex items-center gap-2 rounded-lg bg-[#03535F] px-3.5 py-2 text-sm font-semibold text-white shadow-sm transition-all hover:-translate-y-px hover:bg-[#02454F] hover:shadow-md";
-const muted = "text-[#4B5B5D]";
+const button = "inline-flex items-center gap-2 rounded-lg bg-red px-3.5 py-2 text-sm font-semibold text-white shadow-sm transition-all hover:-translate-y-px hover:bg-red-press hover:shadow-md";
+const muted = "text-muted";
 
 /** "Label: the rest" → the label in bold, as app.klymb.ai's learning bullets read. */
 function splitLabel(text: string): [string | null, string] {
@@ -34,11 +34,11 @@ const RESOURCE_KIND: Record<DayResource["kind"], string> = { watch: "Watch", rea
 function Player({ src, title, label }: { src: string; title: string; label: string }) {
   return (
     <figure>
-      <figcaption className="mb-2.5 flex items-center gap-2 text-sm font-semibold text-[#0B1F22]">
-        <span className="flex size-6 items-center justify-center rounded-full bg-[#03535F] text-white"><PlayCircle aria-hidden="true" className="size-3.5" /></span>
+      <figcaption className="mb-2.5 flex items-center gap-2 text-sm font-semibold text-ink">
+        <span className="flex size-6 items-center justify-center rounded-full bg-red text-white"><PlayCircle aria-hidden="true" className="size-3.5" /></span>
         {label}
       </figcaption>
-      <div className="overflow-hidden rounded-xl bg-black shadow-[0_12px_32px_rgba(3,83,95,0.18)] ring-1 ring-black/10">
+      <div className="overflow-hidden rounded-xl bg-black shadow-[0_12px_32px_rgba(131,5,11,0.18)] ring-1 ring-black/10">
         {/* Signed links expire, so the browser asks the route each time it loads the video. */}
         <video src={src} controls preload="metadata" playsInline controlsList="nodownload" className="aspect-video w-full" title={title}>
           Your browser can&apos;t play this video.
@@ -51,10 +51,10 @@ function Player({ src, title, label }: { src: string; title: string; label: stri
 function Glance({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
   return (
     <div className="flex items-center gap-3 rounded-xl border border-[#E5E7EB] bg-white px-4 py-3 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#E7F2F3] text-[#03535F] [&_svg]:size-4">{icon}</span>
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-red-tint text-red [&_svg]:size-4">{icon}</span>
       <span className="min-w-0">
-        <span className="block text-[11px] font-semibold uppercase tracking-wider text-[#8A9A9C]">{label}</span>
-        <span className="block truncate text-sm font-semibold text-[#0B1F22]">{value}</span>
+        <span className="block text-[11px] font-semibold uppercase tracking-wider text-[#8e8e93]">{label}</span>
+        <span className="block truncate text-sm font-semibold text-ink">{value}</span>
       </span>
     </div>
   );
@@ -96,14 +96,14 @@ export function ClaudeDayView({
   const topics = entry.tags.slice(1);
 
   return (
-    <div className="@container space-y-5 text-[#0B1F22]">
+    <div className="@container space-y-5 text-ink">
       {/* Hero */}
-      <header className="relative overflow-hidden rounded-3xl bg-linear-to-br from-[#02404A] via-[#03535F] to-[#0B7D8A] px-6 py-8 text-white shadow-[0_18px_40px_rgba(3,83,95,0.28)] sm:px-10 sm:py-10">
+      <header className="relative overflow-hidden rounded-3xl bg-linear-to-br from-red-press via-red to-[#a8141b] px-6 py-8 text-white shadow-[0_18px_40px_rgba(131,5,11,0.28)] sm:px-10 sm:py-10">
         {/* The day's number, large and faint, and two soft glows: depth without a picture. */}
         <span aria-hidden="true" className="pointer-events-none absolute -top-6 right-2 font-heading text-[9rem] leading-none font-black text-white/[0.07] select-none sm:-top-10 sm:right-6 sm:text-[13rem]">
           {String(entry.day).padStart(2, "0")}
         </span>
-        <span aria-hidden="true" className="pointer-events-none absolute -bottom-24 -left-16 size-72 rounded-full bg-[#38C7D3]/20 blur-3xl" />
+        <span aria-hidden="true" className="pointer-events-none absolute -bottom-24 -left-16 size-72 rounded-full bg-red-soft/25 blur-3xl" />
         <span aria-hidden="true" className="pointer-events-none absolute -top-20 right-1/3 size-56 rounded-full bg-white/10 blur-3xl" />
 
         <div className="relative">
@@ -116,11 +116,11 @@ export function ClaudeDayView({
           <h1 className="mt-4 max-w-3xl font-heading text-3xl font-bold tracking-tight text-balance sm:text-4xl">{entry.title}</h1>
           <p className="mt-3 max-w-2xl text-base leading-7 text-white/85 italic sm:text-[17px]">{entry.mission}</p>
           <div className="mt-6 flex flex-wrap gap-2">
-            {difficulty && <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-[#03535F]">{difficulty}</span>}
+            {difficulty && <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-red">{difficulty}</span>}
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold ring-1 ring-white/20"><Clock aria-hidden="true" className="size-3.5" />~{entry.estimateMinutes} min</span>
             <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold ring-1 ring-white/20">{submit ? "Deliverable: GitHub + LinkedIn" : "Free · nothing to submit"}</span>
             {submitted && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#38C7D3] px-3 py-1 text-xs font-bold text-[#02343B]"><CheckCircle2 aria-hidden="true" className="size-3.5" />Submitted</span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-bold text-red"><CheckCircle2 aria-hidden="true" className="size-3.5" />Submitted</span>
             )}
           </div>
         </div>
@@ -157,14 +157,14 @@ export function ClaudeDayView({
                 {/* A plain link: the route answers with a signed file, so the browser saves or opens it. */}
                 <a
                   href={d.href}
-                  className={`group flex h-full items-center gap-4 rounded-xl border p-4 transition-all hover:-translate-y-0.5 hover:shadow-md ${d.primary ? "border-[#03535F]/40 bg-linear-to-br from-[#E7F2F3] to-white" : "border-[#E5E7EB] hover:border-[#03535F]/40"}`}
+                  className={`group flex h-full items-center gap-4 rounded-xl border p-4 transition-all hover:-translate-y-0.5 hover:shadow-md ${d.primary ? "border-red/40 bg-linear-to-br from-red-tint to-white" : "border-[#E5E7EB] hover:border-red/40"}`}
                 >
-                  <span className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${d.primary ? "bg-[#03535F] text-white" : "bg-[#E7F2F3] text-[#03535F]"}`}>
+                  <span className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${d.primary ? "bg-red text-white" : "bg-red-tint text-red"}`}>
                     <Download aria-hidden="true" className="size-5" />
                   </span>
                   <span className="min-w-0">
                     <span className="block font-heading font-semibold group-hover:underline">{d.label}</span>
-                    <span className="mt-0.5 block text-xs leading-relaxed text-[#6B7C7E]">{d.note}</span>
+                    <span className="mt-0.5 block text-xs leading-relaxed text-[#6e6e73]">{d.note}</span>
                   </span>
                 </a>
               </li>
@@ -181,7 +181,7 @@ export function ClaudeDayView({
 
       {entry.tool && (
         <DayCard title="Tool of the Day" subtitle={`${entry.tool.name}: ${entry.tool.description.split(/\. |\(/)[0]}`} icon={<Wrench aria-hidden="true" />}>
-          <div className="flex flex-col gap-4 rounded-xl border border-[#E5E7EB] bg-linear-to-br from-white to-[#F3F8F8] p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-4 rounded-xl border border-[#E5E7EB] bg-linear-to-br from-white to-[#faf7f6] p-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="font-heading font-semibold">{entry.tool.name}</p>
               <p className={`mt-1 text-sm leading-relaxed ${muted}`}>{entry.tool.description}</p>
@@ -201,11 +201,11 @@ export function ClaudeDayView({
             {entry.steps.map((step, i) => (
               <li key={i} className="relative flex gap-4 pb-5 last:pb-0">
                 {/* The line joining each step to the next. */}
-                {i < entry.steps.length - 1 && <span aria-hidden="true" className="absolute top-8 bottom-0 left-[15px] w-px bg-linear-to-b from-[#03535F]/35 to-[#03535F]/10" />}
-                <span className="relative z-10 flex size-8 shrink-0 items-center justify-center rounded-full bg-white text-sm font-bold text-[#03535F] shadow-sm ring-2 ring-[#03535F]/25">{i + 1}</span>
+                {i < entry.steps.length - 1 && <span aria-hidden="true" className="absolute top-8 bottom-0 left-[15px] w-px bg-linear-to-b from-red/35 to-red/10" />}
+                <span className="relative z-10 flex size-8 shrink-0 items-center justify-center rounded-full bg-white text-sm font-bold text-red shadow-sm ring-2 ring-red/25">{i + 1}</span>
                 {/* Course steps are authored HTML (<code>, <strong>), as the other tracks' build steps are. */}
                 <span
-                  className="min-w-0 flex-1 rounded-xl px-1 pt-1 text-sm leading-relaxed [&_code]:rounded-md [&_code]:bg-[#EEF4F4] [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:text-[0.85em] [&_code]:text-[#02454F] [&_strong]:text-[#03535F]"
+                  className="min-w-0 flex-1 rounded-xl px-1 pt-1 text-sm leading-relaxed [&_code]:rounded-md [&_code]:bg-red-tint [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:text-[0.85em] [&_code]:text-red-press [&_strong]:text-red"
                   dangerouslySetInnerHTML={{ __html: step }}
                 />
               </li>
@@ -218,7 +218,7 @@ export function ClaudeDayView({
         <DayCard title="Step-by-Step Guide & Code" subtitle="The full walkthrough, code to type, hints and the check" icon={<Terminal aria-hidden="true" />}>
           <Markdown
             text={entry.brief}
-            className={`max-w-none text-sm leading-relaxed ${muted} [&_pre]:rounded-xl [&_pre]:border [&_pre]:border-[#1E3A3F] [&_pre]:bg-[#0F2A2E] [&_pre]:font-mono [&_pre]:text-xs [&_pre]:leading-relaxed [&_pre]:text-[#D7F3F5] [&_pre]:shadow-inner md:[&_pre]:text-[13px] [&_p.font-extrabold]:mt-7 [&_p.font-extrabold]:border-b [&_p.font-extrabold]:border-[#EEF1F1] [&_p.font-extrabold]:pb-2 [&_p.font-extrabold]:text-[#03535F]`}
+            className={`max-w-none text-sm leading-relaxed ${muted} [&_pre]:rounded-xl [&_pre]:border [&_pre]:border-[#34302e] [&_pre]:bg-[#1d1b1a] [&_pre]:font-mono [&_pre]:text-xs [&_pre]:leading-relaxed [&_pre]:text-[#f5f2f1] [&_pre]:shadow-inner md:[&_pre]:text-[13px] [&_p.font-extrabold]:mt-7 [&_p.font-extrabold]:border-b [&_p.font-extrabold]:border-[#efeeee] [&_p.font-extrabold]:pb-2 [&_p.font-extrabold]:text-red`}
           />
         </DayCard>
       )}
@@ -228,8 +228,8 @@ export function ClaudeDayView({
           {entry.objectives.length > 0 && (
             <ul className="mb-5 grid gap-2 sm:grid-cols-3">
               {entry.objectives.map((o) => (
-                <li key={o} className="flex items-start gap-2 rounded-xl bg-[#F3F8F8] p-3 text-sm font-medium text-[#0B1F22]">
-                  <CheckCircle2 aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-[#03535F]" />{o}
+                <li key={o} className="flex items-start gap-2 rounded-xl bg-[#faf7f6] p-3 text-sm font-medium text-ink">
+                  <CheckCircle2 aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-red" />{o}
                 </li>
               ))}
             </ul>
@@ -238,8 +238,8 @@ export function ClaudeDayView({
             {entry.concepts.map((c, i) => {
               const [label, text] = splitLabel(c);
               return (
-                <li key={c} className="flex items-start gap-3 rounded-xl border border-[#EEF1F1] p-4 transition-colors hover:border-[#03535F]/25 hover:bg-[#FAFCFC]">
-                  <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#E7F2F3] text-xs font-bold text-[#03535F]">{i + 1}</span>
+                <li key={c} className="flex items-start gap-3 rounded-xl border border-[#efeeee] p-4 transition-colors hover:border-red/25 hover:bg-[#fcfafa]">
+                  <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-red-tint text-xs font-bold text-red">{i + 1}</span>
                   <p className="flex-1 text-sm leading-relaxed">
                     {label && <span className="font-semibold">{label}: </span>}
                     <span className={muted}>{text}</span>
@@ -250,7 +250,7 @@ export function ClaudeDayView({
           </ol>
           {topics.length > 0 && (
             <div className="mt-5 flex flex-wrap gap-2">
-              {topics.map((t) => <span key={t} className="rounded-full border border-[#03535F]/20 px-2.5 py-0.5 text-xs font-medium text-[#03535F]">#{t}</span>)}
+              {topics.map((t) => <span key={t} className="rounded-full border border-red/20 px-2.5 py-0.5 text-xs font-medium text-red">#{t}</span>)}
             </div>
           )}
         </DayCard>
@@ -261,12 +261,12 @@ export function ClaudeDayView({
           <ul className="grid gap-3 sm:grid-cols-2">
             {resources.map((r) => (
               <li key={r.url + r.label}>
-                <a href={r.url} target="_blank" rel="noopener noreferrer" className="group flex h-full items-center justify-between gap-3 rounded-xl border border-[#E5E7EB] p-4 transition-all hover:-translate-y-0.5 hover:border-[#03535F]/40 hover:shadow-md">
+                <a href={r.url} target="_blank" rel="noopener noreferrer" className="group flex h-full items-center justify-between gap-3 rounded-xl border border-[#E5E7EB] p-4 transition-all hover:-translate-y-0.5 hover:border-red/40 hover:shadow-md">
                   <span className="min-w-0">
-                    <span className="block text-[11px] font-bold uppercase tracking-wider text-[#03535F]">{RESOURCE_KIND[r.kind]}</span>
+                    <span className="block text-[11px] font-bold uppercase tracking-wider text-red">{RESOURCE_KIND[r.kind]}</span>
                     <span className="mt-0.5 block text-sm font-semibold break-words group-hover:underline">{r.label}</span>
                   </span>
-                  <ExternalLink aria-hidden="true" className="size-4 shrink-0 text-[#8A9A9C] transition-colors group-hover:text-[#03535F]" />
+                  <ExternalLink aria-hidden="true" className="size-4 shrink-0 text-[#8e8e93] transition-colors group-hover:text-red" />
                 </a>
               </li>
             ))}
@@ -284,20 +284,20 @@ export function ClaudeDayView({
         <DayCard title="LinkedIn Post Guidelines" subtitle="Build in public: a ready-made post to make your own" icon={<Share2 aria-hidden="true" />}>
           {entry.post && <p className={`mb-3 text-sm leading-relaxed ${muted}`}>{entry.post}</p>}
           <div className="overflow-hidden rounded-xl border border-[#E5E7EB]">
-            <div className="flex items-center justify-between gap-3 border-b border-[#E5E7EB] bg-[#F7FAFA] px-4 py-2.5">
-              <span className="text-xs text-[#6B7C7E]">A starting point: make it yours, then paste the post&apos;s link with your submission.</span>
+            <div className="flex items-center justify-between gap-3 border-b border-[#E5E7EB] bg-[#faf8f7] px-4 py-2.5">
+              <span className="text-xs text-[#6e6e73]">A starting point: make it yours, then paste the post&apos;s link with your submission.</span>
               <CopyText
                 text={entry.linkedinTemplate}
                 label="Copy post"
-                className="shrink-0 rounded-lg bg-[#03535F] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#02454F]"
+                className="shrink-0 rounded-lg bg-red px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-red-press"
               />
             </div>
-            <pre className="max-h-[22rem] overflow-auto bg-white p-4 font-sans text-sm leading-relaxed whitespace-pre-wrap text-[#2C3B3D]">{entry.linkedinTemplate}</pre>
+            <pre className="max-h-[22rem] overflow-auto bg-white p-4 font-sans text-sm leading-relaxed whitespace-pre-wrap text-ink">{entry.linkedinTemplate}</pre>
           </div>
-          <p className="mt-4 mb-2 text-xs font-semibold uppercase tracking-wider text-[#8A9A9C]">Tag them in your post</p>
+          <p className="mt-4 mb-2 text-xs font-semibold uppercase tracking-wider text-[#8e8e93]">Tag them in your post</p>
           <div className="flex flex-wrap items-center gap-2">
             {CHIPS.map((c) => (
-              <a key={c.href} href={c.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-full bg-[#03535F] px-3 py-1 text-xs font-semibold text-white transition-all hover:-translate-y-px hover:bg-[#02454F]">
+              <a key={c.href} href={c.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-full bg-red px-3 py-1 text-xs font-semibold text-white transition-all hover:-translate-y-px hover:bg-red-press">
                 @{c.label}
               </a>
             ))}
@@ -307,12 +307,12 @@ export function ClaudeDayView({
 
       <DayCard id="submit" title={submit ? "Your Deliverable" : "Your Check"} subtitle={!submit ? `Run python check.py day${entry.day}` : submitted ? "Submitted: nice work" : "Submit your GitHub and LinkedIn links"} icon={<FileOutput aria-hidden="true" />} defaultOpen highlight>
         <dl className={`${submit ? "mb-6" : ""} grid gap-3 sm:grid-cols-2`}>
-          <div className="rounded-xl bg-[#F3F8F8] p-4">
-            <dt className="text-[11px] font-bold uppercase tracking-widest text-[#03535F]">Expected</dt>
+          <div className="rounded-xl bg-[#faf7f6] p-4">
+            <dt className="text-[11px] font-bold uppercase tracking-widest text-red">Expected</dt>
             <dd className="mt-1.5 text-sm leading-relaxed"><Markdown text={entry.deliverable} /></dd>
           </div>
-          <div className="rounded-xl bg-[#F3F8F8] p-4">
-            <dt className="text-[11px] font-bold uppercase tracking-widest text-[#03535F]">Done when</dt>
+          <div className="rounded-xl bg-[#faf7f6] p-4">
+            <dt className="text-[11px] font-bold uppercase tracking-widest text-red">Done when</dt>
             <dd className={`mt-1.5 text-sm leading-relaxed ${muted}`}>{entry.reviewerChecks}</dd>
           </div>
         </dl>
@@ -328,13 +328,13 @@ export function ClaudeDayView({
       {/* Day to day */}
       <nav aria-label="Days" className="grid gap-3 pt-2 sm:grid-cols-2">
         {nav.prev ? (
-          <Link href={nav.prev.href} className="group flex items-center gap-3 rounded-2xl border border-[#E5E7EB] bg-white p-4 transition-all hover:-translate-y-0.5 hover:border-[#03535F]/40 hover:shadow-md">
-            <ArrowLeft aria-hidden="true" className="size-4 shrink-0 text-[#03535F] transition-transform group-hover:-translate-x-0.5" />
-            <span className="min-w-0"><span className="block text-xs text-[#8A9A9C]">Day {nav.prev.day}</span><span className="block truncate text-sm font-semibold">{nav.prev.title}</span></span>
+          <Link href={nav.prev.href} className="group flex items-center gap-3 rounded-2xl border border-[#E5E7EB] bg-white p-4 transition-all hover:-translate-y-0.5 hover:border-red/40 hover:shadow-md">
+            <ArrowLeft aria-hidden="true" className="size-4 shrink-0 text-red transition-transform group-hover:-translate-x-0.5" />
+            <span className="min-w-0"><span className="block text-xs text-[#8e8e93]">Day {nav.prev.day}</span><span className="block truncate text-sm font-semibold">{nav.prev.title}</span></span>
           </Link>
         ) : <span className="hidden sm:block" />}
         {nav.next && (
-          <Link href={nav.next.href} className="group flex items-center justify-end gap-3 rounded-2xl bg-linear-to-br from-[#03535F] to-[#0B7D8A] p-4 text-right text-white shadow-[0_8px_20px_rgba(3,83,95,0.2)] transition-all hover:-translate-y-0.5 hover:shadow-lg">
+          <Link href={nav.next.href} className="group flex items-center justify-end gap-3 rounded-2xl bg-linear-to-br from-red to-[#a8141b] p-4 text-right text-white shadow-[0_8px_20px_rgba(131,5,11,0.2)] transition-all hover:-translate-y-0.5 hover:shadow-lg">
             <span className="min-w-0"><span className="block text-xs text-white/70">Day {nav.next.day}</span><span className="block truncate text-sm font-semibold">{nav.next.title}</span></span>
             <ArrowRight aria-hidden="true" className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5" />
           </Link>

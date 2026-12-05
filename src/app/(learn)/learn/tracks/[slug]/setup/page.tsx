@@ -56,7 +56,7 @@ export default async function ClaudeSetupPage({
         <div className="border-b border-line/30 bg-ink px-6 py-2.5 text-sm font-bold text-white">Admin preview · Day 0 is open to every enrolled Claude learner</div>
       )}
       <main className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-8 sm:py-10">
-        <Link href={preview ? "/admin/courses" : base} className="group mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-ink/80 underline underline-offset-4 hover:text-[#03535F]">
+        <Link href={preview ? "/admin/courses" : base} className="group mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-ink/80 underline underline-offset-4 hover:text-red">
           <ArrowLeft aria-hidden="true" className="size-3.5 transition-transform group-hover:-translate-x-0.5" /> Back to the bootcamp
         </Link>
         <ContentGuard email={viewer.email} watermark={false}>

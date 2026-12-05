@@ -137,7 +137,7 @@ export function EnrollControl({
         {opens && slug === "claude" && (
           <Link
             href={`/learn/tracks/${slug}/setup`}
-            className="mt-2 mb-1 inline-flex w-fit items-center gap-2 rounded-xl bg-[#03535F] px-5 py-2.5 text-sm font-semibold text-white! no-underline! shadow-[0_6px_16px_rgba(3,83,95,0.25)] transition-all hover:-translate-y-0.5 hover:bg-[#02454F]"
+            className="mt-2 mb-1 inline-flex w-fit items-center gap-2 rounded-xl bg-red px-5 py-2.5 text-sm font-semibold text-white! no-underline! shadow-[0_6px_16px_rgba(131,5,11,0.25)] transition-all hover:-translate-y-0.5 hover:bg-red-press"
           >
             Start Day 0: Welcome &amp; Setup <span aria-hidden="true">→</span>
           </Link>
