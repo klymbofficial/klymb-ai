@@ -1,8 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { currentEmail } from "@/auth";
 import { HACKATHON, hackathonBySlug, hackathonPhase, rosterOpen, type HackathonConfig } from "@/data/hackathon";
+import { LINK_COOKIE, linkFromCookie } from "@/lib/hackathon-links";
 import { addInterest, createTeam, joinTeam, publishedResults, removeMember, saveEntry } from "@/lib/hackathon";
 import { normaliseTeamCode, parseEntry, parseMemberDetails, type DetailErrors, type EntryErrors } from "@/lib/hackathon-validate";
 import { checkRateLimit } from "@/lib/rate-limit";
@@ -44,6 +46,8 @@ export async function registerForHackathon(_: FormResult, form: FormData): Promi
   if (Object.keys(errors).length) return { errors, message: "Check the fields marked above.", values: typed(form) };
   const limit = await checkRateLimit(`hackathon_register:${hackathon.eventId}`, { limit: 20, windowMinutes: 60, identity: email });
   if (!limit.allowed) return { message: "Too many tries in an hour. Please wait a few minutes.", values: typed(form) };
+  // Credit the person to the college link they opened, if any (each person their own).
+  details.sourceLink = await linkFromCookie((await cookies()).get(LINK_COOKIE)?.value);
   const result = mode === "join" ? await joinTeam(email, details, code!, hackathon) : await createTeam(email, details, teamName, hackathon);
   if (!result.ok) return { message: result.message, href: result.href, values: typed(form) };
   refresh(hackathon);

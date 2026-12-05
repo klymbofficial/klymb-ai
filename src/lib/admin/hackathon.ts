@@ -1,5 +1,5 @@
 import "server-only";
-import { HACKATHON } from "@/data/hackathon";
+import { HACKATHON, HACKATHONS, type HackathonConfig } from "@/data/hackathon";
 import { db } from "@/lib/db/client";
 
 /** Postgres: no such table. Code can go live before its migration. */
@@ -20,11 +20,11 @@ export interface AdminTeam {
   place: number | null;
 }
 
-/** Every team of the current event with its entry and scores, best average first. Admin only: the caller checks. */
-export async function adminTeams(judgeEmail: string): Promise<{ teams: AdminTeam[]; interest: number; published: boolean }> {
+/** Every team of one event with its entry and scores, best average first. Admin only: the caller checks. */
+export async function adminTeams(judgeEmail: string, hackathon: HackathonConfig = HACKATHON): Promise<{ teams: AdminTeam[]; interest: number; published: boolean }> {
   const sql = db();
   if (!sql) return { teams: [], interest: 0, published: false };
-  const event = HACKATHON.eventId;
+  const event = hackathon.eventId;
   const [teams, members, entries, scores, results, interest] = await Promise.all([
     sql.rows<{ id: string; code: string; name: string | null }>`select id, code, name from course.hackathon_teams where event_id = ${event} order by created_at`,
     sql.rows<{ team_id: string; name: string; email: string; college: string; is_leader: boolean }>`
@@ -78,10 +78,10 @@ export async function saveScore(judgeEmail: string, teamId: string, m: { product
  * Sets the winners: places 1 to 3 (or fewer), each a team of this event. With
  * `publish` they show on the public page; without, they are saved as a draft.
  */
-export async function saveResults(places: { place: number; teamId: string; title: string }[], publish: boolean) {
+export async function saveResults(places: { place: number; teamId: string; title: string }[], publish: boolean, hackathon: HackathonConfig = HACKATHON) {
   const sql = db();
   if (!sql) return false;
-  const event = HACKATHON.eventId;
+  const event = hackathon.eventId;
   const { error: cleared } = await sql.run`delete from course.hackathon_results where event_id = ${event}`;
   if (cleared) { console.error("hackathon results clear failed:", cleared.code); return false; }
   for (const p of places) {
@@ -93,4 +93,45 @@ export async function saveResults(places: { place: number; teamId: string; title
     if (error) { console.error("hackathon result save failed:", error.code); return false; }
   }
   return true;
+}
+
+export interface AdminLink {
+  slug: string;
+  label: string;
+  clicks: number;
+  /** People registered through the link, per event id. */
+  registered: Record<string, number>;
+  total: number;
+  createdAt: string;
+}
+
+/** Every college link with its clicks and registrations per event, most registrations first. Admin only: the caller checks. */
+export async function adminLinks(): Promise<AdminLink[]> {
+  const sql = db();
+  if (!sql) return [];
+  const events = HACKATHONS.map((h) => h.eventId);
+  const [links, counts] = await Promise.all([
+    sql.rows<{ slug: string; label: string; clicks: number; created_at: string }>`select slug, label, clicks, created_at from course.hackathon_links order by created_at desc`,
+    sql.rows<{ source_link: string; event_id: string; n: number }>`
+      select source_link, event_id, count(*)::int as n from course.hackathon_members where source_link is not null group by source_link, event_id
+    `,
+  ]);
+  for (const r of [links, counts]) if (r.error && r.error.code !== UNDEFINED_TABLE) console.error("admin hackathon links read failed:", r.error.code);
+  return (links.data ?? []).map((l) => {
+    const registered = Object.fromEntries(events.map((e) => [e, (counts.data ?? []).find((c) => c.source_link === l.slug && c.event_id === e)?.n ?? 0]));
+    return { slug: l.slug, label: l.label, clicks: l.clicks, registered, total: Object.values(registered).reduce((a, b) => a + b, 0), createdAt: new Date(l.created_at).toISOString() };
+  }).sort((a, b) => b.total - a.total || b.clicks - a.clicks);
+}
+
+/** Makes a college link. False with a reason when the slug is taken or the save fails. */
+export async function createLink(slug: string, label: string, createdBy: string): Promise<{ ok: true } | { ok: false; message: string }> {
+  const sql = db();
+  if (!sql) return { ok: false, message: "The database is not available." };
+  const { data, error } = await sql.row<{ slug: string }>`
+    insert into course.hackathon_links (slug, label, created_by) values (${slug}, ${label}, ${createdBy})
+    on conflict (slug) do nothing returning slug
+  `;
+  if (error) { console.error("hackathon link create failed:", error.code); return { ok: false, message: "That link could not be saved." }; }
+  if (!data) return { ok: false, message: `klymb.ai/h/${slug} already exists. Pick another short name.` };
+  return { ok: true };
 }

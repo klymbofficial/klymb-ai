@@ -75,6 +75,7 @@ export type AuditAction =
   | "catalog.role_save"
   | "hackathon.score"
   | "hackathon.results"
+  | "hackathon.link"
   | "chat.reply"
   | "chat.status"
   | "internship.status"

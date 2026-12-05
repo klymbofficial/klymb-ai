@@ -3,8 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { getAdmin } from "@/lib/admin/auth";
 import { logAdmin } from "@/lib/admin/audit";
-import { saveResults, saveScore } from "@/lib/admin/hackathon";
-import { parseMark } from "@/lib/hackathon-validate";
+import { createLink, saveResults, saveScore } from "@/lib/admin/hackathon";
+import { hackathonBySlug } from "@/data/hackathon";
+import { normaliseLinkSlug, parseMark } from "@/lib/hackathon-validate";
 
 export type AdminResult = { ok: true } | { ok: false; message: string };
 
@@ -32,9 +33,27 @@ export async function setHackathonResults(form: FormData): Promise<AdminResult> 
   });
   if (new Set(places.map((p) => p.teamId)).size !== places.length) return { ok: false, message: "A team can only take one place." };
   const publish = form.get("publish") === "1";
-  if (!(await saveResults(places, publish))) return { ok: false, message: "That could not be saved." };
-  await logAdmin(admin, "hackathon.results", null, { places: places.map((p) => p.teamId), publish });
+  const hackathon = hackathonBySlug(String(form.get("event") ?? ""));
+  if (!hackathon) return { ok: false, message: "That hackathon could not be found." };
+  if (!(await saveResults(places, publish, hackathon))) return { ok: false, message: "That could not be saved." };
+  await logAdmin(admin, "hackathon.results", null, { event: hackathon.eventId, places: places.map((p) => p.teamId), publish });
   revalidatePath("/admin/hackathon");
   revalidatePath("/hackathons");
   return { ok: true };
+}
+
+/** A college link, klymb.ai/h/<slug>: the college's name, and a short name for the link (made from the name when left blank). */
+export async function createHackathonLink(form: FormData): Promise<AdminResult & { slug?: string }> {
+  const admin = await getAdmin();
+  if (!admin) return { ok: false, message: "Not authorised." };
+  const label = String(form.get("label") ?? "").replace(/\s+/g, " ").trim().slice(0, 160);
+  if (label.length < 2) return { ok: false, message: "Enter the college's name." };
+  const typed = String(form.get("slug") ?? "").trim();
+  const slug = normaliseLinkSlug(typed || label);
+  if (!slug) return { ok: false, message: "Enter a short name for the link, like abes-college." };
+  const made = await createLink(slug, label, admin.email);
+  if (!made.ok) return made;
+  await logAdmin(admin, "hackathon.link", slug, { label });
+  revalidatePath("/admin/hackathon");
+  return { ok: true, slug };
 }

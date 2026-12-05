@@ -13,6 +13,18 @@ export function normaliseTeamCode(input: unknown): string | null {
   return /^[A-Z0-9]{6}$/.test(code) ? code : null;
 }
 
+/**
+ * A college link's slug, as typed or as it arrives in a URL or cookie:
+ * lower-case words joined by single hyphens, 2 to 60 characters.
+ * "ABES Engineering College" becomes "abes-engineering-college". Null if nothing usable is left.
+ */
+export function normaliseLinkSlug(input: unknown): string | null {
+  if (typeof input !== "string") return null;
+  const slug = input.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60).replace(/-+$/, "");
+  return slug.length >= 2 ? slug : null;
+}
+
 const text = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "");
 
 export type ParticipantType = "student" | "professional";
@@ -26,6 +38,8 @@ export interface MemberDetails {
   graduationYear: number | null;
   company: string | null;
   jobTitle: string | null;
+  /** The college link (klymb.ai/h/<slug>) this person came through; set by the server, never by the form. */
+  sourceLink?: string | null;
 }
 export type DetailErrors = Partial<Record<keyof MemberDetails | "teamName" | "code", string>>;
 

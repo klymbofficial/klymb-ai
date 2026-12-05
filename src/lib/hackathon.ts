@@ -100,8 +100,8 @@ export async function joinTeam(email: string, details: MemberDetails, code: stri
 async function addMember(teamId: string, email: string, d: MemberDetails, leader: boolean, hackathon: HackathonConfig): Promise<Outcome> {
   const sql = db()!;
   const { data, error } = await sql.rows<{ id: string }>`
-    insert into course.hackathon_members (event_id, team_id, email, name, phone, participant_type, college, graduation_year, company, job_title, is_leader)
-    select ${EVENT(hackathon)}, ${teamId}, ${email}, ${d.name}, ${d.phone}, ${d.participantType}, ${d.college}, ${d.graduationYear}, ${d.company}, ${d.jobTitle}, ${leader}
+    insert into course.hackathon_members (event_id, team_id, email, name, phone, participant_type, college, graduation_year, company, job_title, is_leader, source_link)
+    select ${EVENT(hackathon)}, ${teamId}, ${email}, ${d.name}, ${d.phone}, ${d.participantType}, ${d.college}, ${d.graduationYear}, ${d.company}, ${d.jobTitle}, ${leader}, ${d.sourceLink ?? null}
      where (select count(*) from course.hackathon_members where team_id = ${teamId}) < ${hackathon.maxTeamSize}
     returning id
   `;
