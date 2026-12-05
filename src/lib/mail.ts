@@ -358,6 +358,28 @@ export function sdRefundClaimedEmail(p: { name: string; amount: string; siteUrl:
   return { subject, html, text };
 }
 
+/** Sent once, when a learner's course certificate is issued: a link to it, not an attachment. */
+export function certificateEmail(p: { name: string; courseTitle: string; id: string; certificateUrl: string; verifyUrl: string; siteUrl: string; supportEmail: string }) {
+  const site = esc(p.siteUrl);
+  const subject = `Your ${p.courseTitle} certificate`;
+  const line = `You completed ${p.courseTitle}, and your certificate is ready. Download it as a PDF or add it to your LinkedIn profile from its page.`;
+  const check = `Anyone can check it's real at ${p.verifyUrl}`;
+  const text = [`Hi ${p.name},`, "", line, "", `Your certificate: ${p.certificateUrl}`, `Certificate ID: ${p.id}`, check, "", `Questions? Reply to this email or write to ${p.supportEmail}.`, "", "Team Klymb.ai"].join("\n");
+  const html = layout({
+    site, supportEmail: p.supportEmail,
+    preview: "Your certificate is ready to download and share.",
+    eyebrow: "Certificate",
+    title: `Congratulations, ${esc(p.name)}.`,
+    intro: esc(line),
+    sections: [
+      `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${row("Course", p.courseTitle)}${row("Certificate ID", p.id)}</table>` +
+        button(esc(p.certificateUrl), "View your certificate") +
+        `<p style="margin:14px 0 0;font-size:13px;line-height:1.55;color:${C.muted}">Anyone can check it's real at <a href="${esc(p.verifyUrl)}" style="color:${C.ink}">${esc(p.verifyUrl.replace(/^https?:\/\//, ""))}</a>.</p>`,
+    ],
+  });
+  return { subject, html, text };
+}
+
 /** Sent once to every paid System Design learner when the learners' WhatsApp group opened. */
 export function sdWhatsAppGroupEmail(p: { name: string; groupUrl: string; siteUrl: string; supportEmail: string }) {
   const site = esc(p.siteUrl);

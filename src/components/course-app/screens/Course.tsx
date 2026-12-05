@@ -8,6 +8,7 @@ import {
 } from "@/lib/course-app";
 import { SD_BONUS, SD_BONUS_URL } from "@/lib/sd-bonus";
 import { paceMessage, type Pace } from "@/lib/sd-pace";
+import { CertificateCard, passedFinal } from "../Certificate";
 import { GroupCard, useExtraUnread } from "../Community";
 import { Icon } from "../icons";
 import { OverviewVideo } from "../Overlays";
@@ -157,6 +158,7 @@ export function Course({ s, act }: { s: CourseState; act: Act }) {
       </div>
 
       {pace && <PaceCard pace={pace} />}
+      {user && passedFinal(s) && <CertificateCard />}
 
       <button
         type="button"

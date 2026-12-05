@@ -3,6 +3,7 @@ import { auth, verifiedEmailFrom } from "@/auth";
 import { CourseApp } from "@/components/course-app/CourseApp";
 import { MODULES } from "@/data/system-design/course-app";
 import { hasCourseAccess, lessonPasses } from "@/lib/access";
+import { certificateFor } from "@/lib/certificates";
 import { assigningCompanyBrand } from "@/lib/company/branding-data";
 import { db } from "@/lib/db/client";
 import { referralStanding } from "@/lib/referrals";
@@ -32,7 +33,7 @@ export default async function SystemDesignCoursePage() {
   // Until their first pass, the seat follows the zone of the device they open the course on.
   if (email && enrolled) await settleSdTimeZone(email, await viewerTimeZone());
   const [passes, progress, paid] = email && enrolled ? await Promise.all([lessonPasses(email, SD_COURSE), sdProgress(email), hasPaidSeat(email)]) : [{}, null, false];
-  const announcements = email && enrolled ? await announcementsFor(paid) : [];
+  const [announcements, certificate] = email && enrolled ? await Promise.all([announcementsFor(paid), certificateFor(email, SD_COURSE)]) : [[], null];
   // Who assigned it, when access comes from a company: the course says so and links back to that workspace.
   const sql = email && enrolled ? db() : null;
   const assigned = sql && email ? await assigningCompanyBrand(sql, email, SD_COURSE) : null;
@@ -40,7 +41,7 @@ export default async function SystemDesignCoursePage() {
   return (
     <>
       <CourseOutline />
-      <CourseApp user={email ? { email, name: session?.user?.name ?? null } : null} lessons={lessonContent(enrolled)} enrolled={enrolled} referral={referral} passes={passes} progress={progress} group={paid ? SD_WHATSAPP_GROUP : null} announcements={announcements} company={company} />
+      <CourseApp user={email ? { email, name: session?.user?.name ?? null } : null} lessons={lessonContent(enrolled)} enrolled={enrolled} referral={referral} passes={passes} progress={progress} group={paid ? SD_WHATSAPP_GROUP : null} announcements={announcements} company={company} certificate={certificate && !certificate.revokedAt ? certificate.id : null} />
     </>
   );
 }

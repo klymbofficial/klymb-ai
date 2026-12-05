@@ -9,6 +9,8 @@ import { FINAL_MARK } from "@/lib/sd-pace";
 import { Icon } from "../icons";
 import { track } from "../track";
 import { BackButton, stagger, useCountUp } from "../ui";
+import { CertificateCard, passedFinal } from "../Certificate";
+import { useCourseUser } from "../user";
 import type { Act } from "../useCourseApp";
 
 function Mark({ ok }: { ok: boolean }) {
@@ -101,6 +103,7 @@ export function Results({ s, act }: { s: CourseState; act: Act }) {
       return { id, topic: q.topic, l: lesson(id), soon: isSoon(id) };
     });
   const close = () => act((p) => ({ ...p, screen: "course", tab: "course" }));
+  const user = useCourseUser();
   const pace = paceNow(s);
   const reached = resPct >= FINAL_MARK;
   // Tries that still count come first; after those, and after the day, it's practice.
@@ -138,6 +141,7 @@ export function Results({ s, act }: { s: CourseState; act: Act }) {
             <div className="mt-1.5 text-[104px] leading-[0.9] font-extrabold tracking-[-0.05em] lg:mt-0 lg:text-[160px] lg:leading-[0.85]" aria-label={`${resPct}%`}>{shown}%</div>
             <div className="mt-2.5 text-[16px] lg:mt-0 lg:text-[17px]">{res.reduce((x, y) => x + y, 0)} of {QUESTIONS.length} correct. {verdict}</div>
           </div>
+          {user && (reached || passedFinal(s)) && <div className="mx-5 mt-5 lg:mx-0 lg:mt-1"><CertificateCard /></div>}
           {pace?.refund === "earned" && pace.refundable && <div className="mx-5 mt-5 lg:mx-0 lg:mt-1"><RefundClaim s={s} act={act} /></div>}
           <div className="hidden lg:block">{recList}</div>
         </div>
