@@ -1,7 +1,7 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
 import { HACKATHON, HACKATHONS, XPECTRUM_HACKATHON, hackathonBySlug, hackathonPhase, rosterOpen } from "../src/data/hackathon";
-import { makeTeamCode, normaliseTeamCode, parseEntry, parseMark, parseMemberDetails } from "../src/lib/hackathon-validate";
+import { makeTeamCode, normaliseLinkSlug, normaliseTeamCode, parseEntry, parseMark, parseMemberDetails } from "../src/lib/hackathon-validate";
 
 const form = (o: Record<string, string>) => { const f = new FormData(); for (const [k, v] of Object.entries(o)) f.set(k, v); return f; };
 const dates = { registrationClosesUtc: "2026-12-04T12:30:00Z", kickoffUtc: "2026-12-04T14:30:00Z", deadlineUtc: "2026-12-06T15:15:00Z" };
@@ -93,4 +93,23 @@ test("the Xpectrum entry asks for a workflow, a walkthrough and a GitHub build j
   assert.equal(errors.liveUrl, undefined);
   assert.equal(errors.aiLogUrl, undefined);
   assert.match(errors.repoUrl ?? "", /build journal must be a public GitHub repo/);
+});
+
+test("a college name becomes a short link name", () => {
+  assert.equal(normaliseLinkSlug("ABES Engineering College, Ghaziabad"), "abes-engineering-college-ghaziabad");
+  assert.equal(normaliseLinkSlug("  IIT  Delhi!! "), "iit-delhi");
+  assert.equal(normaliseLinkSlug("G.L. Bajaj"), "g-l-bajaj");
+  assert.equal(normaliseLinkSlug("x"), null);
+  assert.equal(normaliseLinkSlug("---"), null);
+  assert.equal(normaliseLinkSlug(undefined), null);
+  assert.equal(normaliseLinkSlug("a".repeat(80))?.length, 60);
+});
+
+test("only the Klymb company account manages college links", async () => {
+  const { canManageCollegeLinks } = await import("../src/lib/hackathon-validate");
+  assert.equal(canManageCollegeLinks("klymbofficial@gmail.com"), true);
+  assert.equal(canManageCollegeLinks(" KlymbOfficial@Gmail.com "), true);
+  assert.equal(canManageCollegeLinks("judge@xpectrum.dev"), false);
+  assert.equal(canManageCollegeLinks("dev-admin@klymb.test"), false);
+  assert.equal(canManageCollegeLinks(null), false);
 });

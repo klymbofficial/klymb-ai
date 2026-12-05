@@ -1,12 +1,12 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { scoreHackathonTeam, setHackathonResults } from "@/app/admin/hackathon-actions";
+import { createHackathonLink, scoreHackathonTeam, setHackathonResults } from "@/app/admin/hackathon-actions";
 
 const CRITERIA = [["product", "Product"], ["prompting", "Prompting"], ["polish", "Polish"]] as const;
 
 /** One judge's marks for one team. */
-export function ScoreForm({ teamId, mine }: { teamId: string; mine: { product: number; prompting: number; polish: number; comment: string | null } | null }) {
+export function ScoreForm({ teamId, mine, labels }: { teamId: string; mine: { product: number; prompting: number; polish: number; comment: string | null } | null; labels?: Partial<Record<(typeof CRITERIA)[number][0], string>> }) {
   const [msg, setMsg] = useState("");
   const [pending, start] = useTransition();
   return (
@@ -20,7 +20,7 @@ export function ScoreForm({ teamId, mine }: { teamId: string; mine: { product: n
     >
       {CRITERIA.map(([k, l]) => (
         <label key={k} className="text-xs font-bold">
-          {l} <span className="font-normal text-muted">/10</span>
+          {labels?.[k] ?? l} <span className="font-normal text-muted">/10</span>
           <input name={k} type="number" min={0} max={10} required defaultValue={mine?.[k] ?? ""} className="mt-1 block w-16 rounded-md border border-line/50 px-2 py-1.5 text-sm" />
         </label>
       ))}
@@ -35,12 +35,13 @@ export function ScoreForm({ teamId, mine }: { teamId: string; mine: { product: n
 }
 
 /** Places 1 to 3, saved as a draft or published to the public page. */
-export function ResultsForm({ teams, current }: { teams: { id: string; label: string }[]; current: Record<number, string> }) {
+export function ResultsForm({ teams, current, eventSlug }: { teams: { id: string; label: string }[]; current: Record<number, string>; eventSlug: string }) {
   const [msg, setMsg] = useState("");
   const [pending, start] = useTransition();
   const submit = (form: HTMLFormElement, publish: boolean) => {
     const data = new FormData(form);
     data.set("publish", publish ? "1" : "0");
+    data.set("event", eventSlug);
     start(async () => { const r = await setHackathonResults(data); setMsg(r.ok ? (publish ? "Published on /hackathons." : "Saved as a draft.") : r.message); });
   };
   return (
@@ -61,5 +62,57 @@ export function ResultsForm({ teams, current }: { teams: { id: string; label: st
         {msg && <span role="status" className="text-xs font-semibold">{msg}</span>}
       </div>
     </form>
+  );
+}
+
+/** Makes a college link: the college's name, and an optional short name for the URL. */
+export function LinkForm({ origin }: { origin: string }) {
+  const [msg, setMsg] = useState<{ ok: boolean; text: string; url?: string } | null>(null);
+  const [pending, start] = useTransition();
+  return (
+    <form
+      className="flex flex-wrap items-end gap-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const form = e.currentTarget;
+        const data = new FormData(form);
+        start(async () => {
+          const r = await createHackathonLink(data);
+          if (r.ok) { form.reset(); setMsg({ ok: true, text: "Link made:", url: `${origin}/h/${r.slug}` }); }
+          else setMsg({ ok: false, text: r.message });
+        });
+      }}
+    >
+      <label className="min-w-56 flex-1 text-xs font-bold">
+        College name
+        <input name="label" required minLength={2} maxLength={160} placeholder="ABES Engineering College, Ghaziabad" className="mt-1 block w-full rounded-md border border-line/50 px-2 py-1.5 text-sm" />
+      </label>
+      <label className="min-w-48 text-xs font-bold">
+        Short name for the link <span className="font-normal text-muted">(optional)</span>
+        <span className="mt-1 flex items-center rounded-md border border-line/50 text-sm">
+          <span className="pl-2 text-muted">/h/</span>
+          <input name="slug" maxLength={60} placeholder="abes-college" className="w-full rounded-md px-1 py-1.5" />
+        </span>
+      </label>
+      <button type="submit" disabled={pending} className="rounded-md bg-ink px-4 py-2 text-xs font-bold text-paper">{pending ? "Making…" : "Make link"}</button>
+      {msg && (
+        <p role="status" className={`w-full text-sm font-semibold ${msg.ok ? "" : "text-error"}`}>
+          {msg.text} {msg.url && <CopyLink url={msg.url} />}
+        </p>
+      )}
+    </form>
+  );
+}
+
+/** A link with a button that copies it. */
+export function CopyLink({ url }: { url: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <span className="inline-flex flex-wrap items-center gap-2">
+      <a href={url} target="_blank" rel="noopener noreferrer" className="break-all underline underline-offset-2">{url.replace(/^https?:\/\//, "")}</a>
+      <button type="button" onClick={() => { void navigator.clipboard.writeText(url).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); }); }} className="rounded border border-line/50 px-2 py-0.5 text-xs font-bold">
+        {copied ? "Copied" : "Copy"}
+      </button>
+    </span>
   );
 }
