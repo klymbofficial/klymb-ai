@@ -2,7 +2,8 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { currentAdminEmail } from "@/auth";
-import { isSalesManager, resolveAdmin, type AdminIdentity } from "@/lib/admin/access";
+import { isKlymbAccount, isSalesManager, resolveAdmin, type AdminIdentity } from "@/lib/admin/access";
+import { devLoginEnabled } from "@/lib/dev-login";
 import { db } from "@/lib/db/client";
 
 export type AdminSession = AdminIdentity;
@@ -37,6 +38,22 @@ export const getAdmin = cache(async (): Promise<AdminSession | null> => {
 export async function requireAdmin(): Promise<AdminSession> {
   const admin = await getAdmin();
   if (!admin) redirect("/admin/login");
+  return admin;
+}
+
+/** Whether this admin is the Klymb account itself, the only one who sees Creators & faculty. */
+export const isKlymbAdmin = (admin: { email: string } | null) => !!admin && isKlymbAccount(admin.email, devLoginEnabled());
+
+/** The Klymb account, or null: for Creators & faculty actions. */
+export async function getKlymbAdmin(): Promise<AdminSession | null> {
+  const admin = await getAdmin();
+  return isKlymbAdmin(admin) ? admin : null;
+}
+
+/** For Klymb-account-only pages: any other admin, owners included, goes back to the overview. */
+export async function requireKlymbAdmin(): Promise<AdminSession> {
+  const admin = await requireAdmin();
+  if (!isKlymbAdmin(admin)) redirect("/admin");
   return admin;
 }
 

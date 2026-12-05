@@ -1,6 +1,6 @@
 import { EmptyState } from "@/components/admin/EmptyState";
 import { PageTitle } from "@/components/admin/PageTitle";
-import { requireAdmin } from "@/lib/admin/auth";
+import { isKlymbAdmin, requireAdmin } from "@/lib/admin/auth";
 import { db } from "@/lib/db/client";
 
 interface Entry { id: number; at: string; admin_email: string; action: string; target: string | null; details: Record<string, unknown> }
@@ -65,17 +65,25 @@ const LABELS: Record<string, string> = {
   "company.question_create": "Company added a question to its library",
   "company.question_save": "Company edited a question in its library",
   "company.question_remove": "Company removed a question from its library",
+  "partner.create": "Added a creator or faculty partner",
+  "partner.update": "Changed a creator or faculty partner",
+  "partner.pause": "Paused a partner link",
+  "partner.resume": "Turned a partner link back on",
+  "partner.payout": "Recorded a partner payout",
 };
 
 const UUID = /^[0-9a-f-]{36}$/i;
 
 export default async function AdminAuditPage() {
-  await requireAdmin();
+  const admin = await requireAdmin();
+  // Creators & faculty changes are for the Klymb account alone, here as on their own page.
+  const klymb = isKlymbAdmin(admin);
   const sql = db();
   const { data } = sql
     ? await sql.rows<Entry>`
         select id, at, admin_email, action, target, details
           from course.admin_audit_log
+         where ${klymb} or action not like 'partner.%'
          order by at desc
          limit 300
       `

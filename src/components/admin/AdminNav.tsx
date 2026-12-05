@@ -82,14 +82,16 @@ function SalesGroup({ pathname }: { pathname: string }) {
   );
 }
 const internLink = { href: "/admin/internship", label: "Internship" };
+const partnersLink = { href: "/admin/partners", label: "Creators & faculty" };
 const ownerLinks = [{ href: "/admin/announcements", label: "Announcements" }, { href: "/admin/coupons", label: "Coupons" }, { href: "/admin/admins", label: "Admins" }];
 
 /** `chat` is set only for the live-chat owner, with how many chats are waiting on a reply. */
 /** `sales` is set for sales managers, who get Sales without owner powers. */
-export function AdminNav({ owner = false, sales = false, chat = null }: { owner?: boolean; sales?: boolean; chat?: { unread: number } | null }) {
+/** `klymb` is set only for the Klymb account itself, which alone sees Creators & faculty. */
+export function AdminNav({ owner = false, sales = false, klymb = false, chat = null }: { owner?: boolean; sales?: boolean; klymb?: boolean; chat?: { unread: number } | null }) {
   const pathname = usePathname();
   const chatLink = { href: "/admin/chat", label: chat?.unread ? `Live chat (${chat.unread})` : "Live chat" };
-  const base = owner ? [links[0], salesLink, internLink, ...links.slice(1), ...ownerLinks] : sales ? [links[0], salesLink, internLink, ...links.slice(1)] : links;
+  const base = owner ? [links[0], salesLink, internLink, ...links.slice(1), ...ownerLinks, ...(klymb ? [partnersLink] : [])] : sales ? [links[0], salesLink, internLink, ...links.slice(1)] : links;
   return (
     <nav aria-label="Admin sections">
       <ul className="flex gap-1 overflow-x-auto lg:flex-col lg:gap-0.5">

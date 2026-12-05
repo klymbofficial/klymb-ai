@@ -20,6 +20,20 @@ export interface AdminIdentity extends AdminRow {
 
 const DEFAULT_OWNERS = "klymbofficial@gmail.com";
 
+/**
+ * Creators & faculty (partner deals, prices and payouts) are for the Klymb
+ * account alone: not other owners, not sales managers. Written here rather
+ * than read from an env list, so adding an owner never opens it. The fake
+ * dev admin counts only where dev sign-in may run (never production).
+ */
+export const KLYMB_ACCOUNT = "klymbofficial@gmail.com";
+const DEV_ADMIN = "dev-admin@klymb.test";
+
+export function isKlymbAccount(email: unknown, devLogin = false): boolean {
+  const value = normaliseEmail(email);
+  return value === KLYMB_ACCOUNT || (devLogin && value === DEV_ADMIN);
+}
+
 /** ADMIN_OWNER_EMAILS, comma separated. Falls back to the Klymb account. */
 export function ownerEmails(raw: string | undefined = process.env.ADMIN_OWNER_EMAILS): string[] {
   const list = (raw?.trim() ? raw : DEFAULT_OWNERS)

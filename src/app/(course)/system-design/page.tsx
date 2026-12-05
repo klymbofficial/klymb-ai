@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { auth, verifiedEmailFrom } from "@/auth";
@@ -11,6 +11,8 @@ import { inviterFor } from "@/lib/referrals";
 import { couponOf, couponProblem, findCoupon } from "@/lib/sd-coupons";
 import { findInternCode } from "@/lib/intern-codes";
 import { internCodeOf } from "@/lib/internship";
+import { findPartner } from "@/lib/partner-db";
+import { PARTNER_COOKIE, partnerCodeOf } from "@/lib/partners";
 import { marketOf, visitorCountry } from "@/lib/local-price";
 import { MODULES } from "@/data/system-design/course-app";
 import { site } from "@/data/config";
@@ -18,7 +20,7 @@ import { SD_COURSE, campaignOf, inAppBrowser, refOf, sdOfferState, sdPriceNow, t
 
 const description = "System design, explained with real examples. Built for interviews.";
 
-type Params = { utm_campaign?: string; signin?: string; claim?: string; ref?: string; coupon?: string; country?: string; by?: string };
+type Params = { utm_campaign?: string; signin?: string; claim?: string; ref?: string; coupon?: string; country?: string; by?: string; p?: string };
 
 /** Who sent this link. The preview and the page both ask, so it's one query. */
 const invitedByOf = cache(async (ref: string | null) => (ref ? inviterFor(ref) : null));
@@ -62,6 +64,11 @@ export default async function SystemDesignOfferPage({ searchParams }: { searchPa
   const couponCode = couponOf(params.coupon);
   const found = couponCode && sql ? (await findCoupon(sql, couponCode)).data : null;
   const coupon = couponCode ? { code: couponCode, price: found && !couponProblem(found) ? found.price : null } : null;
+  // A creator's or faculty link (?p=CODE, from klymb.ai/p/CODE, or the cookie that link left for 30 days):
+  // their name and price, kept only if they're active.
+  const partnerCode = partnerCodeOf(params.p) ?? partnerCodeOf((await cookies()).get(PARTNER_COOKIE)?.value);
+  const partnerRow = partnerCode && sql ? (await findPartner(sql, partnerCode).catch(() => null))?.data ?? null : null;
+  const partner = partnerRow ? { code: partnerRow.code, name: partnerRow.name, price: partnerRow.price } : null;
 
   // Prices in the visitor's own currency, as the order will charge them. `?country=` is for trying it on a local machine.
   const h = await headers();
@@ -80,6 +87,7 @@ export default async function SystemDesignOfferPage({ searchParams }: { searchPa
         referral={invitedBy ? { code: ref!, invitedBy } : null}
         coupon={coupon}
         intern={intern}
+        partner={partner}
         market={market}
         resume={params.claim === "1"}
         signInFailed={params.signin === "failed"}
