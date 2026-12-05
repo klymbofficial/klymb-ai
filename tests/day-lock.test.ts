@@ -1,6 +1,9 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
-import { dayActionLabel, dayLockFor, nextDayFor } from "../src/lib/day-lock";
+import { dayActionLabel, dayLockFor, dayZeroHref, nextDayFor } from "../src/lib/day-lock";
+import { opensLater } from "../src/lib/release";
+
+const at = (iso: string) => Date.parse(iso);
 
 test("Day 1 is always open", () => {
   assert.equal(dayLockFor({ day: 1, price: 6999, paid: false, submittedDays: [] }), "open");
@@ -41,4 +44,22 @@ test("a day's button says start, continue or review", () => {
   assert.equal(dayActionLabel(1, false), "Start Day 1");
   assert.equal(dayActionLabel(7, false), "Continue Day 7");
   assert.equal(dayActionLabel(7, true), "Review Day 7");
+});
+
+test("Day 0 is always open: unpaid, nothing submitted", () => {
+  assert.equal(dayLockFor({ day: 0, price: 6999, paid: false, submittedDays: [] }), "open");
+  assert.equal(dayLockFor({ day: 0, price: 0, paid: false, submittedDays: [] }), "open");
+});
+
+test("the Claude bootcamp's Day 0 is there on every date: before, on and after the course opens", () => {
+  for (const now of ["2026-11-27T12:00:00+05:30", "2026-12-05T00:00:00+05:30", "2026-12-05T15:00:00+05:30", "2027-01-20T09:00:00+05:30"]) {
+    assert.equal(dayZeroHref("claude"), "/learn/tracks/claude/setup", now);
+  }
+  // Day 1 still waits for the release: only Day 0 ignores the date.
+  assert.equal(opensLater("claude", at("2026-12-04T12:00:00+05:30")), "2026-12-05");
+});
+
+test("a track without a setup day has no Day 0", () => {
+  assert.equal(dayZeroHref("data-science"), null);
+  assert.equal(dayZeroHref("not-a-track"), null);
 });

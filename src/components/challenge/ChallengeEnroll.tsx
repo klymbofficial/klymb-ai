@@ -7,6 +7,7 @@ import { challengeStatus, signInToEnroll, startChallenge } from "@/app/(register
 import { ChallengeConsent } from "@/components/home/ChallengeConsent";
 import { contact } from "@/data/config";
 import { track as trackEvent } from "@/lib/analytics";
+import { dayZeroHref } from "@/lib/day-lock";
 import { inAppBrowser } from "@/lib/sd-offer";
 
 /**
@@ -128,15 +129,16 @@ export function EnrollControl({
   className: string;
   children: React.ReactNode;
 }) {
+  const dayZero = dayZeroHref(slug);
   if (phase === "enrolled") {
     return (
       <div role="status" className="flex max-w-sm flex-col gap-1">
         <p className="text-lg font-extrabold">✓ You&apos;re enrolled.</p>
         <p className="text-sm font-semibold">{opens ? `Day 1 opens ${opens}.` : "Day 1 is open."}</p>
-        {/* The Claude bootcamp's Day 0 (setup) is open from enrolment, before Day 1 (user, 3 Dec). */}
-        {opens && slug === "claude" && (
+        {/* The Claude bootcamp's Day 0 (setup) is open from enrolment, before Day 1 and after (user, 3 and 5 Dec). */}
+        {dayZero && (
           <Link
-            href={`/learn/tracks/${slug}/setup`}
+            href={dayZero}
             className="mt-2 mb-1 inline-flex w-fit items-center gap-2 rounded-xl bg-red px-5 py-2.5 text-sm font-semibold text-white! no-underline! shadow-[0_6px_16px_rgba(131,5,11,0.25)] transition-all hover:-translate-y-0.5 hover:bg-red-press"
           >
             Start Day 0: Welcome &amp; Setup <span aria-hidden="true">→</span>

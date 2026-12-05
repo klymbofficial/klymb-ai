@@ -14,7 +14,7 @@ import { learnerButton } from "@/components/learner/learner-ui";
 import { todayAction } from "@/lib/learner/today";
 import { StudyBuddy } from "@/components/learner/StudyBuddy";
 import { adminOnChallenge, hasPaid } from "@/lib/access";
-import { dayLockFor } from "@/lib/day-lock";
+import { dayLockFor, dayZeroHref } from "@/lib/day-lock";
 import { ProgressRing } from "@/components/learner/ProgressRing";
 import { CourseOfflineCache } from "@/components/pwa/CourseOfflineCache";
 import { contact } from "@/data/config";
@@ -26,6 +26,7 @@ import { cohortDayDate, todayIn } from "@/lib/learn";
 import { learnerTimeZone } from "@/lib/learner/zone";
 import { db } from "@/lib/db/client";
 import { opensLater, releaseDay } from "@/lib/release";
+import { CLAUDE_DAY0 } from "@/data/challenges/claude-day0";
 import { getCurriculum } from "@/data/curricula";
 
 export const metadata: Metadata = { title: "My track", robots: { index: false, follow: false } };
@@ -69,6 +70,8 @@ export default async function TrackHomePage({ params }: { params: Promise<{ slug
   }
   // A Klymb admin taking a challenge has every day open, even before the release.
   const admin = await adminOnChallenge(learner.email, learner.track);
+  // Day 0 (Claude's setup day) is there on every date, before the release and after (user, 5 Dec).
+  const dayZero = dayZeroHref(learner.track);
   // Enrolled before the release: nothing of the course is shown until it opens.
   const opens = admin ? null : opensLater(learner.track);
   if (opens) {
@@ -81,11 +84,11 @@ export default async function TrackHomePage({ params }: { params: Promise<{ slug
           <p className="mt-4 text-muted">
             It opens at 12:00 AM India time. Come back then and sign in with{" "}
             <strong className="text-ink">{learner.email}</strong>.{" "}
-            {learner.track === "claude" ? "Until then, Day 0 is open: set up your laptop so Day 1 starts with code." : "There is nothing else to do until then."}
+            {dayZero ? "Until then, Day 0 is open: set up your laptop so Day 1 starts with code." : "There is nothing else to do until then."}
           </p>
           {/* The Claude bootcamp's Day 0 (setup) opens on enrolment, before the course (user, 3 Dec). */}
-          {learner.track === "claude" && (
-            <Link href={`/learn/tracks/${learner.track}/setup`} className="mt-8 inline-flex items-center gap-2 rounded-xl bg-red px-6 py-3 font-semibold text-white shadow-[0_8px_20px_rgba(131,5,11,0.25)] transition-all hover:-translate-y-0.5 hover:bg-red-press">
+          {dayZero && (
+            <Link href={dayZero} className="mt-8 inline-flex items-center gap-2 rounded-xl bg-red px-6 py-3 font-semibold text-white shadow-[0_8px_20px_rgba(131,5,11,0.25)] transition-all hover:-translate-y-0.5 hover:bg-red-press">
               Start Day 0: Welcome &amp; Setup <span aria-hidden="true">→</span>
             </Link>
           )}
@@ -176,6 +179,19 @@ export default async function TrackHomePage({ params }: { params: Promise<{ slug
 
       <CourseOfflineCache days={days.length} home={home} />
       <div className="mx-auto max-w-[96rem] px-4 py-10 sm:px-8">
+        {/* Day 0 sits apart from the calendar: no date, nothing to submit, always open. */}
+        {dayZero && (
+          <Appear className="mb-8">
+            <Link href={dayZero} className="group flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-card border border-line/30 bg-white px-5 py-4 shadow-card transition-colors hover:border-red">
+              <span>
+                <span className="block text-xs font-extrabold uppercase tracking-[0.16em] text-red-deep">Day 0 · Always open</span>
+                <span className="mt-1 block text-lg font-bold text-ink">{CLAUDE_DAY0.title}</span>
+                <span className="block text-sm text-muted">Set up your laptop once, so every day starts with code. About {CLAUDE_DAY0.estimateMinutes} minutes.</span>
+              </span>
+              <span className="text-sm font-bold text-red group-hover:underline">Open Day 0 <span aria-hidden="true">→</span></span>
+            </Link>
+          </Appear>
+        )}
         <div id="your-days" className="scroll-mt-6">
           <Appear>
             <CohortBoard base={home} days={days} initialDay={focusDay} todayDay={todayDay?.day ?? null} />

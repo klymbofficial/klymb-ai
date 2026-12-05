@@ -29,3 +29,14 @@ export function dayActionLabel(day: number, submitted: boolean): string {
   if (submitted) return `Review Day ${day}`;
   return day === 1 ? "Start Day 1" : `Continue Day ${day}`;
 }
+
+/**
+ * Where a track's Day 0 lives, if it has one: the Claude bootcamp's setup day
+ * (the welcome video, the starter kit). It opens on enrolment and stays open
+ * on every date, before the course opens and after (user, 5 Dec), so it never
+ * takes `now`. Days 1+ keep their own rules (opensLater, dayLockFor). No
+ * imports, so the browser can read it too.
+ */
+export function dayZeroHref(slug: string): string | null {
+  return slug === "claude" ? `/learn/tracks/${slug}/setup` : null;
+}
