@@ -104,3 +104,12 @@ test("a college name becomes a short link name", () => {
   assert.equal(normaliseLinkSlug(undefined), null);
   assert.equal(normaliseLinkSlug("a".repeat(80))?.length, 60);
 });
+
+test("only the Klymb company account manages college links", async () => {
+  const { canManageCollegeLinks } = await import("../src/lib/hackathon-validate");
+  assert.equal(canManageCollegeLinks("klymbofficial@gmail.com"), true);
+  assert.equal(canManageCollegeLinks(" KlymbOfficial@Gmail.com "), true);
+  assert.equal(canManageCollegeLinks("judge@xpectrum.dev"), false);
+  assert.equal(canManageCollegeLinks("dev-admin@klymb.test"), false);
+  assert.equal(canManageCollegeLinks(null), false);
+});

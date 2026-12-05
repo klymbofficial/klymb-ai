@@ -10,6 +10,7 @@ import { normaliseLinkSlug } from "@/lib/hackathon-validate";
 export const LINK_COOKIE = "klymb_hk_link";
 export const LINK_COOKIE_DAYS = 30;
 
+
 /** Counts one click on the link. True if the link exists. */
 export async function recordLinkClick(slug: string): Promise<boolean> {
   const sql = db();

@@ -7,6 +7,7 @@ import { site } from "@/data/config";
 import { HACKATHON, HACKATHONS, hackathonBySlug } from "@/data/hackathon";
 import { requireAdmin } from "@/lib/admin/auth";
 import { adminLinks, adminTeams } from "@/lib/admin/hackathon";
+import { canManageCollegeLinks } from "@/lib/hackathon-validate";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +19,9 @@ export const dynamic = "force-dynamic";
 export default async function AdminHackathonPage({ searchParams }: { searchParams: Promise<{ event?: string }> }) {
   const admin = await requireAdmin();
   const h = hackathonBySlug((await searchParams).event ?? "") ?? HACKATHON;
-  const [{ teams, interest, published }, links] = await Promise.all([adminTeams(admin.email, h), adminLinks()]);
+  // College links are for the Klymb company account only; other admins never get the data.
+  const showLinks = canManageCollegeLinks(admin.email);
+  const [{ teams, interest, published }, links] = await Promise.all([adminTeams(admin.email, h), showLinks ? adminLinks() : Promise.resolve([])]);
   const entries = teams.filter((t) => t.entry);
   const label = (t: (typeof teams)[number]) => t.name || t.members[0]?.name || t.code;
   const current = Object.fromEntries(teams.filter((t) => t.place).map((t) => [t.place!, t.id]));
@@ -33,7 +36,7 @@ export default async function AdminHackathonPage({ searchParams }: { searchParam
             {x.shortName}
           </Link>
         ))}
-        <a href="#college-links" className="rounded-full border border-line/50 px-4 py-1.5 text-sm font-bold">College links</a>
+        {showLinks && <a href="#college-links" className="rounded-full border border-line/50 px-4 py-1.5 text-sm font-bold">College links</a>}
       </nav>
       <div className="mb-8 grid gap-4 sm:grid-cols-4">
         <StatTile label="Waiting for dates" value={String(interest)} />
@@ -74,7 +77,7 @@ export default async function AdminHackathonPage({ searchParams }: { searchParam
         </section>
       )}
 
-      <section id="college-links" className="mt-10 scroll-mt-6 rounded-card border border-line/30 bg-card p-5">
+      {showLinks && <section id="college-links" className="mt-10 scroll-mt-6 rounded-card border border-line/30 bg-card p-5">
         <h2 className="text-lg font-extrabold">College links</h2>
         <p className="mt-1 mb-4 text-sm text-muted">
           Give each college its own link. It opens the page with both hackathons and remembers the college for 30 days, so everyone who registers after opening it is counted here, whether they start a team or join one.
@@ -108,7 +111,7 @@ export default async function AdminHackathonPage({ searchParams }: { searchParam
             </table>
           </div>
         )}
-      </section>
+      </section>}
     </>
   );
 }

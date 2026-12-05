@@ -5,7 +5,7 @@ import { getAdmin } from "@/lib/admin/auth";
 import { logAdmin } from "@/lib/admin/audit";
 import { createLink, saveResults, saveScore } from "@/lib/admin/hackathon";
 import { hackathonBySlug } from "@/data/hackathon";
-import { normaliseLinkSlug, parseMark } from "@/lib/hackathon-validate";
+import { canManageCollegeLinks, normaliseLinkSlug, parseMark } from "@/lib/hackathon-validate";
 
 export type AdminResult = { ok: true } | { ok: false; message: string };
 
@@ -45,7 +45,7 @@ export async function setHackathonResults(form: FormData): Promise<AdminResult> 
 /** A college link, klymb.ai/h/<slug>: the college's name, and a short name for the link (made from the name when left blank). */
 export async function createHackathonLink(form: FormData): Promise<AdminResult & { slug?: string }> {
   const admin = await getAdmin();
-  if (!admin) return { ok: false, message: "Not authorised." };
+  if (!admin || !canManageCollegeLinks(admin.email)) return { ok: false, message: "Not authorised." };
   const label = String(form.get("label") ?? "").replace(/\s+/g, " ").trim().slice(0, 160);
   if (label.length < 2) return { ok: false, message: "Enter the college's name." };
   const typed = String(form.get("slug") ?? "").trim();

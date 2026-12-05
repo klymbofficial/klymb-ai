@@ -25,6 +25,14 @@ export function normaliseLinkSlug(input: unknown): string | null {
   return slug.length >= 2 ? slug : null;
 }
 
+/**
+ * Only the Klymb company account sees and makes college links: not every
+ * admin (a sponsor's judge may be one). Checked on the admin page and again
+ * in the server action that makes a link.
+ */
+export const COLLEGE_LINKS_OWNER = "klymbofficial@gmail.com";
+export const canManageCollegeLinks = (email: string | null | undefined) => email?.trim().toLowerCase() === COLLEGE_LINKS_OWNER;
+
 const text = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "");
 
 export type ParticipantType = "student" | "professional";
