@@ -22,7 +22,8 @@ test("the printed name is tidied and checked", () => {
   assert.equal(tidyCertificateName("  Asha   Das "), "Asha Das");
   assert.equal(certificateNameProblem("Asha Das"), null);
   assert.equal(certificateNameProblem("Ánh O’Neil-Rao"), null);
-  assert.equal(certificateNameProblem("आशा दास"), null);
+  // English letters only: the PDF can't draw scripts like Devanagari correctly.
+  assert.ok(certificateNameProblem("आशा दास"));
   assert.ok(certificateNameProblem("A"));
   assert.ok(certificateNameProblem("Asha 123"));
   assert.ok(certificateNameProblem("https://x.y"));

@@ -380,6 +380,32 @@ export function certificateEmail(p: { name: string; courseTitle: string; id: str
   return { subject, html, text };
 }
 
+/**
+ * Sent once to a learner who passed before certificates existed: the team
+ * issued it from the name on their account, which they can correct once.
+ */
+export function certificateCatchupEmail(p: { name: string; courseTitle: string; id: string; certificateUrl: string; verifyUrl: string; siteUrl: string; supportEmail: string }) {
+  const site = esc(p.siteUrl);
+  const subject = `Your ${p.courseTitle} certificate is ready`;
+  const line = `You passed ${p.courseTitle}, and we've now made certificates for everyone who finished. Yours is ready to download as a PDF and add to your LinkedIn profile.`;
+  const fix = "We used the name on your Klymb account. If it isn't spelled the way you want it printed, you can correct it once on the certificate page.";
+  const text = [`Hi ${p.name},`, "", line, "", fix, "", `Your certificate: ${p.certificateUrl}`, `Certificate ID: ${p.id}`, `Anyone can check it's real at ${p.verifyUrl}`, "", `Questions? Reply to this email or write to ${p.supportEmail}.`, "", "Team Klymb.ai"].join("\n");
+  const html = layout({
+    site, supportEmail: p.supportEmail,
+    preview: "Your certificate is ready to download and share.",
+    eyebrow: "Certificate",
+    title: `Congratulations, ${esc(p.name)}.`,
+    intro: esc(line),
+    sections: [
+      `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${row("Course", p.courseTitle)}${row("Certificate ID", p.id)}</table>` +
+        button(esc(p.certificateUrl), "View your certificate") +
+        `<p style="margin:14px 0 0;font-size:13px;line-height:1.55;color:${C.muted}">${esc(fix)}</p>` +
+        `<p style="margin:10px 0 0;font-size:13px;line-height:1.55;color:${C.muted}">Anyone can check it's real at <a href="${esc(p.verifyUrl)}" style="color:${C.ink}">${esc(p.verifyUrl.replace(/^https?:\/\//, ""))}</a>.</p>`,
+    ],
+  });
+  return { subject, html, text };
+}
+
 /** Sent once to every paid System Design learner when the learners' WhatsApp group opened. */
 export function sdWhatsAppGroupEmail(p: { name: string; groupUrl: string; siteUrl: string; supportEmail: string }) {
   const site = esc(p.siteUrl);
