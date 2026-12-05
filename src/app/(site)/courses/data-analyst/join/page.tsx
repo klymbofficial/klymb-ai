@@ -13,14 +13,14 @@ import { isListed } from "@/data/course-cards";
 import { getCourse } from "@/data/courses/registry";
 import { analystOffer } from "@/data/legal";
 import { hasCourseAccess } from "@/lib/access";
-import { ANALYST_COURSE, ANALYST_PATH, ANALYST_PRICE } from "@/lib/analyst-course";
-import { db } from "@/lib/db/client";
+import { ANALYST_COURSE, ANALYST_PATH, ANALYST_PRICE, freePreview } from "@/lib/analyst-course";
+import { readRegistration } from "@/lib/analyst-registration";
 import { formatINR } from "@/lib/format";
 import { INDIA_DIAL, inAppBrowser, splitPhone } from "@/lib/sd-offer";
 
 export const metadata: Metadata = {
   title: "Join the Data Analyst course",
-  description: `${analystOffer.promise} 16 modules on data analysis, privacy and security for ${formatINR(ANALYST_PRICE)}.`,
+  description: `${analystOffer.promise} 16 modules on data analysis, privacy and security.`,
 };
 
 const eyebrow = "text-xs uppercase tracking-[0.12em] text-ink/70";
@@ -29,9 +29,11 @@ const check = (
 );
 
 /**
- * Where the Data Analyst course is bought. Signed out: Google sign-in, which
- * comes back here. Signed in without a seat: the join form and the payment
- * window. With a seat: straight to the course. The site header above is the
+ * Where the Data Analyst course is joined and bought. Signed out: Google
+ * sign-in, which comes back here. Signed in, not enrolled: the join form, free,
+ * which opens the free part of Module 1; the fee is not mentioned. Enrolled
+ * but not paid (they reached the end of the free part, or opened a later
+ * module): the fee and the payment window. With a seat: straight to the course. The site header above is the
  * site's own; the page below it follows the Claude Design join layout.
  */
 export default async function JoinAnalystCoursePage() {
@@ -43,15 +45,13 @@ export default async function JoinAnalystCoursePage() {
   const email = verifiedEmailFrom(session);
   if (email && (await hasCourseAccess(email, ANALYST_COURSE))) redirect(first);
 
-  // What they told us before, if they started and stopped.
-  let saved: { name: string; phone: string; city: string; experience: string; linkedin: string | null } | null = null;
-  const sql = db();
-  if (email && sql) {
-    const { data } = await sql.row<{ name: string; phone: string; city: string; experience: string; linkedin: string | null }>`
-      select name, phone, city, experience, linkedin from course.course_registrations where email = ${email} and course = ${ANALYST_COURSE}
-    `;
-    saved = data;
-  }
+  // Enrolled (free) already? Then this page is the pay step.
+  const saved = email ? await readRegistration(email) : null;
+  const paying = !!saved;
+  // After paying they carry on where the free part stopped.
+  const firstLocked = freePreview(course.modules[0].blocks).length;
+  const nextSection = course.modules[0].blocks[firstLocked];
+  const resume = nextSection?.type === "h2" ? `${first}#${nextSection.id}` : first;
   const { dial, number } = splitPhone(saved?.phone);
   const initial = {
     name: saved?.name ?? session?.user?.name ?? "",
@@ -94,7 +94,9 @@ export default async function JoinAnalystCoursePage() {
           <dl className="grid max-w-[560px] grid-cols-3 border-t-2 border-ink">
             <div className="grid gap-1 pr-4 pt-3.5"><dt className="order-2 text-[13px] text-ink/70">modules</dt><dd className="display text-[clamp(30px,3.2vw,44px)] leading-none tracking-[-0.04em]">{course.modules.length}</dd></div>
             <div className="grid gap-1 border-l border-ink/30 px-4 pt-3.5"><dt className="order-2 text-[13px] text-ink/70">at your own pace</dt><dd className="display text-[clamp(30px,3.2vw,44px)] leading-none tracking-[-0.04em]">~8h</dd></div>
-            <div className="grid gap-1 border-l border-ink/30 pl-4 pt-3.5"><dt className="order-2 text-[13px] text-ink/70">paid once</dt><dd className="display text-[clamp(30px,3.2vw,44px)] leading-none tracking-[-0.04em] text-red-strong">{formatINR(ANALYST_PRICE)}</dd></div>
+            {paying
+              ? <div className="grid gap-1 border-l border-ink/30 pl-4 pt-3.5"><dt className="order-2 text-[13px] text-ink/70">paid once</dt><dd className="display text-[clamp(30px,3.2vw,44px)] leading-none tracking-[-0.04em] text-red-strong">{formatINR(ANALYST_PRICE)}</dd></div>
+              : <div className="grid gap-1 border-l border-ink/30 pl-4 pt-3.5"><dt className="order-2 text-[13px] text-ink/70">guaranteed interview</dt><dd className="display text-[clamp(30px,3.2vw,44px)] leading-none tracking-[-0.04em] text-red-strong">1</dd></div>}
           </dl>
 
           <div className="grid max-w-[560px] gap-3">
@@ -115,7 +117,9 @@ export default async function JoinAnalystCoursePage() {
         </div>
 
         <div className="rounded-3xl bg-surface p-[clamp(20px,3vw,32px)] shadow-card">
-          {email ? <AnalystJoinForm initial={initial} email={email} firstModuleHref={first} /> : <AnalystSignIn inApp={inApp} />}
+          {email
+            ? <AnalystJoinForm initial={initial} email={email} firstModuleHref={paying ? resume : first} mode={paying ? "pay" : "enrol"} modules={course.modules.length} />
+            : <AnalystSignIn inApp={inApp} />}
         </div>
       </section>
 
@@ -141,8 +145,8 @@ export default async function JoinAnalystCoursePage() {
         )}
         <p className="mt-7 max-w-[72ch] text-sm leading-relaxed text-ink/75">
           {ANALYST_OPENINGS.length === 0 && "Open roles are shared when you ask for your interview. "}
-          {analystOffer.refund} Full terms in the <Link href="/refund-policy" className="underline underline-offset-2">refund policy</Link>.
-          Already have a seat? <Link href={ANALYST_PATH} className="underline underline-offset-2">Go to the course</Link>.
+          {paying && <>{analystOffer.refund} Full terms in the <Link href="/refund-policy" className="underline underline-offset-2">refund policy</Link>. </>}
+          Already enrolled? <Link href={ANALYST_PATH} className="underline underline-offset-2">Go to the course</Link>.
         </p>
       </section>
     </div>

@@ -10,17 +10,20 @@ import { DIAL_CODES, INDIA_DIAL } from "@/lib/sd-offer";
 const base = "box-border min-h-12 rounded-xl border border-ink/25 bg-paper px-4 py-3 text-[15px] text-ink outline-none focus:border-ink";
 const input = `${base} w-full`;
 const label = "mb-2 block text-sm font-bold";
+const button = "flex items-center justify-between gap-4 rounded-full bg-red-strong px-[22px] py-4 text-[17px] font-extrabold text-white transition-[background-color,transform] duration-150 hover:bg-red-press active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60";
 
 interface Initial { name: string; dial: string; phone: string; city: string; experience: string; linkedin: string }
 
 const Arrow = () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>;
 
 /**
- * The join form and the payment window. Who is paying comes from the signed-in
- * Google account on the server and the amount from the server too: this sends
- * only what the buyer typed. On success it goes straight to Module 1.
+ * Two steps of the Data Analyst course. "enrol": the join form, free, which
+ * opens the free part of Module 1; nothing here says there is a fee.
+ * "pay": for someone already enrolled, the payment window, using the details
+ * they enrolled with. Who is paying and the amount both come from the server.
+ * On success either goes to Module 1.
  */
-export function AnalystJoinForm({ initial, email, firstModuleHref }: { initial: Initial; email: string; firstModuleHref: string }) {
+export function AnalystJoinForm({ initial, email, firstModuleHref, mode = "enrol", modules = 16 }: { initial: Initial; email: string; firstModuleHref: string; mode?: "enrol" | "pay"; modules?: number }) {
   const [name, setName] = useState(initial.name);
   const [dial, setDial] = useState(initial.dial || INDIA_DIAL);
   const [phone, setPhone] = useState(initial.phone);
@@ -33,13 +36,29 @@ export function AnalystJoinForm({ initial, email, firstModuleHref }: { initial: 
   const [error, setError] = useState<string | null>(null);
   const li = linkedInState(linkedin);
 
-  async function pay(e: React.FormEvent) {
+  async function enrol(e: React.FormEvent) {
     e.preventDefault();
     if (busy) return;
     setError(null);
     const problems = joinProblems({ name, dial, phone, city, experience, linkedin, consent });
     if (problems.length) return setError(`Add ${problems.join(", ")}.`);
 
+    setBusy(true);
+    const res = await fetch("/api/analyst/enroll", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, dial, phone, city, experience, linkedin, consent }),
+    }).catch(() => null);
+    const out = await res?.json().catch(() => null);
+    if (res?.ok && out?.ok) { window.location.assign(firstModuleHref); return; }
+    setBusy(false);
+    setError(res?.status === 401 ? "Your sign-in has ended. Please sign in with Google again." : out?.error ?? "Could not enrol you right now. Please try again.");
+  }
+
+  async function pay(e: React.FormEvent) {
+    e.preventDefault();
+    if (busy) return;
+    setError(null);
     setBusy(true);
     const fail = (message: string) => { setBusy(false); setError(message); };
 
@@ -48,7 +67,7 @@ export function AnalystJoinForm({ initial, email, firstModuleHref }: { initial: 
     const res = await fetch("/api/analyst/order", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, dial, phone, city, experience, linkedin, consent }),
+      body: JSON.stringify({ saved: true }),
     }).catch(() => null);
     const order = await res?.json().catch(() => null);
     if (res?.status === 409 && order?.enrolled) { window.location.assign(firstModuleHref); return; }
@@ -82,8 +101,28 @@ export function AnalystJoinForm({ initial, email, firstModuleHref }: { initial: 
     rzp.open();
   }
 
+  if (mode === "pay") {
+    return (
+      <form onSubmit={pay} noValidate aria-label="Unlock the Data Analyst course" className="grid gap-[18px]">
+        <span className="text-xs uppercase tracking-[0.12em] text-red-deep">You finished the free part</span>
+        <p className="display text-[clamp(26px,2.6vw,34px)] leading-[1.05] tracking-[-0.03em]">Unlock all {modules} modules and the interview for {formatINR(ANALYST_PRICE)}.</p>
+        <p className="text-[15px] leading-relaxed text-ink/80">Paid once. Your progress so far is kept, and you carry on from where you stopped.</p>
+        <p className="text-sm text-ink/75">Signed in as <strong className="text-ink">{email}</strong>. The course opens for this account.</p>
+        {error && <p role="alert" className="text-sm font-semibold text-red-deep">{error}</p>}
+        {paid && <p role="status" className="rounded-xl bg-paper px-4 py-3 text-[15px] font-bold">Payment received. Opening the course…</p>}
+        <div className="grid gap-2.5">
+          <button type="submit" disabled={busy || paid} className={button}>
+            {paid ? "Payment received" : busy ? "Opening payment…" : `Pay ${formatINR(ANALYST_PRICE)} and continue`}
+            <Arrow />
+          </button>
+          <span className="text-[13px] text-ink/70">Payments are processed securely by Razorpay.</span>
+        </div>
+      </form>
+    );
+  }
+
   return (
-    <form onSubmit={pay} noValidate aria-label="Join the Data Analyst course" className="grid gap-[18px]">
+    <form onSubmit={enrol} noValidate aria-label="Enrol in the Data Analyst course" className="grid gap-[18px]">
       <p className="text-sm text-ink/75">Signed in as <strong className="text-ink">{email}</strong>. The course opens for this account.</p>
 
       <div>
@@ -140,19 +179,11 @@ export function AnalystJoinForm({ initial, email, firstModuleHref }: { initial: 
       </label>
 
       {error && <p role="alert" className="text-sm font-semibold text-red-deep">{error}</p>}
-      {paid && <p role="status" className="rounded-xl bg-paper px-4 py-3 text-[15px] font-bold">Payment received. Opening the course…</p>}
 
-      <div className="grid gap-2.5">
-        <button
-          type="submit"
-          disabled={busy || paid}
-          className="flex items-center justify-between gap-4 rounded-full bg-red-strong px-[22px] py-4 text-[17px] font-extrabold text-white transition-[background-color,transform] duration-150 hover:bg-red-press active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {paid ? "Payment received" : busy ? "Opening payment…" : `Pay ${formatINR(ANALYST_PRICE)} and start`}
-          <Arrow />
-        </button>
-        <span className="text-[13px] text-ink/70">Payments are processed securely by Razorpay.</span>
-      </div>
+      <button type="submit" disabled={busy} className={button}>
+        {busy ? "Enrolling…" : "Enrol and start reading"}
+        <Arrow />
+      </button>
     </form>
   );
 }
