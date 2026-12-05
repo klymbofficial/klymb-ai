@@ -106,3 +106,16 @@ test("the LinkedIn column is added as optional", () => {
   assert.match(sql, /add column if not exists linkedin text;/);
   assert.doesNotMatch(sql, /linkedin text not null/);
 });
+
+test("the free part is Module 1's intro and its first three sections, and stops before the quiz", async () => {
+  const { freePreview, ANALYST_FREE_SECTIONS } = await import("../src/lib/analyst-course");
+  const m1 = COURSES.find((c) => c.slug === ANALYST_COURSE)!.modules[0];
+  const free = freePreview(m1.blocks);
+  const h2s = free.filter((b) => b.type === "h2");
+  assert.equal(ANALYST_FREE_SECTIONS, 3);
+  assert.equal(h2s.length, 3);
+  assert.ok(free.length < m1.blocks.length);
+  assert.equal(m1.blocks[free.length].type, "h2", "the cut falls on a section heading");
+  assert.ok(!free.some((b) => b.type === "quiz"), "the quiz is in the paid part");
+  assert.deepEqual(freePreview([{ type: "p" }, { type: "h2" }]), [{ type: "p" }, { type: "h2" }], "a short module is shown whole");
+});

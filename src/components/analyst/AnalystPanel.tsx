@@ -3,16 +3,19 @@ import { RequestInterview } from "@/components/analyst/RequestInterview";
 import { ANALYST_OPENINGS } from "@/data/analyst-openings";
 import type { Course } from "@/data/courses/types";
 import { analystOffer } from "@/data/legal";
-import { ANALYST_JOIN_PATH, ANALYST_PRICE, interviewStatus } from "@/lib/analyst-course";
-import { formatINR } from "@/lib/format";
+import { interviewStatus } from "@/lib/analyst-course";
 import type { Progress } from "@/components/course/course-progress";
 
-/** Where the course page speaks about the interview: the offer to someone without a seat, and the way to it for someone with one. */
-export function AnalystPanel({ course, enrolled, progress, requested }: { course: Course; enrolled: boolean; progress: Progress; requested: boolean }) {
+/**
+ * Where the course page speaks about the interview: the offer to someone
+ * without a seat, and the way to it for someone with one. The fee is not named
+ * here: it is asked for only at the end of the free part of Module 1.
+ */
+export function AnalystPanel({ course, enrolled, progress, requested, startHref, startLabel }: { course: Course; enrolled: boolean; progress: Progress; requested: boolean; startHref: string; startLabel: string }) {
   if (!enrolled) {
     return (
       <div className="crs-frame">
-        <div className="crs-frame-title">{formatINR(ANALYST_PRICE)}, and a guaranteed interview when you finish</div>
+        <div className="crs-frame-title">A guaranteed interview when you finish</div>
         <p className="crs-frame-how">{analystOffer.promise}</p>
         <p style={{ margin: "0 0 8px" }}><strong>What finishing means.</strong> {analystOffer.finishing}</p>
         <p style={{ margin: "0 0 8px" }}>{analystOffer.notAJob}</p>
@@ -24,8 +27,7 @@ export function AnalystPanel({ course, enrolled, progress, requested }: { course
             </ul>
           </>
         )}
-        <p style={{ margin: "12px 0" }}><Link href={ANALYST_JOIN_PATH} className="crs-btn">Join for {formatINR(ANALYST_PRICE)} →</Link></p>
-        <p className="crs-frame-cap">{analystOffer.refund} Terms in the <Link href="/refund-policy">refund policy</Link>.</p>
+        <p style={{ margin: "12px 0" }}><Link href={startHref} className="crs-btn">{startLabel} →</Link></p>
       </div>
     );
   }

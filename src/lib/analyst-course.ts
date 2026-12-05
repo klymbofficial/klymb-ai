@@ -94,3 +94,16 @@ export function interviewStatus(modules: string[], progress: CourseProgressLike)
 
 /** Courses sold by enrolment through this offer: anyone else is sent to the join page. */
 export const isPaidCourse = (slug: string) => slug === ANALYST_COURSE;
+
+/**
+ * The free taste: the start of Module 1, up to and including this many of its
+ * sections (one h2 each). Everything after, and every other module, needs the fee.
+ */
+export const ANALYST_FREE_SECTIONS = 3;
+
+/** The blocks a learner may read before paying: the intro and the first ANALYST_FREE_SECTIONS sections. */
+export function freePreview<B extends { type: string }>(blocks: B[], sections = ANALYST_FREE_SECTIONS): B[] {
+  let seen = 0;
+  const cut = blocks.findIndex((b) => b.type === "h2" && ++seen > sections);
+  return cut < 0 ? blocks : blocks.slice(0, cut);
+}
