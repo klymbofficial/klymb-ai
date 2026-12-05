@@ -156,6 +156,10 @@ export default async function LearnDayPage({
   const best = quiz && !preview ? (await bestQuizScores(viewer.id))[entry.week] : undefined;
   // The Claude bootcamp keeps app.klymb.ai's day design (user, 3 Dec).
   const claudeDesign = viewer.track === "claude";
+  // The Claude bootcamp's way out is the dashboard: the day sidebar already lists every day,
+  // and before the release its track page is only a note pointing back to Day 0 (user, 5 Dec).
+  const backHref = preview ? "/admin/courses" : claudeDesign ? "/dashboard" : base;
+  const backLabel = claudeDesign && !preview ? "Back to dashboard" : "Back to track";
   const prevDay = courseDays.find((d) => d.day === dayNumber - 1);
 
   const submitArea = preview ? (
@@ -205,8 +209,8 @@ export default async function LearnDayPage({
       <div className="grid lg:grid-cols-[322px_1fr]">
         <aside className="order-2 border-t border-line/25 bg-paper px-6 pt-4 pb-8 lg:order-1 lg:border-t-0 lg:border-r">
           <div className="lg:sticky lg:top-4">
-            <Link href={preview ? "/admin/courses" : base} className="group inline-flex items-center gap-1.5 text-sm font-medium text-ink/80 underline underline-offset-4 transition-colors hover:text-red-deep">
-              <ArrowLeft aria-hidden="true" className="size-3.5 transition-transform duration-200 group-hover:-translate-x-0.5" /> Back to track
+            <Link href={backHref} className="group inline-flex items-center gap-1.5 text-sm font-medium text-ink/80 underline underline-offset-4 transition-colors hover:text-red-deep">
+              <ArrowLeft aria-hidden="true" className="size-3.5 transition-transform duration-200 group-hover:-translate-x-0.5" /> {backLabel}
             </Link>
             <p className="mt-5 font-heading text-2xl font-bold">{getTrack(viewer.track)?.name}</p>
             <p className="mt-1 text-sm text-muted">Week {entry.week} - {percent}% complete</p>
@@ -237,8 +241,8 @@ export default async function LearnDayPage({
         <main className={`order-1 min-w-0 px-4 py-6 sm:px-10 sm:py-10 lg:order-2 xl:px-16 ${claudeDesign ? "bg-[#F4F4F4]" : ""}`}><ContentGuard email={viewer.email} watermark={!claudeDesign}>
           {/* The sidebar below the content on phones, so the day comes first: its way back is here. */}
           <div className="mb-6 lg:hidden">
-            <Link href={preview ? "/admin/courses" : base} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold underline underline-offset-4 hover:text-red-deep">
-              <ArrowLeft aria-hidden="true" className="size-3.5" /> Back to track
+            <Link href={backHref} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold underline underline-offset-4 hover:text-red-deep">
+              <ArrowLeft aria-hidden="true" className="size-3.5" /> {backLabel}
             </Link>
             {/* The Claude banner says which day this is, out of the bootcamp's own 30. */}
             {!claudeDesign && <p className="text-sm text-muted">Day {entry.day} of {courseDays.length} · Week {entry.week} · {percent}% complete</p>}
