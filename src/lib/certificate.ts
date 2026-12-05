@@ -36,11 +36,14 @@ export function certificateNameProblem(value: string): string | null {
   const name = tidyCertificateName(value);
   if (name.length < CERT_NAME_MIN) return "Enter your full name.";
   if (name.length > CERT_NAME_MAX) return `Keep it under ${CERT_NAME_MAX} characters.`;
-  // Letters from any script, with the marks, spaces and punctuation names use. No digits, links or symbols.
-  if (!/^[\p{L}\p{M}][\p{L}\p{M} .'’-]*$/u.test(name)) return "Use letters only, as you want it printed.";
+  // English letters, accents allowed (José, Zoë), and the spaces and punctuation names use. The PDF can't
+  // join the letters of scripts like Devanagari, so the printed name stays in what it draws right (user, 5 Dec).
+  if (!/^\p{Script=Latin}[\p{Script=Latin}\p{M} .'’-]*$/u.test(name)) return "Type your name in English letters, as you want it printed.";
   return null;
 }
 
+/** The certificate as a PDF file. */
+export const certificatePdfPath = (id: string) => `/learn/certificates/${id}/pdf`;
 /** The learner's own page for a certificate, with the download and LinkedIn buttons. */
 export const certificatePath = (id: string) => `/learn/certificates/${id}`;
 /** The public page anyone can open to check a certificate is real. */

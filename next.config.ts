@@ -118,6 +118,9 @@ const nextConfig: NextConfig = {
   // The System Design bonus PDF is kept out of public/ and read by its route only.
   outputFileTracingIncludes: {
     "/api/sd/bonus": ["./src/data/system-design/bonus/**/*"],
+    // The certificate PDF is drawn in Archivo, read from disk at request time.
+    "/learn/certificates/**": ["./src/assets/fonts/*.ttf"],
+    "/admin/system-design/certificates/**": ["./src/assets/fonts/*.ttf"],
   },
   images: {
     remotePatterns: [
