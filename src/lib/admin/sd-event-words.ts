@@ -62,6 +62,10 @@ function describe(e: TrailEvent): Omit<TrailLine, "at" | "lesson"> {
       ? { text: "Claimed the completion refund", tone: "win" }
       : p.choice === "keep" ? { text: "Chose to keep supporting Klymb instead of claiming the refund 💛", tone: "win" }
       : { text: "Opened the refund claim", tone: "nav" };
+    case "certificate": return p.choice === "claim"
+      ? { text: "Got their certificate 🎓", tone: "win" }
+      : p.choice === "view" ? { text: "Opened their certificate", tone: "nav" }
+      : { text: "Started getting their certificate", tone: "nav" };
     case "share": return { text: p.kind === "image" ? "Downloaded the share image" : "Shared on LinkedIn", tone: "win" };
     case "lang": return { text: `Switched lesson language to ${p.lang === "hi" ? "Hinglish" : "English"}`, tone: "setting" };
     case "subs": return { text: p.on ? `Turned subtitles on${p.lang ? ` (${p.lang === "hi" ? "Hinglish" : "English"})` : ""}` : "Turned subtitles off", tone: "setting" };

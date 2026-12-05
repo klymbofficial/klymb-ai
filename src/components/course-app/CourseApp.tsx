@@ -9,6 +9,7 @@ import { TAB_SCREENS, fmt, hasQuickCheck, lesson, miniActive, openLesson, streak
 import { KlymbLogo } from "@/components/layout/KlymbLogo";
 import type { ReferralStanding } from "@/lib/sd-offer";
 import type { SdProgress } from "@/lib/sd-pace";
+import { CertificateProvider } from "./Certificate";
 import { AnnouncementsProvider, GroupProvider, useExtraUnread } from "./Community";
 import type { Announcement } from "@/lib/sd-announcement-types";
 import { Icon, type IconName } from "./icons";
@@ -158,7 +159,7 @@ function TabBar({ s, act }: { s: CourseState; act: Act }) {
  * `lessons` is what this viewer may open, read on the server: paid lessons
  * reach the browser only this way.
  */
-export function CourseApp({ user = null, lessons, enrolled, referral, passes = NO_PASSES, progress = null, group = null, announcements = NO_ANNOUNCEMENTS, company = null }: { user?: CourseUser | null; lessons: Record<string, LessonContent>; enrolled: boolean; referral: ReferralStanding; passes?: Record<string, number>; progress?: SdProgress | null; group?: string | null; announcements?: Announcement[]; /** The company that assigned this course, when access comes from one. */ company?: CourseCompany | null }) {
+export function CourseApp({ user = null, lessons, enrolled, referral, passes = NO_PASSES, progress = null, group = null, announcements = NO_ANNOUNCEMENTS, company = null, certificate = null }: { user?: CourseUser | null; lessons: Record<string, LessonContent>; enrolled: boolean; referral: ReferralStanding; passes?: Record<string, number>; progress?: SdProgress | null; group?: string | null; announcements?: Announcement[]; /** The company that assigned this course, when access comes from one. */ company?: CourseCompany | null; /** The learner's certificate reference, once issued. */ certificate?: string | null }) {
   const { s, act, ready } = useCourseApp({ lessons, enrolled, passes, progress });
   const scroller = useRef<HTMLDivElement>(null);
 
@@ -189,6 +190,7 @@ export function CourseApp({ user = null, lessons, enrolled, referral, passes = N
     <ReferralProvider value={standing}>
     <GroupProvider value={group}>
     <AnnouncementsProvider value={announcements}>
+    <CertificateProvider initial={certificate}>
     <div className="sd-app relative flex h-dvh flex-col overflow-hidden lg:grid lg:grid-cols-[232px_minmax(0,1fr)]">
       <Sidebar s={s} act={act} company={company} />
       {showTabs && <MobileBar s={s} act={act} />}
@@ -233,6 +235,7 @@ export function CourseApp({ user = null, lessons, enrolled, referral, passes = N
       {user && enrolled && showTabs && (standing.view?.state !== "open" || s.referralSeen) && <ReminderSheet />}
       {s.toast && <Toast text={s.toast} />}
     </div>
+    </CertificateProvider>
     </AnnouncementsProvider>
     </GroupProvider>
     </ReferralProvider>

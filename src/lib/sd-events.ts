@@ -4,7 +4,7 @@
  */
 export const SD_EVENTS = [
   "screen", "lesson_open", "ping", "step_done", "day_complete",
-  "video_play", "video_progress", "subs", "lang", "tour", "welcome", "share", "signin", "offer", "refund",
+  "video_play", "video_progress", "subs", "lang", "tour", "welcome", "share", "signin", "offer", "refund", "certificate",
 ] as const;
 export type SdEvent = (typeof SD_EVENTS)[number];
 
