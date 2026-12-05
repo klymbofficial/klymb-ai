@@ -14,6 +14,7 @@ import { trackOffer, type OfferStep } from "@/lib/sd-offer-track";
 import { keptIntern } from "./RememberIntern";
 import { metaTrack } from "@/lib/meta-pixel";
 import { openInBrowser } from "./OpenInBrowser";
+import { type PartnerOffer, partnerPriceLabel, withPartner } from "@/lib/partners";
 import { couponCodeProblem, withCoupon } from "@/lib/sd-coupons";
 import { DIAL_CODES, INDIA_DIAL, SD_OFFER, claimProblems, phoneProblem, splitPhone, countdownParts, linkedInProblem, offPercent, referralCodeProblem, type SdOfferState, type SdRole } from "@/lib/sd-offer";
 
@@ -77,9 +78,9 @@ function Countdown({ endsAt, serverNow, onEnd }: { endsAt: number; serverNow: nu
  * first, for the email, and comes back here with the form as they left it.
  * Signed in, it saves their answers and opens Razorpay.
  */
-export function ClaimCard({ offer, email, name: startName, phone: startPhone, linkedin: startLinkedin, role: startRole, campaign, referral, coupon: startCoupon, market, resume, signInFailed, inApp }: {
+export function ClaimCard({ offer, email, name: startName, phone: startPhone, linkedin: startLinkedin, role: startRole, campaign, referral, coupon: startCoupon, partner, market, resume, signInFailed, inApp }: {
   offer: SdOfferState; email: string | null; name: string; phone: string; linkedin: string; role: SdRole | ""; campaign: string | null;
-  referral: { code: string; invitedBy: string } | null; coupon: { code: string; price: number | null } | null; market: Market; resume: boolean; signInFailed: boolean; inApp: boolean;
+  referral: { code: string; invitedBy: string } | null; coupon: { code: string; price: number | null } | null; partner: PartnerOffer | null; market: Market; resume: boolean; signInFailed: boolean; inApp: boolean;
 }) {
   const router = useRouter();
   const signIn = useRef<HTMLFormElement>(null);
@@ -108,8 +109,10 @@ export function ClaimCard({ offer, email, name: startName, phone: startPhone, li
   const badLinkedin = tried ? linkedInProblem(linkedin) : null;
   const badRef = tried ? referralCodeProblem(ref) : null;
   const badCoupon = (tried ? couponCodeProblem(coupon) : null) || couponError || null;
-  // The price shown is the one the server will charge: the coupon's, never above today's, in their own currency.
-  const price = priceIn(market, withCoupon(offer.price, applied));
+  // The price shown is the one the server will charge: the coupon's or the partner link's, never above today's, in their own currency.
+  const price = priceIn(market, withPartner(withCoupon(offer.price, applied), partner));
+  // The partner's price is what they see, unless a coupon brings it lower still.
+  const partnerPrice = partner?.price != null && price < priceIn(market, offer.price) && price === priceIn(market, withPartner(offer.price, partner));
   const full = priceIn(market, offer.full);
   const before = priceIn(market, offer.price);
   const discounted = price < full;
@@ -128,10 +131,10 @@ export function ClaimCard({ offer, email, name: startName, phone: startPhone, li
     const res = await fetch("/api/sd/coupon", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code }) }).catch(() => null);
     const out = await res?.json().catch(() => null);
     setChecking(false);
-    if (res?.ok && typeof out?.price === "number") { setApplied({ code, price: out.price }); trackOffer("coupon", { inApp, campaign, coupon: code, intern: keptIntern() }); }
+    if (res?.ok && typeof out?.price === "number") { setApplied({ code, price: out.price }); trackOffer("coupon", { inApp, campaign, coupon: code, intern: keptIntern(), partner: partner?.code ?? null }); }
     else setCouponError(out?.error ?? "We couldn't check that code. Check your connection and try again.");
   }
-  const step = (s: OfferStep) => trackOffer(s, { inApp, campaign, coupon: applied?.code ?? startCoupon?.code ?? null, intern: keptIntern() });
+  const step = (s: OfferStep) => trackOffer(s, { inApp, campaign, coupon: applied?.code ?? startCoupon?.code ?? null, intern: keptIntern(), partner: partner?.code ?? null });
   const [started, setStarted] = useState(false);
   const startForm = () => { if (!started) { setStarted(true); step("form_start"); } };
 
@@ -144,7 +147,7 @@ export function ClaimCard({ offer, email, name: startName, phone: startPhone, li
     const res = await fetch("/api/sd/order", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...details, campaign, intern: keptIntern(), country: market.country }),
+      body: JSON.stringify({ ...details, campaign, intern: keptIntern(), partner: partner?.code ?? null, country: market.country }),
     }).catch(() => null);
     const order = await res?.json().catch(() => null);
     if (order?.enrolled) return router.push("/learn/system-design");
@@ -230,7 +233,7 @@ export function ClaimCard({ offer, email, name: startName, phone: startPhone, li
           <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,#e7c97a_1.2px,transparent_1.6px)] [background-size:16px_16px] opacity-[.18]" />
           <div className="relative flex flex-wrap items-end justify-between gap-3">
             <div className="flex flex-col gap-1">
-              <span className="text-[11px] font-extrabold tracking-[.12em] text-[#f3d48a] uppercase">{applied && price < before ? "With your coupon · full course" : discounted && !offer.open ? "Your locked price · full course" : "Full course"}</span>
+              <span className="text-[11px] font-extrabold tracking-[.12em] text-[#f3d48a] uppercase">{partnerPrice ? `${partnerPriceLabel(partner!.name)} · full course` : applied && price < before ? "With your coupon · full course" : discounted && !offer.open ? "Your locked price · full course" : "Full course"}</span>
               <div className="flex items-baseline gap-3">
                 <span className="text-[52px] leading-[.9] font-extrabold tracking-[-.05em] lg:text-[64px]">{money(price)}</span>
                 {discounted && <span className="text-xl font-bold text-[rgba(251,246,238,.7)] line-through decoration-[#f0868b] decoration-2">{money(full)}</span>}

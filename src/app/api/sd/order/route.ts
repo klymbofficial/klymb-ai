@@ -9,6 +9,8 @@ import { checkRateLimit } from "@/lib/rate-limit";
 import { couponOf, couponProblem, findCoupon, withCoupon } from "@/lib/sd-coupons";
 import { couponMakerInternCode, findInternCode } from "@/lib/intern-codes";
 import { internCodeOf } from "@/lib/internship";
+import { findPartner } from "@/lib/partner-db";
+import { partnerCodeOf, withPartner } from "@/lib/partners";
 import { referrerOf } from "@/lib/referrals";
 import { SD_COURSE, campaignOf, claimProblems, linkedInProblem, phoneOf, refOf, referralProblem, sdPriceFor, sdPriceNow, type SdRole } from "@/lib/sd-offer";
 import { LIMITS, clamp } from "@/lib/validation";
@@ -23,6 +25,7 @@ import { LIMITS, clamp } from "@/lib/validation";
  * price even if they finish paying after it ends. A referral code is checked
  * here, so a bad one is refused while they can still fix it, not after paying.
  * So is a coupon code, which sets the price; the two can go together.
+ * A creator's or faculty link sets a price too: they pay the lowest of them.
  * The INR price is then charged in the buyer's own currency (lib/pricing):
  * INR in India, $20 in the US, today's conversion everywhere else.
  */
@@ -30,7 +33,7 @@ export async function POST(req: Request) {
   const email = await currentEmail();
   if (!email) return NextResponse.json({ error: "Please sign in with Google again." }, { status: 401 });
 
-  const body = (await req.json().catch(() => null)) as { name?: unknown; dial?: unknown; phone?: unknown; linkedin?: unknown; role?: unknown; campaign?: unknown; ref?: unknown; coupon?: unknown; intern?: unknown; country?: unknown } | null;
+  const body = (await req.json().catch(() => null)) as { name?: unknown; dial?: unknown; phone?: unknown; linkedin?: unknown; role?: unknown; campaign?: unknown; ref?: unknown; coupon?: unknown; intern?: unknown; partner?: unknown; country?: unknown } | null;
   const name = clamp(body?.name, LIMITS.name);
   const dial = String(body?.dial ?? "91");
   const phone = String(body?.phone ?? "");
@@ -97,21 +100,28 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Could not start the payment. Please try again." }, { status: 500 });
   }
 
+  // The creator or faculty member whose link they came through, if they're still active: their price, and the
+  // sale is theirs. A paused partner's link still sells at the normal price, credited to nobody.
+  const partnerTyped = partnerCodeOf(body?.partner);
+  const partnerHit = partnerTyped ? (await findPartner(sql, partnerTyped).catch(() => null))?.data ?? null : null;
+
   // The intern this sale counts for, if any, never the buyer themself. A coupon an intern made credits that
   // intern, even when typed by hand; otherwise the intern whose link they came through. Never blocks the purchase.
   const couponIntern = couponCode ? await couponMakerInternCode(sql, couponCode).catch(() => null) : null;
   const internTyped = internCodeOf(body?.intern);
   const internHit = !couponIntern?.data && internTyped ? await findInternCode(sql, internTyped).catch(() => null) : null;
   const internFound = couponIntern?.data ?? internHit?.data ?? null;
-  const internCode = internFound && internFound.email !== email ? internFound.code : null;
+  // One person is credited per sale: an intern's own coupon first, then the partner link, then an intern link.
+  const partner = partnerHit && !couponIntern?.data ? partnerHit : null;
+  const internCode = internFound && internFound.email !== email && (couponIntern?.data || !partner) ? internFound.code : null;
 
   // Where they pay from. `country` from the form only counts on a local machine, for trying other currencies.
   const market = await marketOf(await visitorCountry(body?.country));
   const order = await createOrder(keys, {
-    amount: minorUnits(priceIn(market, withCoupon(sdPriceFor(lead?.locked_price, now), couponPrice)), market.currency),
+    amount: minorUnits(priceIn(market, withPartner(withCoupon(sdPriceFor(lead?.locked_price, now), couponPrice), partnerHit)), market.currency),
     currency: market.currency,
     receipt: `klymb-sd-${Date.now().toString(36)}`,
-    notes: { email, course: SD_COURSE, ...(market.country ? { country: market.country } : {}), ...(couponCode ? { coupon: couponCode } : {}), ...(internCode ? { intern: internCode } : {}) },
+    notes: { email, course: SD_COURSE, ...(market.country ? { country: market.country } : {}), ...(couponCode ? { coupon: couponCode } : {}), ...(internCode ? { intern: internCode } : {}), ...(partner ? { partner: partner.code } : {}) },
   });
   if (!order.ok) {
     console.error("razorpay create order failed:", order.message);
@@ -141,6 +151,10 @@ export async function POST(req: Request) {
   if (market.country) {
     const from = await sql.run`update course.sd_preregistrations set country = ${market.country} where email = ${email}`;
     if (from.error) console.error("claim country failed:", from.error.code, from.error.message);
+  }
+  if (partner) {
+    const credit = await sql.run`update course.payments set partner_id = ${partner.id}, partner_pct = ${partner.commission_pct} where razorpay_order_id = ${order.id}`;
+    if (credit.error) console.error("partner credit failed:", credit.error.code, credit.error.message);
   }
   if (internCode) {
     const credit = await sql.run`update course.payments set intern_code = ${internCode} where razorpay_order_id = ${order.id}`;
