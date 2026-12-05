@@ -20,6 +20,7 @@ const links = [
   { href: "/admin/catalog", label: "Business catalog" },
   { href: "/admin/custom-courses", label: "Custom courses" },
   { href: "/admin/system-design", label: "System Design" },
+  { href: "/admin/system-design/certificates", label: "SD certificates" },
   { href: "/admin/analyst-course", label: "Data Analyst course" },
   { href: "/admin/hackathon", label: "Hackathon" },
   { href: "/admin/courses", label: "Course preview" },
@@ -95,7 +96,8 @@ export function AdminNav({ owner = false, sales = false, chat = null }: { owner?
       <ul className="flex gap-1 overflow-x-auto lg:flex-col lg:gap-0.5">
         {(chat ? [base[0], chatLink, ...base.slice(1)] : base).map((l) => {
           if (l === salesLink) return <SalesGroup key="sales" pathname={pathname} />;
-          const active = l.href === "/admin" ? pathname === "/admin" : pathname.startsWith(l.href);
+          // A page under two links (SD certificates sits inside System Design) lights only the closer one.
+          const active = l.href === "/admin" ? pathname === "/admin" : pathname.startsWith(l.href) && !links.some((o) => o.href.length > l.href.length && o.href.startsWith(l.href) && pathname.startsWith(o.href));
           return (
             <li key={l.href}>
               <Link href={l.href} aria-current={active ? "page" : undefined} className={linkClass(active)}>

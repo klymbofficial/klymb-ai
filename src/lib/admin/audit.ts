@@ -10,6 +10,7 @@ export type AuditAction =
   | "payment.refund"
   | "payment.manual_add"
   | "sd.whatsapp_announce"
+  | "sd.certificates_catchup"
   | "announcement.post"
   | "announcement.remove"
   | "coupon.create"

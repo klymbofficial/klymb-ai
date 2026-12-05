@@ -1,8 +1,5 @@
 import { certificateDate } from "@/lib/certificate";
 
-/** Print the certificate alone, on one landscape A4 page. */
-export const CERTIFICATE_PRINT_CSS = `@media print { @page { size: A4 landscape; margin: 0; } body * { visibility: hidden !important; } #certificate, #certificate * { visibility: visible !important; } #certificate { position: fixed; inset: 0; margin: 0; max-width: none; border-radius: 0; box-shadow: none; } }`;
-
 /**
  * A course certificate, drawn the way the company courses draw theirs: the
  * learner's name, the course, the date and the reference. `score` is left
@@ -12,7 +9,7 @@ export function CertificateSheet({ name, courseTitle, what, passedAt, id, score 
   name: string; courseTitle: string; what: string; passedAt: string; id: string; score?: number;
 }) {
   return (
-    <article id="certificate" aria-label="Certificate of completion" className="relative mx-auto flex w-full max-w-4xl flex-col gap-6 overflow-hidden rounded-lg border border-line/30 bg-white px-[7%] py-[9%] text-center text-ink shadow-sm sm:aspect-[1.414] sm:gap-0 sm:p-[5%] print:aspect-[1.414] print:gap-0 print:p-[5%]">
+    <article id="certificate" aria-label="Certificate of completion" className="relative mx-auto flex w-full max-w-4xl flex-col gap-6 overflow-hidden rounded-lg border border-line/30 bg-white px-[7%] py-[9%] text-center text-ink shadow-sm sm:aspect-[1.414] sm:gap-0 sm:p-[5%]">
       <div aria-hidden="true" className="pointer-events-none absolute inset-[2.5%] rounded border-2 border-red-strong/25" />
       <div className="flex items-center justify-between gap-4">
         <span className="text-[clamp(14px,2.2vw,22px)] font-black tracking-tight">KLYMB<span className="text-red-strong">.AI</span></span>
