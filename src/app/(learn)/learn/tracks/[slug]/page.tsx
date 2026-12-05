@@ -85,7 +85,7 @@ export default async function TrackHomePage({ params }: { params: Promise<{ slug
           </p>
           {/* The Claude bootcamp's Day 0 (setup) opens on enrolment, before the course (user, 3 Dec). */}
           {learner.track === "claude" && (
-            <Link href={`/learn/tracks/${learner.track}/setup`} className="mt-8 inline-flex items-center gap-2 rounded-xl bg-[#03535F] px-6 py-3 font-semibold text-white shadow-[0_8px_20px_rgba(3,83,95,0.25)] transition-all hover:-translate-y-0.5 hover:bg-[#02454F]">
+            <Link href={`/learn/tracks/${learner.track}/setup`} className="mt-8 inline-flex items-center gap-2 rounded-xl bg-red px-6 py-3 font-semibold text-white shadow-[0_8px_20px_rgba(131,5,11,0.25)] transition-all hover:-translate-y-0.5 hover:bg-red-press">
               Start Day 0: Welcome &amp; Setup <span aria-hidden="true">→</span>
             </Link>
           )}

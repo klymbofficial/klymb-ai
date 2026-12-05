@@ -247,7 +247,7 @@ export function ClaudeWelcome({
 
         {step === 0 && !sentTo && (
           <form onSubmit={submitPhone} className="flex flex-col">
-            <p className="text-[15px] font-semibold text-[#1f9d55]">✓ You&apos;re enrolled, {firstName}.</p>
+            <p className="text-[15px] font-semibold text-red">✓ You&apos;re enrolled, {firstName}.</p>
             <h1 className="mt-2 font-heading text-[32px] leading-[1.1] font-bold tracking-[-0.02em] text-ink sm:text-[40px]">What&apos;s your phone number?</h1>
             <p className="mt-3 text-[17px] leading-snug text-[#6e6e73]">
               For bootcamp reminders and updates. We never share it.{needsCode && " We'll text you a code to confirm it."}
@@ -339,7 +339,7 @@ export function ClaudeWelcome({
                 rel="noopener noreferrer"
                 onClick={() => finish(true)}
                 aria-busy={busy === "main"}
-                className={`${primary} bg-[#25d366]! hover:bg-[#1ebe5b]! ${busy ? "pointer-events-none opacity-60" : ""}`}
+                className={`${primary} bg-red! hover:bg-red-press! ${busy ? "pointer-events-none opacity-60" : ""}`}
               >
                 {busy === "main" ? <Spinner /> : "Join WhatsApp group"}
               </a>
