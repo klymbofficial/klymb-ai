@@ -9,7 +9,7 @@ import { trackMilestones, SD_BADGES, type CourseBadge, type MedalIcon } from "@/
 import { hasCourseAccess, lessonPasses } from "@/lib/access";
 import { ALL_IDS, LESSON_COUNT, badges, serverState } from "@/lib/course-app";
 import { db } from "@/lib/db/client";
-import { dayActionLabel, nextDayFor } from "@/lib/day-lock";
+import { dayActionLabel, dayZeroHref, nextDayFor } from "@/lib/day-lock";
 import { SD_COURSE } from "@/lib/sd-offer";
 import { paceOf, type SdProgress } from "@/lib/sd-pace";
 import { IST, dayIn, minutesIn } from "@/lib/timezone";
@@ -126,8 +126,9 @@ function trackCourse(learner: Learner, submissions: Submission[]): DashCourse {
   };
   if (!curriculum) return { ...base, note: "Day 1 opens soon.", action: { label: challenge ? "Open challenge" : "Open track", href: home } };
   const opens = opensLater(learner.track);
-  // The Claude bootcamp's Day 0 (setup) is open before the course is (user, 3 Dec).
-  if (opens && learner.track === "claude") return { ...base, note: `Day 0 is open now. Day 1 opens ${releaseDay(opens)}.`, action: { label: "Start Day 0", href: `${home}/setup` } };
+  // The Claude bootcamp's Day 0 (setup) is open before the course is (user, 3 Dec), and after (user, 5 Dec).
+  const dayZero = dayZeroHref(learner.track);
+  if (opens && dayZero) return { ...base, note: `Day 0 is open now. Day 1 opens ${releaseDay(opens)}.`, action: { label: "Start Day 0", href: dayZero } };
   if (opens) return { ...base, note: `Day 1 opens ${releaseDay(opens)}.`, action: { label: "Open challenge", href: home } };
   const next = nextDayFor(days, total);
   if (!next) return { ...base, complete: true, action: { label: challenge ? "Review the challenge" : "Review the track", href: home } };
@@ -135,6 +136,7 @@ function trackCourse(learner: Learner, submissions: Submission[]): DashCourse {
     ...base,
     action: { label: dayActionLabel(next, false), href: `${home}/day/${next}` },
     next: curriculum.days.find((d) => d.day === next)?.title ?? null,
+    note: dayZero && days.size === 0 ? "Set up first: Day 0 is open on the challenge page." : null,
     ready: true,
   };
 }
