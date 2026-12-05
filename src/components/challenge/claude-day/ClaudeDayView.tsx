@@ -29,6 +29,19 @@ const playable = (url: string) => url.startsWith("/api/claude-video/");
 
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
 
+/**
+ * Days 0–10's guides carry the task themselves ("# Your task", or Day 0's
+ * "# Step 1"), so the short step list would only repeat them (user, 5 Dec).
+ * Later days' guides are an intro, and their steps stay the task.
+ */
+const guideHasSteps = (brief?: string) => !!brief && /^# (Your task|Step \d)/m.test(brief);
+
+/** The guide's numbered steps, leaving out the optional, hints and troubleshooting sections. */
+const guideStepCount = (brief: string) =>
+  brief.split(/^# /m)
+    .filter((part) => !/^(Optional|Hints|Common)/i.test(part))
+    .reduce((n, part) => n + (part.match(/^\d+\. /gm)?.length ?? 0), 0);
+
 const RESOURCE_KIND: Record<DayResource["kind"], string> = { watch: "Watch", read: "Read", use: "Tool", prep: "Prep" };
 
 function Player({ src, title, label }: { src: string; title: string; label: string }) {
@@ -94,6 +107,8 @@ export function ClaudeDayView({
   const resources = entry.resources.filter((r) => r !== setup);
   const videos = (entry.video ? 1 : 0) + (setup ? 1 : 0);
   const topics = entry.tags.slice(1);
+  const guideIsTask = guideHasSteps(entry.brief);
+  const stepCount = guideIsTask ? guideStepCount(entry.brief!) : entry.steps.length;
 
   return (
     <div className="@container space-y-5 text-ink">
@@ -129,7 +144,7 @@ export function ClaudeDayView({
       {/* At a glance */}
       <div className="grid grid-cols-2 gap-3 @3xl:grid-cols-4">
         <Glance icon={<PlayCircle aria-hidden="true" />} label="Watch" value={videos ? plural(videos, "video") : "No video"} />
-        <Glance icon={<ListChecks aria-hidden="true" />} label="Do" value={plural(entry.steps.length, "step")} />
+        <Glance icon={<ListChecks aria-hidden="true" />} label="Do" value={plural(stepCount, "step")} />
         <Glance icon={<Cpu aria-hidden="true" />} label={setupDay ? "Tools" : "Model"} value={setupDay ? entry.tool?.name ?? "Python" : entry.tool?.description.split(/\. |\(/)[0] ?? "Claude"} />
         <Glance icon={<PencilLine aria-hidden="true" />} label="Check" value={entry.quiz.length ? plural(entry.quiz.length, "question") : submit ? "Submit" : `check.py day${entry.day}`} />
       </div>
@@ -195,7 +210,7 @@ export function ClaudeDayView({
         </DayCard>
       )}
 
-      {entry.steps.length > 0 && (
+      {!guideIsTask && entry.steps.length > 0 && (
         <DayCard title="Your Task" subtitle={`${plural(entry.steps.length, "step")} · work through them in order`} icon={<ListChecks aria-hidden="true" />} defaultOpen>
           <ol className="relative">
             {entry.steps.map((step, i) => (
@@ -215,7 +230,12 @@ export function ClaudeDayView({
       )}
 
       {entry.brief && (
-        <DayCard title="Step-by-Step Guide & Code" subtitle="The full walkthrough, code to type, hints and the check" icon={<Terminal aria-hidden="true" />}>
+        <DayCard
+          title={guideIsTask ? "Your Task: step by step" : "Step-by-Step Guide & Code"}
+          subtitle={guideIsTask ? `${plural(stepCount, "step")} · code to type, hints and the check` : "The full walkthrough, code to type, hints and the check"}
+          icon={guideIsTask ? <ListChecks aria-hidden="true" /> : <Terminal aria-hidden="true" />}
+          defaultOpen={guideIsTask}
+        >
           <Markdown
             text={entry.brief}
             className={`max-w-none text-sm leading-relaxed ${muted} [&_pre]:rounded-xl [&_pre]:border [&_pre]:border-[#34302e] [&_pre]:bg-[#1d1b1a] [&_pre]:font-mono [&_pre]:text-xs [&_pre]:leading-relaxed [&_pre]:text-[#f5f2f1] [&_pre]:shadow-inner md:[&_pre]:text-[13px] [&_p.font-extrabold]:mt-7 [&_p.font-extrabold]:border-b [&_p.font-extrabold]:border-[#efeeee] [&_p.font-extrabold]:pb-2 [&_p.font-extrabold]:text-red`}
