@@ -7,18 +7,21 @@ import { MIN_ANSWER_CHARS } from "@/lib/learner/integrity";
  * Questions answerable only by someone who did the work. The inputs belong to
  * the day's submission form (the HTML `form` attribute), so the answers and
  * the link are sent and checked together: a day can't be completed with one
- * and not the other. Stored for the reviewer, never auto-graded.
+ * and not the other. Stored for the reviewer, never auto-graded. When
+ * `optional`, the day can be submitted with the questions left blank.
  */
 export function KnowledgeCheck({
-  day, questions, saved,
-}: { day: number; questions: string[]; saved: string[] | null }) {
+  day, questions, saved, optional = false,
+}: { day: number; questions: string[]; saved: string[] | null; optional?: boolean }) {
   const [answers, setAnswers] = useState<string[]>(() => questions.map((_, i) => saved?.[i] ?? ""));
   const answered = answers.filter((a) => a.trim().length >= MIN_ANSWER_CHARS).length;
 
   return (
     <div className="flex flex-1 flex-col gap-6">
       <p className="text-sm leading-relaxed text-muted">
-        Answer every question in your own words, a full sentence or more. They&apos;re saved with your deliverable when you submit the day.
+        {optional
+          ? <>Optional: you can submit the day without these. If you answer, use your own words, a full sentence or more; answers are saved with your deliverable.</>
+          : <>Answer every question in your own words, a full sentence or more. They&apos;re saved with your deliverable when you submit the day.</>}
       </p>
 
       <ol className="flex flex-col gap-5">
@@ -48,7 +51,7 @@ export function KnowledgeCheck({
       </ol>
 
       <p role="status" aria-live="polite" className="mt-auto text-sm text-muted">
-        {answered} of {questions.length} answered · submit them with your deliverable
+        {answered} of {questions.length} answered · {optional ? "optional" : "submit them with your deliverable"}
       </p>
     </div>
   );

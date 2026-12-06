@@ -24,6 +24,7 @@ import { contact } from "@/data/config";
 import { allTracks, getTrack } from "@/data/tracks";
 import { getAdmin } from "@/lib/admin/auth";
 import { LINKEDIN_POST_DAYS } from "@/lib/learner/evidence";
+import { quizOptional } from "@/lib/learner/integrity";
 import { Markdown } from "@/components/ui/Markdown";
 import { WeeklyQuiz } from "@/components/learner/WeeklyQuiz";
 import { bestQuizScores, publicQuiz } from "@/lib/challenge-quiz";
@@ -258,7 +259,7 @@ export default async function LearnDayPage({
                 entry={entry}
                 moduleName={courseModules.find((m) => m.week === entry.week)?.name}
                 submitted={!!submission}
-                knowledgeCheck={entry.quiz.length > 0 ? <KnowledgeCheck day={entry.day} questions={entry.quiz} saved={submission?.quiz_answers ?? null} /> : undefined}
+                knowledgeCheck={entry.quiz.length > 0 ? <KnowledgeCheck day={entry.day} questions={entry.quiz} saved={submission?.quiz_answers ?? null} optional={quizOptional(viewer.track)} /> : undefined}
                 submit={submitArea}
                 weeklyQuiz={weeklyQuiz || undefined}
                 totalDays={CLAUDE_TOTAL_DAYS}
@@ -351,7 +352,7 @@ export default async function LearnDayPage({
 
             {entry.quiz.length > 0 ? (
               <Section title={entry.kind === "build" ? "Let's test your work" : "Challenge questions"} icon={Pencil}>
-                <KnowledgeCheck day={entry.day} questions={entry.quiz} saved={submission?.quiz_answers ?? null} />
+                <KnowledgeCheck day={entry.day} questions={entry.quiz} saved={submission?.quiz_answers ?? null} optional={quizOptional(viewer.track)} />
               </Section>
             ) : <div className="hidden xl:block" />}
 
