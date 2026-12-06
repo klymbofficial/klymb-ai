@@ -11,7 +11,6 @@ import { DayCard } from "./DayCard";
 
 const CHIPS = [
   { label: "ANTHROPIC", href: "https://www.linkedin.com/company/anthropicresearch/" },
-  { label: "ANIL BAJPAI", href: "https://www.linkedin.com/in/anil-bajpai/" },
   { label: "KLYMB AI", href: "https://www.linkedin.com/company/abtalks-on-ai/" },
 ] as const;
 
