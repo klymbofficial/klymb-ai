@@ -15,7 +15,7 @@ import { getCurriculumDay } from "@/data/curricula";
 import { todayIn } from "@/lib/learn";
 import { learnerTimeZone } from "@/lib/learner/zone";
 import { checkFreshPush } from "@/lib/learner/github";
-import { checkAnswers, checkPace, checkReusedLink, checkWorkLink } from "@/lib/learner/integrity";
+import { checkAnswers, checkPace, checkReusedLink, checkWorkLink, quizOptional } from "@/lib/learner/integrity";
 import { db } from "@/lib/db/client";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { gradeQuiz } from "@/lib/challenge-quiz";
@@ -83,7 +83,7 @@ export async function submitDay(day: number, formData: FormData): Promise<Submit
     checkWorkLink(url) ??
     checkGithubUrl(url!, state.learner.github_username) ??
     checkReusedLink(url!, day, state.submissions) ??
-    checkAnswers(questions, quizAnswers) ??
+    checkAnswers(questions, quizAnswers, quizOptional(state.learner.track)) ??
     checkLinkedinPostUrl(linkedinPost, state.learner.linkedin_slug) ??
     (admin ? null : checkPace(todayIn(zone), day, state.submissions, zone));
   if (integrityError) return { ok: false, message: integrityError };

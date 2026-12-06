@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
-import { checkAnswers, checkPace, checkReusedLink, checkWorkLink, MAX_NEW_DAYS_PER_DAY } from "../src/lib/learner/integrity";
+import { checkAnswers, checkPace, checkReusedLink, checkWorkLink, MAX_NEW_DAYS_PER_DAY, quizOptional } from "../src/lib/learner/integrity";
 
 test("a day needs a link to the work itself, not a profile or repo root", () => {
   assert.ok(checkWorkLink(null));
@@ -29,6 +29,20 @@ test("every question needs its own real answer", () => {
   assert.ok(checkAnswers(qs, [good[0], "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"]));
   assert.ok(checkAnswers(qs, [good[0], "What would you test next?"]));
   assert.ok(checkAnswers(qs, [good[0], good[0]]));
+});
+
+test("an optional quiz can be left blank, but a written answer must still be real", () => {
+  const qs = ["What did your function return on empty input?", "What would you test next?"];
+  const good = ["It returned an empty list because nothing matched the filter.", "I would test duplicate entries and very large inputs next."];
+  assert.equal(quizOptional("claude"), true);
+  assert.equal(quizOptional("data-science"), false);
+  assert.equal(checkAnswers(qs, null, true), null);
+  assert.equal(checkAnswers(qs, ["", "  "], true), null);
+  assert.equal(checkAnswers(qs, [good[0]], true), null);
+  assert.equal(checkAnswers(qs, good, true), null);
+  assert.ok(checkAnswers(qs, [good[0], "idk"], true));
+  assert.ok(checkAnswers(qs, [good[0], good[0]], true));
+  assert.ok(checkAnswers(qs, null));
 });
 
 test("at most a few new days per day; re-saves always allowed", () => {

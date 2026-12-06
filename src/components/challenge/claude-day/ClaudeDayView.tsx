@@ -295,7 +295,7 @@ export function ClaudeDayView({
       )}
 
       {knowledgeCheck && (
-        <DayCard title="Quick Quiz" subtitle={`${plural(entry.quiz.length, "question")} on today's work`} icon={<PencilLine aria-hidden="true" />}>
+        <DayCard title="Quick Quiz" subtitle={`Optional · ${plural(entry.quiz.length, "question")} on today's work`} icon={<PencilLine aria-hidden="true" />}>
           {knowledgeCheck}
         </DayCard>
       )}
