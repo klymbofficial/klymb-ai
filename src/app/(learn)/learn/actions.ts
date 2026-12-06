@@ -6,7 +6,7 @@ import { auth, signIn, signOut } from "@/auth";
 import { normaliseEmail } from "@/lib/email";
 import { claimDevice, releaseDevice } from "@/lib/learner/device";
 import { broadcastTakeover } from "@/lib/learner/device-channel";
-import { checkGithubUrl, checkLinkedinPostUrl, LINKEDIN_POST_DAYS, normaliseGithubUsername, normaliseLinkedinSlug } from "@/lib/learner/evidence";
+import { checkGithubUrl, checkLinkedinPostUrl, isLinkedinShortLink, LINKEDIN_POST_DAYS, normaliseGithubUsername, normaliseLinkedinSlug, resolveLinkedinShortLink } from "@/lib/learner/evidence";
 import { getLearnerState } from "@/lib/learner/data";
 import { adminOnChallenge, dayLock } from "@/lib/access";
 import { opensLater, releaseDay } from "@/lib/release";
@@ -29,7 +29,7 @@ export async function submitDay(day: number, formData: FormData): Promise<Submit
   const url = rawUrl ? safeUrl(rawUrl) : null;
   const note = clamp(formData.get("note"), LIMITS.note);
   const quizRaw = formData.get("quiz");
-  const linkedinPost = clamp(formData.get("linkedin_post_url"), LIMITS.url);
+  const pastedPost = clamp(formData.get("linkedin_post_url"), LIMITS.url).trim();
 
   // 60 is the longest course (a challenge); the learner's own course length is checked below.
   if (!Number.isInteger(day) || day < 1 || day > 60) return { ok: false, message: "That is not a valid day." };
@@ -75,6 +75,12 @@ export async function submitDay(day: number, formData: FormData): Promise<Submit
   // account, so learners sharing an office network never throttle each other.
   const limit = await checkRateLimit("day_submit", { limit: 60, windowMinutes: 60, identity: state.learner.id });
   if (!limit.allowed) return { ok: false, message: "You have saved a lot in the last hour. Wait a few minutes and try again." };
+
+  // An lnkd.in short link is followed to the post it stands for, which is then checked and stored.
+  const linkedinPost = isLinkedinShortLink(pastedPost) ? await resolveLinkedinShortLink(pastedPost) : pastedPost;
+  if (pastedPost && !linkedinPost) {
+    return { ok: false, message: "That short link does not lead to a LinkedIn post. Open your post, use Copy link to post, and paste that." };
+  }
 
   // Evidence has to be real, today's (on their own calendar), and the learner's own.
   const zone = await learnerTimeZone(db(), state.learner.id);

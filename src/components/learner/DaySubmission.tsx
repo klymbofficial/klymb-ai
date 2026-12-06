@@ -72,7 +72,7 @@ export function DaySubmission({
             <label htmlFor={`li-${day}`} className="block text-[15px] font-semibold">Your LinkedIn post</label>
             <p className="mt-1 text-xs text-muted">
               Post about a decision you made this week and what you would do differently. Open the post, choose
-              “Copy link to post”, and paste it here. It must be from your own profile.
+              “Copy link to post”, and paste it here (a short lnkd.in link works too). It must be from your own profile.
             </p>
             <input
               id={`li-${day}`} name="linkedin_post_url" type="url" inputMode="url" spellCheck={false}

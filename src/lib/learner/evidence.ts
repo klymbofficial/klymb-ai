@@ -44,10 +44,22 @@ export function checkGithubUrl(url: string, username: string | null): string | n
     : `That repository belongs to “${owner}”, not your account (${username}). Submit a link from your own GitHub.`;
 }
 
+const LINKEDIN_POST = /^https?:\/\/([a-z]{2,3}\.|www\.)?linkedin\.com\/(posts|feed\/update)\//i;
+const LINKEDIN_SHORT = /^https?:\/\/(www\.)?lnkd\.in\/[^\s]+$/i;
+
+/** LinkedIn's own short link (lnkd.in/…), which "Copy link to post" often gives, mostly on mobile. */
+export function isLinkedinShortLink(url: string): boolean {
+  return LINKEDIN_SHORT.test(url.trim());
+}
+
 /** A LinkedIn post URL carries its author's slug, so it can be checked the same way. */
 export function checkLinkedinPostUrl(url: string, slug: string | null): string | null {
   if (!url) return null;
-  if (!/^https?:\/\/(www\.)?linkedin\.com\/(posts|feed\/update)\//i.test(url)) {
+  if (isLinkedinShortLink(url)) {
+    // Only reached when the short link could not be followed (LinkedIn unreachable): a reviewer checks it.
+    return slug ? null : "Save your GitHub and LinkedIn under “Your accounts” first, so we can check the post is yours.";
+  }
+  if (!LINKEDIN_POST.test(url)) {
     return "That is not a LinkedIn post link. Open your post, use Copy link to post, and paste that.";
   }
   if (!slug) return "Save your GitHub and LinkedIn under “Your accounts” first, so we can check the post is yours.";
@@ -56,6 +68,31 @@ export function checkLinkedinPostUrl(url: string, slug: string | null): string |
   return author.toLowerCase() === slug.toLowerCase()
     ? null
     : `That post was written by “${author}”, not you (${slug}). Post it from your own profile and paste that link.`;
+}
+
+/**
+ * Follows an lnkd.in short link to the linkedin.com address it stands for, so
+ * the post can be checked (and stored) like a full link. The tracking query
+ * (utm_*, rcm) is dropped. Returns the short link unchanged if LinkedIn cannot
+ * be reached, and "" if it does not lead to linkedin.com: that is a link to
+ * some other site, which the post check then refuses.
+ */
+export async function resolveLinkedinShortLink(url: string, fetcher: typeof fetch = fetch): Promise<string> {
+  let current = url.trim();
+  for (let hop = 0; hop < 3 && isLinkedinShortLink(current); hop++) {
+    let res: Response;
+    try {
+      res = await fetcher(current, { method: "GET", redirect: "manual", signal: AbortSignal.timeout(5000), cache: "no-store" });
+    } catch {
+      return current;
+    }
+    const location = res.status >= 300 && res.status < 400 ? res.headers.get("location") : null;
+    if (!location) return "";
+    current = new URL(location, current).toString();
+  }
+  const resolved = new URL(current);
+  if (!/(^|\.)linkedin\.com$/i.test(resolved.hostname)) return "";
+  return `${resolved.origin}${resolved.pathname}`;
 }
 
 /** Weekly build-in-public posts are due after each assessment. */
