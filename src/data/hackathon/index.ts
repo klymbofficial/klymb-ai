@@ -148,7 +148,7 @@ export const XPECTRUM_HACKATHON = {
   steps: [
     { title: "Enroll", body: "Join solo or form a team of up to three. Enrollment is free and takes under two minutes." },
     { title: "Choose a workflow", body: "Pick one problem statement and map the trigger, decisions, human checks and final output." },
-    { title: "Build on Xpectrum", body: "Create and test the workflow on Xpectrum's visual canvas using real branches, structured data and failure paths, with $10 of Xpectrum credit for every participant." },
+    { title: "Build on Xpectrum", body: "Create and test the workflow on Xpectrum's visual canvas using real branches, structured data and failure paths. Up to $200,000 in Xpectrum credits are on offer." },
     { title: "Share the run", body: "Submit the published workflow, a short walkthrough and evidence that your happy path and edge cases work." },
   ],
   timeline: [
@@ -184,7 +184,7 @@ export const XPECTRUM_HACKATHON = {
     { q: "What must I build?", a: "Choose one of the problem statements shared with enrolled teams and build the core solution as a Xpectrum Workflow on the visual canvas." },
     { q: "Can we write code too?", a: "Yes, when it helps. Custom functions and API calls are welcome, but the workflow logic and orchestration must live in Xpectrum." },
     { q: "What can I win?", a: "A prize pool of up to ₹1,00,000." },
-    { q: "Do we get Xpectrum credit?", a: "Yes. Every participant gets $10 of Xpectrum credit to build and test their workflow. How to claim it is emailed to enrolled teams before kickoff." },
+    { q: "Are there Xpectrum credits?", a: "Yes. Up to $200,000 in Xpectrum credits are on offer in this hackathon. How the credits are given out is emailed to enrolled teams before kickoff." },
     { q: "When are results announced?", a: "On this page, after judging. The results date will be announced soon." },
     { q: "Is enrollment free?", a: "Yes. You can enter solo or with a team of up to three." },
     { q: "When does it start and end?", a: "Fully online, 48 hours: from Friday 18 Dec at 8:00 PM IST to Sunday 20 Dec at 8:00 PM IST. Enrollment closes Friday 18 Dec at 6:00 PM IST. Onboarding details are emailed to enrolled teams before kickoff." },
