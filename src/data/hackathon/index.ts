@@ -56,6 +56,8 @@ export const HACKATHON = {
   resultsLabel: "Winners announced Friday, 25 Dec",
   /** Shown on the page and in the FAQ. Empty hides it. */
   prizePool: "₹1,00,000",
+  /** Shown beside the prize pool at the top of the event page. Empty hides it. */
+  credits: "",
 
   /** Empty shows "Prizes announced soon". */
   prizes: [] as { place: string; reward: string }[],
@@ -143,6 +145,8 @@ export const XPECTRUM_HACKATHON = {
   /** No results date yet: the page says it is still to be announced. */
   resultsLabel: "Results date to be announced",
   prizePool: "₹1,00,000",
+  /** Shown beside the prize pool at the top of the event page. Empty hides it. */
+  credits: "$200,000",
   prizes: [] as { place: string; reward: string }[],
 
   steps: [

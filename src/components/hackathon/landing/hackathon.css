@@ -172,6 +172,9 @@
 .hk .hk-cobrand a { color: var(--hk-red); font-weight: 800; }
 .hk .hk-cobrand a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
+/* The prize pool, and any partner credits beside it, as one centred row that wraps on phones. */
+.hk .hk-prizes { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: var(--hk-gap-top); }
+.hk .hk-prizes .hk-prize { margin-bottom: 0; }
 /* Where the original credited its sponsor, this page names the prize pool. */
 .hk .hk-prize {
   display: inline-flex; align-items: center; gap: 10px;

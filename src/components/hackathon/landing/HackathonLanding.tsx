@@ -78,6 +78,7 @@ export function HackathonLanding({ phase, results, team, hackathon: h, inApp = f
           ? "A co-branded build track for turning a real process into a reliable Xpectrum Workflow, solo or in a team of up to three. Up to $200,000 in Xpectrum credits are on offer."
           : "A 48-hour online hackathon to build real solutions with AI, solo or in a team of up to three."}
         prizePool={h.prizePool}
+        credits={h.credits}
         countdown={countdown}
         cta={cta}
         registered={Boolean(team)}
