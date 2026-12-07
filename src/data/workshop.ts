@@ -1,6 +1,6 @@
 /**
  * The words on /webinar, the long public page for the current webinar (now
- * the free, global "Build an AI app with Claude"). The date, time and sign-up come from src/lib/webinar.ts; the
+ * the free, global "Claude Masterclass"). The date, time and sign-up come from src/lib/webinar.ts; the
  * headlines, figures and answers below belong to this page only.
  *
  * Every headline links to its original publication, and every figure is as
@@ -94,33 +94,34 @@ export const SKILL_STATEMENT =
 
 /** The hero, the closing panel and the page's title in search and on shares. */
 export const PAGE = {
-  heroLine: "Don't just chat with AI.",
-  heroAccent: "Build with it.",
-  heroLede: "Build a real AI app with Claude, live, in one hour. Free, online, for anyone who codes.",
-  closeLine: "Stop chatting with AI.",
-  closeAccent: "Start building with it.",
-  metaTitle: "Build an AI app with Claude, live",
-  metaPitch: "Make your first Claude API call and build a helpdesk chatbot, live, in one hour.",
+  heroLine: "Don't just chat with Claude.",
+  heroAccent: "Make it work for you.",
+  heroLede: "Prompting, connectors, custom skills and MCP, shown live in one hour. Plus 5 free tools and skills to take home.",
+  closeLine: "Stop just chatting with AI.",
+  closeAccent: "Make it work for you.",
+  metaTitle: "Claude Masterclass, live",
+  metaPitch: "Learn prompting, Claude connectors, custom skills and MCP live, and take home 5 free tools and skills.",
   footer: "klymb.ai · Claude AI Engineer Bootcamp, free for 60 days",
 } as const;
 
 /** "If you nod at any of these". */
 export const AUDIENCES: [who: string, why: string][] = [
-  ["Developer, any level", "You write code every day and want to add AI features, not just use a chatbot."],
-  ["Final-year student", "Interviewers ask about AI projects now. Build your first one with us."],
-  ["Fresher still looking", "An AI app on your GitHub stands out more than another to-do list."],
-  ["Worried about the next layoff list", "You read the headlines above and want to be in the skill that's growing."],
-  ["Switching into tech", "You know some Python and want to see what AI engineering looks like."],
-  ["Using ChatGPT or Claude every day", "You use AI to chat. See how to build products with it."],
+  ["Using ChatGPT or Claude every day", "You use AI to chat and want it to actually do the work: with your files, your tools, your style."],
+  ["Working professional", "Reports, emails, research and follow-ups eat your week. See what Claude can take off your plate."],
+  ["Developer, any level", "You've heard of MCP and skills and want to see how they really work, in plain words."],
+  ["Student or fresher", "Being good with AI tools is now a hiring signal. Leave with five you can show off."],
+  ["Worried about the next layoff list", "You read the headlines above and want to be the person on your team who knows AI best."],
+  ["Switching careers", "No code needed. If you can use a browser, you'll keep up."],
 ];
 
 export const NOT_FOR =
-  "you already ship LLM features in production. You'd be bored, and we'd rather you send this to someone who isn't.";
+  "you already build your own MCP servers and Claude skills. You'd be bored, and we'd rather you send this to someone who isn't.";
 
 export const FAQ: [q: string, a: string][] = [
   ["Is it really free?", "Yes. Register with your name, email and WhatsApp number and your seat is saved. No card needed."],
-  ["I've never built with AI. Will I keep up?", "Yes. We start from the first API call and explain every step in plain words. If you've written a little Python, you'll follow along."],
-  ["Do I need a Claude account or to pay for anything?", "Not to watch. If you want to build along afterwards, the free bootcamp shows you how to set up an API key."],
-  ["What do I need on the day?", "A laptop or phone and a steady connection. Join five minutes early."],
-  ["Is this a sales pitch?", "A few minutes near the end are about the free Claude AI Engineer Bootcamp. The rest of the hour is building."],
+  ["Do I need to know how to code?", "No. Prompting, connectors and skills need no code. For MCP we show what happens under the hood, and you can follow without writing any."],
+  ["Do I need a paid Claude plan?", "No. Prompting, connectors, custom skills and MCP all work on Claude's free plan, and every tool and skill we share does too. The free plan has usage limits, so we'll show you how to make the most of them."],
+  ["What are the 5 free tools and skills?", "Five tools and skills we use ourselves, shared in the session with how to set each one up. Come to get them."],
+  ["What do I need on the day?", "A laptop with a free Claude account, or a phone to watch along, and a steady connection. Join five minutes early."],
+  ["Is this a sales pitch?", "A few minutes near the end are about the free Claude AI Engineer Bootcamp. The rest of the hour is hands-on teaching."],
 ];

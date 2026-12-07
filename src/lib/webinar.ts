@@ -8,9 +8,9 @@ import { INDIA_DIAL, phoneOf, phoneProblem, type SdRole } from "@/lib/sd-offer";
  */
 export const WEBINAR = {
   slug: "claude-global-2026-12-26",
-  title: "Build an AI app with Claude, live",
+  title: "Claude Masterclass, live",
   /** The second half of the page heading. */
-  tagline: "free, for anyone who codes.",
+  tagline: "free, for anyone who uses AI.",
   startsAt: "2026-12-26T20:30:00+05:30",
   endsAt: "2026-12-26T21:30:00+05:30",
   /** The time zone the labels are in, for "Today" and "Tomorrow". */
@@ -38,12 +38,13 @@ export const WEBINAR = {
   /** The Google Meet room, emailed on the day from /admin/webinars. Empty until it's made; the send box waits for it. */
   meetUrl: "" as string,
   agenda: [
-    ["Why build with AI, not just use it", "What AI engineers actually build at work, and why companies hire people who can connect a model like Claude to real products."],
-    ["Your first Claude API call", "Live from Python: an API key, a prompt, a reply, and what it really costs."],
-    ["Build a helpdesk chatbot", "A clear role, memory and streaming replies, built on screen step by step."],
-    ["Make it useful", "Let it answer from your own documents and call tools, with you in control."],
-    ["The free Claude AI Engineer Bootcamp", "How the 60-day bootcamp takes you from this first app to a portfolio of AI projects, and how to join."],
-    ["Live Q&A", "Bring your questions about Claude, AI engineering and careers."],
+    ["Prompting that works", "Role, context, examples and a clear output: how to get a useful answer the first time, not the fifth."],
+    ["Claude connectors", "Connect Claude to the tools you already use, so it works with your real documents and data."],
+    ["Custom skills", "Teach Claude a task you repeat, once, in your own style, and reuse it any time."],
+    ["MCP, explained simply", "What the Model Context Protocol is, why AI tools are adopting it, and a live demo of Claude using one."],
+    ["5 free tools and skills to take home", "Five ready-to-use tools and skills you can set up after the session, at no cost."],
+    ["The free Claude AI Engineer Bootcamp", "How the 60-day bootcamp takes you from using Claude to building with it, and how to join."],
+    ["Live Q&A", "Bring your questions about Claude, AI at work and careers."],
   ],
 } as const;
 
