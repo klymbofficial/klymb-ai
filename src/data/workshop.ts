@@ -123,5 +123,4 @@ export const FAQ: [q: string, a: string][] = [
   ["Do I need a paid Claude plan?", "No. Prompting, connectors, custom skills and MCP all work on Claude's free plan, and so does everything we share. The free plan has usage limits, so we'll show you how to make the most of them."],
   ["What's the surprise at the end?", "If we told you, it wouldn't be a surprise. It's free, it's useful, and it's only for people who stay till the last minute."],
   ["What do I need on the day?", "A laptop with a free Claude account, or a phone to watch along, and a steady connection. Join five minutes early."],
-  ["Is this a sales pitch?", "A few minutes near the end are about the free Claude AI Engineer Bootcamp. The rest of the hour is hands-on teaching."],
 ];
