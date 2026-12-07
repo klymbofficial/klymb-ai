@@ -55,6 +55,7 @@ export function HackathonHub({ items }: { items: HubItem[] }) {
                 <p className="hkh-card__number">{String(index + 1).padStart(2, "0")}</p>
                 <h2>{hackathon.shortName}</h2>
                 <p>{hackathon.tagline}</p>
+                {xpectrum && <p><strong>🎁 $10 Xpectrum credit for every participant</strong></p>}
               </div>
 
               {xpectrum ? (
