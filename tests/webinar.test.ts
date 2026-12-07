@@ -5,22 +5,22 @@ import { WEBINAR, googleCalendarLink, webinarCountdown, webinarDayWord, webinarF
 
 const good = { name: "  Aarav   Sharma ", email: " Aarav@Example.com ", dial: "91", phone: "98765 43210", role: "student" };
 
-test("the webinar is Saturday 5 Dec 2026, 9 to 10 AM Central (8:30 PM IST)", () => {
-  assert.equal(new Date(WEBINAR.startsAt).toISOString(), "2026-12-05T15:00:00.000Z");
+test("the webinar is Saturday 26 Dec 2026, 8:30 to 9:30 PM IST (3 PM London)", () => {
+  assert.equal(new Date(WEBINAR.startsAt).toISOString(), "2026-12-26T15:00:00.000Z");
   assert.equal(new Date(WEBINAR.endsAt).getTime() - new Date(WEBINAR.startsAt).getTime(), 60 * 60 * 1000);
-  assert.match(googleCalendarLink(), /dates=20261205T150000Z%2F20261205T160000Z/);
+  assert.match(googleCalendarLink(), /dates=20261226T150000Z%2F20261226T160000Z/);
   assert.equal(new Date(WEBINAR.startsAt).getUTCDay(), 6, "a Saturday");
 });
 
-test("a seat costs $1, charged in USD cents", () => {
-  assert.deepEqual(WEBINAR.price, { amount: 100, currency: "USD", label: "$1" });
-  assert.equal(webinarFee(), "$1");
-  assert.equal(WEBINAR.defaultDial, "1");
+test("the Claude webinar is free", () => {
+  assert.equal(WEBINAR.price, null);
+  assert.equal(webinarFee(), "Free");
+  assert.equal(WEBINAR.defaultDial, "91");
 });
 
 test("registration stays open until the webinar ends", () => {
-  assert.equal(webinarOpen(new Date("2026-12-05T09:30:00-06:00").getTime()), true);
-  assert.equal(webinarOpen(new Date("2026-12-05T10:00:00-06:00").getTime()), false);
+  assert.equal(webinarOpen(new Date("2026-12-26T21:00:00+05:30").getTime()), true);
+  assert.equal(webinarOpen(new Date("2026-12-26T21:30:00+05:30").getTime()), false);
 });
 
 test("a complete form becomes a clean row", () => {
@@ -74,26 +74,26 @@ test("paid seats are kept on the sign-up row, apart from course payments", () =>
   assert.doesNotMatch(sql.replace(/--.*$/gm, ""), /course\.payments/);
 });
 
-test("the countdown counts down to 9 AM Central, then goes live, then ends", () => {
+test("the countdown counts down to 8:30 PM IST, then goes live, then ends", () => {
   const at = (iso: string) => webinarCountdown(new Date(iso).getTime());
-  assert.deepEqual(at("2026-12-04T07:58:55-06:00"), { phase: "before", days: 1, hours: 1, minutes: 1, seconds: 5 });
-  assert.equal(at("2026-12-05T09:00:00-06:00").phase, "live");
-  assert.equal(at("2026-12-05T09:59:59-06:00").phase, "live");
-  assert.deepEqual(at("2026-12-05T10:00:00-06:00"), { phase: "over", days: 0, hours: 0, minutes: 0, seconds: 0 });
+  assert.deepEqual(at("2026-12-25T19:29:25+05:30"), { phase: "before", days: 1, hours: 1, minutes: 0, seconds: 35 });
+  assert.equal(at("2026-12-26T20:30:00+05:30").phase, "live");
+  assert.equal(at("2026-12-26T21:29:59+05:30").phase, "live");
+  assert.deepEqual(at("2026-12-26T21:30:00+05:30"), { phase: "over", days: 0, hours: 0, minutes: 0, seconds: 0 });
 });
 
-test("the day word follows the calendar day in US Central time", () => {
+test("the day word follows the calendar day in India", () => {
   const word = (iso: string) => webinarDayWord(new Date(iso).getTime());
-  assert.equal(word("2026-12-04T23:30:00-06:00"), "Tomorrow");
-  assert.equal(word("2026-12-05T00:10:00-06:00"), "Today");
-  // Already Saturday in India, still Friday in the US.
-  assert.equal(word("2026-12-05T08:00:00+05:30"), "Tomorrow");
-  assert.equal(word("2026-12-03T12:00:00-06:00"), "");
+  assert.equal(word("2026-12-25T23:30:00+05:30"), "Tomorrow");
+  assert.equal(word("2026-12-26T00:10:00+05:30"), "Today");
+  // Still Christmas Day in New York, already the 26th in India.
+  assert.equal(word("2026-12-25T14:00:00-05:00"), "Today");
+  assert.equal(word("2026-12-24T12:00:00+05:30"), "");
 });
 
 test("a webinar set in another time zone also gives its start in IST", async () => {
   const { WEBINAR: w, webinarIstStart } = await import("../src/lib/webinar");
   const ist = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit", hour12: true }).format(new Date(w.startsAt));
   assert.equal(webinarIstStart(), (w.timeZone as string) === "Asia/Kolkata" ? "" : `${ist} IST`);
-  if (w.startsAt === "2026-12-05T09:00:00-06:00") assert.equal(webinarIstStart(), "8:30 PM IST");
+  if ((w.startsAt as string) === "2026-12-05T09:00:00-06:00") assert.equal(webinarIstStart(), "8:30 PM IST");
 });

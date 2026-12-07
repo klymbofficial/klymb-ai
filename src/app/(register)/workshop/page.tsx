@@ -6,10 +6,11 @@ import presenting from "@/assets/track-page/presenting.jpg";
 import { CookieBanner } from "@/components/legal/CookieBanner";
 import { WebinarForm } from "@/components/webinar/WebinarForm";
 import { site } from "@/data/config";
+import { PAGE } from "@/data/workshop";
 import { WEBINAR, webinarClock, webinarFee } from "@/lib/webinar";
 
 const title = `${WEBINAR.price ? `${WEBINAR.price.label} live webinar` : "Free live webinar"}: ${WEBINAR.title}`;
-const description = `${WEBINAR.dateLabel}, ${WEBINAR.timeLabel}. Learn the building blocks of system design, then design a URL shortener and a WhatsApp-style chat app live. ${webinarFee()}.`;
+const description = `${WEBINAR.dateLabel}, ${WEBINAR.timeLabel}. ${PAGE.metaPitch} ${webinarFee()}.`;
 
 export const metadata: Metadata = {
   title, description,

@@ -7,13 +7,13 @@ import { StickyBar, TopStrip, WorkshopProvider } from "@/components/workshop/Wor
 import { WorkshopRegister } from "@/components/workshop/WorkshopRegister";
 import { site } from "@/data/config";
 import {
-  AUDIENCES, FAQ, HIRING_HEADLINES, HIRING_STATS, LAYOFF_HEADLINES, LAYOFF_STATS, NOT_FOR, SKILL_STATEMENT, type Stat,
+  AUDIENCES, FAQ, HIRING_HEADLINES, HIRING_STATS, LAYOFF_HEADLINES, LAYOFF_STATS, NOT_FOR, PAGE, SKILL_STATEMENT, type Stat,
 } from "@/data/workshop";
 import { WEBINAR, webinarClock, webinarFee } from "@/lib/webinar";
 
 const kind = WEBINAR.price ? `A ${WEBINAR.price.label} live webinar` : "A free live webinar";
-const title = `AI can write the code. Can you design the system? ${kind}`;
-const description = `${WEBINAR.title}: ${WEBINAR.dateLabel}, ${WEBINAR.timeLabel}. See the one skill AI can't do for you done live, in one hour. ${WEBINAR.price ? `${WEBINAR.price.label} a seat` : "Free"}, online.`;
+const title = `${PAGE.metaTitle}. ${kind}`;
+const description = `${WEBINAR.title}: ${WEBINAR.dateLabel}, ${WEBINAR.timeLabel}. ${PAGE.metaPitch} ${WEBINAR.price ? `${WEBINAR.price.label} a seat` : "Free"}, online.`;
 
 export const metadata: Metadata = {
   title, description,
@@ -39,7 +39,7 @@ const h2 = "display text-[clamp(2rem,4.4vw,3.75rem)] leading-none tracking-[-0.0
 const section = "scroll-mt-24 border-t-2 border-line/30 py-[clamp(3rem,8vh,6rem)]";
 
 /**
- * The long, public page for the System Design webinar (the design from
+ * The long, public page for the current webinar (the design from
  * Claude Design, "Klymb Workshop v2"). The sign-up is the same one as on
  * the plain sign-up page at /workshop: same endpoint, same list of registrations.
  */
@@ -71,10 +71,10 @@ export default function WebinarPage() {
             <div className="flex flex-col items-start gap-7">
               <span className="rounded-full bg-red-tint px-3.5 py-1.5 text-[13px] font-semibold uppercase tracking-[0.08em] text-red-strong">{webinarFee()} · Live · 60 minutes</span>
               <h1 className="text-[clamp(2.5rem,6vw,5.25rem)] font-extrabold leading-[0.98] tracking-[-0.045em]">
-                AI can write the code.
-                <span className="block italic text-red-strong">Can you design the system?</span>
+                {PAGE.heroLine}
+                <span className="block italic text-red-strong">{PAGE.heroAccent}</span>
               </h1>
-              <p className="max-w-[560px] text-[clamp(1.0625rem,1.5vw,1.25rem)] leading-normal text-ink/80">The one skill AI can&apos;t do for you. See it done live, in one hour.</p>
+              <p className="max-w-[560px] text-[clamp(1.0625rem,1.5vw,1.25rem)] leading-normal text-ink/80">{PAGE.heroLede}</p>
               <p className="-mt-3 text-[15px] text-ink/70">{WEBINAR.dateLabel} · {WEBINAR.timeLabel} ({WEBINAR.otherZones})</p>
               <dl className="grid w-full grid-cols-2 border-y-2 border-line/30 sm:grid-cols-4">
                 {FACTS.map(([k, v]) => (
@@ -161,8 +161,8 @@ export default function WebinarPage() {
           {/* The close. */}
           <section className="grid justify-items-start gap-7 rounded-card bg-red-strong p-[clamp(2.25rem,6vw,5rem)] text-white">
             <h2 className="display text-[clamp(2.5rem,7vw,6.5rem)] leading-[0.95] tracking-[-0.05em]">
-              AI writes the code.
-              <span className="block">You design the system.</span>
+              {PAGE.closeLine}
+              <span className="block">{PAGE.closeAccent}</span>
             </h2>
             <p className="text-[clamp(1.0625rem,1.6vw,1.25rem)]">{WEBINAR.dateLabel} · {WEBINAR.timeLabel} · Online · {webinarFee()}</p>
             <a href="#register" className="flex min-w-[260px] items-center justify-between gap-4 rounded-xl bg-white px-[22px] py-[18px] text-lg font-bold text-ink no-underline transition-colors duration-150 hover:bg-ink hover:text-white">
@@ -173,7 +173,7 @@ export default function WebinarPage() {
           <footer className="grid gap-2.5 pt-8 text-[13px] text-ink/70">
             <p>Headlines link to their original sources. Figures are as reported by each publication; projections are not guarantees.</p>
             <p className="flex flex-wrap justify-between gap-3">
-              <span>klymb.ai · System Design in 21 days, 15 minutes a day</span>
+              <span>{PAGE.footer}</span>
               <span>© 2026 Klymb.ai · <Link href="/privacy" className="underline underline-offset-2">Privacy</Link> · <Link href="/terms" className="underline underline-offset-2">Terms</Link></span>
             </p>
           </footer>

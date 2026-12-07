@@ -1,6 +1,6 @@
 /**
- * The words on /webinar, the long public page for the free System Design
- * webinar. The date, time and sign-up come from src/lib/webinar.ts; the
+ * The words on /webinar, the long public page for the current webinar (now
+ * the free, global "Build an AI app with Claude"). The date, time and sign-up come from src/lib/webinar.ts; the
  * headlines, figures and answers below belong to this page only.
  *
  * Every headline links to its original publication, and every figure is as
@@ -90,25 +90,37 @@ export const HIRING_STATS: Stat[] = [
 ];
 
 export const SKILL_STATEMENT =
-  "Writing code is getting cheaper every month. Deciding how a system should work, at what scale, at what cost and what happens when it breaks, still needs a person. Interviewers test it. Senior roles are built on it.";
+  "Companies aren't only hiring people who use AI. They're hiring people who can build with it: connect a model to their data, their tools and their customers. You can start learning that in one hour.";
+
+/** The hero, the closing panel and the page's title in search and on shares. */
+export const PAGE = {
+  heroLine: "Don't just chat with AI.",
+  heroAccent: "Build with it.",
+  heroLede: "Build a real AI app with Claude, live, in one hour. Free, online, for anyone who codes.",
+  closeLine: "Stop chatting with AI.",
+  closeAccent: "Start building with it.",
+  metaTitle: "Build an AI app with Claude, live",
+  metaPitch: "Make your first Claude API call and build a helpdesk chatbot, live, in one hour.",
+  footer: "klymb.ai · Claude AI Engineer Bootcamp, free for 60 days",
+} as const;
 
 /** "If you nod at any of these". */
 export const AUDIENCES: [who: string, why: string][] = [
-  ["Final-year student", "Placements are close and “design this app” sounds scarier than any DSA question."],
-  ["Fresher still looking", "Entry-level roles are tight, and you need something on your side that AI can't copy."],
-  ["Developer, 1 to 5 years in", "You ship features every day, but the SDE-2 or senior round keeps asking you to design."],
+  ["Developer, any level", "You write code every day and want to add AI features, not just use a chatbot."],
+  ["Final-year student", "Interviewers ask about AI projects now. Build your first one with us."],
+  ["Fresher still looking", "An AI app on your GitHub stands out more than another to-do list."],
   ["Worried about the next layoff list", "You read the headlines above and want to be in the skill that's growing."],
-  ["Switching into tech", "You've learned to code and now want to see how real products fit together."],
-  ["Coding with AI every day", "Copilot writes half your code, and you wonder what's left for you to be good at."],
+  ["Switching into tech", "You know some Python and want to see what AI engineering looks like."],
+  ["Using ChatGPT or Claude every day", "You use AI to chat. See how to build products with it."],
 ];
 
 export const NOT_FOR =
-  "you already take system design interviews for your company. You'd be bored, and we'd rather you send this to someone who isn't.";
+  "you already ship LLM features in production. You'd be bored, and we'd rather you send this to someone who isn't.";
 
 export const FAQ: [q: string, a: string][] = [
-  ["Why does it cost $1?", "So the seats go to people who'll actually turn up. Register with your name, email and WhatsApp number, then pay $1 by card with Razorpay. Your seat is saved once it's paid."],
-  ["I've never done system design. Will I keep up?", "Yes. We start from the basics in plain words. If you've written any code, you'll follow along."],
-  ["Do I need to know a particular language?", "No. System design is about how parts fit together, not syntax."],
-  ["What do I need on the day?", "A laptop or phone, a steady connection and a notebook. Join five minutes early."],
-  ["Is this a sales pitch?", "A few minutes near the end are about why we started Klymb.ai and what we built. The rest of the hour is teaching."],
+  ["Is it really free?", "Yes. Register with your name, email and WhatsApp number and your seat is saved. No card needed."],
+  ["I've never built with AI. Will I keep up?", "Yes. We start from the first API call and explain every step in plain words. If you've written a little Python, you'll follow along."],
+  ["Do I need a Claude account or to pay for anything?", "Not to watch. If you want to build along afterwards, the free bootcamp shows you how to set up an API key."],
+  ["What do I need on the day?", "A laptop or phone and a steady connection. Join five minutes early."],
+  ["Is this a sales pitch?", "A few minutes near the end are about the free Claude AI Engineer Bootcamp. The rest of the hour is building."],
 ];
