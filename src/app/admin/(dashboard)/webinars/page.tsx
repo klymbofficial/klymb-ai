@@ -72,7 +72,7 @@ export default async function AdminWebinarsPage({ searchParams }: { searchParams
       ) : (
         <div className="flex flex-col gap-6">
           {/* Only until the webinar ends: after that the Meet room is dead. */}
-          {isCurrent && webinarOpen() && <WebinarMeetSend meetUrl={WEBINAR.meetUrl} total={list.length} />}
+          {isCurrent && webinarOpen() && WEBINAR.meetUrl && <WebinarMeetSend meetUrl={WEBINAR.meetUrl} total={list.length} />}
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <StatTile label={paid ? "Paid" : "Registered"} value={list.length} hint={paid && unpaid.length ? `${unpaid.length} started checkout, didn't pay` : undefined} />
             <StatTile label="Students" value={students} />

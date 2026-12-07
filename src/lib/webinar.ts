@@ -7,43 +7,44 @@ import { INDIA_DIAL, phoneOf, phoneProblem, type SdRole } from "@/lib/sd-offer";
  * in course.webinar_registrations.
  */
 export const WEBINAR = {
-  slug: "system-design-us-2026-12-05",
-  title: "System Design, live",
+  slug: "claude-global-2026-12-26",
+  title: "Claude Masterclass, live",
   /** The second half of the page heading. */
-  tagline: "the skill AI doesn't replace.",
-  startsAt: "2026-12-05T09:00:00-06:00",
-  endsAt: "2026-12-05T10:00:00-06:00",
+  tagline: "free, for anyone who uses AI.",
+  startsAt: "2026-12-26T20:30:00+05:30",
+  endsAt: "2026-12-26T21:30:00+05:30",
   /** The time zone the labels are in, for "Today" and "Tomorrow". */
-  timeZone: "America/Chicago",
+  timeZone: "Asia/Kolkata",
   /** As the page and the email say it. */
-  dateLabel: "Saturday, 5 December 2026",
-  timeLabel: "9:00 to 10:00 AM CST",
-  /** The same start on the other US coasts. */
-  otherZones: "10:00 AM ET · 7:00 AM PT",
+  dateLabel: "Saturday, 26 December 2026",
+  timeLabel: "8:30 to 9:30 PM IST",
+  /** The same start for the rest of the world. */
+  otherZones: "3:00 PM London · 10:00 AM New York · 7:00 AM San Francisco",
   /** Short forms, for the strip, the sticky bar and the ticket. */
-  shortDate: "Sat 5 Dec",
-  startLabel: "9:00 AM CST",
+  shortDate: "Sat 26 Dec",
+  startLabel: "8:30 PM IST",
   /** "Join 5 minutes early, around …" in the email on the day. */
-  earlyLabel: "8:55 AM CST",
-  ticketDate: "Dec 5, 2026",
+  earlyLabel: "8:25 PM IST",
+  ticketDate: "Dec 26, 2026",
   /**
    * The seat price, charged by Razorpay before the seat is confirmed, in the
-   * currency's smallest unit. Null makes the webinar free again.
+   * currency's smallest unit. Null makes the webinar free.
    */
-  price: { amount: 100, currency: "USD", label: "$1" } as WebinarPrice | null,
+  price: null as WebinarPrice | null,
   /** The country code the WhatsApp field starts on. */
-  defaultDial: "1",
+  defaultDial: "91",
   speaker: "Klymb.ai team",
   whatsappGroup: "https://chat.whatsapp.com/FDCM4Q6KcAK9bHqs5eOM2g?s=cl&p=a&iam=2",
-  /** The Google Meet room, emailed on the day from /admin/webinars. */
-  meetUrl: "https://meet.google.com/frw-hmoe-vvg",
+  /** The Google Meet room, emailed on the day from /admin/webinars. Empty until it's made; the send box waits for it. */
+  meetUrl: "" as string,
   agenda: [
-    ["AI and your job", "Which jobs AI is shrinking, which ones it's creating, and why system design matters more now."],
-    ["The building blocks", "Load balancers, caching, databases, queues and the quick maths behind every design, explained simply."],
-    ["Design 1: a URL shortener", "We design it live, step by step, the way a real interview round runs."],
-    ["Design 2: a chat app like WhatsApp", "How messages arrive instantly, how the ticks work, and what happens when a phone goes offline."],
-    ["Why we started Klymb.ai", "The gap we kept seeing between college, courses and real jobs, and what we built for it."],
-    ["Live Q&A", "Bring your questions about system design, interviews and careers."],
+    ["Prompting that works", "Role, context, examples and a clear output: how to get a useful answer the first time, not the fifth."],
+    ["Claude connectors", "Connect Claude to the tools you already use, so it works with your real documents and data."],
+    ["Custom skills", "Teach Claude a task you repeat, once, in your own style, and reuse it any time."],
+    ["MCP, explained simply", "What the Model Context Protocol is, why AI tools are adopting it, and a live demo of Claude using one."],
+    ["The free Claude AI Engineer Bootcamp", "How the 60-day bootcamp takes you from using Claude to building with it, and how to join."],
+    ["Live Q&A", "Bring your questions about Claude, AI at work and careers."],
+    ["A surprise at the end", "Stay till the last minute. Everyone who does leaves with something free."],
   ],
 } as const;
 
