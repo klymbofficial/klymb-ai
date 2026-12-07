@@ -42,9 +42,9 @@ export const WEBINAR = {
     ["Claude connectors", "Connect Claude to the tools you already use, so it works with your real documents and data."],
     ["Custom skills", "Teach Claude a task you repeat, once, in your own style, and reuse it any time."],
     ["MCP, explained simply", "What the Model Context Protocol is, why AI tools are adopting it, and a live demo of Claude using one."],
-    ["5 free tools and skills to take home", "Five ready-to-use tools and skills you can set up after the session, at no cost."],
     ["The free Claude AI Engineer Bootcamp", "How the 60-day bootcamp takes you from using Claude to building with it, and how to join."],
     ["Live Q&A", "Bring your questions about Claude, AI at work and careers."],
+    ["A surprise at the end", "Stay till the last minute. Everyone who does leaves with something free."],
   ],
 } as const;
 

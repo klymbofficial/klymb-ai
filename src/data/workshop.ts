@@ -96,11 +96,11 @@ export const SKILL_STATEMENT =
 export const PAGE = {
   heroLine: "Don't just chat with Claude.",
   heroAccent: "Make it work for you.",
-  heroLede: "Prompting, connectors, custom skills and MCP, shown live in one hour. Plus 5 free tools and skills to take home.",
+  heroLede: "Prompting, connectors, custom skills and MCP, shown live in one hour. And a surprise for everyone who stays till the end.",
   closeLine: "Stop just chatting with AI.",
   closeAccent: "Make it work for you.",
   metaTitle: "Claude Masterclass, live",
-  metaPitch: "Learn prompting, Claude connectors, custom skills and MCP live, and take home 5 free tools and skills.",
+  metaPitch: "Learn prompting, Claude connectors, custom skills and MCP live, with a surprise at the end.",
   footer: "klymb.ai · Claude AI Engineer Bootcamp, free for 60 days",
 } as const;
 
@@ -109,7 +109,7 @@ export const AUDIENCES: [who: string, why: string][] = [
   ["Using ChatGPT or Claude every day", "You use AI to chat and want it to actually do the work: with your files, your tools, your style."],
   ["Working professional", "Reports, emails, research and follow-ups eat your week. See what Claude can take off your plate."],
   ["Developer, any level", "You've heard of MCP and skills and want to see how they really work, in plain words."],
-  ["Student or fresher", "Being good with AI tools is now a hiring signal. Leave with five you can show off."],
+  ["Student or fresher", "Being good with AI tools is now a hiring signal. Leave knowing more than most of your batch."],
   ["Worried about the next layoff list", "You read the headlines above and want to be the person on your team who knows AI best."],
   ["Switching careers", "No code needed. If you can use a browser, you'll keep up."],
 ];
@@ -120,8 +120,8 @@ export const NOT_FOR =
 export const FAQ: [q: string, a: string][] = [
   ["Is it really free?", "Yes. Register with your name, email and WhatsApp number and your seat is saved. No card needed."],
   ["Do I need to know how to code?", "No. Prompting, connectors and skills need no code. For MCP we show what happens under the hood, and you can follow without writing any."],
-  ["Do I need a paid Claude plan?", "No. Prompting, connectors, custom skills and MCP all work on Claude's free plan, and every tool and skill we share does too. The free plan has usage limits, so we'll show you how to make the most of them."],
-  ["What are the 5 free tools and skills?", "Five tools and skills we use ourselves, shared in the session with how to set each one up. Come to get them."],
+  ["Do I need a paid Claude plan?", "No. Prompting, connectors, custom skills and MCP all work on Claude's free plan, and so does everything we share. The free plan has usage limits, so we'll show you how to make the most of them."],
+  ["What's the surprise at the end?", "If we told you, it wouldn't be a surprise. It's free, it's useful, and it's only for people who stay till the last minute."],
   ["What do I need on the day?", "A laptop with a free Claude account, or a phone to watch along, and a steady connection. Join five minutes early."],
   ["Is this a sales pitch?", "A few minutes near the end are about the free Claude AI Engineer Bootcamp. The rest of the hour is hands-on teaching."],
 ];
