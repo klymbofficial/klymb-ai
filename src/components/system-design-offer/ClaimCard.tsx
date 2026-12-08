@@ -342,7 +342,7 @@ export function ClaimCard({ offer, email, name: startName, phone: startPhone, li
             {blocked && (
               <div role="alert" className="flex flex-col gap-2 rounded-[10px] bg-[rgba(131,5,11,.08)] p-3 text-[13px] leading-[1.4] font-semibold text-[#83050b]">
                 Google sign-in doesn&apos;t work inside this app. Open this page in Chrome or Safari to buy.
-                <button type="button" onClick={() => openInBrowser(campaign)} className="min-h-11 cursor-pointer self-stretch rounded-[10px] border-0 bg-[#83050b] px-4 text-sm font-extrabold text-[#fbf6ee]">Open in browser</button>
+                <button type="button" onClick={() => openInBrowser(campaign, partner?.code ?? null)} className="min-h-11 cursor-pointer self-stretch rounded-[10px] border-0 bg-[#83050b] px-4 text-sm font-extrabold text-[#fbf6ee]">Open in browser</button>
                 <span>Didn&apos;t open? Tap the ⋯ menu at the top and choose Open in browser, or <button type="button" onClick={copyLink} className="cursor-pointer border-0 bg-transparent p-0 font-semibold text-[#83050b] underline underline-offset-2">{copied ? "link copied" : "copy the link"}</button>.</span>
               </div>
             )}

@@ -22,6 +22,7 @@ function rowOf(i: PartnerInput) {
     pct: Number(i.pct),
     contact: i.contact.trim() || null,
     note: i.note.trim() || null,
+    fee: i.fee?.trim() ? Number(i.fee) : null,
   };
 }
 
@@ -36,15 +37,15 @@ export async function createPartner(i: PartnerInput): Promise<Result> {
   if (!sql) return { ok: false, message: "Unavailable right now." };
   // A code anyone had before stays theirs, so an old link never starts crediting someone new.
   const { data, error } = await sql.row<{ code: string }>`
-    insert into course.partners (code, name, kind, price, commission_pct, contact, note, created_by)
-    select ${r.code}, ${r.name}, ${r.kind}, ${r.price}, ${r.pct}, ${r.contact}, ${r.note}, ${admin.email}
+    insert into course.partners (code, name, kind, price, commission_pct, contact, note, fee, created_by)
+    select ${r.code}, ${r.name}, ${r.kind}, ${r.price}, ${r.pct}, ${r.contact}, ${r.note}, ${r.fee}, ${admin.email}
      where not exists (select 1 from course.partner_code_aliases where code = ${r.code})
     on conflict (code) do nothing
     returning code
   `;
   if (error) return { ok: false, message: error.code === "42P01" ? MIGRATION : "That could not be saved." };
   if (!data) return { ok: false, message: `${r.code} is taken. Pick another link code.` };
-  await logAdmin(admin, "partner.create", r.code, { name: r.name, kind: r.kind, price: r.price, pct: r.pct });
+  await logAdmin(admin, "partner.create", r.code, { name: r.name, kind: r.kind, price: r.price, pct: r.pct, fee: r.fee });
   revalidatePath(PATH);
   return { ok: true, code: data.code };
 }
@@ -79,11 +80,11 @@ export async function updatePartner(id: string, i: PartnerInput): Promise<Result
   }
   const { error } = await sql.run`
     update course.partners
-       set code = ${r.code}, name = ${r.name}, kind = ${r.kind}, price = ${r.price}, commission_pct = ${r.pct}, contact = ${r.contact}, note = ${r.note}
+       set code = ${r.code}, name = ${r.name}, kind = ${r.kind}, price = ${r.price}, commission_pct = ${r.pct}, contact = ${r.contact}, note = ${r.note}, fee = ${r.fee}
      where id = ${id}
   `;
   if (error) return { ok: false, message: "That could not be saved." };
-  await logAdmin(admin, "partner.update", r.code, { from: was.code, name: r.name, kind: r.kind, price: r.price, pct: r.pct });
+  await logAdmin(admin, "partner.update", r.code, { from: was.code, name: r.name, kind: r.kind, price: r.price, pct: r.pct, fee: r.fee });
   revalidatePath(PATH);
   return { ok: true, code: r.code };
 }

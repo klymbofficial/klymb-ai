@@ -8,7 +8,11 @@ import { readConsent } from "@/lib/consent";
  * Honours "Turn analytics off", and never gets in the way of a purchase.
  */
 
-export type OfferStep = "view" | "form_start" | "coupon" | "claim" | "blocked" | "open_browser" | "google" | "order_failed" | "rzp_open" | "rzp_closed" | "rzp_failed" | "paid";
+export type OfferStep = "view" | "form_start" | "coupon" | "claim" | "blocked" | "open_browser" | "google" | "order_failed" | "rzp_open" | "rzp_closed" | "rzp_failed" | "paid"
+  /** How far down the page they got, and how much of the free intro they watched. */
+  | `scroll_${25 | 50 | 75 | 100}` | "intro_play" | "intro_sound" | `intro_${25 | 50 | 75 | 100}`;
+
+export type OfferTrackProps = { inApp: boolean; campaign: string | null; partner?: string | null };
 
 const ANON_KEY = "klymb.sd.anon";
 

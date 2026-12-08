@@ -7,6 +7,7 @@ import { withCoupon } from "@/lib/sd-coupons";
 import { SD_OFFER, SD_STATS, type SdOfferState, type SdRole } from "@/lib/sd-offer";
 import { ClaimCard } from "./ClaimCard";
 import { IntroVideo } from "./IntroVideo";
+import { ScrollTrack } from "./ScrollTrack";
 import { OfferBackdrop } from "./OfferBackdrop";
 import { OpenInBrowser } from "./OpenInBrowser";
 import { OfferProof } from "./OfferProof";
@@ -30,8 +31,9 @@ export function OfferView({ offer, email, name, phone, linkedin, role, campaign,
     <OfferBackdrop>
       <RememberReferral live={referral?.code ?? null} />
       <RememberIntern live={intern} />
+      <ScrollTrack inApp={inApp} campaign={campaign} partner={partner?.code ?? null} />
       <main className="relative mx-auto box-border grid min-h-dvh w-full max-w-[1240px] grid-cols-[minmax(0,1fr)] items-center gap-4 px-[18px] pt-0 pb-7 lg:grid-cols-[minmax(0,1.3fr)_minmax(380px,.8fr)] lg:items-start lg:gap-12 lg:px-10 lg:py-16">
-        {inApp && !email && <OpenInBrowser campaign={campaign} />}
+        {inApp && !email && <OpenInBrowser campaign={campaign} partner={partner?.code ?? null} />}
         <div className="sd-offer-left contents lg:flex lg:flex-col lg:gap-6">
           <div className="sticky top-0 z-20 -mx-[18px] flex items-center justify-between gap-3 bg-[rgba(26,23,22,.88)] px-[18px] py-2.5 backdrop-blur-md lg:static lg:mx-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
             <Link href="/" aria-label="Klymb.ai home" className="inline-flex py-2">
@@ -46,7 +48,7 @@ export function OfferView({ offer, email, name, phone, linkedin, role, campaign,
             <span>Finish the course and get an interview call.*</span>
             {offerShown && <span className="text-[#d9cfc2]">{money(offer.price)} until {SD_OFFER.endsLabel}.</span>}
           </p>
-          <IntroVideo />
+          <IntroVideo track={{ inApp, campaign, partner: partner?.code ?? null }} />
           <dl className="m-0 hidden grid-cols-3 gap-4 border-t border-[rgba(246,239,228,.18)] pt-[18px] lg:grid">
             {SD_STATS.map(([value, label]) => (
               <div key={label} className="flex flex-col gap-0.5">

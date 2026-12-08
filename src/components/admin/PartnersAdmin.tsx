@@ -8,7 +8,7 @@ import { PARTNER_DEFAULT_PCT, PARTNER_KINDS, type PartnerInput } from "@/lib/par
 
 const input = "border border-line/60 bg-white px-3 py-2 text-sm focus:border-ink focus:outline-none";
 const label = "flex flex-col gap-1 text-xs font-bold";
-const BLANK: PartnerInput = { name: "", kind: "creator", code: "", price: "", pct: String(PARTNER_DEFAULT_PCT), contact: "", note: "" };
+const BLANK: PartnerInput = { name: "", kind: "creator", code: "", price: "", pct: String(PARTNER_DEFAULT_PCT), contact: "", note: "", fee: "" };
 
 /** The fields for one partner, for adding and for editing. */
 function Fields({ v, set, full }: { v: PartnerInput; set: (v: PartnerInput) => void; full: number }) {
@@ -22,8 +22,9 @@ function Fields({ v, set, full }: { v: PartnerInput; set: (v: PartnerInput) => v
       <label className={label}>Link code<input className={`${input} font-mono`} value={v.code} onChange={on("code")} maxLength={20} placeholder="PRATHAM" required /><span className="font-normal text-muted">klymb.ai/p/{v.code || "CODE"}</span></label>
       <label className={label}>Price through the link (₹)<input className={input} inputMode="numeric" value={v.price} onChange={on("price")} placeholder={`Blank = normal price`} /><span className="font-normal text-muted">Full price is ₹{full.toLocaleString("en-IN")}</span></label>
       <label className={label}>Commission %<input className={input} inputMode="numeric" value={v.pct} onChange={on("pct")} /><span className="font-normal text-muted">0 for a discount-only link</span></label>
+      <label className={label}>Fixed fee paid (₹)<input className={input} inputMode="numeric" value={v.fee ?? ""} onChange={on("fee")} placeholder="Blank = none" /><span className="font-normal text-muted">For cost per sale and ROI</span></label>
       <label className={label}>Contact<input className={input} value={v.contact} onChange={on("contact")} maxLength={200} placeholder="Instagram, phone or email" /></label>
-      <label className={`${label} sm:col-span-2`}>Note<input className={input} value={v.note} onChange={on("note")} maxLength={500} placeholder="Deal terms, where they'll post…" /></label>
+      <label className={`${label} sm:col-span-2 lg:col-span-3`}>Note<input className={input} value={v.note} onChange={on("note")} maxLength={500} placeholder="Deal terms, where they'll post…" /></label>
     </div>
   );
 }
