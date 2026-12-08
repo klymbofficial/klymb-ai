@@ -96,6 +96,8 @@ export function ClaimCard({ offer, email, name: startName, phone: startPhone, li
   const [applied, setApplied] = useState<{ code: string; price: number } | null>(startCoupon?.price != null ? { code: startCoupon.code, price: startCoupon.price } : null);
   const [couponError, setCouponError] = useState(startCoupon && startCoupon.price == null ? "That coupon code isn't active right now." : "");
   const [checking, setChecking] = useState(false);
+  // A partner link's price is already on: its code sits in the coupon box as applied until they type their own.
+  const [ownCoupon, setOwnCoupon] = useState(false);
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(signInFailed ? "Google sign-in did not complete. Please try again." : "");
@@ -113,6 +115,7 @@ export function ClaimCard({ offer, email, name: startName, phone: startPhone, li
   const price = priceIn(market, withPartner(withCoupon(offer.price, applied), partner));
   // The partner's price is what they see, unless a coupon brings it lower still.
   const partnerPrice = partner?.price != null && price < priceIn(market, offer.price) && price === priceIn(market, withPartner(offer.price, partner));
+  const partnerInBox = partnerPrice && !ownCoupon && !coupon && !applied;
   const full = priceIn(market, offer.full);
   const before = priceIn(market, offer.price);
   const discounted = price < full;
@@ -293,15 +296,16 @@ export function ClaimCard({ offer, email, name: startName, phone: startPhone, li
               <label htmlFor="sd-coupon" className={label}>Coupon code <span className="font-normal text-[#605d5d]">(optional)</span></label>
               <div className="flex gap-2">
                 <input
-                  id="sd-coupon" type="text" value={coupon} placeholder="If you have one" autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={20} aria-invalid={!!badCoupon}
-                  onChange={(e) => { setCoupon(e.target.value.toUpperCase()); setApplied(null); setCouponError(""); }}
+                  id="sd-coupon" type="text" value={partnerInBox ? partner!.code : coupon} placeholder="If you have one" autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={20} aria-invalid={!!badCoupon}
+                  onChange={(e) => { const typed = e.target.value.toUpperCase(); setOwnCoupon(!!typed); setCoupon(partnerInBox && typed.startsWith(partner!.code) ? typed.slice(partner!.code.length) : typed); setApplied(null); setCouponError(""); }}
                   onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void applyCoupon(); } }}
-                  className={clsx(input, "min-w-0 flex-1", badCoupon ? "border-[#83050b]" : "border-transparent")}
+                  className={clsx(input, "min-w-0 flex-1", badCoupon ? "border-[#83050b]" : partnerInBox ? "border-[#2f6b2f]" : "border-transparent")}
                 />
-                <button type="button" onClick={() => void applyCoupon()} disabled={checking || !coupon.trim() || !!applied} className="min-h-[50px] flex-none cursor-pointer rounded-[10px] border-2 border-[#83050b] bg-transparent px-4 text-sm font-extrabold text-[#83050b] disabled:cursor-default disabled:opacity-50">
-                  {checking ? "Checking…" : applied ? "Applied" : "Apply"}
+                <button type="button" onClick={() => void applyCoupon()} disabled={checking || !coupon.trim() || !!applied || partnerInBox} className="min-h-[50px] flex-none cursor-pointer rounded-[10px] border-2 border-[#83050b] bg-transparent px-4 text-sm font-extrabold text-[#83050b] disabled:cursor-default disabled:opacity-50">
+                  {checking ? "Checking…" : applied || partnerInBox ? "Applied" : "Apply"}
                 </button>
               </div>
+              {partnerInBox && <span role="status" className="text-[13px] font-semibold text-[#2f6b2f]">{partner!.code} applied. You pay {money(price)}.</span>}
               {applied && (price < before
                 ? <span role="status" className="text-[13px] font-semibold text-[#2f6b2f]">{applied.code} applied. You pay {money(price)}.</span>
                 : <span role="status" className="text-[13px] font-semibold text-[#605d5d]">{applied.code} is valid, but today&apos;s price is already lower, so you pay {money(price)}.</span>)}
