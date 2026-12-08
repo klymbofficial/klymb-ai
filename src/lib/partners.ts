@@ -43,7 +43,7 @@ export const partnerCommissionOf = (amountPaise: number, pct: number) => Math.ro
 /** Only paid sales earn: a refunded sale earns nothing, so commission is paid after the refund window. */
 export const partnerSaleCounts = (status: string) => status === "paid";
 
-export interface PartnerInput { name: string; kind: string; code: string; price: string; pct: string; contact: string; note: string }
+export interface PartnerInput { name: string; kind: string; code: string; price: string; pct: string; contact: string; note: string; fee?: string }
 
 /** What's wrong with the admin's form, if anything. `full` is the course's full price. */
 export function partnerProblem(i: PartnerInput, full: number): string | null {
@@ -57,6 +57,10 @@ export function partnerProblem(i: PartnerInput, full: number): string | null {
   }
   const pct = Number(i.pct);
   if (!i.pct.trim() || !Number.isInteger(pct) || pct < 0 || pct > 100) return "Commission must be a whole number from 0 to 100.";
+  if (i.fee?.trim()) {
+    const fee = Number(i.fee);
+    if (!Number.isInteger(fee) || fee < 0 || fee > 10_000_000) return "The fixed fee must be a whole number of rupees, or blank for none.";
+  }
   if (i.contact.trim().length > 200) return "The contact is too long.";
   if (i.note.trim().length > 500) return "The note is too long.";
   return null;
@@ -108,3 +112,45 @@ export function partnerTotals(sales: PartnerSale[], payouts: PartnerPayout[], mo
 
 /** Share of one step against the step before, as a whole percent, or null with nothing before it. */
 export const stepRate = (n: number, of: number) => (of > 0 ? Math.round((n / of) * 100) : null);
+
+/** Link previews and crawlers: they open a link to draw its card, not because a person tapped it. */
+export function isLinkBot(ua: string) {
+  return /bot|crawl|spider|facebookexternalhit|whatsapp\/|telegrambot|slackbot|discordbot|linkedinbot|twitterbot|embedly|preview|headless/i.test(ua);
+}
+
+/** Where a person opened a partner's link from, as far as the browser tells us. */
+export function clickSourceOf(ua: string, referer: string | null) {
+  if (/Instagram/i.test(ua)) return "Instagram";
+  if (/FBAN|FBAV|FB_IAB|FBIOS/i.test(ua)) return "Facebook";
+  if (/LinkedInApp/i.test(ua)) return "LinkedIn";
+  if (/Snapchat/i.test(ua)) return "Snapchat";
+  if (/Telegram/i.test(ua)) return "Telegram";
+  let host = "";
+  try { host = referer ? new URL(referer).hostname.replace(/^www\./, "") : ""; } catch { host = referer ?? ""; }
+  if (/instagram\.com/.test(host)) return "Instagram";
+  if (/youtube\.com|youtu\.be/.test(host)) return "YouTube";
+  if (/linkedin\.com|lnkd\.in/.test(host)) return "LinkedIn";
+  if (/whatsapp/.test(host)) return "WhatsApp";
+  if (/t\.co$|twitter\.com|x\.com/.test(host)) return "X (Twitter)";
+  if (/facebook\.com|fb\.me/.test(host)) return "Facebook";
+  if (/telegram|t\.me/.test(host)) return "Telegram";
+  if (/google\./.test(host)) return "Google search";
+  if (host) return host;
+  return "Direct (no app or site told us)";
+}
+
+export const clickDeviceOf = (ua: string) => (/Mobi|Android|iPhone|iPad/i.test(ua) ? "phone" : "desktop");
+
+/** What a partner cost against what they brought in, in paise. `fee` is in rupees. */
+export function partnerReturn(fee: number | null, revenue: number, commission: number, sales: number) {
+  const feePaise = (fee ?? 0) * 100;
+  const spent = feePaise + commission;
+  return {
+    fee: feePaise,
+    spent,
+    net: revenue - spent,
+    perSale: sales > 0 ? Math.round(spent / sales) : null,
+    /** How much of the fixed fee sales have earned back, as a whole percent; null with no fee. */
+    recovered: feePaise > 0 ? Math.round((revenue / feePaise) * 100) : null,
+  };
+}

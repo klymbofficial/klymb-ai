@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { trackOffer, type OfferTrackProps } from "@/lib/sd-offer-track";
 
 const POSTER = "/videos/system-design/overview-21day-poster.jpg";
 
@@ -10,9 +11,21 @@ const POSTER = "/videos/system-design/overview-21day-poster.jpg";
  * plays muted, its captions burned in, with a button for the sound. Visitors who
  * asked for less motion or less data start it themselves.
  */
-export function IntroVideo() {
+export function IntroVideo({ track }: { track?: OfferTrackProps }) {
   const video = useRef<HTMLVideoElement>(null);
   const [muted, setMuted] = useState(false);
+  // Each mark once per page: started, sound on, and a quarter, half, three quarters and the end watched.
+  const sent = useRef(new Set<string>());
+  const mark = (step: "intro_play" | "intro_sound" | "intro_25" | "intro_50" | "intro_75" | "intro_100") => {
+    if (!track || sent.current.has(step)) return;
+    sent.current.add(step);
+    trackOffer(step, track);
+  };
+  const progress = (v: HTMLVideoElement) => {
+    if (!v.duration) return;
+    const pct = (v.currentTime / v.duration) * 100;
+    for (const q of [25, 50, 75, 100] as const) if (pct >= q - (q === 100 ? 2 : 0)) mark(`intro_${q}`);
+  };
 
   useEffect(() => {
     const v = video.current;
@@ -31,7 +44,7 @@ export function IntroVideo() {
   return (
     <figure id="course-intro" className="m-0 flex flex-col gap-2">
       <div className="relative">
-        <video ref={video} controls playsInline preload="none" poster={POSTER} controlsList="nodownload" onVolumeChange={(e) => setMuted(e.currentTarget.muted)} className="block aspect-video w-full rounded-xl border border-[rgba(246,239,228,.18)] bg-black shadow-[0_30px_80px_-20px_rgba(0,0,0,.6)] lg:rounded-2xl">
+        <video ref={video} controls playsInline preload="none" poster={POSTER} controlsList="nodownload" onVolumeChange={(e) => { setMuted(e.currentTarget.muted); if (!e.currentTarget.muted && !e.currentTarget.paused) mark("intro_sound"); }} onPlay={(e) => { mark("intro_play"); if (!e.currentTarget.muted) mark("intro_sound"); }} onTimeUpdate={(e) => progress(e.currentTarget)} className="block aspect-video w-full rounded-xl border border-[rgba(246,239,228,.18)] bg-black shadow-[0_30px_80px_-20px_rgba(0,0,0,.6)] lg:rounded-2xl">
           <source src="/api/video/overview-21day.mp4" type="video/mp4" />
         </video>
         {muted && (

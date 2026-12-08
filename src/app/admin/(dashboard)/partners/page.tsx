@@ -11,7 +11,7 @@ import { db } from "@/lib/db/client";
 import { formatINR } from "@/lib/format";
 import { monthLabel } from "@/lib/internship";
 import { getPartnerBoard } from "@/lib/partner-db";
-import { monthOfIST, PARTNER_KEEP_DAYS, PARTNER_KINDS, partnerCommissionOf, partnerLink, partnerSaleCounts, partnerTotals, stepRate, type PartnerFunnel } from "@/lib/partners";
+import { monthOfIST, PARTNER_KEEP_DAYS, PARTNER_KINDS, partnerCommissionOf, partnerLink, partnerReturn, partnerSaleCounts, partnerTotals, stepRate, type PartnerFunnel } from "@/lib/partners";
 import { SD_OFFER } from "@/lib/sd-offer";
 
 export const dynamic = "force-dynamic";
@@ -64,7 +64,8 @@ export default async function PartnersPage({ searchParams }: { searchParams: Pro
   const rows = (board?.partners ?? []).map((p) => {
     const sales = board!.sales.filter((s) => s.partner_id === p.id);
     const payouts = board!.payouts.filter((x) => x.partner_id === p.id);
-    return { ...p, sales, payouts, t: partnerTotals(sales, payouts, month), link: partnerLink(site.url, p.code) };
+    const t = partnerTotals(sales, payouts, month);
+    return { ...p, sales, payouts, t, roi: partnerReturn(p.fee, t.revenue, t.earned, t.sales), link: partnerLink(site.url, p.code) };
   });
   const sum = rows.reduce((a, r) => ({
     clicks: a.clicks + r.funnel.clicks, sales: a.sales + r.t.sales, revenue: a.revenue + r.t.revenue,
@@ -73,6 +74,7 @@ export default async function PartnersPage({ searchParams }: { searchParams: Pro
   const csv = rows.map((r) => ({
     name: r.name, type: kindLabel(r.kind), code: r.code, link: r.link, price_inr: r.price ?? SD_OFFER.full, commission_pct: r.commission_pct, active: r.active,
     link_opens: r.funnel.clicks, saw_page: r.funnel.viewed, clicked_sign_in: r.funnel.signIn, filled_details: r.funnel.form, opened_payment: r.funnel.checkout,
+    fixed_fee_inr: r.fee ?? 0, cost_per_sale_inr: r.roi.perSale === null ? "" : r.roi.perSale / 100, profit_inr: r.roi.net / 100,
     sales: r.t.sales, revenue_inr: r.t.revenue / 100, earned_inr: r.t.earned / 100, paid_inr: r.t.paid / 100, owed_inr: r.t.owed / 100,
     [`commission_${month}_inr`]: r.t.monthCommission / 100,
   }));
@@ -102,6 +104,32 @@ export default async function PartnersPage({ searchParams }: { searchParams: Pro
             <EmptyState title="No partners yet" body="Add your first creator or faculty member above. Their link works as soon as it's saved." />
           ) : (
             <>
+              <section className="card flex flex-col gap-2 p-5">
+                <h2 className="m-0 text-base font-extrabold">Who&apos;s worth it: return on what each creator cost</h2>
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[760px] text-left text-xs">
+                    <thead className="uppercase tracking-wider text-muted"><tr><th className="py-1.5 pr-3">Creator</th><th className="py-1.5 pr-3">Link opens</th><th className="py-1.5 pr-3">Sales</th><th className="py-1.5 pr-3">Open → sale</th><th className="py-1.5 pr-3">Revenue</th><th className="py-1.5 pr-3">Fixed fee</th><th className="py-1.5 pr-3">Commission</th><th className="py-1.5 pr-3">Cost per sale</th><th className="py-1.5 pr-3">Fee recovered</th><th className="py-1.5">Profit / loss</th></tr></thead>
+                    <tbody className="divide-y divide-line/20">
+                      {[...rows].sort((a, b) => b.roi.net - a.roi.net).map((r) => (
+                        <tr key={r.id}>
+                          <td className="py-1.5 pr-3 font-bold"><Link href={`/admin/partners/${r.id}`} className="underline-offset-2 hover:underline">{r.name}</Link></td>
+                          <td className="nums py-1.5 pr-3">{r.funnel.clicks}</td>
+                          <td className="nums py-1.5 pr-3">{r.t.sales}</td>
+                          <td className="nums py-1.5 pr-3">{stepRate(r.t.sales, r.funnel.clicks) === null ? "—" : `${stepRate(r.t.sales, r.funnel.clicks)}%`}</td>
+                          <td className="nums py-1.5 pr-3">{rupees(r.t.revenue)}</td>
+                          <td className="nums py-1.5 pr-3">{r.fee ? rupees(r.roi.fee) : "—"}</td>
+                          <td className="nums py-1.5 pr-3">{rupees(r.t.earned)}</td>
+                          <td className="nums py-1.5 pr-3">{r.roi.perSale === null ? "—" : rupees(r.roi.perSale)}</td>
+                          <td className="nums py-1.5 pr-3">{r.roi.recovered === null ? "—" : `${r.roi.recovered}%`}</td>
+                          <td className={clsx("nums py-1.5 font-bold", r.roi.net < 0 && "text-red-deep")}>{r.roi.net < 0 ? `−${rupees(-r.roi.net)}` : rupees(r.roi.net)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <p className="m-0 text-[11px] text-muted">Best first. Revenue is paid sales only; profit = revenue − fixed fee − commission.</p>
+              </section>
+
               <div className="flex flex-wrap gap-2">
                 {months.map((m) => (
                   <Link key={m} href={`/admin/partners?month=${m}`} className={clsx("border px-2.5 py-1 text-xs font-bold", m === month ? "border-ink bg-ink text-paper" : "border-line/40 hover:bg-surface")}>{monthLabel(m)}</Link>
@@ -113,11 +141,11 @@ export default async function PartnersPage({ searchParams }: { searchParams: Pro
                     <div className="flex flex-wrap items-start justify-between gap-4">
                       <div className="min-w-0">
                         <h2 className="m-0 text-lg font-extrabold">
-                          {r.name} <span className="align-middle text-[11px] font-bold uppercase tracking-wider text-muted">{kindLabel(r.kind)}{!r.active && " · paused"}</span>
+                          <Link href={`/admin/partners/${r.id}`} className="underline-offset-2 hover:underline">{r.name}</Link> <span className="align-middle text-[11px] font-bold uppercase tracking-wider text-muted">{kindLabel(r.kind)}{!r.active && " · paused"}</span>
                         </h2>
                         <p className="m-0 font-mono text-sm font-bold">klymb.ai/p/{r.code}</p>
                         <p className="m-0 text-xs text-muted">
-                          {r.price ? `₹${r.price.toLocaleString("en-IN")} through the link` : "Normal price"} · {r.commission_pct}% commission
+                          {r.price ? `₹${r.price.toLocaleString("en-IN")} through the link` : "Normal price"} · {r.commission_pct}% commission{r.fee ? ` · ₹${r.fee.toLocaleString("en-IN")} fixed fee` : ""}
                           {r.contact && ` · ${r.contact}`}
                           {r.old_codes.length > 0 && ` · old links: ${r.old_codes.join(", ")}`}
                         </p>
@@ -125,11 +153,12 @@ export default async function PartnersPage({ searchParams }: { searchParams: Pro
                       </div>
                       <PartnerControls
                         id={r.id} link={r.link} active={r.active} full={SD_OFFER.full}
-                        start={{ name: r.name, kind: r.kind, code: r.code, price: r.price ? String(r.price) : "", pct: String(r.commission_pct), contact: r.contact ?? "", note: r.note ?? "" }}
+                        start={{ name: r.name, kind: r.kind, code: r.code, price: r.price ? String(r.price) : "", pct: String(r.commission_pct), contact: r.contact ?? "", note: r.note ?? "", fee: r.fee ? String(r.fee) : "" }}
                       />
                     </div>
 
                     <Funnel f={r.funnel} sales={r.t.sales} />
+                    <Link href={`/admin/partners/${r.id}`} className="self-start text-xs font-bold underline underline-offset-2">Full details: day by day, per reel, buyers and every visitor&apos;s trail →</Link>
 
                     <div className="grid grid-cols-2 gap-3 text-sm lg:grid-cols-4">
                       <div><p className="m-0 text-xs text-muted">Revenue, all time</p><p className="m-0 font-bold">{rupees(r.t.revenue)}{r.t.refunded > 0 && <span className="font-normal text-muted"> · {r.t.refunded} refunded</span>}</p></div>
