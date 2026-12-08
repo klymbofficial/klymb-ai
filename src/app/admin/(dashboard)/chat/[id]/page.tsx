@@ -33,7 +33,8 @@ export default async function ChatThreadPage({ params }: { params: Promise<{ id:
   if (!thread) notFound();
   const [msgs, act] = await Promise.all([messagesOf(thread.id), visitorActivity(thread)]);
   await markSeen(thread.id, "team");
-  const offer = act.events.filter((e) => e.event === "offer");
+  // Scroll depth and intro-video marks are for Creators & faculty, not this timeline.
+  const offer = act.events.filter((e) => e.event === "offer" && !/^(scroll|intro)_/.test(e.step ?? ""));
   const trail = [
     ...trailLines(act.events.filter((e) => e.event !== "offer")),
     ...offer.map((e) => ({ at: e.created_at, lesson: null, text: OFFER_WORDS[e.step ?? ""] ?? `Offer page: ${e.step ?? "visit"}`, tone: (e.step === "paid" ? "win" : /failed/.test(e.step ?? "") ? "miss" : "nav") as Tone, detail: [e.props?.coupon ? `code ${String(e.props.coupon)}` : "", e.props?.inApp ? "in Instagram's browser" : ""].filter(Boolean).join(" · ") || undefined })),
