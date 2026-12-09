@@ -70,6 +70,17 @@ export function HackathonMine({ phase, results, team, email, interested, default
           <p className="display mt-1 text-2xl">{placed.title}. Congratulations!</p>
         </div>
       )}
+      {h.whatsappGroup && (
+        <div className="hk-card mb-6 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p className="text-lg font-extrabold text-ink">You&rsquo;re in! Join the hackathon WhatsApp group</p>
+            <p className="mt-1 text-sm text-muted">Kickoff updates, announcements and other builders to team up with.</p>
+          </div>
+          <a href={h.whatsappGroup} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-[#25d366] px-5 py-2.5 text-sm font-bold text-[#0b3d1f] hover:brightness-95">
+            Join on WhatsApp <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      )}
       <h2 id="team-title" className="hk-h2">Your team</h2>
       <div className="hk-cards lg:grid-cols-2">
         <div className="hk-card">

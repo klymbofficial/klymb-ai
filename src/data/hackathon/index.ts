@@ -56,6 +56,8 @@ export const HACKATHON = {
   resultsLabel: "Winners announced Friday, 25 Dec",
   /** Shown on the page and in the FAQ. Empty hides it. */
   prizePool: "₹1,00,000",
+  /** The hackathon WhatsApp group, offered to people once they have registered. Empty hides it. */
+  whatsappGroup: "https://chat.whatsapp.com/DiTBNBsd3YJEpjoIAvDEyw",
 
   /** Empty shows "Prizes announced soon". */
   prizes: [] as { place: string; reward: string }[],
@@ -143,6 +145,8 @@ export const XPECTRUM_HACKATHON = {
   /** No results date yet: the page says it is still to be announced. */
   resultsLabel: "Results date to be announced",
   prizePool: "₹1,00,000",
+  /** The hackathon WhatsApp group, offered to people once they have registered. Empty hides it. */
+  whatsappGroup: "https://chat.whatsapp.com/DiTBNBsd3YJEpjoIAvDEyw",
   prizes: [] as { place: string; reward: string }[],
 
   steps: [
