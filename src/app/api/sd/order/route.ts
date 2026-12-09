@@ -76,15 +76,21 @@ export async function POST(req: Request) {
   // The order stores the code in its own column only when one is used, so orders keep working before the coupon migration runs.
   let couponCode: string | null = null;
   let couponPrice: { price: number } | null = null;
+  let typedPartner: Awaited<ReturnType<typeof findPartner>>["data"] = null;
   const typedCoupon = clamp(body?.coupon, 30);
   if (typedCoupon) {
     const code = couponOf(typedCoupon);
     const { data: coupon, error: couponError } = code ? await findCoupon(sql, code) : { data: null, error: null };
     if (couponError) return NextResponse.json({ error: "Coupons aren't available right now. Leave the code blank, or try again later." }, { status: 500 });
-    const refused = couponProblem(coupon, now);
-    if (refused) return NextResponse.json({ error: refused }, { status: 400 });
-    couponCode = coupon!.code;
-    couponPrice = coupon;
+    // A creator's or faculty code typed in the coupon box counts as their link: their price, their sale.
+    const typedPartnerCode = !coupon ? partnerCodeOf(typedCoupon) : null;
+    typedPartner = typedPartnerCode ? (await findPartner(sql, typedPartnerCode).catch(() => null))?.data ?? null : null;
+    if (!typedPartner) {
+      const refused = couponProblem(coupon, now);
+      if (refused) return NextResponse.json({ error: refused }, { status: 400 });
+      couponCode = coupon!.code;
+      couponPrice = coupon;
+    }
   }
 
   const { data: lead, error: leadError } = await sql.row<{ locked_price: number }>`
@@ -103,7 +109,7 @@ export async function POST(req: Request) {
   // The creator or faculty member whose link they came through, if they're still active: their price, and the
   // sale is theirs. A paused partner's link still sells at the normal price, credited to nobody.
   const partnerTyped = partnerCodeOf(body?.partner);
-  const partnerHit = partnerTyped ? (await findPartner(sql, partnerTyped).catch(() => null))?.data ?? null : null;
+  const partnerHit = typedPartner ?? (partnerTyped ? (await findPartner(sql, partnerTyped).catch(() => null))?.data ?? null : null);
 
   // The intern this sale counts for, if any, never the buyer themself. A coupon an intern made credits that
   // intern, even when typed by hand; otherwise the intern whose link they came through. Never blocks the purchase.

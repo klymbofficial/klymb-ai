@@ -78,7 +78,7 @@ function Countdown({ endsAt, serverNow, onEnd }: { endsAt: number; serverNow: nu
  * first, for the email, and comes back here with the form as they left it.
  * Signed in, it saves their answers and opens Razorpay.
  */
-export function ClaimCard({ offer, email, name: startName, phone: startPhone, linkedin: startLinkedin, role: startRole, campaign, referral, coupon: startCoupon, partner, market, resume, signInFailed, inApp }: {
+export function ClaimCard({ offer, email, name: startName, phone: startPhone, linkedin: startLinkedin, role: startRole, campaign, referral, coupon: startCoupon, partner: linkPartner, market, resume, signInFailed, inApp }: {
   offer: SdOfferState; email: string | null; name: string; phone: string; linkedin: string; role: SdRole | ""; campaign: string | null;
   referral: { code: string; invitedBy: string } | null; coupon: { code: string; price: number | null } | null; partner: PartnerOffer | null; market: Market; resume: boolean; signInFailed: boolean; inApp: boolean;
 }) {
@@ -92,8 +92,15 @@ export function ClaimCard({ offer, email, name: startName, phone: startPhone, li
   const [linkedin, setLinkedin] = useState(startLinkedin);
   const [role, setRole] = useState<SdRole | "">(startRole);
   const [ref, setRef] = useState(referral?.code ?? "");
-  const [coupon, setCoupon] = useState(startCoupon?.code ?? "");
-  const [applied, setApplied] = useState<{ code: string; price: number } | null>(startCoupon?.price != null ? { code: startCoupon.code, price: startCoupon.price } : null);
+  // A creator's link shows their code in the coupon box, already applied, so the buyer sees why the price is lower.
+  const [coupon, setCoupon] = useState(startCoupon?.code ?? linkPartner?.code ?? "");
+  const [applied, setApplied] = useState<{ code: string; price: number; partner?: boolean } | null>(
+    startCoupon?.price != null ? { code: startCoupon.code, price: startCoupon.price }
+      : !startCoupon && linkPartner ? { code: linkPartner.code, price: linkPartner.price ?? offer.price, partner: true } : null,
+  );
+  // A creator's code typed into the coupon box: it counts like their link, until the box is changed.
+  const [typedPartner, setTypedPartner] = useState<PartnerOffer | null>(null);
+  const partner = typedPartner ?? linkPartner;
   const [couponError, setCouponError] = useState(startCoupon && startCoupon.price == null ? "That coupon code isn't active right now." : "");
   const [checking, setChecking] = useState(false);
   const [tried, setTried] = useState(false);
@@ -131,7 +138,12 @@ export function ClaimCard({ offer, email, name: startName, phone: startPhone, li
     const res = await fetch("/api/sd/coupon", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code }) }).catch(() => null);
     const out = await res?.json().catch(() => null);
     setChecking(false);
-    if (res?.ok && typeof out?.price === "number") { setApplied({ code, price: out.price }); trackOffer("coupon", { inApp, campaign, coupon: code, intern: keptIntern(), partner: partner?.code ?? null }); }
+    if (res?.ok && out?.partner?.code) {
+      const p = out.partner as PartnerOffer;
+      setTypedPartner(p);
+      setApplied({ code: p.code, price: p.price ?? offer.price, partner: true });
+      trackOffer("coupon", { inApp, campaign, intern: keptIntern(), partner: p.code });
+    } else if (res?.ok && typeof out?.price === "number") { setApplied({ code, price: out.price }); trackOffer("coupon", { inApp, campaign, coupon: code, intern: keptIntern(), partner: partner?.code ?? null }); }
     else setCouponError(out?.error ?? "We couldn't check that code. Check your connection and try again.");
   }
   const step = (s: OfferStep) => trackOffer(s, { inApp, campaign, coupon: applied?.code ?? startCoupon?.code ?? null, intern: keptIntern(), partner: partner?.code ?? null });
@@ -294,7 +306,7 @@ export function ClaimCard({ offer, email, name: startName, phone: startPhone, li
               <div className="flex gap-2">
                 <input
                   id="sd-coupon" type="text" value={coupon} placeholder="If you have one" autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={20} aria-invalid={!!badCoupon}
-                  onChange={(e) => { setCoupon(e.target.value.toUpperCase()); setApplied(null); setCouponError(""); }}
+                  onChange={(e) => { setCoupon(e.target.value.toUpperCase()); setApplied(null); setTypedPartner(null); setCouponError(""); }}
                   onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void applyCoupon(); } }}
                   className={clsx(input, "min-w-0 flex-1", badCoupon ? "border-[#83050b]" : "border-transparent")}
                 />
@@ -302,7 +314,7 @@ export function ClaimCard({ offer, email, name: startName, phone: startPhone, li
                   {checking ? "Checking…" : applied ? "Applied" : "Apply"}
                 </button>
               </div>
-              {applied && (price < before
+              {applied && (applied.partner || price < before
                 ? <span role="status" className="text-[13px] font-semibold text-[#2f6b2f]">{applied.code} applied. You pay {money(price)}.</span>
                 : <span role="status" className="text-[13px] font-semibold text-[#605d5d]">{applied.code} is valid, but today&apos;s price is already lower, so you pay {money(price)}.</span>)}
             </div>

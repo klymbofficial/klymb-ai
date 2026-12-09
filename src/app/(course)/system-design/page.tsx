@@ -63,10 +63,12 @@ export default async function SystemDesignOfferPage({ searchParams }: { searchPa
   const intern = byCode && sql ? ((await findInternCode(sql, byCode)).data?.code ?? null) : null;
   const couponCode = couponOf(params.coupon);
   const found = couponCode && sql ? (await findCoupon(sql, couponCode)).data : null;
-  const coupon = couponCode ? { code: couponCode, price: found && !couponProblem(found) ? found.price : null } : null;
+  // A creator's code typed as a coupon (and carried back from Google sign-in) counts as their link.
+  const typedPartner = couponCode && !found && sql ? (await findPartner(sql, couponCode).catch(() => null))?.data ?? null : null;
+  const coupon = couponCode && !typedPartner ? { code: couponCode, price: found && !couponProblem(found) ? found.price : null } : null;
   // A creator's or faculty link (?p=CODE, from klymb.ai/p/CODE, or the cookie that link left for 30 days):
   // their name and price, kept only if they're active.
-  const partnerCode = partnerCodeOf(params.p) ?? partnerCodeOf((await cookies()).get(PARTNER_COOKIE)?.value);
+  const partnerCode = typedPartner?.code ?? partnerCodeOf(params.p) ?? partnerCodeOf((await cookies()).get(PARTNER_COOKIE)?.value);
   const partnerRow = partnerCode && sql ? (await findPartner(sql, partnerCode).catch(() => null))?.data ?? null : null;
   const partner = partnerRow ? { code: partnerRow.code, name: partnerRow.name, price: partnerRow.price } : null;
 
