@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db/client";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { findPartner } from "@/lib/partner-db";
+import { partnerCodeOf } from "@/lib/partners";
 import { couponOf, couponProblem, findCoupon } from "@/lib/sd-coupons";
 
 /**
@@ -20,6 +22,12 @@ export async function POST(req: Request) {
   if (!sql) return NextResponse.json({ error: "Coupons aren't available right now." }, { status: 500 });
   const { data: coupon, error } = await findCoupon(sql, code);
   if (error) return NextResponse.json({ error: "Coupons aren't available right now." }, { status: 500 });
+  // Not a coupon: it may be a creator's or faculty code (MULTI75), typed instead of opening their link.
+  if (!coupon) {
+    const code2 = partnerCodeOf(code);
+    const partner = code2 ? (await findPartner(sql, code2).catch(() => null))?.data ?? null : null;
+    if (partner) return NextResponse.json({ code: partner.code, price: partner.price, partner: { code: partner.code, name: partner.name, price: partner.price } });
+  }
   const problem = couponProblem(coupon);
   if (problem) return NextResponse.json({ error: problem }, { status: 400 });
   return NextResponse.json({ code, price: coupon!.price });
