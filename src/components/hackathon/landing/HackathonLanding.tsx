@@ -75,9 +75,10 @@ export function HackathonLanding({ phase, results, team, hackathon: h, inApp = f
         name={h.name}
         headline={headline}
         sub={h.brand === "xpectrum"
-          ? "A co-branded build track for turning a real process into a reliable Xpectrum Workflow, solo or in a team of up to three. Up to $200,000 in Xpectrum credits are on offer."
+          ? "A co-branded build track for turning a real process into a reliable Xpectrum Workflow, solo or in a team of up to three. Every participant gets $20 of Xpectrum credit, from a $200,000 credit pool."
           : "A 48-hour online hackathon to build real solutions with AI, solo or in a team of up to three."}
         prizePool={h.prizePool}
+        credits={h.credits}
         countdown={countdown}
         cta={cta}
         registered={Boolean(team)}
@@ -86,6 +87,22 @@ export function HackathonLanding({ phase, results, team, hackathon: h, inApp = f
       />
 
       {middle}
+
+      {h.credits && (
+        <section className="hk-section hk-credits" aria-labelledby="hk-credits-title">
+          <div className="hk-credits__pool">
+            <p className="hk-credits__kicker">Xpectrum credit pool</p>
+            <h2 className="hk-credits__total" id="hk-credits-title">up to <b>{h.credits}</b></h2>
+            <p className="hk-credits__note">in Xpectrum credits to power what this hackathon builds.</p>
+          </div>
+          {h.creditsEach && (
+            <div className="hk-credits__each">
+              <p className="hk-credits__amount">{h.creditsEach}</p>
+              <p className="hk-credits__who"><b>for every participant</b><br />Your own Xpectrum credit to build, test and run your workflow.</p>
+            </div>
+          )}
+        </section>
+      )}
 
 
       {phase === "results" && (

@@ -9,6 +9,8 @@ type Props = {
   headline: string;
   sub: string;
   prizePool: string;
+  /** Partner credits on offer, shown beside the prize pool. Empty hides it. */
+  credits?: string;
   countdown: { targetIso: string; label: string } | null;
   cta: { href: string; label: string } | null;
   /** Opens the padlock: the visitor has a team. */
@@ -46,7 +48,7 @@ const SPARKS = [
  * The padlock opens once the visitor is registered, and explains itself on
  * hover, focus or tap.
  */
-export function Hero({ name, headline, sub, prizePool, countdown, cta, registered, message, partner }: Props) {
+export function Hero({ name, headline, sub, prizePool, credits, countdown, cta, registered, message, partner }: Props) {
   const heroRef = useRef<HTMLElement | null>(null);
   const bgRef = useRef<HTMLDivElement | null>(null);
   const lockRef = useRef<HTMLButtonElement | null>(null);
@@ -104,8 +106,11 @@ export function Hero({ name, headline, sub, prizePool, countdown, cta, registere
             <a href={partner.url} target="_blank" rel="noopener noreferrer"><img src="/partners/xpectrum-logo.svg" alt="" width={28} height={16} />{partner.name}</a>
           </p>
         )}
-        {prizePool && (
-          <p className="hk-prize"><span className="hk-prize__label">Prize pool</span><span className="hk-prize__value">up to {prizePool}</span></p>
+        {(prizePool || credits) && (
+          <div className="hk-prizes">
+            {prizePool && <p className="hk-prize"><span className="hk-prize__label">Prize pool</span><span className="hk-prize__value">up to {prizePool}</span></p>}
+            {credits && <p className="hk-prize"><span className="hk-prize__label">{partner ? `${partner.name.replace(/ AI$/, "")} credits` : "Credits"}</span><span className="hk-prize__value">up to {credits}</span></p>}
+          </div>
         )}
         <h1 className="hk-hero__title" id="hk-hero-title"><em>{name}</em> {headline}</h1>
         <p className="hk-hero__sub">{sub}</p>
