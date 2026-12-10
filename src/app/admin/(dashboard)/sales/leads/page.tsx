@@ -12,7 +12,7 @@ import { getLeadLists, getLeads, getListUnassigned, getOwners } from "@/lib/admi
 import { ShareList } from "@/components/admin/sales/ShareList";
 import { CHANNELS, formatPhone, istToday, labelOf, SOURCES, STAGES, WHATSAPP_BY } from "@/lib/sales";
 
-type Search = { stage?: string; source?: string; list?: string; owner?: string; by?: string; due?: string; q?: string; add?: string };
+type Search = { stage?: string; source?: string; list?: string; owner?: string; by?: string; due?: string; q?: string; add?: string; sort?: string };
 
 const shortDate = (iso: string) =>
   new Date(iso.length === 10 ? `${iso}T00:00:00+05:30` : iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
@@ -26,7 +26,7 @@ export default async function SalesLeadsPage({ searchParams }: { searchParams: P
   // "Due today" is your own list unless an owner is picked.
   const owner = sp.owner ?? (due ? admin.email : "");
   const [leads, owners, lists, listUnassigned] = await Promise.all([
-    getLeads({ stage: sp.stage, source: sp.source, list: sp.list, owner: owner || undefined, by: sp.by, due, q: sp.q }),
+    getLeads({ stage: sp.stage, source: sp.source, list: sp.list, owner: owner || undefined, by: sp.by, due, q: sp.q, newest: sp.sort === "new" }),
     getOwners(),
     getLeadLists(),
     sp.list ? getListUnassigned(sp.list) : Promise.resolve(0),
@@ -82,6 +82,10 @@ export default async function SalesLeadsPage({ searchParams }: { searchParams: P
           <option value="">Contacted or not</option>
           <option value="none">Not contacted yet</option>
           {owners.map((o) => <option key={o.email} value={o.email}>Contacted by {o.name ?? o.email}</option>)}
+        </AutoSelect>
+        <AutoSelect name="sort" defaultValue={sp.sort === "new" ? "new" : ""} aria-label="Sort" className={`${input} min-w-0 flex-1 sm:flex-none`}>
+          <option value="">Sort: follow-up date</option>
+          <option value="new">Sort: newest first</option>
         </AutoSelect>
         <noscript><button type="submit" className="border border-ink px-3 py-2 text-xs font-bold uppercase">Filter</button></noscript>
         {filtered && <Link href={due ? "/admin/sales/leads?due=1" : "/admin/sales/leads"} className="text-xs font-bold underline underline-offset-4">Clear filters</Link>}

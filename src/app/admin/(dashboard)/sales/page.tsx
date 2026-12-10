@@ -6,7 +6,9 @@ import { ReportRange } from "@/components/admin/sales/ReportRange";
 import { SalesTabs, StageBadge } from "@/components/admin/sales/SalesTabs";
 import { requireSalesAdmin } from "@/lib/admin/auth";
 import { captureWebsiteLeads } from "@/lib/admin/sales-capture";
-import { getOwners, getSalesReport } from "@/lib/admin/sales";
+import { getJoinVisits } from "@/lib/admin/analytics";
+import { getJoinFills, getOwners, getSalesReport } from "@/lib/admin/sales";
+import { joinDetail } from "@/lib/join";
 import { whatsappSyncStatus } from "@/lib/admin/whatsapp-sync";
 import { formatINR } from "@/lib/format";
 import { CHANNELS, labelOf, pace, PAID_COUNTED_FROM, pastMonths, reportRange, SOURCES, STAGES, WHATSAPP_BY } from "@/lib/sales";
@@ -19,6 +21,8 @@ const vs = (cur: number, prev: number, p: { key: string; label: string; prevLabe
   return `${d >= 0 ? "+" : ""}${d}% vs ${p.prevLabel} (${prev})`;
 };
 const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}%` : "—");
+/** A date as an IST calendar day, YYYY-MM-DD, for Google Analytics. */
+const istDate = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
 
 export default async function SalesReportPage({ searchParams }: { searchParams: Promise<{ range?: string }> }) {
   await requireSalesAdmin();
@@ -34,6 +38,17 @@ export default async function SalesReportPage({ searchParams }: { searchParams: 
   const t = r.target;
   const enrolPace = t && key === "mtd" ? pace(r.enrolments.total, t.enrolments, p.dayOfMonth, p.daysInMonth) : null;
   const maxChannel = Math.max(1, ...Object.values(r.outreach.byChannel));
+  // klymb.ai/join visits (Google Analytics) next to the form fills they turned into, by ?from= tag.
+  const [visits, fills] = await Promise.all([
+    getJoinVisits(istDate(p.start), istDate(new Date(p.end.getTime() - 1))),
+    getJoinFills(p.start, p.end),
+  ]);
+  const joinTags = [...new Set([...(visits ?? []).map((v) => v.tag), ...fills.map((f) => f.tag)])]
+    .map((tag) => {
+      const v = visits?.find((x) => x.tag === tag);
+      return { tag, views: v?.views ?? 0, visitors: v?.visitors ?? 0, fills: fills.find((f) => f.tag === tag)?.fills ?? 0 };
+    })
+    .sort((a, b) => b.views - a.views || b.fills - a.fills);
 
   return (
     <>
@@ -152,7 +167,7 @@ export default async function SalesReportPage({ searchParams }: { searchParams: 
                 if (!row) return null;
                 return (
                   <tr key={s.key}>
-                    <td className="px-4 py-3 font-semibold"><Link href={`/admin/sales/leads?source=${s.key}`} className="underline decoration-line/40 underline-offset-4 hover:decoration-ink" title={`See every ${labelOf(SOURCES, s.key)} lead`}>{labelOf(SOURCES, s.key)} →</Link></td>
+                    <td className="px-4 py-3 font-semibold"><Link href={`/admin/sales/leads?source=${s.key}&sort=new`} className="underline decoration-line/40 underline-offset-4 hover:decoration-ink" title={`See every ${labelOf(SOURCES, s.key)} lead`}>{labelOf(SOURCES, s.key)} →</Link></td>
                     <td className="px-4 py-3 text-right">{row.leads}</td>
                     <td className="px-4 py-3 text-right">{row.contacted}</td>
                     <td className="px-4 py-3 text-right">{row.conversations}</td>
@@ -165,6 +180,35 @@ export default async function SalesReportPage({ searchParams }: { searchParams: 
             </tbody>
           </table>
         </div>
+      </section>
+
+      <section aria-labelledby="join" className="mt-8">
+        <h2 id="join" className="display mb-1 text-2xl">Join link</h2>
+        <p className="mb-3 text-sm text-muted">Visits to klymb.ai/join by link tag (?from=ig, ?from=webinar…), and how many filled the form. Visits come from Google Analytics, which can&apos;t see people who block analytics, so treat the rate as a guide.</p>
+        <div className="card overflow-x-auto">
+          <table className="w-full min-w-[620px] text-left text-sm">
+            <thead className="border-b border-line/30 text-xs uppercase tracking-wider text-muted">
+              <tr><th className="px-4 py-3">Link</th><th className="px-4 py-3 text-right">Page views</th><th className="px-4 py-3 text-right">Visitors</th><th className="px-4 py-3 text-right">Form fills</th><th className="px-4 py-3 text-right">Visitors → form</th></tr>
+            </thead>
+            <tbody className="divide-y divide-line/20 nums">
+              {joinTags.map((j) => (
+                <tr key={j.tag || "none"}>
+                  <td className="px-4 py-3 font-semibold">
+                    {j.fills
+                      ? <Link href={`/admin/sales/leads?list=${encodeURIComponent(joinDetail(j.tag))}&sort=new`} className="underline decoration-line/40 underline-offset-4 hover:decoration-ink" title="See these leads, newest first">{j.tag ? `?from=${j.tag}` : "No tag"} →</Link>
+                      : <span>{j.tag ? `?from=${j.tag}` : "No tag"}</span>}
+                  </td>
+                  <td className="px-4 py-3 text-right">{visits ? j.views : "—"}</td>
+                  <td className="px-4 py-3 text-right">{visits ? j.visitors : "—"}</td>
+                  <td className="px-4 py-3 text-right font-bold">{j.fills}</td>
+                  <td className="px-4 py-3 text-right">{visits ? pct(j.fills, j.visitors) : "—"}</td>
+                </tr>
+              ))}
+              {joinTags.length === 0 && <tr><td colSpan={5} className="px-4 py-6 text-center text-muted">No visits or form fills in this period.</td></tr>}
+            </tbody>
+          </table>
+        </div>
+        {!visits && <p className="mt-2 text-xs text-muted">Page views need Google Analytics, which isn&apos;t answering here, so only form fills are shown.</p>}
       </section>
 
       <section aria-labelledby="people" className="mt-8">

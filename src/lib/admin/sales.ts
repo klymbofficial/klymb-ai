@@ -64,6 +64,8 @@ export interface LeadFilter {
   q?: string;
   /** "none": nobody has reached out yet; an email: that person has reached out at least once. */
   by?: string;
+  /** Newest leads first, instead of by follow-up date. */
+  newest?: boolean;
 }
 
 /** Every "Source detail" label in use, with how many leads carry it, for the List filter. A rep sees only their own leads' labels. */
@@ -186,7 +188,7 @@ export async function getLeads(f: LeadFilter): Promise<Lead[]> {
        and (${q}::text is null
             or lower(l.name) like ${q} or l.email like ${q} or lower(coalesce(l.org, '')) like ${q}
             or (${qDigits}::text <> '' and l.phone like '%' || ${qDigits} || '%'))
-     order by l.next_follow_up asc nulls last, l.created_at desc
+     order by case when ${!!f.newest} then l.created_at end desc nulls last, l.next_follow_up asc nulls last, l.created_at desc
      limit 500
   `;
   if (error) console.error("sales leads read failed:", error.code, error.message);
@@ -386,4 +388,24 @@ export async function getSalesReport(key: PeriodKey, month?: string): Promise<Sa
     byOwner: byOwner.data ?? [],
     stages: Object.fromEntries((stages.data ?? []).map((r) => [r.stage, r.c])),
   };
+}
+
+
+/** Join-form leads created in a period, by their ?from= tag ("" for none). */
+export async function getJoinFills(start: Date, end: Date): Promise<{ tag: string; fills: number }[]> {
+  if (!(await getSalesAdmin())) return [];
+  const sql = db();
+  if (!sql) return [];
+  const { data, error } = await sql.rows<{ detail: string | null; n: number }>`
+    select source_detail as detail, count(*)::int as n from course.sales_leads
+     where created_by = 'join-form' and created_at >= ${start.toISOString()} and created_at < ${end.toISOString()}
+     group by 1
+  `;
+  if (error) console.error("join fills read failed:", error.code, error.message);
+  const byTag = new Map<string, number>();
+  for (const r of data ?? []) {
+    const tag = (r.detail ?? "").replace(/^Join form( · )?/, "").trim();
+    byTag.set(tag, (byTag.get(tag) ?? 0) + r.n);
+  }
+  return [...byTag].map(([tag, fills]) => ({ tag, fills }));
 }

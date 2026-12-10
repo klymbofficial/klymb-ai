@@ -84,6 +84,12 @@ export function joinSummary(d: Pick<JoinData, "status" | "level" | "org">): stri
 }
 
 /** Where the form was filled in, for the lead's source detail. */
+/** The ?from= tag of a /join URL as GA records it ("/join?from=ig&x=1" → "ig"), tidied the way the form tidies it. */
+export function joinTagOf(pathAndQuery: string): string {
+  const q = pathAndQuery.split("?")[1] ?? "";
+  return joinSource(new URLSearchParams(q).get("from") ?? "").tag;
+}
+
 export function joinDetail(tag: string): string {
   return tag ? `Join form · ${tag}` : "Join form";
 }
