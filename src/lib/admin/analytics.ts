@@ -1,4 +1,5 @@
 import "server-only";
+import { joinTagOf } from "@/lib/join";
 import { BetaAnalyticsDataClient } from "@google-analytics/data";
 import { unstable_cache } from "next/cache";
 import { getAdmin } from "@/lib/admin/auth";
@@ -500,3 +501,47 @@ export async function getMarketingReport(days = 30, filters: Filters = {}): Prom
   if (!(await getAdmin())) return NO_MARKETING;
   return fetchMarketing(days, filters.country ?? "", filters.device ?? "");
 }
+
+
+/** /join page views and visitors, by the link's ?from= tag ("" for none). */
+export interface JoinVisit { tag: string; views: number; visitors: number }
+
+/**
+ * Visits to klymb.ai/join between two IST days, by tag. GA only sees visitors
+ * whose browsers let it run, so this undercounts people who block analytics.
+ * Visitors are summed across a tag's URL variants, so they can be a little high.
+ * Null when GA isn't configured or the query failed.
+ */
+const fetchJoinVisits = unstable_cache(
+  async (startDate: string, endDate: string): Promise<JoinVisit[] | null> => {
+    const connection = client();
+    if (!connection) return null;
+    const { analytics, property } = connection;
+    try {
+      const [r] = await analytics.runReport({
+        property, dateRanges: [{ startDate, endDate }],
+        dimensions: [{ name: "pagePathPlusQueryString" }],
+        metrics: [{ name: "screenPageViews" }, { name: "totalUsers" }],
+        dimensionFilter: { filter: { fieldName: "pagePath", stringFilter: { matchType: "EXACT", value: "/join" } } },
+        limit: 500,
+      });
+      const byTag = new Map<string, JoinVisit>();
+      for (const row of r.rows ?? []) {
+        const tag = joinTagOf(row.dimensionValues?.[0]?.value ?? "");
+        const v = byTag.get(tag) ?? { tag, views: 0, visitors: 0 };
+        v.views += num(row.metricValues?.[0]?.value);
+        v.visitors += num(row.metricValues?.[1]?.value);
+        byTag.set(tag, v);
+      }
+      return [...byTag.values()];
+    } catch (e) {
+      console.error("join visits query failed:", String(e).slice(0, 200));
+      return null;
+    }
+  },
+  ["ga-join-visits-v1"],
+  { revalidate: 300 },
+);
+
+/** For the Sales page, which checks its own access first. */
+export const getJoinVisits = (startDate: string, endDate: string) => fetchJoinVisits(startDate, endDate);
