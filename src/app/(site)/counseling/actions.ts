@@ -1,7 +1,7 @@
 "use server";
 
 import { db } from "@/lib/db/client";
-import { counselingNote, validateCounseling, type CounselingErrors, type CounselingInput } from "@/lib/counseling";
+import { COUNSELING_LIST, counselingNote, validateCounseling, type CounselingErrors, type CounselingInput } from "@/lib/counseling";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { istToday } from "@/lib/sales";
 
@@ -9,7 +9,7 @@ export type CounselingResult =
   | { ok: true; firstName: string; community: string | null }
   | { ok: false; errors?: CounselingErrors; message?: string };
 
-const DETAIL = "Free counseling page";
+const DETAIL = COUNSELING_LIST;
 
 /** The free community's WhatsApp group invite. */
 const COMMUNITY_URL = "https://chat.whatsapp.com/D28Ct7tlc6CJpjImbA6pvC";

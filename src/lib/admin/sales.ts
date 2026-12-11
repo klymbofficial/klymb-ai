@@ -1,6 +1,7 @@
 import "server-only";
 import { isOwnerEmail } from "@/lib/admin/access";
 import { getSalesAdmin, getSalesUser } from "@/lib/admin/auth";
+import { COUNSELING_LIST } from "@/lib/counseling";
 import { db } from "@/lib/db/client";
 import { canWorkLead, HOT_STAGES, istToday, PAID_COUNTED_FROM, period, type Channel, type PeriodKey, type Source, type Stage } from "@/lib/sales";
 
@@ -68,7 +69,7 @@ export interface LeadFilter {
   newest?: boolean;
 }
 
-/** Every "Source detail" label in use, with how many leads carry it, for the List filter. A rep sees only their own leads' labels. */
+/** Every "Source detail" label in use, with how many leads carry it, for the List filter. A rep sees only their own leads' labels. The counseling form's list is always there. */
 export async function getLeadLists(): Promise<{ list: string; n: number }[]> {
   const user = await getSalesUser();
   if (!user) return [];
@@ -83,7 +84,13 @@ export async function getLeadLists(): Promise<{ list: string; n: number }[]> {
      group by 1 order by 1
   `;
   if (error) console.error("sales lists read failed:", error.code, error.message);
-  return data ?? [];
+  const lists = data ?? [];
+  // The counseling form's list shows from day one, even before its first request.
+  if (!lists.some((l) => l.list === COUNSELING_LIST)) {
+    lists.push({ list: COUNSELING_LIST, n: 0 });
+    lists.sort((a, b) => a.list.localeCompare(b.list));
+  }
+  return lists;
 }
 
 /** Open leads in a list that nobody owns yet: what "Share this list" would give out. Owners only. */
