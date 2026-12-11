@@ -1,4 +1,5 @@
 import clsx from "clsx";
+import { keepPhoneChars } from "@/lib/phone-input";
 
 /*
  * One focus cue, not two: the border darkens and a faint ring spreads, and the
@@ -27,13 +28,16 @@ function ErrorText({ id, error }: { id: string; error?: string }) {
 
 interface Base { id: string; label: string; error?: string; optional?: boolean }
 
-export function TextField({ id, label, error, optional, ...props }: Base & React.InputHTMLAttributes<HTMLInputElement>) {
+export function TextField({ id, label, error, optional, onChange, ...props }: Base & React.InputHTMLAttributes<HTMLInputElement>) {
+  // A phone field never takes letters (lib/phone-input.ts).
+  const tel = props.type === "tel";
   return (
     <div>
       <Label id={id} label={label} optional={optional} />
       <input id={id} name={id} aria-invalid={!!error} aria-describedby={describedBy(id, error)} required={!optional}
         spellCheck={props.type === "email" || props.type === "tel" || props.type === "url" ? false : undefined}
-        className={clsx(control, error ? invalid : normal)} {...props} />
+        className={clsx(control, error ? invalid : normal)} {...props}
+        onChange={tel ? (e) => { keepPhoneChars(e); onChange?.(e); } : onChange} />
       <ErrorText id={id} error={error} />
     </div>
   );

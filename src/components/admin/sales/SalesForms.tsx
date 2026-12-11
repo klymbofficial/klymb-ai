@@ -7,6 +7,7 @@ import { CHANNELS, SOURCES, STAGES, STATUS_NOTE_MAX } from "@/lib/sales";
 
 import { input } from "@/components/admin/sales/styles";
 import { useWhatsAppMessage, whatsappHref } from "@/components/admin/sales/WhatsAppMessage";
+import { keepPhoneChars } from "@/lib/phone-input";
 
 export { input };
 const label = "flex flex-col gap-1 text-xs font-bold";
@@ -58,7 +59,7 @@ export function LeadForm({ owners, me, lead, base = "/admin/sales", canAssign = 
       }}
     >
       <label className={label}>Name<input required value={v.name} onChange={set("name")} className={input} /></label>
-      <label className={label}>Phone<input value={v.phone} onChange={set("phone")} inputMode="tel" placeholder="98765 43210" className={input} /></label>
+      <label className={label}>Phone<input type="tel" value={v.phone} onChange={(e) => { keepPhoneChars(e); set("phone")(e); }} inputMode="tel" placeholder="98765 43210" className={input} /></label>
       <label className={label}>Email<input type="email" value={v.email} onChange={set("email")} className={input} /></label>
       <label className={label}>
         Type

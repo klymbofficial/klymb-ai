@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getSalesAdmin, getSalesUser, type SalesUser } from "@/lib/admin/auth";
 import { db } from "@/lib/db/client";
 import { normaliseEmail } from "@/lib/email";
-import { AUTO_FOLLOW_UP_DAYS, canWorkLead, isChannel, isSource, isStage, istToday, normalisePhone, parseLeadsCsv, STATUS_NOTE_MAX, type Source } from "@/lib/sales";
+import { AUTO_FOLLOW_UP_DAYS, canWorkLead, isChannel, isSource, isStage, istToday, parseLeadsCsv, phoneFromForm, STATUS_NOTE_MAX, type Source } from "@/lib/sales";
 
 export type SalesResult = { ok: true; id?: string } | { ok: false; message: string };
 
@@ -52,7 +52,7 @@ async function userFor(leadId: string): Promise<SalesUser | null> {
 function clean(input: LeadInput) {
   const name = text(input.name, 120);
   if (!name) return { error: "Add a name." } as const;
-  const phone = input.phone.trim() ? normalisePhone(input.phone) : null;
+  const phone = input.phone.trim() ? phoneFromForm(input.phone) : null;
   if (input.phone.trim() && !phone) return { error: "That phone number doesn't look right." } as const;
   const email = input.email.trim() ? normaliseEmail(input.email) : null;
   if (input.email.trim() && !email) return { error: "That email doesn't look right." } as const;

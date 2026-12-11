@@ -4,6 +4,8 @@
  * and the month-to-date maths behind the report.
  */
 
+import { isPhoneText } from "@/lib/phone-input";
+
 export const STAGES = [
   { key: "new", label: "New", hint: "Not spoken to yet" },
   { key: "connected", label: "Connected", hint: "Spoke or chatted with them" },
@@ -96,6 +98,15 @@ export function normalisePhone(input: unknown): string | null {
   if (digits.length === 11 && digits.startsWith("0")) digits = digits.slice(1);
   if (digits.length === 10) digits = `91${digits}`;
   return digits.length >= 8 && digits.length <= 15 ? digits : null;
+}
+
+/**
+ * A phone number someone typed into a form: as normalisePhone, but never one
+ * with letters in it (lib/phone-input.ts). normalisePhone itself stays lenient
+ * for imported sheets and the WhatsApp sync, which keep their own text.
+ */
+export function phoneFromForm(input: unknown): string | null {
+  return isPhoneText(input) ? normalisePhone(input) : null;
 }
 
 /** +91 98765 43210 for display. */

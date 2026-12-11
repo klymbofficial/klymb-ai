@@ -5,6 +5,7 @@ import { ArrowRight, Check } from "lucide-react";
 import { useState } from "react";
 import { submitOrgEnquiry, type OrgEnquiryResult } from "@/app/(site)/organizations/actions";
 import type { OrgEnquiryErrors } from "@/lib/org-enquiry";
+import { keepPhoneChars } from "@/lib/phone-input";
 
 // 16px text: anything smaller makes iPhones zoom the page when a field is tapped.
 const input =
@@ -77,6 +78,7 @@ export function OrgEnquiryForm() {
               name={f.id}
               type={f.type}
               inputMode={f.mode}
+              onChange={f.type === "tel" ? keepPhoneChars : undefined}
               autoComplete={f.auto}
               autoCapitalize={f.type === "email" ? "none" : undefined}
               spellCheck={f.type === "text" && f.id !== "org" ? undefined : false}

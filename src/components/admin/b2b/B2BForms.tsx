@@ -12,6 +12,7 @@ import {
   ACTIVITY_KINDS, B2B_SOURCES, B2B_STAGES, BUYING_ROLES, dealValue, DELIVERY_MODES, DOC_KINDS, DOC_STATUSES, EMPLOYEE_SIZES, inr,
   LOST_REASONS, PAYMENT_STATUSES, PAYMENT_TERMS, signBlocked,
 } from "@/lib/b2b";
+import { keepPhoneChars } from "@/lib/phone-input";
 
 const label = "flex flex-col gap-1 text-xs font-bold";
 const button = "bg-ink px-4 py-2 text-xs font-bold uppercase tracking-wider text-paper disabled:opacity-50";
@@ -163,7 +164,7 @@ export function NewDealForm({ companies, people, me, companyId }: { companies: {
           <label className={label}>Designation<input value={contact.designation} onChange={p("designation")} placeholder="CEO" className={input} /></label>
           <label className={label}>Role in the decision<Select value={contact.buying_role} onChange={(buying_role) => setContact({ ...contact, buying_role })} options={BUYING_ROLES} /></label>
           <label className={label}>Email<input type="email" value={contact.email} onChange={p("email")} className={input} /></label>
-          <label className={label}>Phone<input inputMode="tel" value={contact.phone} onChange={p("phone")} className={input} /></label>
+          <label className={label}>Phone<input type="tel" inputMode="tel" value={contact.phone} onChange={(e) => { keepPhoneChars(e); p("phone")(e); }} className={input} /></label>
           <label className={label}>LinkedIn<input value={contact.linkedin} onChange={p("linkedin")} className={input} /></label>
         </fieldset>
       )}
@@ -384,7 +385,7 @@ function ContactEditor({ companyId, contact, onDone }: { companyId: string; cont
       <label className={label}>Designation<input value={v.designation} onChange={f("designation")} className={input} /></label>
       <label className={label}>Role in the decision<Select value={v.buying_role} onChange={(buying_role) => setV({ ...v, buying_role })} options={BUYING_ROLES} /></label>
       <label className={label}>Email<input type="email" value={v.email} onChange={f("email")} className={input} /></label>
-      <label className={label}>Phone<input inputMode="tel" value={v.phone} onChange={f("phone")} className={input} /></label>
+      <label className={label}>Phone<input type="tel" inputMode="tel" value={v.phone} onChange={(e) => { keepPhoneChars(e); f("phone")(e); }} className={input} /></label>
       <label className={label}>LinkedIn<input value={v.linkedin} onChange={f("linkedin")} className={input} /></label>
       <label className="flex items-center gap-2 text-xs font-bold"><input type="checkbox" checked={v.is_primary} onChange={(e) => setV({ ...v, is_primary: e.target.checked })} /> Main contact</label>
       <div className="flex items-center gap-2 sm:col-span-2">

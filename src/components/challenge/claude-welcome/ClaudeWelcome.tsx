@@ -9,6 +9,7 @@ import { DIAL_CODES, INDIA_DIAL, phoneOf } from "@/lib/sd-offer";
 import { PHONE_OTP_REQUIRED } from "@/lib/phone-otp";
 import { checkCode, OTP_LENGTH, otpConfigured, resendCode, sendCode, sendProblem } from "./msg91-widget";
 import "./claude-welcome.css";
+import { keepPhoneChars } from "@/lib/phone-input";
 
 const RESEND_AFTER = 30;
 
@@ -280,7 +281,7 @@ export function ClaudeWelcome({
                 placeholder={india ? "98765 43210" : "Phone number"}
                 maxLength={20}
                 value={number}
-                onChange={(e) => setNumber(e.target.value)}
+                onChange={(e) => { keepPhoneChars(e); setNumber(e.target.value); }}
                 className={`${field} min-w-0`}
               />
             </div>

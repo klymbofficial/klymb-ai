@@ -9,6 +9,7 @@ import { WEBINAR, WEBINAR_LIMITS, googleCalendarLink, webinarFee, webinarProblem
 import { payForSeat } from "@/lib/webinar-checkout";
 import { trackEvent } from "@/lib/analytics";
 import { useCountdownParts, useWorkshop } from "./WorkshopClock";
+import { keepPhoneChars } from "@/lib/phone-input";
 
 // 16px text: anything smaller makes iPhones zoom the page when a field is tapped.
 const field =
@@ -154,7 +155,7 @@ export function WorkshopRegister() {
                   <ChevronDown size={14} className="text-muted" />
                 </span>
               </div>
-              <input id="ws-phone" type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel-national" placeholder={india ? "98765 43210" : "Phone number"} maxLength={20} aria-invalid={wrong(phoneProblem(dial))} className={clsx(field, "min-w-0", wrong(phoneProblem(dial)) ? bad : ok)} />
+              <input id="ws-phone" type="tel" inputMode="tel" value={phone} onChange={(e) => { keepPhoneChars(e); setPhone(e.target.value); }} autoComplete="tel-national" placeholder={india ? "98765 43210" : "Phone number"} maxLength={20} aria-invalid={wrong(phoneProblem(dial))} className={clsx(field, "min-w-0", wrong(phoneProblem(dial)) ? bad : ok)} />
             </div>
           </div>
 

@@ -15,3 +15,12 @@ if their is an migration required dont wait for my review perform it on young sh
 
 
 <!-- END:nextjs-agent-rules -->
+
+## Phone numbers never accept letters
+
+Every phone or WhatsApp number field, on every form (learner, company, admin, sales, B2B, registration, checkout, anything new), must refuse letters. Use `src/lib/phone-input.ts` for both halves:
+
+- **In the browser:** the box keeps only digits, spaces and one leading `+`. Use `type="tel"` and `inputMode="tel"`, and call `keepPhoneChars(e)` in its `onChange` (first, before reading `e.target.value` into state). `TextField` with `type="tel"` already does this.
+- **On the server:** never read the digits out of a phone without first checking the text with `isPhoneText` (`phoneOf`, `mobileOf` and `phoneFromForm` already do). Use `phoneFromForm`, not `normalisePhone`, for anything a person typed. `normalisePhone` stays lenient only for imported sheets and the WhatsApp sync.
+
+A new phone field without both halves is a bug. `tests/phone-input.test.ts` covers the rules.
