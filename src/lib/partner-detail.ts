@@ -11,6 +11,11 @@ export interface PartnerEvent {
   email: string | null;
   step: string;
   campaign: string | null;
+  /** The coupon code on this step, if any. */
+  coupon?: string | null;
+  /** Name and phone as typed into the form so far, if any. */
+  name?: string | null;
+  phone?: string | null;
   inApp: boolean;
   device: string | null;
   at: string;
@@ -39,7 +44,7 @@ export const stepLabel = (step: string) => TRAIL_STEPS.find((s) => s.key === ste
 const SETBACKS = new Set(["blocked", "order_failed", "rzp_closed", "rzp_failed"]);
 
 /** Steps about how they read the page, not how far they got: kept off the trail, summed up instead. */
-const isBehaviour = (step: string) => step.startsWith("scroll_") || step.startsWith("intro_");
+const isBehaviour = (step: string) => step.startsWith("scroll_") || step.startsWith("intro_") || step === "details";
 
 export interface Trail {
   anon: string;
@@ -47,6 +52,11 @@ export interface Trail {
   device: string | null;
   inApp: boolean;
   campaign: string | null;
+  /** The coupon code they applied, or else the one they came with. */
+  coupon: string | null;
+  /** The latest name and phone they typed into the form. */
+  name: string | null;
+  phone: string | null;
   firstAt: string;
   lastAt: string;
   steps: { step: string; at: string }[];
@@ -96,6 +106,9 @@ export function trailsOf(events: PartnerEvent[], buyers: Set<string> = new Set()
     const paidAt = steps.find((s) => s.step === "paid")?.at;
     trails.push({
       anon, email, device: first.device, inApp: list.some((e) => e.inApp), campaign: list.find((e) => e.campaign)?.campaign ?? null,
+      coupon: all.findLast((e) => e.step === "coupon" && e.coupon)?.coupon ?? all.findLast((e) => e.coupon)?.coupon ?? null,
+      name: all.findLast((e) => e.name)?.name ?? null,
+      phone: all.findLast((e) => e.phone)?.phone ?? null,
       firstAt: first.at, lastAt: last.at, steps, furthest: bought ? "paid" : furthest,
       stuck: !bought && SETBACKS.has(last.step) ? last.step : null, bought,
       scroll: markOf(marks, "scroll_"),

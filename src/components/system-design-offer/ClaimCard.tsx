@@ -90,6 +90,8 @@ export function ClaimCard({ offer, email, name: startName, phone: startPhone, li
   const [dial, setDial] = useState(() => splitPhone(startPhone).dial);
   const [phone, setPhone] = useState(() => splitPhone(startPhone).number);
   const [linkedin, setLinkedin] = useState(startLinkedin);
+  /** What they have typed for name and phone, for the visitor trail in admin. */
+  const who = () => ({ name: name.trim() || null, phone: phone.trim() ? `${dial} ${phone.trim()}` : null });
   const [role, setRole] = useState<SdRole | "">(startRole);
   const [ref, setRef] = useState(referral?.code ?? "");
   // A creator's link shows their code in the coupon box, already applied, so the buyer sees why the price is lower.
@@ -142,13 +144,23 @@ export function ClaimCard({ offer, email, name: startName, phone: startPhone, li
       const p = out.partner as PartnerOffer;
       setTypedPartner(p);
       setApplied({ code: p.code, price: p.price ?? offer.price, partner: true });
-      trackOffer("coupon", { inApp, campaign, intern: keptIntern(), partner: p.code });
-    } else if (res?.ok && typeof out?.price === "number") { setApplied({ code, price: out.price }); trackOffer("coupon", { inApp, campaign, coupon: code, intern: keptIntern(), partner: partner?.code ?? null }); }
+      trackOffer("coupon", { inApp, campaign, coupon: p.code, intern: keptIntern(), partner: p.code, ...who() });
+    } else if (res?.ok && typeof out?.price === "number") { setApplied({ code, price: out.price }); trackOffer("coupon", { inApp, campaign, coupon: code, intern: keptIntern(), partner: partner?.code ?? null, ...who() }); }
     else setCouponError(out?.error ?? "We couldn't check that code. Check your connection and try again.");
   }
-  const step = (s: OfferStep) => trackOffer(s, { inApp, campaign, coupon: applied?.code ?? startCoupon?.code ?? null, intern: keptIntern(), partner: partner?.code ?? null });
+  const step = (s: OfferStep) => trackOffer(s, { inApp, campaign, coupon: applied?.code ?? startCoupon?.code ?? null, intern: keptIntern(), partner: partner?.code ?? null, ...who() });
   const [started, setStarted] = useState(false);
   const startForm = () => { if (!started) { setStarted(true); step("form_start"); } };
+  // Name and phone as typed so far, sent once more each time they leave a field
+  // with something new in it, so admin can see who a visitor was without a submit.
+  const sentWho = useRef("");
+  const sendDetails = () => {
+    const w = who();
+    const key = `${w.name}|${w.phone}`;
+    if ((!w.name && !w.phone) || key === sentWho.current) return;
+    sentWho.current = key;
+    step("details");
+  };
 
   async function pay(details: Claim) {
     setError("");
@@ -263,7 +275,7 @@ export function ClaimCard({ offer, email, name: startName, phone: startPhone, li
 
         <div className="flex flex-col gap-3.5 p-[18px] lg:p-6 lg:pb-[22px]">
           {referral && <p className="m-0 rounded-[10px] bg-[rgba(131,5,11,.08)] px-3 py-2.5 text-sm font-bold text-[#83050b]">{referral.invitedBy} invited you.</p>}
-          <form onSubmit={claim} onChange={startForm} noValidate className="flex flex-col gap-3.5">
+          <form onSubmit={claim} onChange={startForm} onBlur={sendDetails} noValidate className="flex flex-col gap-3.5">
             <label className="flex min-w-0 flex-col gap-1.5">
               <span className={label}>Full name</span>
               <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Aarav Sharma" autoComplete="name" maxLength={120} aria-invalid={badName} className={clsx(input, badName ? "border-[#83050b]" : "border-transparent")} />

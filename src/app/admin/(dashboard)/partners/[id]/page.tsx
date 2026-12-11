@@ -128,7 +128,7 @@ export default async function PartnerDetailPage({ params }: { params: Promise<{ 
   const finished = progress.filter((b) => b.refund === "earned" || b.finalBest !== null).length;
 
   const csv = trails.map((t) => ({
-    first_seen: when(t.firstAt), last_seen: when(t.lastAt), email: t.email ?? "", reel_tag: t.campaign ?? "", device: deviceOf(t), app: appOf(t),
+    first_seen: when(t.firstAt), last_seen: when(t.lastAt), email: t.email ?? "", name: t.name ?? "", phone: t.phone ?? "", coupon: t.coupon ?? "", reel_tag: t.campaign ?? "", device: deviceOf(t), app: appOf(t),
     furthest_step: stepLabel(t.furthest), stuck_at: t.stuck ? stepLabel(t.stuck) : "", bought: t.bought ? "yes" : "no",
     days_on_page: t.visitDays, scrolled_pct: t.scroll, intro_watched_pct: t.intro ?? "", intro_sound: t.sound ? "yes" : "no", minutes_to_buy: t.minutesToBuy ?? "",
     trail: t.steps.map((s) => `${time(s.at)} ${stepLabel(s.step)}`).join(" → "),
@@ -294,7 +294,9 @@ export default async function PartnerDetailPage({ params }: { params: Promise<{ 
                     <span className={clsx("px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider", t.bought ? "bg-ink text-paper" : t.stuck ? "bg-red/10 text-red-deep" : "bg-surface text-muted")}>
                       {t.bought ? "Bought" : t.stuck ? `Stuck: ${stepLabel(t.stuck)}` : `Reached: ${stepLabel(t.furthest)}`}
                     </span>
-                    <span className="font-bold">{t.email ?? `Visitor ${t.anon.slice(0, 6)}`}</span>
+                    <span className="font-bold">{t.name ?? t.email ?? `Visitor ${t.anon.slice(0, 6)}`}</span>
+                    {(t.name && t.email) || t.phone ? <span>{[t.name && t.email, t.phone].filter(Boolean).join(" · ")}</span> : null}
+                    {t.coupon && <span className="bg-surface px-1.5 py-0.5 font-mono text-[10px] font-bold">Coupon {t.coupon}</span>}
                     <span className="text-muted">{deviceOf(t)} · {appOf(t)}{t.campaign ? ` · ${t.campaign}` : ""}</span>
                     <span className="text-muted">{when(t.firstAt)}{t.visitDays > 1 ? ` · came on ${t.visitDays} days` : ""}</span>
                     {(t.scroll > 0 || t.intro !== null) && <span className="text-muted">Scrolled {t.scroll}%{t.intro !== null ? ` · intro ${t.intro}%${t.sound ? " with sound" : ""}` : ""}</span>}

@@ -122,8 +122,9 @@ export async function getPartnerDetail(sql: Db, id: string) {
   const codes = [partner.data.code, ...partner.data.old_codes];
 
   const [events, clicks, buyers, clickRows] = await Promise.all([
-    sql.rows<{ anon: string; email: string | null; step: string; campaign: string | null; in_app: boolean | null; device: string | null; at: string }>`
+    sql.rows<{ anon: string; email: string | null; step: string; campaign: string | null; coupon: string | null; name: string | null; phone: string | null; in_app: boolean | null; device: string | null; at: string }>`
       select e.anon_id as anon, e.email, e.step, e.props->>'campaign' as campaign,
+             e.props->>'coupon' as coupon, e.props->>'name' as name, e.props->>'phone' as phone,
              (e.props->>'inApp')::boolean as in_app, e.device, e.created_at as at
         from course.sd_events e
        where e.event = 'offer' and e.props->>'partner' = any(${codes}) and e.step is not null
@@ -185,7 +186,7 @@ export async function getPartnerDetail(sql: Db, id: string) {
 
   return {
     partner: partner.data,
-    events: (events.data ?? []).map((e) => ({ anon: e.anon, email: e.email, step: e.step, campaign: e.campaign, inApp: !!e.in_app, device: e.device, at: new Date(e.at).toISOString() })),
+    events: (events.data ?? []).map((e) => ({ anon: e.anon, email: e.email, step: e.step, campaign: e.campaign, coupon: e.coupon, name: e.name, phone: e.phone, inApp: !!e.in_app, device: e.device, at: new Date(e.at).toISOString() })),
     clicks: clicks.data ?? [],
     clickRows: clickRows.error ? null : clickRows.data ?? [],
     activity: (activity.data ?? []).map((a) => ({ ...a, last_at: new Date(a.last_at).toISOString() })),
