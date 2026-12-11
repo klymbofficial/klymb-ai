@@ -110,3 +110,18 @@ test("what a creator cost against what they brought", () => {
   assert.equal(partnerReturn(null, 0, 0, 0).perSale, null);
   assert.equal(partnerReturn(null, 0, 0, 0).recovered, null);
 });
+
+test("a visitor's typed name, phone and applied coupon reach the trail, details stay off the steps", () => {
+  const [t] = trailsOf([
+    ev("d", "view", "2026-12-10T04:00:00Z", { coupon: "LINKCODE" }),
+    ev("d", "form_start", "2026-12-10T04:01:00Z", { coupon: "LINKCODE" }),
+    ev("d", "details", "2026-12-10T04:02:00Z", { name: "Rah", phone: "+91 98765" }),
+    ev("d", "details", "2026-12-10T04:03:00Z", { name: "Rahul Verma", phone: "+91 9876543210" }),
+    ev("d", "coupon", "2026-12-10T04:04:00Z", { coupon: "SAVE100", name: "Rahul Verma", phone: "+91 9876543210" }),
+  ]);
+  assert.deepEqual(t.steps.map((s) => s.step), ["view", "form_start", "coupon"]);
+  assert.equal(t.name, "Rahul Verma");
+  assert.equal(t.phone, "+91 9876543210");
+  assert.equal(t.coupon, "SAVE100");
+  assert.equal(t.furthest, "coupon");
+});
