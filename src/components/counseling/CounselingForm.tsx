@@ -5,6 +5,7 @@ import { ArrowRight, Check, ChevronDown, UsersRound } from "lucide-react";
 import { useState } from "react";
 import { submitCounseling, type CounselingResult } from "@/app/(site)/counseling/actions";
 import { PASSING_YEARS, ROLES, type CounselingErrors } from "@/lib/counseling";
+import { keepPhoneChars } from "@/lib/phone-input";
 
 /** What the team promises after a request; shown under the button and on the thank-you. */
 export const REPLY_LINE = "We'll WhatsApp you within 48 hours to fix the time.";
@@ -36,6 +37,7 @@ function Field({ id, label: text, type = "text", auto, mode, errors }: { id: Id;
           name={id}
           type={type}
           inputMode={mode}
+          onChange={type === "tel" ? keepPhoneChars : undefined}
           autoComplete={auto}
           autoCapitalize={type === "email" ? "none" : undefined}
           spellCheck={id === "name" ? undefined : false}

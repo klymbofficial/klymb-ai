@@ -1,4 +1,4 @@
-import { normalisePhone } from "@/lib/sales";
+import { phoneFromForm } from "@/lib/sales";
 
 /**
  * The /organizations form: a company leaves a contact and becomes a B2B sales
@@ -29,7 +29,7 @@ export function validateOrgEnquiry(input: OrgEnquiryInput): { ok: true; data: Or
   const name = text(input.name, 120);
   const email = text(input.email, 200).toLowerCase();
   const org = text(input.org, 120);
-  const phone = normalisePhone(text(input.phone, 30));
+  const phone = phoneFromForm(text(input.phone, 30));
 
   if (name.length < 2) errors.name = "Tell us your name.";
   if (!EMAIL.test(email)) errors.email = "Enter an email like you@company.com.";

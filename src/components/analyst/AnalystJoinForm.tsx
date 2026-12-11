@@ -6,6 +6,7 @@ import { ANALYST_CONSENT, ANALYST_PRICE, joinProblems, linkedInState } from "@/l
 import { formatINR } from "@/lib/format";
 import { loadCheckout, type RazorpaySuccess } from "@/lib/razorpay-checkout";
 import { DIAL_CODES, INDIA_DIAL } from "@/lib/sd-offer";
+import { keepPhoneChars } from "@/lib/phone-input";
 
 const base = "box-border min-h-12 rounded-xl border border-ink/25 bg-paper px-4 py-3 text-[15px] text-ink outline-none focus:border-ink";
 const input = `${base} w-full`;
@@ -136,7 +137,7 @@ export function AnalystJoinForm({ initial, email, firstModuleHref, mode = "enrol
           <select aria-label="Country code" value={dial} onChange={(e) => setDial(e.target.value)} className={`${base} w-auto flex-none cursor-pointer`}>
             {DIAL_CODES.map((c) => <option key={c.dial} value={c.dial}>{c.flag} +{c.dial}</option>)}
           </select>
-          <input id="aj-phone" type="tel" inputMode="tel" autoComplete="tel-national" value={phone} onChange={(e) => setPhone(e.target.value)} className={`${base} min-w-0 flex-1`} />
+          <input id="aj-phone" type="tel" inputMode="tel" autoComplete="tel-national" value={phone} onChange={(e) => { keepPhoneChars(e); setPhone(e.target.value); }} className={`${base} min-w-0 flex-1`} />
         </div>
       </div>
 

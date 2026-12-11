@@ -4,6 +4,7 @@ import clsx from "clsx";
 import { useState } from "react";
 import { submitJoin, type JoinResult } from "@/app/(register)/join/actions";
 import { EXPERIENCE, STATUSES, YEARS, type JoinErrors, type Status } from "@/lib/join";
+import { keepPhoneChars } from "@/lib/phone-input";
 
 // 16px text: anything smaller makes iPhones zoom the page when a field is tapped.
 const input =
@@ -103,7 +104,7 @@ export function JoinForm({ from }: { from: string }) {
 
       <div>
         <label htmlFor="phone" className="text-[13px] font-bold">WhatsApp number</label>
-        <input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="98765 43210" aria-invalid={!!errors.phone} aria-describedby={errors.phone ? "phone-error" : undefined} className={clsx(input, errors.phone ? bad : ok)} />
+        <input id="phone" name="phone" type="tel" inputMode="tel" onChange={keepPhoneChars} autoComplete="tel" placeholder="98765 43210" aria-invalid={!!errors.phone} aria-describedby={errors.phone ? "phone-error" : undefined} className={clsx(input, errors.phone ? bad : ok)} />
         <Err id="phone" msg={errors.phone} />
       </div>
 

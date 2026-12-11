@@ -7,6 +7,7 @@ import { DIAL_CODES, INDIA_DIAL, phoneProblem, type SdRole } from "@/lib/sd-offe
 import { WEBINAR, WEBINAR_LIMITS, googleCalendarLink, webinarProblems } from "@/lib/webinar";
 import { payForSeat } from "@/lib/webinar-checkout";
 import { trackEvent } from "@/lib/analytics";
+import { keepPhoneChars } from "@/lib/phone-input";
 
 // 16px text: anything smaller makes iPhones zoom the page when a field is tapped. Same fields as /join.
 const input =
@@ -124,7 +125,7 @@ export function WebinarForm({ open }: { open: boolean }) {
               <ChevronDown size={14} className="text-muted" />
             </span>
           </div>
-          <input id="w-phone" type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel-national" placeholder={india ? "98765 43210" : "Phone number"} maxLength={20} aria-invalid={wrong(phoneProblem(dial))} className={clsx(input, "min-w-0", wrong(phoneProblem(dial)) ? bad : ok)} />
+          <input id="w-phone" type="tel" inputMode="tel" value={phone} onChange={(e) => { keepPhoneChars(e); setPhone(e.target.value); }} autoComplete="tel-national" placeholder={india ? "98765 43210" : "Phone number"} maxLength={20} aria-invalid={wrong(phoneProblem(dial))} className={clsx(input, "min-w-0", wrong(phoneProblem(dial)) ? bad : ok)} />
         </div>
       </div>
 

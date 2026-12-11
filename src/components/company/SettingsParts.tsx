@@ -10,6 +10,7 @@ import {
 import { BTN_PRIMARY } from "@/components/company/HiringParts";
 import type { CompanySwitch } from "@/lib/company/settings-rules";
 import type { SettingsGroup } from "@/lib/company/settings-nav";
+import { keepPhoneChars } from "@/lib/phone-input";
 
 const input = "block w-full min-h-10 rounded-md border border-line/50 bg-white px-3 py-2 text-sm focus:border-ink focus:outline-none aria-[invalid=true]:border-error disabled:bg-paper disabled:text-muted";
 
@@ -173,7 +174,7 @@ export function ProfileForm({ slug, profile, zones, languages }: {
         <input id="jobTitle" name="jobTitle" defaultValue={profile.jobTitle ?? ""} maxLength={80} placeholder="e.g. Tech Recruiter" autoComplete="organization-title" className={input} {...aria("jobTitle")} />
       </Row>
       <Row label="Contact number" htmlFor="phone" error={errorOn("phone")}>
-        <input id="phone" name="phone" type="tel" defaultValue={profile.phone ?? ""} maxLength={24} placeholder="+91 98765 43210" autoComplete="tel" className={input} {...aria("phone")} />
+        <input id="phone" name="phone" type="tel" onChange={keepPhoneChars} defaultValue={profile.phone ?? ""} maxLength={24} placeholder="+91 98765 43210" autoComplete="tel" className={input} {...aria("phone")} />
       </Row>
       <Row label="Timezone" htmlFor="timeZone" error={errorOn("timeZone")}>
         <select id="timeZone" name="timeZone" defaultValue={profile.timeZone} className={input} {...aria("timeZone")}>
@@ -204,7 +205,7 @@ export function CompanyInfoForm({ slug, company }: { slug: string; company: { na
         <p className="mt-1 text-xs text-muted">Change how the name shows to your people and candidates under Branding below.</p>
       </Row>
       <Row label="Contact number" htmlFor="phone" error={errorOn("phone")}>
-        <input id="phone" name="phone" type="tel" defaultValue={company.phone ?? ""} maxLength={24} placeholder="+91 22 4000 1234" className={input} {...aria("phone")} />
+        <input id="phone" name="phone" type="tel" onChange={keepPhoneChars} defaultValue={company.phone ?? ""} maxLength={24} placeholder="+91 22 4000 1234" className={input} {...aria("phone")} />
       </Row>
       <Row label="Company website" htmlFor="website" error={errorOn("website")}>
         <input id="website" name="website" type="text" inputMode="url" defaultValue={company.website ?? ""} maxLength={200} placeholder="https://www.example.com" className={input} {...aria("website")} />

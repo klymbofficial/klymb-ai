@@ -1,4 +1,4 @@
-import { normalisePhone, type Source } from "@/lib/sales";
+import { phoneFromForm, type Source } from "@/lib/sales";
 
 /**
  * The /join interest form: someone who saw a story, a webinar or a hackathon
@@ -41,7 +41,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 export function validateJoin(input: JoinInput): { ok: true; data: JoinData } | { ok: false; errors: JoinErrors } {
   const errors: JoinErrors = {};
   const name = text(input.name, 120);
-  const phone = normalisePhone(text(input.phone, 30));
+  const phone = phoneFromForm(text(input.phone, 30));
   const email = text(input.email, 200).toLowerCase();
   const status = STATUSES.some((s) => s.key === input.status) ? (input.status as Status) : null;
   const org = text(input.org, 120);

@@ -16,6 +16,7 @@ import { GoogleMark } from "@/components/ui/GoogleMark";
 import { track } from "@/lib/analytics";
 import { COURSE_REPO_NAMES, emptyRegistration, orderedErrors, validateRegistration, type RegistrationData, type RegistrationErrors } from "@/lib/validation";
 import type { TrackSlug } from "@/types/program";
+import { keepPhoneChars } from "@/lib/phone-input";
 
 const toOptions = (list: string[]) => list.map((v) => ({ value: v, label: v }));
 
@@ -225,7 +226,7 @@ export function RegistrationForm({
       <fieldset disabled={busy} className="contents">
       <div className="sm:col-span-2"><TextField id="name" label="Full name" autoComplete="name" placeholder="e.g. John Doe" value={data.name} onChange={(e) => set("name", e.target.value)} onBlur={() => checkOnLeave("name")} error={errors.name} /></div>
       <div className="sm:col-span-2">
-      <TextField id="phone" label="Phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="+91 98765 43210" value={data.phone} onChange={(e) => set("phone", e.target.value)} onBlur={() => checkOnLeave("phone")} error={errors.phone} />
+      <TextField id="phone" label="Phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="+91 98765 43210" value={data.phone} onChange={(e) => { keepPhoneChars(e); set("phone", e.target.value); }} onBlur={() => checkOnLeave("phone")} error={errors.phone} />
       </div>
       <div className="sm:col-span-2">
         <SelectField id="track" label="Career track" placeholder="Choose a track" options={trackOptions.map((t) => ({ value: t.slug, label: t.name, disabled: !t.available, hint: t.available ? undefined : "Opening later" }))}

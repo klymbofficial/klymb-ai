@@ -12,7 +12,7 @@ import {
 } from "@/lib/b2b";
 import { db } from "@/lib/db/client";
 import { normaliseEmail } from "@/lib/email";
-import { istToday, normalisePhone } from "@/lib/sales";
+import { istToday, phoneFromForm } from "@/lib/sales";
 
 export type B2BResult = { ok: true; id?: string; message?: string } | { ok: false; message: string };
 
@@ -110,7 +110,7 @@ function cleanContact(c: ContactInput) {
   if (!name) return { error: "Add the person's name." } as const;
   const email = c.email.trim() ? normaliseEmail(c.email) : null;
   if (c.email.trim() && !email) return { error: "That email doesn't look right." } as const;
-  const phone = c.phone.trim() ? normalisePhone(c.phone) : null;
+  const phone = c.phone.trim() ? phoneFromForm(c.phone) : null;
   if (c.phone.trim() && !phone) return { error: "That phone number doesn't look right." } as const;
   const linkedin = c.linkedin.trim() ? cleanUrl(c.linkedin) : null;
   if (c.linkedin.trim() && !linkedin) return { error: "That LinkedIn link doesn't look right." } as const;

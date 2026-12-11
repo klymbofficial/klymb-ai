@@ -4,6 +4,8 @@
  * on the page and the amount on the order both read this, so they can't
  * disagree: when the clock reaches zero the price really changes.
  */
+import { isPhoneText } from "@/lib/phone-input";
+
 export const SD_COURSE = "system-design";
 
 export const SD_OFFER = {
@@ -70,6 +72,8 @@ export type SdRole = "student" | "working";
 
 /** The 10-digit Indian mobile number in whatever was typed, or null. */
 export function mobileOf(value: unknown) {
+  // Never a number typed with letters in it (lib/phone-input.ts).
+  if (!isPhoneText(value)) return null;
   const digits = String(value ?? "").replace(/\D/g, "").slice(-10);
   return /^[6-9]\d{9}$/.test(digits) ? digits : null;
 }
@@ -118,6 +122,8 @@ export const INDIA_DIAL = "91";
 export function phoneOf(dial: unknown, number: unknown): string | null {
   const code = String(dial ?? INDIA_DIAL);
   if (!DIAL_CODES.some((c) => c.dial === code)) return null;
+  // Never a number typed with letters in it (lib/phone-input.ts).
+  if (!isPhoneText(number)) return null;
   if (code === INDIA_DIAL) {
     const mobile = mobileOf(number);
     return mobile ? `+91${mobile}` : null;

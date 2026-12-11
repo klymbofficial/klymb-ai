@@ -1,4 +1,4 @@
-import { normalisePhone } from "@/lib/sales";
+import { phoneFromForm } from "@/lib/sales";
 
 /**
  * The /counseling form: an IT fresher asks for a free one-on-one career talk
@@ -57,7 +57,7 @@ const oneOf = <T extends readonly string[]>(list: T, v: string): v is T[number] 
 export function validateCounseling(input: CounselingInput): { ok: true; data: CounselingRequest } | { ok: false; errors: CounselingErrors } {
   const errors: CounselingErrors = {};
   const name = text(input.name, 120);
-  const phone = normalisePhone(text(input.phone, 30));
+  const phone = phoneFromForm(text(input.phone, 30));
   const role = text(input.role, 40);
   const email = text(input.email, 200).toLowerCase();
   const college = text(input.college, 120);

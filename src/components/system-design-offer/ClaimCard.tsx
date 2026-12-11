@@ -17,6 +17,7 @@ import { openInBrowser } from "./OpenInBrowser";
 import { type PartnerOffer, partnerPriceLabel, withPartner } from "@/lib/partners";
 import { couponCodeProblem, withCoupon } from "@/lib/sd-coupons";
 import { DIAL_CODES, INDIA_DIAL, SD_OFFER, claimProblems, phoneProblem, splitPhone, countdownParts, linkedInProblem, offPercent, referralCodeProblem, type SdOfferState, type SdRole } from "@/lib/sd-offer";
+import { keepPhoneChars } from "@/lib/phone-input";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -301,7 +302,7 @@ export function ClaimCard({ offer, email, name: startName, phone: startPhone, li
                     <ChevronDown size={14} />
                   </span>
                 </div>
-                <input id="sd-phone" type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder={india ? "98765 43210" : "Phone number"} autoComplete="tel-national" maxLength={20} aria-invalid={badPhone} className={clsx(input, "min-w-0", badPhone ? "border-[#83050b]" : "border-transparent")} />
+                <input id="sd-phone" type="tel" inputMode="tel" value={phone} onChange={(e) => { keepPhoneChars(e); setPhone(e.target.value); }} placeholder={india ? "98765 43210" : "Phone number"} autoComplete="tel-national" maxLength={20} aria-invalid={badPhone} className={clsx(input, "min-w-0", badPhone ? "border-[#83050b]" : "border-transparent")} />
               </div>
               {!india && <span className="text-xs leading-[1.4] text-[#605d5d]">Charged in Indian rupees (INR); your card&apos;s bank converts it.</span>}
             </div>
