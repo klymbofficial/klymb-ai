@@ -5,6 +5,9 @@ import { normalisePhone } from "@/lib/sales";
  * and becomes a B2C sales lead. Pure, so it can be tested without a database.
  */
 
+/** The Sales list ("Source detail") every /counseling request is filed under. */
+export const COUNSELING_LIST = "Free counseling page";
+
 export const PASSING_YEARS = ["2024", "2025", "2026", "2027"] as const;
 
 export const ROLES = [

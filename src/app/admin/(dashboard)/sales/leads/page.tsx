@@ -10,6 +10,7 @@ import { requireSalesAdmin } from "@/lib/admin/auth";
 import { captureWebsiteLeads } from "@/lib/admin/sales-capture";
 import { getLeadLists, getLeads, getListUnassigned, getOwners } from "@/lib/admin/sales";
 import { ShareList } from "@/components/admin/sales/ShareList";
+import { COUNSELING_LIST } from "@/lib/counseling";
 import { CHANNELS, formatPhone, istToday, labelOf, SOURCES, STAGES, WHATSAPP_BY } from "@/lib/sales";
 
 type Search = { stage?: string; source?: string; list?: string; owner?: string; by?: string; due?: string; q?: string; add?: string; sort?: string };
@@ -57,6 +58,20 @@ export default async function SalesLeadsPage({ searchParams }: { searchParams: P
       )}
 
       <LeadSearch />
+      {/* Requests from /counseling: a free 1:1 call someone asked for, so worth a look every day. */}
+      {(() => {
+        const n = lists.find((l) => l.list === COUNSELING_LIST)?.n ?? 0;
+        const on = sp.list === COUNSELING_LIST;
+        return (
+          <p className="mb-3 text-sm">
+            <Link href={on ? "?" : `?list=${encodeURIComponent(COUNSELING_LIST)}`}
+                  className={`inline-block border px-3 py-1.5 text-xs font-bold uppercase tracking-wider ${on ? "border-ink bg-ink text-paper" : "border-line hover:border-ink"}`}>
+              Counselling requests ({n})
+            </Link>
+            {n === 0 && <span className="ml-3 text-xs text-muted">None yet. Requests from klymb.ai/counseling land here.</span>}
+          </p>
+        );
+      })()}
       <form className="mb-4 flex flex-wrap items-center gap-2" method="get">
         {due && <input type="hidden" name="due" value="1" />}
         {sp.q && <input type="hidden" name="q" value={sp.q} />}
