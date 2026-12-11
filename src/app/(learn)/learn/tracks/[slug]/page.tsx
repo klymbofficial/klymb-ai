@@ -125,13 +125,15 @@ export default async function TrackHomePage({ params }: { params: Promise<{ slug
   const todayDay = action.kind === "complete" ? null : days.find((d) => d.day === action.day) ?? null;
   const todayEntry = todayDay ? curriculum.days.find((d) => d.day === todayDay.day) ?? null : null;
   const focusDay = todayDay?.day ?? days[days.length - 1].day;
+  // A new Claude learner starts at Day 0 (setup), then Day 1: until a day is submitted, Today is Day 0.
+  const startAtDayZero = !!dayZero && doneDays.size === 0 && action.kind === "open";
   // Streak: consecutive submitted days counting back from the latest one done.
   let streak = 0;
   for (let d = Math.max(0, ...doneDays); d >= 1 && doneDays.has(d); d--) streak++;
   const firstName = learner.name.split(" ")[0] || "there";
   const buddyMessage =
     action.kind === "complete" ? `All ${days.length} days done, ${firstName}. Proud of you.`
-    : doneDays.size === 0 ? `Hi ${firstName}, I'm Kamran. Day 1 is ready when you are.`
+    : doneDays.size === 0 ? `Hi ${firstName}, I'm Kamran. Day ${startAtDayZero ? 0 : 1} is ready when you are.`
     : action.kind === "paced" ? `That's today's limit, ${firstName}. Day ${action.day} is ready tomorrow.`
     : streak >= 3 ? `${streak} days in a row! Day ${action.day} next.`
     : `Welcome back, ${firstName}. Day ${action.day} is waiting.`;
@@ -168,7 +170,10 @@ export default async function TrackHomePage({ params }: { params: Promise<{ slug
           <Appear y={14} delay={0.16} className="mt-8">
             <TodayCard
               action={action}
-              day={todayEntry && { day: todayEntry.day, title: todayEntry.title, mission: todayEntry.mission, estimateMinutes: todayEntry.estimateMinutes, kind: todayEntry.kind }}
+              day={startAtDayZero
+                ? { day: 0, title: CLAUDE_DAY0.title, mission: CLAUDE_DAY0.mission, estimateMinutes: CLAUDE_DAY0.estimateMinutes, kind: CLAUDE_DAY0.kind }
+                : todayEntry && { day: todayEntry.day, title: todayEntry.title, mission: todayEntry.mission, estimateMinutes: todayEntry.estimateMinutes, kind: todayEntry.kind }}
+              href={startAtDayZero ? dayZero! : undefined}
               total={days.length}
               base={home}
               canPractise={canPractise}
@@ -179,8 +184,8 @@ export default async function TrackHomePage({ params }: { params: Promise<{ slug
 
       <CourseOfflineCache days={days.length} home={home} />
       <div className="mx-auto max-w-[96rem] px-4 py-10 sm:px-8">
-        {/* Day 0 sits apart from the calendar: no date, nothing to submit, always open. */}
-        {dayZero && (
+        {/* Day 0 sits apart from the calendar: no date, nothing to submit, always open. Not twice while Today is Day 0. */}
+        {dayZero && !startAtDayZero && (
           <Appear className="mb-8">
             <Link href={dayZero} className="group flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-card border border-line/30 bg-white px-5 py-4 shadow-card transition-colors hover:border-red">
               <span>

@@ -3,6 +3,7 @@ import { MODULES } from "@/data/system-design/course-app";
 import { COURSES } from "@/data/courses/registry";
 import type { MyCourse } from "@/data/course-cards";
 import { getCurriculum } from "@/data/curricula";
+import { CLAUDE_DAY0 } from "@/data/challenges/claude-day0";
 import { opensLater, releaseDay } from "@/lib/release";
 import { getTrack } from "@/data/tracks";
 import { trackMilestones, SD_BADGES, type CourseBadge, type MedalIcon } from "@/lib/achievements";
@@ -132,11 +133,16 @@ function trackCourse(learner: Learner, submissions: Submission[]): DashCourse {
   if (opens) return { ...base, note: `Day 1 opens ${releaseDay(opens)}.`, action: { label: "Open challenge", href: home } };
   const next = nextDayFor(days, total);
   if (!next) return { ...base, complete: true, action: { label: challenge ? "Review the challenge" : "Review the track", href: home } };
+  // A new Claude learner starts at Day 0 (setup), then Day 1: until a day is submitted, the button is Day 0.
+  if (dayZero && days.size === 0) {
+    const day1 = curriculum.days.find((d) => d.day === 1)?.title;
+    return { ...base, action: { label: "Start Day 0", href: dayZero }, next: CLAUDE_DAY0.title, note: day1 ? `Then Day 1: ${day1}.` : null, ready: true };
+  }
   return {
     ...base,
     action: { label: dayActionLabel(next, false), href: `${home}/day/${next}` },
     next: curriculum.days.find((d) => d.day === next)?.title ?? null,
-    note: dayZero && days.size === 0 ? "Set up first: Day 0 is open on the challenge page." : null,
+    note: null,
     ready: true,
   };
 }

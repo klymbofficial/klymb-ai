@@ -14,7 +14,7 @@ export interface TodayDay { day: number; title: string; mission: string; estimat
  * states shows is decided by `todayAction`, from the learner's submissions.
  */
 export function TodayCard({
-  action, day, total, base, canPractise,
+  action, day, total, base, canPractise, href,
 }: {
   action: TodayAction;
   day: TodayDay | null;
@@ -23,6 +23,8 @@ export function TodayCard({
   base: string;
   /** The track has a voice-coach topic list. */
   canPractise: boolean;
+  /** Where the day opens, when it is not `${base}/day/N`: the Claude bootcamp's Day 0 lives at its setup page. */
+  href?: string;
 }) {
   if (action.kind === "complete") {
     return (
@@ -78,7 +80,7 @@ export function TodayCard({
       {mission}
       {meta}
       <div className="mt-5">
-        <Link href={`${base}/day/${day.day}`} className={learnerButton("primary", "w-full sm:w-auto")}>
+        <Link href={href ?? `${base}/day/${day.day}`} className={learnerButton("primary", "w-full sm:w-auto")}>
           {action.started ? `Continue with Day ${day.day}` : `Start Day ${day.day}`} <ArrowRight aria-hidden="true" className="size-4" />
         </Link>
       </div>
