@@ -34,7 +34,7 @@ const TONE: Record<CanvasPart, string> = {
 const UI = {
   en: {
     tray: "Add a part", hint: "Tap a part to add it. Drag boxes to arrange them. Tap one box, then another, to draw an arrow from the first to the second. Tap a box to remove it or its arrows.",
-    from: (p: string) => `Arrow from ${p}: now tap where it goes`, empty: "Your board is empty. Add the first part.",
+    from: (p: string) => `Arrow from ${p}: now tap where it goes`, empty: "Your board is empty. Add the first part.", arrows: "Now the arrows: tap one box, then the box it asks.",
     check: "Check my design", reset: "Start over", remove: "Remove", removeArrow: (a: string, b: string) => `Remove arrow ${a} to ${b}`,
     yours: "Your design", model: "One model design", score: (n: number, of: number) => `${n} of ${of} connections`,
     ok: "Drawn", reversed: "Drawn the wrong way round", missing: "Missing", extra: (p: string) => `Not needed here: ${p}. Fine to keep, but say why you added it.`,
@@ -42,7 +42,7 @@ const UI = {
   },
   hi: {
     tray: "Part add karo", hint: "Part tap karo, board pe aa jayega. Boxes ko drag karke jamao. Ek box tap karo, phir doosra: pehle se doosre tak arrow ban jayega. Box ya uske arrows hatane ke liye box tap karo.",
-    from: (p: string) => `${p} se arrow: ab tap karo kahan jaana hai`, empty: "Board khaali hai. Pehla part add karo.",
+    from: (p: string) => `${p} se arrow: ab tap karo kahan jaana hai`, empty: "Board khaali hai. Pehla part add karo.", arrows: "Ab arrows: ek box tap karo, phir woh box jisse woh poochta hai.",
     check: "Mera design check karo", reset: "Phir se shuru", remove: "Hatao", removeArrow: (a: string, b: string) => `${a} se ${b} ka arrow hatao`,
     yours: "Tumhara design", model: "Ek model design", score: (n: number, of: number) => `${of} mein se ${n} connections`,
     ok: "Bana diya", reversed: "Ulti direction mein", missing: "Missing", extra: (p: string) => `Yahan zaroori nahi: ${p}. Rakh sakte ho, par batao kyun.`,
@@ -120,7 +120,7 @@ function BoardView({ board, lang, onChange, from, onFrom, label }: {
 
   return (
     <div ref={ref} role="group" aria-label={label} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
-      className="sd-grid relative h-[340px] w-full touch-none overflow-hidden rounded-xl border-2 border-sd-ink bg-sd-bg [--grid:22px] select-none lg:h-[400px]">
+      className="sd-grid relative h-[280px] w-full touch-none overflow-hidden rounded-xl border-2 border-sd-ink bg-sd-bg [--grid:22px] select-none lg:h-[400px]">
       {size.w > 0 && (
         <svg className="pointer-events-none absolute inset-0" width={size.w} height={size.h} aria-hidden="true">
           <defs>
@@ -255,10 +255,14 @@ export function DesignCanvas({ task, lang, saved, onSave, onDone }: {
           ))}
         </div>
       </div>
-      <p role="status" aria-live="polite" className="m-0 min-h-5 text-[13px] font-semibold text-sd-accent-700">
-        {fromNode ? ui.from(names[fromNode.part]) : board.nodes.length === 0 ? ui.empty : ""}
-      </p>
-      <BoardView board={board} lang={lang} onChange={change} from={from} onFrom={setFrom} label="board" />
+      {/* On a phone the board fills the screen and swallows swipes (it has to, for dragging), so the
+          buttons go above it there: below, they'd sit off-screen under the lesson's bottom bar. */}
+      <div className="flex flex-col gap-3 max-lg:order-1">
+        <p role="status" aria-live="polite" className="m-0 min-h-5 text-[13px] font-semibold text-sd-accent-700">
+          {fromNode ? ui.from(names[fromNode.part]) : board.nodes.length === 0 ? ui.empty : board.edges.length === 0 ? ui.arrows : ""}
+        </p>
+        <BoardView board={board} lang={lang} onChange={change} from={from} onFrom={setFrom} label="board" />
+      </div>
       <div className="flex flex-col gap-2 sm:flex-row">
         <button type="button" disabled={board.edges.length === 0} onClick={() => { setFrom(null); setChecked(true); }}
           className="sd-btn sd-btn-primary h-12 justify-between px-[18px] disabled:opacity-50 sm:min-w-[220px]">{ui.check}<Icon name="arrowR" size={18} /></button>

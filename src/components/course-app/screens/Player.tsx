@@ -4,7 +4,7 @@ import clsx from "clsx";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { MODULES } from "@/data/system-design/course-app";
 import {
-  ALL_IDS, addNote, assessmentStep, practiceStep, audioTrack, checkStageFor, completeNext, dayOf, flowDone, revisitable, fmt, hasQuickCheck, lesson, lessonDay, lineAt, moduleIds, openLesson, pad, quickCheckAt,
+  ALL_IDS, PRACTICE_KEYS, addNote, assessmentStep, practiceStep, audioTrack, checkStageFor, completeNext, dayOf, flowDone, revisitable, fmt, hasQuickCheck, lesson, lessonDay, lineAt, moduleIds, openLesson, pad, quickCheckAt,
   addRewatch, retryVideo, seekTo, subtitleLines, togglePlay, updateLesson, type CourseState, type PlayerTab,
 } from "@/lib/course-app";
 import { Icon } from "../icons";
@@ -314,7 +314,8 @@ export function Player({ s, act }: { s: CourseState; act: Act }) {
 
       </div>
 
-      {done && (
+      {/* Not during extra practice: it would cover the step's own buttons, and leave the practice for the next day. */}
+      {done && !PRACTICE_KEYS.includes(s.stage) && (
         <div className="sticky bottom-0 mt-auto border-t-2 border-sd-divider bg-sd-bg px-5 pt-2 pb-4 lg:hidden">
           <button type="button" onClick={() => act((p) => completeNext(p, false))} className="sd-btn sd-btn-primary sd-btn-block h-12"><Icon name="check" size={16} />{completeLabel}</button>
         </div>
