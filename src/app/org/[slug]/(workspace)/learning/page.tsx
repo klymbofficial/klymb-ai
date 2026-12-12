@@ -31,6 +31,9 @@ const TRACKED = LIVE.filter((c) => trackedCourse(c.slug));
 /** Then the rest, shown but not assigned, and the company-only ones. */
 const UNTRACKED = [...LIVE.filter((c) => !trackedCourse(c.slug)), ...COMPANY_COURSES];
 
+/** The B2C library's grid. */
+const GRID = "grid gap-6 [grid-template-columns:repeat(auto-fill,minmax(max(280px,calc((100%-48px)/3)),1fr))]";
+
 /**
  * Upskill (user, 26 Nov): for admins, company heads and team leads, the
  * courses Klymb tracks as cards, like the Assessments list, each with how
@@ -38,7 +41,8 @@ const UNTRACKED = [...LIVE.filter((c) => !trackedCourse(c.slug)), ...COMPANY_COU
  * (learning/[course]). Each sees their widest slice (company or team). The
  * cards are the B2C library's (user, 12 Dec), for every live course; only a
  * tracked one has progress, the others a preview, since nothing records it. An
- * employee sees the courses assigned to them, and learns them right here.
+ * employee sees the courses assigned to them on the same cards, and learns
+ * them right here.
  */
 export default async function LearningPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -73,7 +77,7 @@ export default async function LearningPage({ params }: { params: Promise<{ slug:
             </EmptyPanel>
           </div>
         )}
-        <ul className="grid gap-6 [grid-template-columns:repeat(auto-fill,minmax(max(280px,calc((100%-48px)/3)),1fr))]">
+        <ul className={GRID}>
           {TRACKED.map((c) => {
             const tracked = trackedCourse(c.slug)!;
             return (
@@ -111,7 +115,7 @@ export default async function LearningPage({ params }: { params: Promise<{ slug:
       {me === undefined && !aiCard ? (
         <LoadError what="Your courses" />
       ) : me || aiCard ? (
-        <ul className="flex flex-col gap-4">{me && <MyCourseCard slug={member.companySlug} me={me} company={brand.name} />}{aiCard}</ul>
+        <ul className={GRID}>{me && <MyCourseCard slug={member.companySlug} me={me} company={brand.name} />}{aiCard}</ul>
       ) : (
         <EmptyPanel title="Nothing assigned yet">
           When {brand.name} gives you a course, it appears here with its due date, and you can start straight away.

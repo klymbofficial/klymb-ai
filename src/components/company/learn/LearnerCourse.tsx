@@ -1,8 +1,10 @@
 import clsx from "clsx";
 import Link from "next/link";
+import { LibraryCard } from "@/components/catalog/LibraryCard";
 import { OrgPageHead, PANEL } from "@/components/company/HiringParts";
 import { ProgressMeter } from "@/components/company/OrgCharts";
 import { AssignmentMeta, FinalRow, Syllabus, UpNext, learnBase, nextStep } from "@/components/company/learn/LearnerParts";
+import { libraryCourses } from "@/data/course-cards";
 import type { LearnerRecord } from "@/lib/company/learner-data";
 import { PASS_MARK } from "@/lib/course-app";
 
@@ -59,27 +61,34 @@ export function LearnerCourseHome({ slug, me, company, home }: { slug: string; m
   );
 }
 
-/** One assigned course on My Upskill: what it is, the due date, progress, and the next step in one tap. */
+/** One assigned course on My Upskill, on the B2C library's card (user, 13 Dec): the due date, progress, and the next step in one tap. */
 export function MyCourseCard({ slug, me, company }: { slug: string; me: LearnerRecord; company: string }) {
   const step = nextStep(slug, me);
   const total = me.course.lessons.length;
+  const details = learnBase(slug, me.course.slug);
+  // Every tracked course is a library course.
+  const course = libraryCourses.find((c) => c.slug === me.course.slug)!;
   return (
-    <li className={clsx(PANEL, "p-5 sm:p-6")}>
-      <div className="flex flex-col gap-5 md:flex-row md:items-center">
-        <div className="min-w-0 flex-1">
-          <h2 className="text-xl font-bold"><Link href={learnBase(slug, me.course.slug)} className="underline-offset-4 hover:text-red-strong hover:underline">{me.course.title}</Link></h2>
-          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted"><AssignmentMeta me={me} company={company} /></div>
-          <div className="mt-4 flex items-center gap-3">
-            <div className="max-w-xs flex-1"><ProgressMeter value={me.passed.size} total={total} label="Lessons passed" color={me.certifiedAt ? "#15803d" : "#83050b"} /></div>
-            <span className="text-sm tabular-nums text-muted">{me.passed.size} of {total} lessons</span>
-          </div>
-          <p className="mt-3 text-sm"><span className="text-muted">{step.eyebrow.replace(/^Up next · /, "Next: ")}</span>{step.href && me.next && !me.certifiedAt ? <> · <span className="font-semibold">{step.title}</span></> : null}</p>
-        </div>
-        <div className="flex shrink-0 flex-col gap-2 md:items-end">
-          {step.href ? <Link href={step.href} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border-2 border-red-strong bg-red-strong px-5 text-sm font-bold text-white hover:border-red-press hover:bg-red-press">{step.label} <span aria-hidden="true">→</span></Link> : <span className="text-sm text-muted">{step.label}</span>}
-          <Link href={learnBase(slug, me.course.slug)} className="text-sm font-semibold text-red-strong underline-offset-4 hover:underline">Course details</Link>
-        </div>
-      </div>
+    <li>
+      <LibraryCard
+        course={course}
+        org={{
+          href: step.href ?? details,
+          cta: step.href ? step.label : "Course details",
+          extra: (
+            <div className="mt-3 flex flex-col gap-2 border-t border-line/20 pt-3 text-sm">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-muted"><AssignmentMeta me={me} company={company} /></div>
+              <div className="flex items-center gap-3">
+                <div className="flex-1"><ProgressMeter value={me.passed.size} total={total} label="Lessons passed" color={me.certifiedAt ? "#15803d" : "#83050b"} /></div>
+                <span className="tabular-nums text-muted">{me.passed.size} of {total} lessons</span>
+              </div>
+              <p><span className="text-muted">{step.eyebrow.replace(/^Up next · /, "Next: ")}</span>{step.href && me.next && !me.certifiedAt ? <> · <span className="font-semibold">{step.title}</span></> : null}</p>
+              {/* The whole card is one link, so this one sits above its cover. */}
+              {step.href && <Link href={details} className="relative z-10 self-start font-semibold text-[#1f4fd1] hover:underline">Course details</Link>}
+            </div>
+          ),
+        }}
+      />
     </li>
   );
 }

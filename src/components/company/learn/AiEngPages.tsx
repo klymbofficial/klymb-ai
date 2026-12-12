@@ -188,15 +188,22 @@ export async function AiEngMyCard({ member }: { member: CompanyMember }) {
   const done = AI_ENG_DAYS.filter((d) => progress[d.day].complete).length;
   const href = `/org/${member.companySlug}/learning/${AI_ENGINEERING_COURSE}`;
   return (
-    <li className={clsx(PANEL, "p-5 sm:p-6")}>
-      <div className="flex flex-col gap-5 md:flex-row md:items-center">
-        <div className="min-w-0 flex-1">
-          <h2 className="text-xl font-bold"><Link href={href} className="underline-offset-4 hover:text-red-strong hover:underline">{AI_ENG_TITLE}</Link></h2>
-          <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted"><span>{mine.requirement === "required" ? "Required" : "Recommended"}</span>{mine.dueOn && <span>Due {when(mine.dueOn)}</span>}<span>{done} of {AI_ENG_DAYS.length} {AI_ENG_DAYS.length === 1 ? "day" : "days"} complete</span></p>
-          <p className="mt-3 text-sm"><span className="text-muted">Next:</span> {next ? <span className="font-semibold">Day {next.day} · {next.title}</span> : "You're up to date. New days appear here."}</p>
-        </div>
-        <Link href={next ? `${href}/days/${next.day}` : href} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-md border-2 border-red-strong bg-red-strong px-5 text-sm font-bold text-white hover:border-red-press hover:bg-red-press">{next ? `${progress[next.day].stage === "not_started" ? "Start" : "Continue"} Day ${next.day}` : "Open course"} <span aria-hidden="true">→</span></Link>
-      </div>
+    <li>
+      <LibraryCard
+        course={CARD}
+        org={{
+          href: next ? `${href}/days/${next.day}` : href,
+          cta: next ? `${progress[next.day].stage === "not_started" ? "Start" : "Continue"} Day ${next.day}` : "Open course",
+          extra: (
+            <div className="mt-3 flex flex-col gap-2 border-t border-line/20 pt-3 text-sm">
+              <p className="flex flex-wrap gap-x-4 gap-y-1 text-muted"><span>{mine.requirement === "required" ? "Required" : "Recommended"}</span>{mine.dueOn && <span>Due {when(mine.dueOn)}</span>}<span>{done} of {AI_ENG_DAYS.length} {AI_ENG_DAYS.length === 1 ? "day" : "days"} complete</span></p>
+              <p><span className="text-muted">Next:</span> {next ? <span className="font-semibold">Day {next.day} · {next.title}</span> : "You're up to date. New days appear here."}</p>
+              {/* The whole card is one link, so this one sits above its cover. */}
+              {next && <Link href={href} className="relative z-10 self-start font-semibold text-[#1f4fd1] hover:underline">Course details</Link>}
+            </div>
+          ),
+        }}
+      />
     </li>
   );
 }
