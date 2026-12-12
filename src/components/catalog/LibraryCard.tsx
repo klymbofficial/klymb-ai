@@ -16,10 +16,6 @@ import { TINTS } from "./tints";
 
 const LEVEL_BARS: Record<Level, number> = { Beginner: 1, Intermediate: 2, Advanced: 3 };
 
-/** "2026-12-19" → "19 Dec". */
-const shortDay = (d: string) =>
-  new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`));
-
 /** 12400 → "12.4k", 640 → "640". */
 const compact = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1).replace(/\.0$/, "")}k` : String(n));
 
@@ -84,13 +80,10 @@ export function LibraryCard({ course: c, mine }: { course: LibraryCourse; mine?:
   const saved = parseSaved(useSyncExternalStore(subscribeSaved, readSaved, () => "[]")).includes(c.slug);
   const t = TINTS[c.tint];
   const opens = useSyncExternalStore(noChange, () => opensLater(c.slug), () => null);
-  // A roadmap course: its date before it starts, "Running now" during its 10 days. Today is read in the browser.
+  // A roadmap course's card carries no date or "Running now" tag (user, 12 Dec); its button still follows the dates.
   const today = useSyncExternalStore(noChange, istDay, () => null);
   const run = c.run && today ? (today < c.run.start ? "soon" : today <= c.run.end ? "live" : "done") : null;
-  const badge = opens ? `Starts ${releaseDay(opens)}`
-    : run === "soon" ? `Starts ${shortDay(c.run!.start)}`
-    : run === "live" ? "Running now"
-    : c.badge;
+  const badge = opens ? `Starts ${releaseDay(opens)}` : c.badge;
   const d = c.card;
   // A career track keeps its photograph; the featured courses are drawn; the rest get their letters.
   const photo = hasCourseArt(c.slug) ? undefined : (trackImages as Record<string, (typeof trackImages)[keyof typeof trackImages] | undefined>)[c.slug];

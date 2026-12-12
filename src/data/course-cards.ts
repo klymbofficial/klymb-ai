@@ -213,10 +213,16 @@ export const roadmapHref = (slug: string) => ROADMAP_SAME_AS[slug] ?? `/courses/
 
 const ownCard = (u: UpcomingCourse) => !(u.slug in ROADMAP_SAME_AS);
 
+/** The course shown first in the library, in the opening view and under "All courses". */
+export const TOP_COURSE = "forward-deployed-engineer";
+
 export const roadmapCourses: LibraryCourse[] = ROADMAP_COURSES.filter(ownCard).map(fromRoadmap);
 
-/** Featured, in the order shown: the roadmap courses follow System Design, in calendar order. */
-export const FEATURED = ["claude", "agentic-ai", "ai-cohort", "system-design", ...ROADMAP_COURSES.filter(ownCard).map((u) => u.slug)];
+/** Featured, in the order shown: Forward Deployed Engineer first (user, 12 Dec), then Claude and the rest; the roadmap courses follow System Design, in calendar order. */
+export const FEATURED = [
+  TOP_COURSE,
+  ...["claude", "agentic-ai", "ai-cohort", "system-design", ...ROADMAP_COURSES.filter(ownCard).map((u) => u.slug)].filter((slug) => slug !== TOP_COURSE),
+];
 
 /** Per catalog program: what the catalog does not say. */
 const extra: Record<string, Pick<LibraryCourse, "category" | "glyph" | "tint"> & { card?: Omit<CardDetails, "hours" | "lessons"> & Partial<CardDetails> }> = {
@@ -259,7 +265,8 @@ function fromProgram(p: Program): LibraryCourse {
 }
 
 /** Every card the library can show: the featured ones first, then the rest in catalog order. */
-export const libraryCourses: LibraryCourse[] = [claude, agenticAi, aiCohort, dataAnalyst, ...roadmapCourses, ...programs.map(fromProgram)];
+export const libraryCourses: LibraryCourse[] = [claude, agenticAi, aiCohort, dataAnalyst, ...roadmapCourses, ...programs.map(fromProgram)]
+  .sort((a, b) => Number(b.slug === TOP_COURSE) - Number(a.slug === TOP_COURSE));
 
 /**
  * The courses the live site lists, by library slug. The others are still being
