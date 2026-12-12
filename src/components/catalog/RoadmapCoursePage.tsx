@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Eyebrow } from "@/components/ui/Eyebrow";
-import { libraryCourses } from "@/data/course-cards";
+import { libraryCourses, roadmapHref } from "@/data/course-cards";
 import { PATHS, UPCOMING, fmtDay, type UpcomingCourse } from "@/data/upcoming-courses";
 import { CourseArt } from "./CourseArt";
 import { TINTS } from "./tints";
@@ -19,9 +19,13 @@ export function RoadmapCoursePage({ course: c }: { course: UpcomingCourse }) {
   const card = libraryCourses.find((l) => l.slug === c.slug)!;
   const t = TINTS[card.tint];
   const d = card.card!;
-  const paths = PATHS.filter((p) => p.route.includes(c.n));
-  const prev = UPCOMING[c.n - 2];
-  const next = UPCOMING[c.n];
+  const onClimb = c.n <= UPCOMING.length;
+  // A course off the climb carries on from one path: that path's camps, then this course.
+  const paths = onClimb
+    ? PATHS.filter((p) => p.route.includes(c.n)).map((p) => ({ ...p, names: p.route.map((n) => UPCOMING[n - 1].short) }))
+    : PATHS.filter((p) => p.id === c.continues).map((p) => ({ ...p, names: [...p.route.map((n) => UPCOMING[n - 1].short), c.short] }));
+  const before = onClimb ? UPCOMING[c.n - 2] : paths[0] && UPCOMING[paths[0].route.at(-1)! - 1];
+  const next = onClimb ? UPCOMING[c.n] : undefined;
 
   return (
     <>
@@ -33,7 +37,7 @@ export function RoadmapCoursePage({ course: c }: { course: UpcomingCourse }) {
             </nav>
             <div className="mt-6 flex flex-wrap items-center gap-2">
               <Eyebrow>{c.area} · 10-day course</Eyebrow>
-              <span className="rounded-lg bg-surface px-2.5 py-1 text-xs font-bold">Course {c.n} of {UPCOMING.length} on the climb</span>
+              <span className="rounded-lg bg-surface px-2.5 py-1 text-xs font-bold">{onClimb ? `Course ${c.n} of ${UPCOMING.length} on the climb` : "New course"}</span>
             </div>
             <h1 id="course-title" className="display mt-4 max-w-3xl text-[clamp(2.2rem,5.4vw,3.9rem)] text-balance">{c.name}</h1>
             <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-muted sm:text-base">{c.who}</p>
@@ -121,7 +125,7 @@ export function RoadmapCoursePage({ course: c }: { course: UpcomingCourse }) {
                       <span aria-hidden="true" className="h-0.5 w-4 rounded-full" style={{ background: p.color }} />
                       <b className="font-semibold" style={{ color: p.color }}>{p.name}</b>
                     </span>
-                    <span className="mt-0.5 block pl-6 text-muted">{p.route.map((n) => UPCOMING[n - 1].short).join(" → ")}</span>
+                    <span className="mt-0.5 block pl-6 text-muted">{p.names.join(" → ")}</span>
                   </li>
                 ))}
               </ul>
@@ -130,22 +134,22 @@ export function RoadmapCoursePage({ course: c }: { course: UpcomingCourse }) {
         </aside>
       </div>
 
-      <nav aria-label="More on the climb" className="mx-auto grid max-w-7xl gap-4 px-4 pb-16 sm:grid-cols-2 sm:px-6 sm:pb-24">
-        {prev ? (
-          <Link href={`/courses/${prev.slug}`} className="card rounded-card p-5 transition-shadow hover:shadow-float">
-            <p className="text-xs font-extrabold uppercase tracking-[0.12em] text-muted">← Before · {fmtDay(prev.start)}</p>
-            <p className="mt-1 font-semibold">{prev.name}</p>
+      <nav aria-label="More courses" className="mx-auto grid max-w-7xl gap-4 px-4 pb-16 sm:grid-cols-2 sm:px-6 sm:pb-24">
+        {before ? (
+          <Link href={roadmapHref(before.slug)} className="card rounded-card p-5 transition-shadow hover:shadow-float">
+            <p className="text-xs font-extrabold uppercase tracking-[0.12em] text-muted">← {onClimb ? "Before" : "Take first"} · {fmtDay(before.start)}</p>
+            <p className="mt-1 font-semibold">{before.name}</p>
           </Link>
         ) : <span className="max-sm:hidden" />}
         {next ? (
-          <Link href={`/courses/${next.slug}`} className="card rounded-card p-5 text-right transition-shadow hover:shadow-float">
+          <Link href={roadmapHref(next.slug)} className="card rounded-card p-5 text-right transition-shadow hover:shadow-float">
             <p className="text-xs font-extrabold uppercase tracking-[0.12em] text-muted">Next · {fmtDay(next.start)} →</p>
             <p className="mt-1 font-semibold">{next.name}</p>
           </Link>
         ) : (
           <Link href="/courses" className="card rounded-card p-5 text-right transition-shadow hover:shadow-float">
-            <p className="text-xs font-extrabold uppercase tracking-[0.12em] text-muted">The summit →</p>
-            <p className="mt-1 font-semibold">See the whole climb in the library</p>
+            <p className="text-xs font-extrabold uppercase tracking-[0.12em] text-muted">{onClimb ? "The summit →" : "The library →"}</p>
+            <p className="mt-1 font-semibold">{onClimb ? "See the whole climb in the library" : "See every course"}</p>
           </Link>
         )}
       </nav>

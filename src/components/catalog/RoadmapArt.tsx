@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { Frame, sparkle, useMotion } from "./art-kit";
 
 /*
- * Card drawings for the nine roadmap courses (data/upcoming-courses), in the
+ * Card drawings for the roadmap courses (data/upcoming-courses), in the
  * same hand as the featured ones in CourseArt: each draws the course's
  * capstone or core idea on its tinted ground, 380 × 200, with a little motion
  * that stops for anyone who asks for reduced motion. The colours follow each
@@ -479,6 +479,60 @@ function FdeArt() {
   );
 }
 
+/** 10 · Physical AI & Robotics: an arm in simulation reaching for the red block it was asked for, and what its camera sees. */
+function PhysicalAiArt() {
+  const motion = useMotion();
+  const INK = "#52601a";
+  const MID = "#7f8f2e";
+  const LINE = "#c3cd8f";
+  const PALE = "#e2e8c0";
+  const RED = "#d6383d";
+  return (
+    <Frame>
+      {(shadow) => (
+        <>
+          <path d="M24 178H226" stroke={LINE} strokeWidth="1.5" />
+          <g filter={shadow}><path d="M34 150h48l-6 28H40z" fill="#fff" stroke={INK} strokeWidth="1.5" strokeLinejoin="round" /></g>
+          <text x="58" y="168" fontSize="9" fontWeight="800" fill={INK} textAnchor="middle">bin</text>
+          <rect x="196" y="160" width="17" height="17" rx="3" fill={RED} />
+
+          <g filter={shadow}><rect x="104" y="160" width="44" height="18" rx="5" fill={INK} /></g>
+          <g>
+            {motion && <animateTransform attributeName="transform" type="rotate" values="0 126 160;-5 126 160;0 126 160" dur="3s" repeatCount="indefinite" />}
+            <path d="M126 160L150 102" stroke={INK} strokeWidth="12" strokeLinecap="round" />
+            <path d="M150 102L198 126" stroke={MID} strokeWidth="9" strokeLinecap="round" />
+            <circle cx="126" cy="160" r="8" fill="#fff" stroke={INK} strokeWidth="2.5" />
+            <circle cx="150" cy="102" r="7" fill="#fff" stroke={INK} strokeWidth="2.5" />
+            <circle cx="198" cy="126" r="5" fill="#fff" stroke={INK} strokeWidth="2" />
+            <path d="M198 130v14M198 130l-6 4v10M198 130l6 4v10" stroke={INK} strokeWidth="2.4" strokeLinecap="round" fill="none" />
+          </g>
+
+          <g filter={shadow}><rect x="24" y="58" width="128" height="28" rx="14" fill="#fff" /></g>
+          <text x="38" y="76" fontSize="9.5" fontWeight="800" fill={DARK}>&ldquo;Red block &rarr; bin&rdquo;</text>
+          <path d="M60 86l-4 8 12-8" fill="#fff" />
+
+          <g filter={shadow}><rect x="242" y="56" width="116" height="92" rx="12" fill="#fff" /></g>
+          <circle cx="255" cy="70" r="3" fill={RED}>
+            {motion && <animate attributeName="opacity" values="1;0.25;1" dur="1.4s" repeatCount="indefinite" />}
+          </circle>
+          <text x="263" y="73.5" fontSize="9" fontWeight="800" fill={DARK}>Camera</text>
+          <rect x="252" y="80" width="96" height="58" rx="6" fill="#2b3011" />
+          <path d="M252 122h96" stroke="#4a5220" strokeWidth="1" />
+          <rect x="290" y="104" width="14" height="14" rx="2" fill={RED} />
+          <rect x="285" y="99" width="24" height="24" rx="3" fill="none" stroke="#e8f07a" strokeWidth="1.4" strokeDasharray="4 2">
+            {motion && <animate attributeName="stroke-dashoffset" from="12" to="0" dur="1s" repeatCount="indefinite" />}
+          </rect>
+          <text x="258" y="93" fontSize="8.5" fontWeight="800" fill="#e8f07a">block 0.97</text>
+
+          <g filter={shadow}><rect x="242" y="158" width="116" height="22" rx="11" fill={PALE} /></g>
+          {check(257, 169, INK)}
+          <text x="268" y="172.5" fontSize="9.5" fontWeight="800" fill={INK}>Trial 87 / 100</text>
+        </>
+      )}
+    </Frame>
+  );
+}
+
 export const ROADMAP_ART: Record<string, () => ReactNode> = {
   "claude-ai-engineer-bootcamp": BootcampArt,
   "applied-ml-deep-learning": MlArt,
@@ -489,4 +543,5 @@ export const ROADMAP_ART: Record<string, () => ReactNode> = {
   "mlops-llmops": MlopsArt,
   "ai-security": SecurityArt,
   "forward-deployed-engineer": FdeArt,
+  "physical-ai-robotics": PhysicalAiArt,
 };

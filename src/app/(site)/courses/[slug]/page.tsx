@@ -11,16 +11,16 @@ import { availablePrograms, getIndustry, getProgram, getRole, programs, type Pro
 import { enrolment } from "@/data/config";
 import { BUILT_LESSONS, MODULES } from "@/data/system-design/course-app";
 import { getTrack } from "@/data/tracks";
-import { UPCOMING } from "@/data/upcoming-courses";
-import { isListed } from "@/data/course-cards";
+import { ROADMAP_COURSES } from "@/data/upcoming-courses";
+import { ROADMAP_SAME_AS, isListed } from "@/data/course-cards";
 import { LESSON_COUNT } from "@/lib/course-app";
 import { SD_STATS } from "@/lib/sd-offer";
 
-/** The roadmap's courses (data/upcoming-courses) have their pages here too, beside the catalog's programs. */
-const roadmapCourse = (slug: string) => UPCOMING.find((u) => u.slug === slug);
+/** The roadmap's courses (data/upcoming-courses: the climb's and MORE_COURSES) have their pages here too, beside the catalog's programs. */
+const roadmapCourse = (slug: string) => ROADMAP_COURSES.find((u) => u.slug === slug);
 
 export function generateStaticParams() {
-  return [...programs.map((p) => ({ slug: p.slug })), ...UPCOMING.map((u) => ({ slug: u.slug }))];
+  return [...programs.map((p) => ({ slug: p.slug })), ...ROADMAP_COURSES.map((u) => ({ slug: u.slug }))];
 }
 
 export const dynamicParams = false;
@@ -263,6 +263,7 @@ function UnavailableProgram({ p }: { p: Program }) {
 export default async function ProgramPage({ params }: { params: Promise<{ slug: string }> }) {
   const slug = (await params).slug;
   const r = roadmapCourse(slug);
+  if (r && ROADMAP_SAME_AS[r.slug]) redirect(ROADMAP_SAME_AS[r.slug]);
   if (r) return isListed(r.slug) ? <RoadmapCoursePage course={r} /> : redirect("/courses");
   const p = getProgram(slug);
   if (!p) notFound();

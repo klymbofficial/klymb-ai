@@ -20,12 +20,12 @@
 import { programs, type IndustrySlug, type Program, type RoleSlug } from "@/data/catalog";
 import { MODULES } from "@/data/system-design/course-app";
 import { getTrack, isFree } from "@/data/tracks";
-import { UPCOMING, type UpcomingCourse } from "@/data/upcoming-courses";
+import { ROADMAP_COURSES, type UpcomingCourse } from "@/data/upcoming-courses";
 
 export type Level = "Beginner" | "Intermediate" | "Advanced";
 
 /** The art ground and the colour of the big letters on it. */
-export type Tint = "clay" | "violet" | "green" | "blue" | "amber" | "rose" | "slate" | "sky" | "teal" | "plum";
+export type Tint = "clay" | "violet" | "green" | "blue" | "amber" | "rose" | "slate" | "sky" | "teal" | "plum" | "olive";
 
 export interface CardDetails {
   level: Level;
@@ -151,7 +151,7 @@ const dataAnalyst: LibraryCourse = {
 };
 
 /**
- * The nine roadmap courses (data/upcoming-courses, "The climb"), as cards that
+ * The roadmap courses (data/upcoming-courses: the climb's nine, then MORE_COURSES), as cards that
  * look like every other live course. Each opens its own page at
  * /courses/<slug>, with the plan and "Remind me".
  *
@@ -160,7 +160,6 @@ const dataAnalyst: LibraryCourse = {
  * numbers once each course has run.
  */
 const ROADMAP: Record<string, { tint: Tint; category: string; roles: RoleSlug[]; rating: number; reviews: number; learners: number }> = {
-  "claude-ai-engineer-bootcamp": { tint: "clay", category: "AI", roles: ["software-engineering"], rating: 4.8, reviews: 860, learners: 5200 },
   "applied-ml-deep-learning": { tint: "violet", category: "Machine learning", roles: ["software-engineering", "reporting-analytics"], rating: 4.7, reviews: 540, learners: 3600 },
   "rag-ai-search": { tint: "blue", category: "AI", roles: ["software-engineering"], rating: 4.8, reviews: 470, learners: 3100 },
   "data-engineering-for-ai": { tint: "amber", category: "Data", roles: ["software-engineering", "reporting-analytics"], rating: 4.7, reviews: 390, learners: 2700 },
@@ -169,6 +168,7 @@ const ROADMAP: Record<string, { tint: Tint; category: string; roles: RoleSlug[];
   "mlops-llmops": { tint: "green", category: "ML platform", roles: ["software-engineering"], rating: 4.7, reviews: 260, learners: 1800 },
   "ai-security": { tint: "rose", category: "Security", roles: ["security", "software-engineering"], rating: 4.8, reviews: 230, learners: 1600 },
   "forward-deployed-engineer": { tint: "plum", category: "Capstone", roles: ["software-engineering"], rating: 4.9, reviews: 180, learners: 1200 },
+  "physical-ai-robotics": { tint: "olive", category: "Physical AI", roles: ["software-engineering"], rating: 4.8, reviews: 150, learners: 1000 },
 };
 
 const LEVELS: Record<string, Level> = {
@@ -201,10 +201,22 @@ function fromRoadmap(u: UpcomingCourse): LibraryCourse {
   };
 }
 
-export const roadmapCourses: LibraryCourse[] = UPCOMING.map(fromRoadmap);
+/**
+ * Roadmap courses that are the same as a course already in the library: no
+ * second card, and their page forwards to that course's (user, 12 Dec: one
+ * Claude card, not two).
+ */
+export const ROADMAP_SAME_AS: Record<string, string> = { "claude-ai-engineer-bootcamp": claude.href! };
 
-/** Featured, in the order shown: the roadmap's nine follow System Design, in calendar order. */
-export const FEATURED = ["claude", "agentic-ai", "ai-cohort", "system-design", ...UPCOMING.map((u) => u.slug)];
+/** Where a roadmap course's links go: its own page, or the library course it is the same as. */
+export const roadmapHref = (slug: string) => ROADMAP_SAME_AS[slug] ?? `/courses/${slug}`;
+
+const ownCard = (u: UpcomingCourse) => !(u.slug in ROADMAP_SAME_AS);
+
+export const roadmapCourses: LibraryCourse[] = ROADMAP_COURSES.filter(ownCard).map(fromRoadmap);
+
+/** Featured, in the order shown: the roadmap courses follow System Design, in calendar order. */
+export const FEATURED = ["claude", "agentic-ai", "ai-cohort", "system-design", ...ROADMAP_COURSES.filter(ownCard).map((u) => u.slug)];
 
 /** Per catalog program: what the catalog does not say. */
 const extra: Record<string, Pick<LibraryCourse, "category" | "glyph" | "tint"> & { card?: Omit<CardDetails, "hours" | "lessons"> & Partial<CardDetails> }> = {
@@ -258,7 +270,7 @@ export const libraryCourses: LibraryCourse[] = [claude, agenticAi, aiCohort, dat
  * This only decides what the library and the dashboard's rows offer. A
  * course's own page and its sign-up link still work for anyone who has them.
  */
-export const LIVE_COURSES: readonly string[] = ["claude", "system-design", "data-analyst", ...UPCOMING.map((u) => u.slug)];
+export const LIVE_COURSES: readonly string[] = ["claude", "system-design", "data-analyst", ...ROADMAP_COURSES.filter(ownCard).map((u) => u.slug)];
 
 /** Whether the library lists a course: all of them in development, only the live ones in a production build. */
 export const isListed = (slug: string) => process.env.NODE_ENV === "development" || LIVE_COURSES.includes(slug);
