@@ -7,6 +7,7 @@ import type { AiEngDay } from "@/data/ai-engineering/course";
 import { checkAgain } from "@/app/org/[slug]/(workspace)/learning/[course]/github-actions";
 import { AiEngPlayer } from "@/components/company/learn/AiEngPlayer";
 import { CopyText } from "@/components/company/learn/CopyText";
+import { GitHubMark } from "@/components/ui/BrandMarks";
 import type { DayProgress } from "@/lib/company/ai-eng-progress";
 import type { LastCheck } from "@/lib/github/status";
 
@@ -148,7 +149,7 @@ function Task({ slug, day, progress, lastCheck, repo, installHref, nextHref, pre
       </section>
 
       <section aria-labelledby="submit" className="border-t border-line/25 p-5">
-        <h2 id="submit" className="text-lg font-bold">Push to GitHub</h2>
+        <h2 id="submit" className="flex items-center gap-2 text-lg font-bold"><GitHubMark className="size-5" />Push to GitHub</h2>
         {preview ? (
           <p className="mt-2 text-sm text-muted">People you assign push these files to their own repository. The day is complete when the check passes.</p>
         ) : repo ? (
