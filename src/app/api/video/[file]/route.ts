@@ -1,4 +1,5 @@
 import { currentEmail } from "@/auth";
+import { AI_ENG_COURSE, aiEngVideoFiles } from "@/data/ai-engineering/course";
 import { hasCourseAccess } from "@/lib/access";
 import { companyCourseEmail } from "@/lib/company/auth";
 import { signedLink } from "@/lib/r2";
@@ -13,7 +14,9 @@ const FILE = /^[a-z0-9-]+\.mp4$/;
 /**
  * Plays a System Design video: redirects to a fresh signed R2 link. The
  * overview is open to everyone; every lesson needs a seat, through Google or,
- * for a company-assigned seat, the workspace sign-in. Without
+ * for a company-assigned seat, the workspace sign-in. A lesson that an AI
+ * Engineering day borrows also plays for anyone assigned that course
+ * (user, 13 Dec: Day 2 plays System Design's Day 3), and no other. Without
  * R2 keys (local dev) the free videos fall back to their copies in public/,
  * which hold no paid lesson.
  */
@@ -23,7 +26,9 @@ export async function GET(_req: Request, { params }: RouteContext<"/api/video/[f
   if (!isFreeVideo(file)) {
     // A Google sign-in, or a workspace sign-in for a course the company assigned (user, 26 Nov).
     const email = (await currentEmail()) ?? (await companyCourseEmail(SD_COURSE));
-    if (!email || !(await hasCourseAccess(email, SD_COURSE))) return new Response("This lesson is in the full course.", { status: 403 });
+    const seat = !!email && (await hasCourseAccess(email, SD_COURSE));
+    const borrowed = !seat && aiEngVideoFiles.has(file) && !!(await companyCourseEmail(AI_ENG_COURSE));
+    if (!seat && !borrowed) return new Response("This lesson is in the full course.", { status: 403 });
   }
   const url = (await signedLink(`system-design/${file}`)) ?? `/videos/system-design/${file}`;
   return new Response(null, { status: 302, headers: { Location: url, "Cache-Control": "private, no-store" } });
