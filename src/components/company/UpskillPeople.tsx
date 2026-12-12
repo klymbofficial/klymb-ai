@@ -1,14 +1,15 @@
 "use client";
 
 import clsx from "clsx";
-import { useMemo, useState, useSyncExternalStore, useTransition } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, useTransition } from "react";
 import { changeLearnerDue, removeAssignment, sendUpskillReminder, type ConfirmResult } from "@/app/org/[slug]/(workspace)/learning/actions";
+import { personDetail } from "@/app/org/[slug]/(workspace)/learning/detail-actions";
 import { AssignPanel, type PanelPerson } from "@/components/company/AssignPanel";
 import { Badge, BTN_PRIMARY, BTN_SECONDARY, PANEL, SearchBox, type Tone } from "@/components/company/HiringParts";
 import { Overlay, useConfirm } from "@/components/company/Overlay";
-import type { TrackedCourse } from "@/lib/company/upskill-course";
-import type { CoursePerson } from "@/lib/company/upskill-data";
-import { PEOPLE_FILTERS, STATUS_LABEL, attentionReason, learnerStatus, peopleTags, type LearnerStatus, type PeopleFilter } from "@/lib/company/upskill-view";
+import { ActivityCalendar, DayCards, DetailSkeleton, DetailStats, FinalTries, LessonList, PaceChip, Timeline } from "@/components/company/PersonDetailView";
+import { paceVsDue, unitWord, type PersonDetail } from "@/lib/company/person-detail";
+import { PEOPLE_FILTERS, STATUS_LABEL, attentionReason, learnerStatus, peopleTags, type LearnerStatus, type PeopleCourse, type PeopleFilter, type PeopleRow } from "@/lib/company/upskill-view";
 
 const noop = () => () => {};
 const STATUS_TONE: Record<LearnerStatus, Tone> = { not_assigned: "grey", not_started: "grey", in_progress: "blue", completed: "green" };
@@ -40,16 +41,17 @@ function Avatar({ name }: { name: string }) {
 /**
  * The course's People tab (user, 26 Nov): a filter rail with counts (status,
  * overdue, inactive, not assigned), search and a team filter over one table.
- * Clicking someone opens a side panel with their progress module by module
- * and, for whoever assigns, a reminder email, their due date and removal.
+ * Clicking someone opens a wide side panel (user, 13 Dec) with their pace,
+ * activity calendar, every lesson or day with its tries, and a timeline; and,
+ * for whoever assigns, a reminder email, their due date and removal. The same
+ * for System Design and AI Engineering.
  */
 export function UpskillPeople({
-  slug, course, people, totalLessons, now, canAssign, showTeam, assign, initialFilter, initialPerson,
+  slug, course, people, now, canAssign, showTeam, assign, initialFilter, initialPerson,
 }: {
   slug: string;
-  course: TrackedCourse;
-  people: CoursePerson[];
-  totalLessons: number;
+  course: PeopleCourse;
+  people: PeopleRow[];
   now: string;
   canAssign: boolean;
   showTeam: boolean;
@@ -58,6 +60,8 @@ export function UpskillPeople({
   initialPerson: string | null;
 }) {
   const nowDate = useMemo(() => new Date(now), [now]);
+  const totalLessons = course.total;
+  const units = unitWord(course.unit, 2);
   const at = nowDate.getTime();
   const [filter, setFilter] = useState<PeopleFilter>(initialFilter);
   const [query, setQuery] = useState("");
@@ -70,7 +74,7 @@ export function UpskillPeople({
   const [assigning, setAssigning] = useState<string | null | false>(false);
   const [result, setResult] = useState<ConfirmResult | null>(null);
 
-  const facts = (p: CoursePerson) => p;
+  const facts = (p: PeopleRow) => p;
   const tagged = useMemo(() => people.map((p) => ({ p, tags: peopleTags(facts(p), totalLessons, nowDate) })), [people, totalLessons, nowDate]);
   const counts = useMemo(() => {
     const c = Object.fromEntries(PEOPLE_FILTERS.map((f) => [f.key, 0])) as Record<PeopleFilter, number>;
@@ -116,6 +120,7 @@ export function UpskillPeople({
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-3 border-b border-line/25 px-4 py-3">
             <h2 className="mr-auto text-base font-semibold tabular-nums">{PEOPLE_FILTERS.find((f) => f.key === filter)!.label} ({matching.length})</h2>
+            <a href={`/org/${slug}/learning/${course.slug}/export`} className="inline-flex min-h-10 items-center px-2 text-sm font-semibold text-[#1f4fd1] hover:underline" download>Download CSV</a>
             <SearchBox label="Search people" placeholder="Search by name or email" value={query} onChange={(v) => { setQuery(v); setPage(0); }} />
             {showTeam && teams.length > 0 && (
               <label>
@@ -140,10 +145,10 @@ export function UpskillPeople({
                   <tr>
                     <th className="px-4 py-3 font-semibold">Name</th>
                     {showTeam && <th className="px-4 py-3 font-semibold">Team</th>}
-                    <th className="px-4 py-3 font-semibold">Lessons</th>
-                    <th className="px-4 py-3 font-semibold">Final</th>
+                    <th className="px-4 py-3 font-semibold capitalize">{units}</th>
+                    {course.final && <th className="px-4 py-3 font-semibold">Final</th>}
                     <th className="px-4 py-3 font-semibold">Last active</th>
-                    <th className="px-4 py-3 font-semibold">Due</th>
+                    <th className="px-4 py-3 font-semibold">Due · pace</th>
                     <th className="px-4 py-3 font-semibold">Status</th>
                   </tr>
                 </thead>
@@ -164,9 +169,16 @@ export function UpskillPeople({
                         </td>
                         {showTeam && <td className="whitespace-nowrap px-4 py-3">{p.teamName ?? <span className="text-muted">—</span>}</td>}
                         <td className="px-4 py-3">{s === "not_assigned" ? <span className="text-muted">—</span> : <Bar value={p.lessonsPassed} total={totalLessons} tone={s === "completed" ? "#15803d" : "#1f4fd1"} />}</td>
-                        <td className="whitespace-nowrap px-4 py-3 tabular-nums">{p.finalBest === null ? <span className="text-muted">—</span> : <span className={p.finalBest >= course.finalMark ? "font-semibold text-[#14532d]" : ""}>{p.finalBest}%</span>}</td>
+                        {course.final && <td className="whitespace-nowrap px-4 py-3 tabular-nums">{p.finalBest === null ? <span className="text-muted">—</span> : <span className={p.finalBest >= course.final.mark ? "font-semibold text-[#14532d]" : ""}>{p.finalBest}%</span>}</td>}
                         <td className="whitespace-nowrap px-4 py-3 text-muted">{s === "not_assigned" ? "—" : ago(p.lastActive, at)}</td>
-                        <td className="whitespace-nowrap px-4 py-3">{p.requirement === "required" ? (p.dueOn ? dueText(p.dueOn) : "Required") : p.requirement === "recommended" ? <span className="text-muted">Recommended</span> : <span className="text-muted">—</span>}</td>
+                        <td className="whitespace-nowrap px-4 py-3">
+                          {p.requirement === "required" ? (p.dueOn ? dueText(p.dueOn) : "Required") : p.requirement === "recommended" ? <span className="text-muted">Recommended</span> : <span className="text-muted">—</span>}
+                          {p.assigned && p.requirement === "required" && p.dueOn && s !== "completed" && (() => {
+                            // Overdue already shows under Status, so only the pace before the due date shows here.
+                            const pace = paceVsDue({ assignedAt: p.assignedAt, dueOn: p.dueOn, done: p.lessonsPassed, total: totalLessons, unit: course.unit }, nowDate);
+                            return pace.key === "overdue" ? null : <span className="mt-1 block"><PaceChip pace={pace} /></span>;
+                          })()}
+                        </td>
                         <td className="px-4 py-3">
                           <Badge tone={STATUS_TONE[s]}>{STATUS_LABEL[s]}</Badge>
                           {why && <span className={clsx("mt-1 block whitespace-nowrap text-xs font-semibold", why.urgency >= 3 ? "text-error" : "text-[#6b3300]")}>{why.reason}</span>}
@@ -188,14 +200,13 @@ export function UpskillPeople({
         </div>
       </div>
 
-      <Overlay open={hydrated && person !== null} onClose={() => setOpen(null)} title={person?.name ?? person?.email ?? ""} description={person ? [person.email, person.teamName].filter(Boolean).join(" · ") : undefined} kind="drawer" size="md">
+      <Overlay open={hydrated && person !== null} onClose={() => setOpen(null)} title={person?.name ?? person?.email ?? ""} description={person ? [person.email, person.teamName].filter(Boolean).join(" · ") : undefined} kind="drawer" size="lg">
         {person && (
           <PersonPanel
             key={person.email}
             slug={slug}
             course={course}
             person={person}
-            totalLessons={totalLessons}
             now={nowDate}
             canAssign={canAssign}
             onAssign={() => { setOpen(null); setAssigning(person.email); }}
@@ -215,9 +226,13 @@ export function UpskillPeople({
   );
 }
 
-/** One person: where they stand, the actions, then every lesson module by module and the final. */
-function PersonPanel({ slug, course, person: p, totalLessons, now, canAssign, onAssign, onDone }: {
-  slug: string; course: TrackedCourse; person: CoursePerson; totalLessons: number; now: Date; canAssign: boolean;
+/**
+ * One person (user, 13 Dec): where they stand and their pace, the actions,
+ * then their full record, read when the panel opens: activity calendar, every
+ * lesson or day with its tries, the final's tries, and a timeline.
+ */
+function PersonPanel({ slug, course, person: p, now, canAssign, onAssign, onDone }: {
+  slug: string; course: PeopleCourse; person: PeopleRow; now: Date; canAssign: boolean;
   onAssign: () => void; onDone: (r: ConfirmResult) => void;
 }) {
   const [pending, start] = useTransition();
@@ -227,11 +242,20 @@ function PersonPanel({ slug, course, person: p, totalLessons, now, canAssign, on
   const [req, setReq] = useState(p.requirement ?? "required");
   const [due, setDue] = useState(p.dueOn ?? "");
   const [confirm, dialog] = useConfirm();
+  const [detail, setDetail] = useState<PersonDetail | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const totalLessons = course.total;
   const s = learnerStatus(p, totalLessons);
   const why = attentionReason({ ...p }, totalLessons, now);
-  const checks = new Map(p.lessons.map((l) => [l.lesson, l]));
   const remindedToday = !!p.lastReminder && p.lastReminder.outcome === "sent" && now.getTime() - new Date(p.lastReminder.at).getTime() < 20 * 3600000;
-  const pct = totalLessons ? Math.round((p.lessonsPassed / totalLessons) * 100) : 0;
+  const pace = paceVsDue({ assignedAt: p.assignedAt, dueOn: p.requirement === "required" ? p.dueOn : null, done: p.lessonsPassed, total: totalLessons, unit: course.unit }, now);
+
+  const load = useCallback(() => {
+    personDetail(slug, course.slug, p.email)
+      .then((r) => { if (r.ok) { setDetail(r.detail); setLoadError(null); } else setLoadError(r.message); })
+      .catch(() => setLoadError("Their progress can't be loaded right now. Try again in a minute."));
+  }, [slug, course.slug, p.email]);
+  useEffect(() => { if (p.assigned) load(); }, [load, p.assigned]);
 
   const run = (what: "remind" | "save" | "remove", action: () => Promise<ConfirmResult>) => {
     setBusy(what);
@@ -240,7 +264,7 @@ function PersonPanel({ slug, course, person: p, totalLessons, now, canAssign, on
       const r = await action();
       setMsg(r);
       setBusy(null);
-      if (r.ok) { onDone(r); if (what === "save") setEditing(false); }
+      if (r.ok) { onDone(r); if (what === "save") setEditing(false); if (what === "remind") load(); }
     });
   };
 
@@ -259,17 +283,14 @@ function PersonPanel({ slug, course, person: p, totalLessons, now, canAssign, on
       <div className="flex flex-wrap items-center gap-2">
         <Badge tone={STATUS_TONE[s]}>{STATUS_LABEL[s]}</Badge>
         {why && <span className={clsx("text-sm font-semibold", why.urgency >= 3 ? "text-error" : "text-[#6b3300]")}>{why.reason}</span>}
+        <span className="ml-auto text-xs text-muted">
+          Assigned {p.assignedAt ? day(p.assignedAt) : "—"} · {p.requirement === "required" ? (p.dueOn ? `required, due ${dueText(p.dueOn)}` : "required, no due date") : "recommended"}
+        </span>
       </div>
 
-      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line/30 bg-line/20">
-        <div className="bg-white p-4"><dt className="text-xs text-muted">Lessons</dt><dd className="mt-1 text-2xl font-semibold tabular-nums">{p.lessonsPassed}<span className="text-base text-muted">/{totalLessons}</span></dd>
-          <dd aria-hidden="true" className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#e8e6e5]"><span className="block h-full rounded-full bg-[#1f4fd1]" style={{ width: `${pct}%` }} /></dd></div>
-        <div className="bg-white p-4"><dt className="text-xs text-muted">Final assessment</dt><dd className="mt-1 text-2xl font-semibold tabular-nums">{p.finalBest === null ? "—" : `${p.finalBest}%`}</dd>
-          <dd className="mt-1 text-xs text-muted">{p.finalBest === null ? `Not taken · ${course.finalMark}% to pass` : `${p.finalBest >= course.finalMark ? "Passed" : "Not passed yet"} · ${p.finalAttempts} of ${course.finalTries} tries`}</dd></div>
-        <div className="bg-white p-4"><dt className="text-xs text-muted">Last active</dt><dd className="mt-1 text-sm font-semibold">{ago(p.lastActive, now.getTime())}</dd></div>
-        <div className="bg-white p-4"><dt className="text-xs text-muted">Assigned</dt><dd className="mt-1 text-sm font-semibold">{p.assignedAt ? day(p.assignedAt) : "—"}</dd>
-          <dd className="mt-0.5 text-xs text-muted">{p.requirement === "required" ? (p.dueOn ? `Required · due ${dueText(p.dueOn)}` : "Required · no due date") : "Recommended"}</dd></div>
-      </dl>
+      {detail ? (
+        <DetailStats detail={detail} pace={pace} lastActive={ago(p.lastActive, now.getTime())} assignedAt={p.assignedAt} />
+      ) : null}
 
       {canAssign && (
         <section className="flex flex-col gap-3 rounded-lg border border-line/30 p-4">
@@ -294,14 +315,16 @@ function PersonPanel({ slug, course, person: p, totalLessons, now, canAssign, on
             </form>
           ) : (
             <div className="flex flex-wrap gap-2">
-              <button type="button" disabled={pending || remindedToday || s === "completed"} onClick={() => run("remind", () => sendUpskillReminder(slug, p.email))} className={BTN_PRIMARY}>
-                {busy === "remind" ? "Sending…" : remindedToday ? "Reminded today" : "Send a reminder"}
-              </button>
-              <button type="button" disabled={pending} onClick={() => setEditing(true)} className={BTN_SECONDARY}>Change due date</button>
+              {course.can.remind && (
+                <button type="button" disabled={pending || remindedToday || s === "completed"} onClick={() => run("remind", () => sendUpskillReminder(slug, p.email))} className={BTN_PRIMARY}>
+                  {busy === "remind" ? "Sending…" : remindedToday ? "Reminded today" : "Send a reminder"}
+                </button>
+              )}
+              {course.can.due && <button type="button" disabled={pending} onClick={() => setEditing(true)} className={BTN_SECONDARY}>Change due date</button>}
               <button
                 type="button"
                 disabled={pending}
-                onClick={async () => { if (await confirm({ title: `Remove ${course.title} from ${p.name ?? p.email}?`, body: "They can no longer open the course. What they did is kept.", confirmLabel: "Remove", cancelLabel: "Keep it" })) run("remove", () => removeAssignment(slug, p.email)); }}
+                onClick={async () => { if (await confirm({ title: `Remove ${course.title} from ${p.name ?? p.email}?`, body: "They can no longer open the course. What they did is kept.", confirmLabel: "Remove", cancelLabel: "Keep it" })) run("remove", () => removeAssignment(slug, p.email, course.slug)); }}
                 className="inline-flex min-h-10 items-center rounded-md px-3 text-sm font-semibold text-error hover:bg-error-tint disabled:opacity-50"
               >
                 {busy === "remove" ? "Removing…" : "Remove"}
@@ -313,34 +336,21 @@ function PersonPanel({ slug, course, person: p, totalLessons, now, canAssign, on
         </section>
       )}
 
-      <section aria-label="Lessons" className="flex flex-col gap-4">
-        {course.modules.map((m) => {
-          const done = m.lessons.filter((l) => checks.get(l.id)?.passedAt).length;
-          return (
-            <div key={m.title} className="overflow-hidden rounded-lg border border-line/30">
-              <div className="flex items-center justify-between gap-3 bg-paper px-4 py-2.5">
-                <h3 className="text-sm font-semibold">{m.title}</h3>
-                <span className="text-xs tabular-nums text-muted">{done}/{m.lessons.length}</span>
-              </div>
-              <ol>
-                {m.lessons.map((l) => {
-                  const c = checks.get(l.id);
-                  return (
-                    <li key={l.id} className="flex items-center gap-3 border-t border-line/15 px-4 py-2 text-sm">
-                      <span aria-hidden="true" className={clsx("flex size-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold", c?.passedAt ? "bg-[#15803d] text-white" : c ? "bg-[#fdf1e7] text-[#6b3300]" : "border border-line/50 text-muted")}>{c?.passedAt ? "✓" : l.no}</span>
-                      <span className="min-w-0 flex-1 truncate" title={l.title}>{l.title}</span>
-                      <span className="shrink-0 text-xs tabular-nums text-muted">
-                        {c ? <>{c.bestScore}%{c.attempts > 1 && ` · ${c.attempts} tries`}{!c.passedAt && <span className="text-[#6b3300]"> · not passed</span>}</> : "—"}
-                      </span>
-                      <span className="sr-only">{c?.passedAt ? "passed" : c ? "tried, not passed" : "not started"}</span>
-                    </li>
-                  );
-                })}
-              </ol>
-            </div>
-          );
-        })}
-      </section>
+      {loadError ? (
+        <div role="alert" className="flex flex-wrap items-center gap-3 rounded-lg bg-error-tint px-4 py-3 text-sm font-semibold text-error">
+          {loadError}
+          <button type="button" onClick={() => { setLoadError(null); load(); }} className="underline underline-offset-2">Try again</button>
+        </div>
+      ) : !detail ? (
+        <DetailSkeleton />
+      ) : (
+        <>
+          <ActivityCalendar times={detail.activity} now={now} />
+          {detail.unit === "day" ? <DayCards detail={detail} /> : <LessonList detail={detail} />}
+          <FinalTries detail={detail} />
+          <Timeline detail={detail} />
+        </>
+      )}
     </div>
   );
 }
