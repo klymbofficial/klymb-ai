@@ -23,49 +23,100 @@ function iconFor(label: string): Icon {
   return "x";
 }
 
-const PATHS: Record<Icon, React.ReactNode> = {
-  web: (
-    <>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" />
-    </>
-  ),
-  mail: (
-    <>
-      <rect x="3" y="5" width="18" height="14" rx="2" />
-      <path d="m3.5 6.5 8.5 6.5 8.5-6.5" />
-    </>
-  ),
-  instagram: (
-    <>
-      <rect x="3" y="3" width="18" height="18" rx="5" />
-      <circle cx="12" cy="12" r="4" />
-      <circle cx="17.3" cy="6.7" r="0.6" fill="currentColor" />
-    </>
-  ),
-  youtube: (
-    <>
-      <rect x="2.5" y="5.5" width="19" height="13" rx="4" />
-      <path d="m10 9.2 5 2.8-5 2.8z" fill="currentColor" />
-    </>
-  ),
-  linkedin: (
-    <>
-      <rect x="3" y="3" width="18" height="18" rx="3" />
-      <path d="M7.5 10.5v6M7.5 7.5v.01M11.5 16.5v-6M11.5 13c0-1.5 1-2.5 2.3-2.5s2.2.9 2.2 2.5v3.5" />
-    </>
-  ),
-  threads: (
-    <path d="M16.5 11.2c-.4-2.4-2-3.7-4.3-3.7-2.6 0-4.2 1.9-4.2 4.5 0 2.8 1.7 4.6 4.3 4.6 2 0 3.6-1.2 3.6-2.9 0-1.6-1.4-2.6-3.3-2.6-1.6 0-2.6.8-2.6 1.9 0 1 .9 1.7 2 1.7 2.2 0 3.4-1.9 3.4-4.9 0-4.1-2.6-6.8-6.3-6.8C5.4 3 3 6.5 3 12s2.6 9 7.6 9c3.4 0 6-1.5 7.4-4.2" />
-  ),
-  x: <path d="M4 4l16 16M20 4 4 20" />,
-};
-
-function Glyph({ name }: { name: Icon }) {
+/** Outline marks for klymb.ai and email, which have no brand logo. */
+function Glyph({ name }: { name: "web" | "mail" }) {
   return (
     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {PATHS[name]}
+      {name === "web" ? (
+        <>
+          <circle cx="12" cy="12" r="9" />
+          <path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" />
+        </>
+      ) : (
+        <>
+          <rect x="3" y="5" width="18" height="14" rx="2" />
+          <path d="m3.5 6.5 8.5 6.5 8.5-6.5" />
+        </>
+      )}
     </svg>
+  );
+}
+
+/** Each company's own mark in its own colours, drawn by hand (no logo files downloaded). */
+function BrandLogo({ name }: { name: Exclude<Icon, "web" | "mail"> }) {
+  const box = { viewBox: "0 0 24 24", width: 40, height: 40, "aria-hidden": true } as const;
+  switch (name) {
+    case "instagram":
+      return (
+        <svg {...box}>
+          <defs>
+            <radialGradient id="ig-grad" cx="0.3" cy="1.07" r="1.3">
+              <stop offset="0" stopColor="#fdf497" />
+              <stop offset="0.05" stopColor="#fdf497" />
+              <stop offset="0.45" stopColor="#fd5949" />
+              <stop offset="0.6" stopColor="#d6249f" />
+              <stop offset="0.9" stopColor="#285aeb" />
+            </radialGradient>
+          </defs>
+          <rect width="24" height="24" rx="6" fill="url(#ig-grad)" />
+          <rect x="5" y="5" width="14" height="14" rx="4.2" fill="none" stroke="#fff" strokeWidth="1.7" />
+          <circle cx="12" cy="12" r="3.3" fill="none" stroke="#fff" strokeWidth="1.7" />
+          <circle cx="16.1" cy="7.9" r="1" fill="#fff" />
+        </svg>
+      );
+    case "youtube":
+      return (
+        <svg {...box}>
+          <rect x="0.5" y="4" width="23" height="16" rx="4.6" fill="#ff0000" />
+          <path d="M9.6 8.4 15.9 12l-6.3 3.6z" fill="#fff" />
+        </svg>
+      );
+    case "linkedin":
+      return (
+        <svg {...box}>
+          <rect width="24" height="24" rx="4" fill="#0a66c2" />
+          <rect x="5.3" y="9.6" width="2.8" height="8.9" fill="#fff" />
+          <circle cx="6.7" cy="6.6" r="1.6" fill="#fff" />
+          <path d="M10.4 9.6h2.7v1.3c.5-.9 1.6-1.5 2.9-1.5 2.3 0 3.3 1.4 3.3 3.9v5.2h-2.8v-4.7c0-1.3-.4-2.1-1.5-2.1-1.2 0-1.8.8-1.8 2.1v4.7h-2.8z" fill="#fff" />
+        </svg>
+      );
+    case "threads":
+      return (
+        <svg {...box}>
+          <rect width="24" height="24" rx="6" fill="#000" />
+          <path
+            d="M15.6 11.4c-.3-2-1.6-3-3.5-3-2.1 0-3.4 1.5-3.4 3.6 0 2.3 1.4 3.7 3.5 3.7 1.6 0 2.9-1 2.9-2.3 0-1.3-1.1-2.1-2.7-2.1-1.3 0-2.1.6-2.1 1.5 0 .8.7 1.4 1.6 1.4 1.8 0 2.8-1.5 2.8-4 0-3.3-2.1-5.5-5.1-5.5C6.9 4.7 5 7.5 5 12s2.1 7.3 6.1 7.3c2.8 0 4.9-1.2 6-3.4"
+            fill="none"
+            stroke="#fff"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+          />
+        </svg>
+      );
+    case "x":
+      return (
+        <svg {...box}>
+          <rect width="24" height="24" rx="6" fill="#000" />
+          <g transform="translate(5.4 5.4) scale(0.55)" fill="#fff">
+            <path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" />
+          </g>
+        </svg>
+      );
+  }
+}
+
+function Mark({ name, primary }: { name: Icon; primary?: boolean }) {
+  if (name === "web" || name === "mail") {
+    return (
+      <span className={`grid size-10 shrink-0 place-items-center rounded-full ${primary ? "bg-white/15" : "bg-surface"}`}>
+        <Glyph name={name} />
+      </span>
+    );
+  }
+  return (
+    <span className="grid size-10 shrink-0 place-items-center">
+      <BrandLogo name={name} />
+    </span>
   );
 }
 
@@ -79,9 +130,7 @@ function Row({ href, icon, label, sub, primary, external }: { href: string; icon
           primary ? "bg-red text-white hover:bg-red-press" : "border border-ink/10 bg-card text-ink hover:border-ink/40"
         }`}
       >
-        <span className={`grid size-10 shrink-0 place-items-center rounded-full ${primary ? "bg-white/15" : "bg-surface"}`}>
-          <Glyph name={icon} />
-        </span>
+        <Mark name={icon} primary={primary} />
         <span className="min-w-0 flex-1">
           <span className="block text-[15px] font-bold leading-tight">{label}</span>
           <span className={`block truncate text-sm ${primary ? "text-white/75" : "text-muted"}`}>{sub}</span>
