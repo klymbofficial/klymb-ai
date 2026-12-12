@@ -2,7 +2,7 @@
 
 import clsx from "clsx";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { markWatched } from "@/app/org/[slug]/(workspace)/learning/[course]/github-actions";
 
 /**
@@ -110,31 +110,6 @@ export function AiEngPlayer({ slug, day, src, captions, watched: initiallyWatche
           )}
         </p>
       </div>
-    </div>
-  );
-}
-
-/**
- * Video and task as two tabs, like a System Design lesson's Video and Lesson
- * check. Both stay mounted, so the video keeps its place.
- */
-export function LessonTabs({ video, task, taskDone }: { video: ReactNode; task: ReactNode; taskDone: boolean }) {
-  const [tab, setTab] = useState<"video" | "task">("video");
-  const tabs = [
-    { key: "video" as const, label: "Video", icon: "▶" },
-    { key: "task" as const, label: "Your task", icon: taskDone ? "✓" : null },
-  ];
-  return (
-    <div>
-      <div role="tablist" aria-label="Day" className="mb-4 inline-flex rounded-full bg-black/[0.05] p-1 text-sm font-semibold">
-        {tabs.map((t) => (
-          <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)} className={clsx("inline-flex min-h-9 items-center gap-1.5 rounded-full px-4 transition", tab === t.key ? "bg-white text-ink shadow-sm" : "text-muted hover:text-ink")}>
-            {t.icon && <span aria-hidden="true" className="text-xs">{t.icon}</span>}{t.label}
-          </button>
-        ))}
-      </div>
-      <div role="tabpanel" className={clsx(tab !== "video" && "hidden")}>{video}</div>
-      <div role="tabpanel" className={clsx(tab !== "task" && "hidden")}>{task}</div>
     </div>
   );
 }
