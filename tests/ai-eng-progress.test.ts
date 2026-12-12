@@ -14,8 +14,10 @@ test("nothing done yet is not started", () => {
   assert.equal(p.complete, false);
 });
 
-test("watched but no push yet asks for the push", () => {
-  assert.equal(dayProgress(undefined, "2026-12-12T09:00:00Z").stage, "push");
+test("watching alone starts the day but doesn't finish it", () => {
+  const p = dayProgress(undefined, "2026-12-12T09:00:00Z");
+  assert.equal(p.stage, "started");
+  assert.equal(p.complete, false);
 });
 
 test("a failed check asks for changes, watched or not", () => {
@@ -23,19 +25,17 @@ test("a failed check asks for changes, watched or not", () => {
   assert.equal(dayProgress(check(false, null), "2026-12-12T09:00:00Z").stage, "fix");
 });
 
-test("a passed check without the video is not complete", () => {
+test("a passed check completes the day without the video", () => {
   const p = dayProgress(check(true, "2026-12-12T10:00:00Z"), null);
-  assert.equal(p.stage, "watch");
-  assert.equal(p.complete, false);
-  assert.equal(p.completedAt, null);
+  assert.equal(p.stage, "complete");
+  assert.equal(p.complete, true);
+  assert.equal(p.completedAt, "2026-12-12T10:00:00Z");
 });
 
-test("watched and passed is complete, from whichever came last", () => {
-  const a = dayProgress(check(true, "2026-12-12T10:00:00Z"), "2026-12-12T09:00:00Z");
-  assert.equal(a.complete, true);
-  assert.equal(a.completedAt, "2026-12-12T10:00:00Z");
-  const b = dayProgress(check(true, "2026-12-12T10:00:00Z"), "2026-12-12T11:30:00Z");
-  assert.equal(b.completedAt, "2026-12-12T11:30:00Z");
+test("watching later doesn't move when the day was completed", () => {
+  const p = dayProgress(check(true, "2026-12-12T10:00:00Z"), "2026-12-12T11:30:00Z");
+  assert.equal(p.completedAt, "2026-12-12T10:00:00Z");
+  assert.equal(p.watchedAt, "2026-12-12T11:30:00Z");
 });
 
 test("started means watched or pushed something", () => {

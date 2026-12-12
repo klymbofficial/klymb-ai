@@ -30,10 +30,11 @@ async function assignedMember(slug: string) {
 }
 
 /** Checks the newest commit on the repo's default branch, for when a push didn't arrive or they fixed something. */
-export async function checkAgain(slug: string, back?: string): Promise<void> {
+export async function checkAgain(slug: string, backToDay?: number): Promise<void> {
   const member = await assignedMember(slug);
   if (!member) redirect(home(slug));
-  const to = back === "day" ? `${home(member.companySlug)}/days/1` : home(member.companySlug);
+  // Back to the day they pressed it on; only a real day, never a path from the form.
+  const to = backToDay && aiEngDay(backToDay) ? `${home(member.companySlug)}/days/${backToDay}` : home(member.companySlug);
   const link = githubConfigured() ? await currentLink(member.companyId, member.email, AI_ENGINEERING_COURSE) : null;
   if (!link) redirect(`${to}?github=none`);
   let outcome = "checked";
