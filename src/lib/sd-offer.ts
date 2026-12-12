@@ -1,5 +1,5 @@
 /**
- * The System Design offer: ₹499 until the end of 25 November 2026 (IST), then
+ * The System Design offer: ₹999 (50% off) until the end of 16 December 2026 (IST), then
  * ₹1,999. Pure, so it is unit-tested and usable in the browser. The countdown
  * on the page and the amount on the order both read this, so they can't
  * disagree: when the clock reaches zero the price really changes.
@@ -9,13 +9,13 @@ import { isPhoneText } from "@/lib/phone-input";
 export const SD_COURSE = "system-design";
 
 export const SD_OFFER = {
-  price: 499,
+  price: 999,
   /** What the course costs once the offer ends, so the struck-out price is a real one. */
   full: 1999,
-  /** Exclusive end: midnight IST at the start of 26 November. */
-  endsAt: "2026-11-26T00:00:00+05:30",
+  /** Exclusive end: midnight IST at the start of 17 December. */
+  endsAt: "2026-12-17T00:00:00+05:30",
   /** The last day of the offer, in words. */
-  endsLabel: "25 Nov",
+  endsLabel: "16 Dec",
 } as const;
 
 /** The course at a glance, on the offer page and the home page. */
