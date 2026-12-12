@@ -31,9 +31,13 @@ const addDays = (day: string, n: number) => {
  * team. Everything is checked again on the server when it is confirmed.
  */
 export function AssignPanel({
-  slug, people, teams, canEveryone, preselect, onDone, onCancel,
+  slug, people, teams, canEveryone, preselect, onDone, onCancel, courseSlug, courseName = "System Design",
 }: {
   slug: string;
+  /** Which course to assign; System Design when left out. */
+  courseSlug?: string;
+  /** Its short name, for the heading and the preview. */
+  courseName?: string;
   /** The people this viewer may assign to. */
   people: PanelPerson[];
   teams: { id: string; name: string }[];
@@ -64,7 +68,7 @@ export function AssignPanel({
 
   const check = () => start(async () => {
     setError(null);
-    const r = await previewAssignment(slug, form);
+    const r = await previewAssignment(slug, form, courseSlug);
     if (!r.ok) return setError(r.message);
     setKey(crypto.randomUUID());
     setPreview(r.preview);
@@ -72,7 +76,7 @@ export function AssignPanel({
 
   const assign = () => start(async () => {
     if (!preview) return;
-    const r = await confirmAssignment(slug, form, preview.recipients.map((p) => p.email), key);
+    const r = await confirmAssignment(slug, form, preview.recipients.map((p) => p.email), key, courseSlug);
     if (r.ok) return onDone(r);
     setError(r.message);
     if (r.preview) { setKey(crypto.randomUUID()); setPreview(r.preview); }
@@ -85,7 +89,7 @@ export function AssignPanel({
         <h2 id="check-title" className="display text-xl">Check before assigning</h2>
         <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-[9rem_minmax(0,1fr)]">
           <dt className="font-bold">Course</dt>
-          <dd>System Design · {REQUIREMENT_LABEL[preview.requirement]}{preview.dueOn ? `, due ${dayLabel(preview.dueOn)}` : ""}</dd>
+          <dd>{courseName} · {REQUIREMENT_LABEL[preview.requirement]}{preview.dueOn ? `, due ${dayLabel(preview.dueOn)}` : ""}</dd>
           <dt className="font-bold">Reaches</dt>
           <dd>
             {preview.recipients.length} {preview.recipients.length === 1 ? "person" : "people"}{preview.label === "Everyone" || preview.label.startsWith("Team: ") ? ` (${preview.label})` : ""}
@@ -123,7 +127,7 @@ export function AssignPanel({
       className="card flex flex-col gap-5 p-5"
       onSubmit={(e) => { e.preventDefault(); check(); }}
     >
-      <h2 id="assign-title" className="display text-xl">Assign System Design</h2>
+      <h2 id="assign-title" className="display text-xl">Assign {courseName}</h2>
 
       <div className="grid gap-5 sm:grid-cols-2">
         <fieldset>
