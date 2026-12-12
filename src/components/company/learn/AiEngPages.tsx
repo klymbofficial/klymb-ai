@@ -1,19 +1,19 @@
-import clsx from "clsx";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { LibraryCard } from "@/components/catalog/LibraryCard";
 import { AI_ENG_DAYS, AI_ENG_SUMMARY, AI_ENG_TITLE, aiEngDay } from "@/data/ai-engineering/course";
 import type { LibraryCourse } from "@/data/course-cards";
-import { Badge, OrgPageHead, PANEL } from "@/components/company/HiringParts";
+import { Badge, OrgPageHead } from "@/components/company/HiringParts";
 import { EmptyPanel, LoadError } from "@/components/company/OrgPanels";
-import { AssignCourseButton } from "@/components/company/UpskillPeople";
+import { AssignCourseButton, UpskillPeople } from "@/components/company/UpskillPeople";
 import { AiEngDayView } from "@/components/company/learn/AiEngDayView";
-import { AiEngLearnerHome, DayBadge, DayOutline, GithubFlash, RepoPicker, aiEngDayHref } from "@/components/company/learn/AiEngCourse";
+import { AiEngLearnerHome, DayOutline, GithubFlash, RepoPicker, aiEngDayHref } from "@/components/company/learn/AiEngCourse";
 import { longDate } from "@/components/company/learn/LearnerParts";
 import { todayIst } from "@/lib/company/learner-plan";
 import { viewOf, type CompanyMember } from "@/lib/company/access";
 import { loadAiEngPeople, myAiEngAssignment, watchedDays, watchedForPeople } from "@/lib/company/ai-eng-data";
-import { dayProgress, type DayProgress } from "@/lib/company/ai-eng-progress";
+import { dayProgress, hasStarted, type DayProgress } from "@/lib/company/ai-eng-progress";
+import { PEOPLE_FILTERS, type PeopleFilter, type PeopleRow } from "@/lib/company/upskill-view";
 import type { DayStatusMap } from "@/lib/github/status";
 import { assignContext } from "@/lib/company/upskill-assign";
 import { getPublishedBrand } from "@/lib/company/branding-data";
@@ -92,6 +92,17 @@ export async function AiEngCoursePage({ member, sp }: { member: CompanyMember; s
   const progress = Object.fromEntries(emails.map((e) => [e, progressOf(status?.[e] ?? {}, watched?.[e] ?? {})]));
   const assignBtn = (label?: string) => assign && <AssignCourseButton slug={member.companySlug} course={AI_ENG_TITLE} courseSlug={AI_ENGINEERING_COURSE} people={assign.people} teams={assign.teams} canEveryone={assign.canEveryone} label={label} />;
   const done = assigned.filter((p) => AI_ENG_DAYS.every((d) => progress[p.email][d.day].complete)).length;
+  // The People tab's rows, as System Design's (lessonsPassed counts days here).
+  const rows: PeopleRow[] = people.map((p) => {
+    const days = p.assigned ? Object.values(progress[p.email]) : [];
+    const times = days.flatMap((d) => [d.watchedAt, d.passedAt]).concat(Object.values(status?.[p.email] ?? {}).map((x) => x.lastCheck.checkedAt)).filter((t): t is string => !!t).map((t) => new Date(t).toISOString());
+    return {
+      email: p.email, name: p.name, teamName: p.teamName, assigned: p.assigned, ownAccess: false,
+      requirement: p.requirement, dueOn: p.dueOn, assignedAt: p.assignedAt ? new Date(p.assignedAt).toISOString() : null,
+      lessonsPassed: days.filter((d) => d.complete).length, started: hasStarted(days), finalBest: null, finalAttempts: 0,
+      lastActive: times.sort().at(-1) ?? null, lastReminder: null,
+    };
+  });
 
   return (
     <>
@@ -103,26 +114,17 @@ export async function AiEngCoursePage({ member, sp }: { member: CompanyMember; s
       ) : (
         <>
           <p className="mb-4 text-sm text-muted"><strong className="text-ink tabular-nums">{assigned.length}</strong> assigned · <strong className="text-ink tabular-nums">{done}</strong> finished every day out so far</p>
-          <div className={clsx(PANEL, "overflow-x-auto")}>
-            <table className="w-full min-w-[40rem] text-left text-sm">
-              <thead className="border-b border-line/25 bg-paper text-xs uppercase tracking-wide text-muted">
-                <tr><th scope="col" className="px-4 py-3 font-semibold">Person</th>{AI_ENG_DAYS.map((d) => <th key={d.day} scope="col" className="px-4 py-3 font-semibold">Day {d.day}</th>)}<th scope="col" className="px-4 py-3 font-semibold">Last check</th></tr>
-              </thead>
-              <tbody>
-                {assigned.map((p) => {
-                  const days = status?.[p.email] ?? {};
-                  const last = Object.values(days).map((s) => s.lastCheck.checkedAt).sort().at(-1);
-                  return (
-                    <tr key={p.email} className="border-b border-line/15 last:border-0">
-                      <td className="px-4 py-3"><span className="block font-semibold">{p.name ?? p.email}</span><span className="block text-xs text-muted">{p.name ? p.email : ""}{p.teamName ? `${p.name ? " · " : ""}${p.teamName}` : ""}</span></td>
-                      {AI_ENG_DAYS.map((d) => <td key={d.day} className="px-4 py-3"><DayBadge progress={progress[p.email][d.day]} /></td>)}
-                      <td className="px-4 py-3 text-muted">{last ? when(last) : "—"}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          <UpskillPeople
+            slug={member.companySlug}
+            course={{ slug: AI_ENGINEERING_COURSE, title: AI_ENG_TITLE, unit: "day", total: AI_ENG_DAYS.length, final: null, can: { remind: false, due: false } }}
+            people={rows}
+            now={new Date().toISOString()}
+            canAssign={!!assign}
+            showTeam={viewOf(member) === "company"}
+            assign={assign ? { people: assign.people, teams: assign.teams, canEveryone: assign.canEveryone } : null}
+            initialFilter={PEOPLE_FILTERS.some((f) => f.key === one(sp.f)) ? (one(sp.f) as PeopleFilter) : "all"}
+            initialPerson={one(sp.person) ?? null}
+          />
         </>
       )}
       <p className="mt-8 border-t border-line/25 pt-4 text-sm text-muted">Klymb reads only the repository each person connects for this course, and only to check the day&apos;s files.</p>

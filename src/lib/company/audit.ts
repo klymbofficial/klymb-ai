@@ -38,6 +38,7 @@ export type CompanyAuditAction = Extract<
   | "company.upskill_reminder"
   | "company.auto_emails_set"
   | "company.people_export"
+  | "company.upskill_export"
   | "company.jd_read"
   | "company.ai_review_suggest"
   | "company.ai_review_setting"

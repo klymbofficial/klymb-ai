@@ -96,9 +96,8 @@ export default async function UpskillCoursePage({ params, searchParams }: { para
         {head}
         <UpskillPeople
           slug={member.companySlug}
-          course={course}
+          course={{ slug: course.slug, title: course.title, unit: "lesson", total, final: { mark: course.finalMark, tries: course.finalTries }, can: { remind: true, due: true } }}
           people={view.people}
-          totalLessons={total}
           now={now.toISOString()}
           canAssign={!!assign}
           showTeam={viewOf(member) === "company"}

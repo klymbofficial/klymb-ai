@@ -25,6 +25,8 @@ export interface LearnerFacts {
   lastActive: string | null;
   /** When the company gave them the course. */
   assignedAt: string | null;
+  /** Did something short of finishing a unit (AI Engineering: watched a video or pushed a failing check). */
+  started?: boolean;
 }
 
 export const STATUS_LABEL: Record<LearnerStatus, string> = {
@@ -50,7 +52,7 @@ const todayIst = (now: Date) => new Date(now.getTime() + 5.5 * 3600000).toISOStr
 export function learnerStatus(p: LearnerFacts, total: number): LearnerStatus {
   if (!p.assigned) return "not_assigned";
   if (total > 0 && p.lessonsPassed >= total) return "completed";
-  if (p.lessonsPassed > 0 || p.finalBest !== null) return "in_progress";
+  if (p.lessonsPassed > 0 || p.finalBest !== null || p.started) return "in_progress";
   return "not_started";
 }
 
@@ -96,7 +98,7 @@ export function courseFunnel(rows: readonly LearnerFacts[], total: number, passM
   const a = rows.filter((r) => r.assigned);
   return [
     { label: "Assigned", count: a.length },
-    { label: "Started", count: a.filter((r) => r.lessonsPassed > 0 || r.finalBest !== null).length },
+    { label: "Started", count: a.filter((r) => r.lessonsPassed > 0 || r.finalBest !== null || r.started).length },
     { label: "Halfway", count: a.filter((r) => total > 0 && r.lessonsPassed >= Math.ceil(total / 2)).length },
     { label: "All lessons done", count: a.filter((r) => total > 0 && r.lessonsPassed >= total).length },
     { label: "Passed the final", count: a.filter((r) => (r.finalBest ?? -1) >= passMark).length },
@@ -137,4 +139,25 @@ export function biggestDrop(stats: readonly LessonStat[]): { from: number; to: n
     if (lost > 0 && (!best || lost > best.lost)) best = { from: i - 1, to: i, lost };
   }
   return best;
+}
+
+/** A course as the People tab needs it, the same for System Design (lessons, a final) and AI Engineering (days). */
+export interface PeopleCourse {
+  slug: string;
+  title: string;
+  unit: "lesson" | "day";
+  /** Lessons in the course, or days out so far. */
+  total: number;
+  final: { mark: number; tries: number } | null;
+  /** What whoever assigns can do from a person's panel; removing is always there. */
+  can: { remind: boolean; due: boolean };
+}
+
+/** One person on the People tab. `lessonsPassed` counts days for AI Engineering. */
+export interface PeopleRow extends LearnerFacts {
+  email: string;
+  name: string | null;
+  teamName: string | null;
+  finalAttempts: number;
+  lastReminder: { at: string; by: string; outcome: "sent" | "failed" } | null;
 }

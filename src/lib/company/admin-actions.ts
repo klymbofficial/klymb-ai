@@ -52,6 +52,7 @@ const WORDS: Record<string, string> = {
   "company.question_remove": "Removed a question",
   "company.auto_emails_set": "Changed automatic emails",
   "company.people_export": "Downloaded the people CSV",
+  "company.upskill_export": "Downloaded a course progress CSV",
 };
 
 /** The action in a few words, and a detail when the log holds one worth showing. */
@@ -69,6 +70,7 @@ export function actionWords(a: Pick<LoggedAction, "action" | "details">): { titl
     case "company.batch_create": detail = n(d.people) !== null ? plural(n(d.people)!, "person", "people") : null; break;
     case "company.test_create": detail = d.automatic ? "made automatically" : null; break;
     case "company.auto_emails_set": detail = s(d.setting) ? `${d.setting === "weekly_summary" ? "Monday summary" : "Invite reminders"} ${d.on ? "on" : "off"}` : null; break;
+    case "company.upskill_export": detail = n(d.people) !== null ? `${s(d.course) ?? "Course"} · ${plural(n(d.people)!, "person", "people")}` : null; break;
     case "company.people_export": detail = n(d.rows) !== null ? plural(n(d.rows)!, "row") : null; break;
   }
   return { title, detail };
