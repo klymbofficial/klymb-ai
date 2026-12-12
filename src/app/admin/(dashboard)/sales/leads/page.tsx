@@ -11,9 +11,9 @@ import { captureWebsiteLeads } from "@/lib/admin/sales-capture";
 import { getLeadLists, getLeads, getListUnassigned, getOwners } from "@/lib/admin/sales";
 import { ShareList } from "@/components/admin/sales/ShareList";
 import { COUNSELING_LIST } from "@/lib/counseling";
-import { CHANNELS, formatPhone, istToday, labelOf, SOURCES, STAGES, WHATSAPP_BY } from "@/lib/sales";
+import { CHANNELS, formatPhone, INTAKES, istToday, labelOf, SOURCES, STAGES, WHATSAPP_BY } from "@/lib/sales";
 
-type Search = { stage?: string; source?: string; list?: string; owner?: string; by?: string; due?: string; q?: string; add?: string; sort?: string };
+type Search = { stage?: string; source?: string; intake?: string; list?: string; owner?: string; by?: string; due?: string; q?: string; add?: string; sort?: string };
 
 const shortDate = (iso: string) =>
   new Date(iso.length === 10 ? `${iso}T00:00:00+05:30` : iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
@@ -27,13 +27,13 @@ export default async function SalesLeadsPage({ searchParams }: { searchParams: P
   // "Due today" is your own list unless an owner is picked.
   const owner = sp.owner ?? (due ? admin.email : "");
   const [leads, owners, lists, listUnassigned] = await Promise.all([
-    getLeads({ stage: sp.stage, source: sp.source, list: sp.list, owner: owner || undefined, by: sp.by, due, q: sp.q, newest: sp.sort === "new" }),
+    getLeads({ stage: sp.stage, source: sp.source, intake: sp.intake, list: sp.list, owner: owner || undefined, by: sp.by, due, q: sp.q, newest: sp.sort === "new" }),
     getOwners(),
     getLeadLists(),
     sp.list ? getListUnassigned(sp.list) : Promise.resolve(0),
   ]);
   const today = istToday();
-  const filtered = Boolean(sp.stage || sp.source || sp.list || sp.owner || sp.by || sp.q);
+  const filtered = Boolean(sp.stage || sp.source || sp.intake || sp.list || sp.owner || sp.by || sp.q);
   const who = (email: string) => email === WHATSAPP_BY ? "WhatsApp dashboard" : owners.find((o) => o.email === email)?.name ?? email.split("@")[0];
   const ownerName = (email: string | null) => (email ? owners.find((o) => o.email === email)?.name ?? email.split("@")[0] : "—");
 
@@ -82,6 +82,10 @@ export default async function SalesLeadsPage({ searchParams }: { searchParams: P
         <AutoSelect name="source" defaultValue={sp.source ?? ""} aria-label="Source" className={`${input} min-w-0 flex-1 sm:flex-none`}>
           <option value="">All sources</option>
           {SOURCES.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
+        </AutoSelect>
+        <AutoSelect name="intake" defaultValue={sp.intake ?? ""} aria-label="Came in from" className={`${input} min-w-0 flex-1 sm:flex-none`}>
+          <option value="">Any channel</option>
+          {INTAKES.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
         </AutoSelect>
         {/* The list a lead was imported or added under (its "Source detail"), such as "US AI cohort". */}
         <AutoSelect name="list" defaultValue={sp.list ?? ""} aria-label="List" className={`${input} min-w-0 flex-1 sm:flex-none`}>
