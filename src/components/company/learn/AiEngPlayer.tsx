@@ -75,7 +75,7 @@ export function AiEngPlayer({ slug, day, src, captions, watched: initiallyWatche
 
   return (
     <div>
-      <div className="overflow-hidden rounded-2xl bg-black shadow-[0_20px_50px_-20px_rgba(0,0,0,0.45)] ring-1 ring-black/5">
+      <div className="overflow-hidden rounded-lg bg-black">
         <video
           ref={video}
           className="aspect-video w-full bg-black"
@@ -93,9 +93,9 @@ export function AiEngPlayer({ slug, day, src, captions, watched: initiallyWatche
         </video>
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-        <div role="group" aria-label="Playback speed" className="inline-flex rounded-full bg-black/[0.04] p-1 text-xs font-semibold">
+        <div role="group" aria-label="Playback speed" className="inline-flex rounded-md border border-line/50 bg-white p-0.5 text-xs font-semibold">
           {SPEEDS.map((s) => (
-            <button key={s} type="button" aria-pressed={speed === s} onClick={() => setSpeed(s)} className={clsx("min-h-8 min-w-11 rounded-full px-2.5 tabular-nums transition", speed === s ? "bg-white text-ink shadow-sm" : "text-muted hover:text-ink")}>
+            <button key={s} type="button" aria-pressed={speed === s} onClick={() => setSpeed(s)} className={clsx("min-h-8 min-w-11 rounded px-2.5 tabular-nums", speed === s ? "bg-red-strong text-white" : "text-ink hover:bg-slate-100")}>
               {s}×
             </button>
           ))}
@@ -106,7 +106,7 @@ export function AiEngPlayer({ slug, day, src, captions, watched: initiallyWatche
           ) : failed ? (
             <span className="font-semibold text-error">Couldn&apos;t save that you watched it. Reload and play the last part again.</span>
           ) : (
-            <><span className="relative h-1.5 w-24 overflow-hidden rounded-full bg-black/10"><span className="absolute inset-y-0 left-0 rounded-full bg-red-strong" style={{ width: `${Math.min(100, Math.round((progress / DONE_AT) * 100))}%` }} /></span><span className="text-muted">Watch to the end to count it</span></>
+            <><span className="relative h-1.5 w-24 overflow-hidden rounded-full bg-black/10"><span className="absolute inset-y-0 left-0 rounded-full bg-red-strong" style={{ width: `${Math.min(100, Math.round((progress / DONE_AT) * 100))}%` }} /></span><span className="text-muted">Watched {Math.min(100, Math.round((progress / DONE_AT) * 100))}%</span></>
           )}
         </p>
       </div>
