@@ -3,7 +3,8 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireCompany } from "@/lib/company/auth";
-import { myAiEngAssignment } from "@/lib/company/ai-eng-data";
+import { markDayWatched, myAiEngAssignment } from "@/lib/company/ai-eng-data";
+import { aiEngDay } from "@/data/ai-engineering/course";
 import { AI_ENGINEERING_COURSE } from "@/lib/company/upskill-course";
 import { db } from "@/lib/db/client";
 import { githubConfigured, installationToken, latestCommit } from "@/lib/github/app";
@@ -64,4 +65,19 @@ export async function disconnectRepo(slug: string): Promise<void> {
   await unlinkRepo(member.companyId, member.email, AI_ENGINEERING_COURSE);
   revalidatePath(home(member.companySlug), "layout");
   redirect(`${home(member.companySlug)}?github=disconnected`);
+}
+
+/**
+ * The day's video was watched to the end, or nearly (user, 12 Dec: watch,
+ * then push). Recorded once; the day is complete when this and a passed
+ * GitHub check are both there. Returns whether it was saved.
+ */
+export async function markWatched(slug: string, day: number): Promise<boolean> {
+  if (!Number.isInteger(day) || !aiEngDay(day)) return false;
+  const member = await assignedMember(slug);
+  const sql = db();
+  if (!member || !sql) return false;
+  const ok = await markDayWatched(sql, member, day);
+  if (ok) revalidatePath(home(member.companySlug), "layout");
+  return ok;
 }

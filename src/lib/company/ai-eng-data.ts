@@ -66,3 +66,39 @@ export async function myAiEngAssignment(sql: Db, member: CompanyMember): Promise
   if (!r) return null;
   return { email: member.email, name: null, teamName: null, assigned: true, requirement: r.requirement, dueOn: r.due_on, assignedAt: r.added_at };
 }
+
+// ── Watching each day's video (0125) ─────────────────────────
+// A day is complete once its video is watched and a GitHub check has passed
+// (src/lib/company/ai-eng-progress.ts). Before 0125 reaches a database,
+// nobody has watched anything yet.
+
+const NO_TABLE = "42P01";
+
+/** Records that this member watched the day's video. The first time counts; later ones change nothing. */
+export async function markDayWatched(sql: Db, member: CompanyMember, day: number): Promise<boolean> {
+  const { error } = await sql.rows`
+    insert into course.course_day_watches (company_id, email, course, day)
+    values (${member.companyId}::uuid, ${member.email}, ${AI_ENGINEERING_COURSE}, ${day})
+    on conflict do nothing
+  `;
+  return !error;
+}
+
+/** Day → when this person watched it. Null when it can't be read. */
+export async function watchedDays(sql: Db, companyId: string, email: string): Promise<Record<number, string> | null> {
+  const all = await watchedForPeople(sql, companyId, [email]);
+  return all ? (all[email] ?? {}) : null;
+}
+
+/** Email → day → when watched, for an admin table. Null when it can't be read. */
+export async function watchedForPeople(sql: Db, companyId: string, emails: readonly string[]): Promise<Record<string, Record<number, string>> | null> {
+  const out: Record<string, Record<number, string>> = Object.fromEntries(emails.map((e) => [e, {}]));
+  if (!emails.length) return out;
+  const { data, error } = await sql.rows<{ email: string; day: number; watched_at: string }>`
+    select email, day, watched_at from course.course_day_watches
+     where company_id = ${companyId}::uuid and course = ${AI_ENGINEERING_COURSE} and email = any(${emails as string[]}::text[])
+  `;
+  if (error) return error.code === NO_TABLE ? out : null;
+  for (const r of data ?? []) (out[r.email] ??= {})[r.day] = r.watched_at;
+  return out;
+}

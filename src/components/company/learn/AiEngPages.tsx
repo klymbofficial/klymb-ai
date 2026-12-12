@@ -9,7 +9,9 @@ import { EmptyPanel, LoadError } from "@/components/company/OrgPanels";
 import { AssignCourseButton } from "@/components/company/UpskillPeople";
 import { AiEngDayView, AiEngLearnerHome, DayBadge, GithubFlash, RepoPicker } from "@/components/company/learn/AiEngCourse";
 import { viewOf, type CompanyMember } from "@/lib/company/access";
-import { loadAiEngPeople, myAiEngAssignment } from "@/lib/company/ai-eng-data";
+import { loadAiEngPeople, myAiEngAssignment, watchedDays, watchedForPeople } from "@/lib/company/ai-eng-data";
+import { dayProgress, type DayProgress } from "@/lib/company/ai-eng-progress";
+import type { DayStatusMap } from "@/lib/github/status";
 import { assignContext } from "@/lib/company/upskill-assign";
 import { AI_ENGINEERING_COURSE } from "@/lib/company/upskill-course";
 import { db } from "@/lib/db/client";
@@ -19,6 +21,11 @@ import { currentLink, dayStatus, dayStatusForPeople } from "@/lib/github/links";
 import { verifyInstallState } from "@/lib/github/state";
 
 type Search = Record<string, string | string[] | undefined>;
+
+/** Day → where it stands, from the person's GitHub checks and the videos they watched. */
+function progressOf(status: DayStatusMap, watched: Record<number, string>): Record<number, DayProgress> {
+  return Object.fromEntries(AI_ENG_DAYS.map((d) => [d.day, dayProgress(status[d.day], watched[d.day])]));
+}
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 const when = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
 
@@ -44,14 +51,14 @@ export async function AiEngCoursePage({ member, sp }: { member: CompanyMember; s
     const crumbs = [{ href: base, label: "My Upskill" }, { label: AI_ENG_TITLE }];
     const mine = sql ? await myAiEngAssignment(sql, member) : undefined;
     if (mine === null) redirect(base);
-    const [link, status, pick] = await Promise.all([currentLink(member.companyId, member.email, AI_ENGINEERING_COURSE), dayStatus(member.companyId, member.email, AI_ENGINEERING_COURSE), pickList(member, sp)]);
-    if (!mine || link === undefined || !status) return <><OrgPageHead crumbs={crumbs} title={AI_ENG_TITLE} /><LoadError what="Your course" /></>;
+    const [link, status, pick, watched] = await Promise.all([currentLink(member.companyId, member.email, AI_ENGINEERING_COURSE), dayStatus(member.companyId, member.email, AI_ENGINEERING_COURSE), pickList(member, sp), sql ? watchedDays(sql, member.companyId, member.email) : null]);
+    if (!mine || link === undefined || !status || !watched) return <><OrgPageHead crumbs={crumbs} title={AI_ENG_TITLE} /><LoadError what="Your course" /></>;
     return (
       <>
         <OrgPageHead crumbs={crumbs} title={AI_ENG_TITLE} meta={<><span>{AI_ENG_DAYS.length} day out now</span><span>Checked from your GitHub repository</span></>} />
         <GithubFlash code={one(sp.github)} reason={one(sp.reason)} />
         {pick && <RepoPicker slug={member.companySlug} {...pick} />}
-        <AiEngLearnerHome slug={member.companySlug} link={link} installHref={installLink(member, AI_ENGINEERING_COURSE)} status={status} due={mine.dueOn} />
+        <AiEngLearnerHome slug={member.companySlug} link={link} installHref={installLink(member, AI_ENGINEERING_COURSE)} progress={progressOf(status, watched)} due={mine.dueOn} />
       </>
     );
   }
@@ -60,16 +67,18 @@ export async function AiEngCoursePage({ member, sp }: { member: CompanyMember; s
   const [people, assign] = sql ? await Promise.all([loadAiEngPeople(sql, member), assignContext(sql, member, AI_ENGINEERING_COURSE)]) : [null, undefined];
   if (!people || assign === undefined) return <><OrgPageHead crumbs={crumbs} title={AI_ENG_TITLE} /><LoadError what="This course's progress" /></>;
   const assigned = people.filter((p) => p.assigned);
-  const status = (await dayStatusForPeople(member.companyId, assigned.map((p) => p.email), AI_ENGINEERING_COURSE)) ?? {};
+  const emails = assigned.map((p) => p.email);
+  const [status, watched] = await Promise.all([dayStatusForPeople(member.companyId, emails, AI_ENGINEERING_COURSE), sql ? watchedForPeople(sql, member.companyId, emails) : null]);
+  const progress = Object.fromEntries(emails.map((e) => [e, progressOf(status?.[e] ?? {}, watched?.[e] ?? {})]));
   const assignBtn = (label?: string) => assign && <AssignCourseButton slug={member.companySlug} course={AI_ENG_TITLE} courseSlug={AI_ENGINEERING_COURSE} people={assign.people} teams={assign.teams} canEveryone={assign.canEveryone} label={label} />;
-  const done = assigned.filter((p) => AI_ENG_DAYS.every((d) => status[p.email]?.[d.day]?.completedAt)).length;
+  const done = assigned.filter((p) => AI_ENG_DAYS.every((d) => progress[p.email][d.day].complete)).length;
 
   return (
     <>
       <OrgPageHead crumbs={crumbs} title={AI_ENG_TITLE} meta={<><span>{AI_ENG_DAYS.length} day out now</span><span>Each day is checked from the person&apos;s GitHub repository</span></>} actions={assignBtn()} />
       {assigned.length === 0 ? (
         <EmptyPanel title="Nobody has this course yet" action={assignBtn("Assign it to your first people") || undefined}>
-          Assign it to a few people, a team or everyone. Each person connects their own GitHub repository, and a day is marked complete when the files they push pass its check.
+          Assign it to a few people, a team or everyone. Each person connects their own GitHub repository, and a day is marked complete when they&apos;ve watched its video and the files they push pass its check.
         </EmptyPanel>
       ) : (
         <>
@@ -81,12 +90,12 @@ export async function AiEngCoursePage({ member, sp }: { member: CompanyMember; s
               </thead>
               <tbody>
                 {assigned.map((p) => {
-                  const days = status[p.email] ?? {};
+                  const days = status?.[p.email] ?? {};
                   const last = Object.values(days).map((s) => s.lastCheck.checkedAt).sort().at(-1);
                   return (
                     <tr key={p.email} className="border-b border-line/15 last:border-0">
                       <td className="px-4 py-3"><span className="block font-semibold">{p.name ?? p.email}</span><span className="block text-xs text-muted">{p.name ? p.email : ""}{p.teamName ? `${p.name ? " · " : ""}${p.teamName}` : ""}</span></td>
-                      {AI_ENG_DAYS.map((d) => <td key={d.day} className="px-4 py-3"><DayBadge status={days[d.day]} /></td>)}
+                      {AI_ENG_DAYS.map((d) => <td key={d.day} className="px-4 py-3"><DayBadge progress={progress[p.email][d.day]} /></td>)}
                       <td className="px-4 py-3 text-muted">{last ? when(last) : "—"}</td>
                     </tr>
                   );
@@ -114,14 +123,15 @@ export async function AiEngDayPage({ member, dayNo, sp }: { member: CompanyMembe
   const crumbs = [{ href: base, label: viewOf(member) === "self" ? "My Upskill" : "Upskill" }, { href: `${base}/${AI_ENGINEERING_COURSE}`, label: AI_ENG_TITLE }, { label: `Day ${day.day}` }];
   const head = <OrgPageHead crumbs={crumbs} title={day.title} meta={<><span>Day {day.day}</span><span>About {day.minutes} minutes</span></>} />;
   if (mine === undefined) return <>{head}<LoadError what="This day" /></>;
-  if (preview) return <>{head}<AiEngDayView slug={member.companySlug} day={day} status={undefined} link={null} installHref={null} preview /></>;
-  const [link, status] = await Promise.all([currentLink(member.companyId, member.email, AI_ENGINEERING_COURSE), dayStatus(member.companyId, member.email, AI_ENGINEERING_COURSE)]);
-  if (link === undefined || !status) return <>{head}<LoadError what="This day" /></>;
+  if (preview) return <>{head}<AiEngDayView slug={member.companySlug} day={day} status={undefined} progress={dayProgress(undefined, null)} allProgress={{}} link={null} installHref={null} preview /></>;
+  const [link, status, watched] = await Promise.all([currentLink(member.companyId, member.email, AI_ENGINEERING_COURSE), dayStatus(member.companyId, member.email, AI_ENGINEERING_COURSE), sql ? watchedDays(sql, member.companyId, member.email) : null]);
+  if (link === undefined || !status || !watched) return <>{head}<LoadError what="This day" /></>;
+  const all = progressOf(status, watched);
   return (
     <>
       {head}
       <GithubFlash code={one(sp.github)} reason={one(sp.reason)} />
-      <AiEngDayView slug={member.companySlug} day={day} status={status[day.day]} link={link} installHref={installLink(member, AI_ENGINEERING_COURSE)} />
+      <AiEngDayView slug={member.companySlug} day={day} status={status[day.day]} progress={all[day.day]} allProgress={all} link={link} installHref={installLink(member, AI_ENGINEERING_COURSE)} />
     </>
   );
 }
@@ -138,9 +148,11 @@ export async function AiEngAdminCard({ member }: { member: CompanyMember }) {
   const people = sql ? await loadAiEngPeople(sql, member) : null;
   const href = `/org/${member.companySlug}/learning/${AI_ENGINEERING_COURSE}`;
   const assigned = people?.filter((p) => p.assigned) ?? [];
-  const status = people ? ((await dayStatusForPeople(member.companyId, assigned.map((p) => p.email), AI_ENGINEERING_COURSE)) ?? {}) : {};
-  const started = assigned.filter((p) => Object.keys(status[p.email] ?? {}).length > 0).length;
-  const done = assigned.filter((p) => AI_ENG_DAYS.every((d) => status[p.email]?.[d.day]?.completedAt)).length;
+  const emails = assigned.map((p) => p.email);
+  const [status, watched] = people && sql ? await Promise.all([dayStatusForPeople(member.companyId, emails, AI_ENGINEERING_COURSE), watchedForPeople(sql, member.companyId, emails)]) : [null, null];
+  const progress = emails.map((e) => Object.values(progressOf(status?.[e] ?? {}, watched?.[e] ?? {})));
+  const started = progress.filter((days) => days.some((d) => d.stage !== "not_started")).length;
+  const done = progress.filter((days) => days.every((d) => d.complete)).length;
   return (
     <li>
       <LibraryCard
@@ -150,9 +162,9 @@ export async function AiEngAdminCard({ member }: { member: CompanyMember }) {
           cta: "View progress",
           extra: (
             <div className="mt-3 flex flex-col gap-2 border-t border-line/20 pt-3 text-sm">
-              <p className="text-muted">{AI_ENG_DAYS.length} day out now · Checked from GitHub</p>
+              <p className="text-muted">{AI_ENG_DAYS.length} day out now · Video, then a GitHub check</p>
               <p>
-                {people === null ? "Progress couldn't be read just now." : assigned.length === 0 ? <span className="text-muted">Not assigned to anyone yet.</span> : <><strong className="tabular-nums">{assigned.length}</strong> assigned · <strong className="tabular-nums">{started}</strong> pushed work · <strong className="tabular-nums">{done}</strong> finished every day so far</>}
+                {people === null ? "Progress couldn't be read just now." : assigned.length === 0 ? <span className="text-muted">Not assigned to anyone yet.</span> : <><strong className="tabular-nums">{assigned.length}</strong> assigned · <strong className="tabular-nums">{started}</strong> started · <strong className="tabular-nums">{done}</strong> finished every day so far</>}
               </p>
               {/* The whole card is one link, so this one sits above its cover. */}
               <Link href={`${href}/days/1`} className="relative z-10 self-start font-semibold text-[#1f4fd1] hover:underline">Preview Day 1</Link>
@@ -169,9 +181,10 @@ export async function AiEngMyCard({ member }: { member: CompanyMember }) {
   const sql = db();
   const mine = sql ? await myAiEngAssignment(sql, member) : undefined;
   if (!mine) return null;
-  const status = (await dayStatus(member.companyId, member.email, AI_ENGINEERING_COURSE)) ?? {};
-  const next = AI_ENG_DAYS.find((d) => !status[d.day]?.completedAt);
-  const done = AI_ENG_DAYS.length - (next ? AI_ENG_DAYS.filter((d) => !status[d.day]?.completedAt).length : 0);
+  const [status, watched] = await Promise.all([dayStatus(member.companyId, member.email, AI_ENGINEERING_COURSE), sql ? watchedDays(sql, member.companyId, member.email) : null]);
+  const progress = progressOf(status ?? {}, watched ?? {});
+  const next = AI_ENG_DAYS.find((d) => !progress[d.day].complete);
+  const done = AI_ENG_DAYS.filter((d) => progress[d.day].complete).length;
   const href = `/org/${member.companySlug}/learning/${AI_ENGINEERING_COURSE}`;
   return (
     <li className={clsx(PANEL, "p-5 sm:p-6")}>
@@ -181,7 +194,7 @@ export async function AiEngMyCard({ member }: { member: CompanyMember }) {
           <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted"><span>{mine.requirement === "required" ? "Required" : "Recommended"}</span>{mine.dueOn && <span>Due {when(mine.dueOn)}</span>}<span>{done} of {AI_ENG_DAYS.length} {AI_ENG_DAYS.length === 1 ? "day" : "days"} complete</span></p>
           <p className="mt-3 text-sm"><span className="text-muted">Next:</span> {next ? <span className="font-semibold">Day {next.day} · {next.title}</span> : "You're up to date. New days appear here."}</p>
         </div>
-        <Link href={next ? `${href}/days/${next.day}` : href} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-md border-2 border-red-strong bg-red-strong px-5 text-sm font-bold text-white hover:border-red-press hover:bg-red-press">{next ? `Start Day ${next.day}` : "Open course"} <span aria-hidden="true">→</span></Link>
+        <Link href={next ? `${href}/days/${next.day}` : href} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-md border-2 border-red-strong bg-red-strong px-5 text-sm font-bold text-white hover:border-red-press hover:bg-red-press">{next ? `${progress[next.day].stage === "not_started" ? "Start" : "Continue"} Day ${next.day}` : "Open course"} <span aria-hidden="true">→</span></Link>
       </div>
     </li>
   );
