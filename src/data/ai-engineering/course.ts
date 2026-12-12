@@ -24,8 +24,12 @@ export interface AiEngDay {
    * push). `standIn` marks a placeholder until the day's own video is made.
    */
   video: { src: string; captions?: string; standIn?: boolean };
-  /** The few lines to remember, shown under the video like a System Design lesson's key ideas. */
+  /** The few lines to remember, shown under the video. Short: one line each. */
   keyIdeas: string[];
+  /** Step 2 of the day's flow: what to try, one card each, with an example to open. */
+  tryIt: { name: string; hint: string; example: string }[];
+  /** Step 3 in three short lines; task.steps stays as the full help. */
+  quickSteps: string[];
   sections: {
     heading: string;
     /** Short plain-text paragraphs. */
@@ -96,24 +100,24 @@ const DAY_1_RULES: DayRules = {
   files: [
     {
       path: "day-01/prompts.md",
-      description: "Your three prompts, the answers they got, and what you learned",
+      description: "Your prompts file",
       minChars: 400,
       contains: [
         {
-          label: "A zero-shot prompt section (a heading such as \"## Zero-shot prompt\")",
+          label: "Zero-shot prompt section",
           pattern: "^#{2,4}[^\\n]*\\bzero[ \\t_-]?shot\\b",
         },
         {
-          label: "A few-shot prompt section (a heading such as \"## Few-shot prompt\")",
+          label: "Few-shot prompt section",
           pattern: "^#{2,4}[^\\n]*\\bfew[ \\t_-]?shot\\b",
         },
         {
-          label: "At least two labelled examples in your few-shot prompt (\"Example 1\", \"Example 2\")",
+          label: "Two labelled examples (Example 1, Example 2)",
           pattern: "\\bexample[ \\t]*#?[ \\t]*\\d",
           minCount: 2,
         },
         {
-          label: "A role prompt section (a heading such as \"## Role prompt\")",
+          label: "Role prompt section",
           pattern: "^#{2,4}[^\\n]*\\b(?:role|system|persona)\\b",
         },
         /*
@@ -130,14 +134,14 @@ const DAY_1_RULES: DayRules = {
          *   "**Answer:** text" with the text on the same line.
          */
         {
-          label: "Three answers you got, each under an \"Answer\" or \"Output\" heading, pasted in",
+          label: "Three answers, pasted in",
           pattern:
             "^[ \\t]*(?:(?:#{2,4}[ \\t]*)?(?:\\*\\*|__)?(?:answer|output)\\b[^\\n]*\\n(?:[ \\t]*\\n)*[ \\t]*[^\\s(#<\\[]" +
             "|(?:\\*\\*|__)(?:answer|output)[ \\t]*:?[ \\t]*(?:\\*\\*|__)[ \\t]*:?[ \\t]*[^\\s(#<\\[])",
           minCount: 3,
         },
         {
-          label: "A \"What I learned\" section in your own words",
+          label: "What I learned, in your own words",
           pattern:
             "^#{2,4}[^\\n]*(?:what[ \\t]+i[ \\t]+learn|learnings|reflection|takeaways?)[^\\n]*\\n(?:[ \\t]*\\n)*[ \\t]*[^\\s(#<\\[]",
         },
@@ -154,11 +158,20 @@ export const AI_ENG_DAYS: AiEngDay[] = [
     // Stand-in until Day 1's own video is made: System Design's free overview.
     video: { src: "/api/video/overview.mp4", captions: "/videos/system-design/overview.vtt", standIn: true },
     keyIdeas: [
-      "A prompt is everything the model sees. It doesn't know your company, your reader or your goal unless you say so.",
-      "Zero-shot: ask plainly, but say who it's for, the format and the length.",
-      "Few-shot: show two or three examples of input and output, and the model copies the pattern.",
-      "Give a role and an audience to set the tone, like a support lead writing to an upset customer.",
-      "The first answer is a draft. Change one thing in the prompt at a time and compare.",
+      "Say who it's for, the format and the length.",
+      "Show two or three examples, and it copies the pattern.",
+      "Give it a role to set the tone.",
+      "Treat the first answer as a draft.",
+    ],
+    tryIt: [
+      { name: "Zero-shot", hint: "Ask plainly. Say who it's for, the format and the length.", example: "Summarise this meeting note in three bullet points for someone who missed it. Keep each under 20 words.\n\n(paste a meeting note)" },
+      { name: "Few-shot", hint: "Show two examples first. Then the real one.", example: "Sort each ticket into Billing, Login or Bug. Reply with the category only.\n\nExample 1:\nTicket: I was charged twice.\nCategory: Billing\n\nExample 2:\nTicket: The reset link doesn't work.\nCategory: Login\n\nNow this one:\nTicket: The page goes blank when I click Save." },
+      { name: "Role", hint: "Tell it who to be and who it's writing to.", example: "You are a calm support lead. Write to a customer whose order is five days late. Apologise once, give the new date, keep it under 120 words." },
+    ],
+    quickSteps: [
+      "Create a repository on GitHub.",
+      "Add the file day-01/prompts.md and paste your work.",
+      "Commit. We check it in seconds.",
     ],
     intro:
       "A prompt is the text you give an AI model. Today you learn how to write prompts that get useful answers the first time. You need a free account on any chat app, such as ChatGPT, Claude or Gemini, and a free GitHub account. No code today.",
