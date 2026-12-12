@@ -7,7 +7,8 @@ import type { LibraryCourse } from "@/data/course-cards";
 import { OrgPageHead, PANEL } from "@/components/company/HiringParts";
 import { EmptyPanel, LoadError } from "@/components/company/OrgPanels";
 import { AssignCourseButton } from "@/components/company/UpskillPeople";
-import { AiEngDayView, AiEngLearnerHome, DayBadge, GithubFlash, RepoPicker } from "@/components/company/learn/AiEngCourse";
+import { AiEngDayFlow } from "@/components/company/learn/AiEngDayFlow";
+import { AiEngLearnerHome, DayBadge, GithubFlash, RepoPicker } from "@/components/company/learn/AiEngCourse";
 import { viewOf, type CompanyMember } from "@/lib/company/access";
 import { loadAiEngPeople, myAiEngAssignment, watchedDays, watchedForPeople } from "@/lib/company/ai-eng-data";
 import { dayProgress, type DayProgress } from "@/lib/company/ai-eng-progress";
@@ -55,7 +56,7 @@ export async function AiEngCoursePage({ member, sp }: { member: CompanyMember; s
     if (!mine || link === undefined || !status || !watched) return <><OrgPageHead crumbs={crumbs} title={AI_ENG_TITLE} /><LoadError what="Your course" /></>;
     return (
       <>
-        <OrgPageHead crumbs={crumbs} title={AI_ENG_TITLE} meta={<><span>{AI_ENG_DAYS.length} day out now</span><span>Checked from your GitHub repository</span></>} />
+        <OrgPageHead crumbs={crumbs} title={AI_ENG_TITLE} />
         <GithubFlash code={one(sp.github)} reason={one(sp.reason)} />
         {pick && <RepoPicker slug={member.companySlug} {...pick} />}
         <AiEngLearnerHome slug={member.companySlug} link={link} installHref={installLink(member, AI_ENGINEERING_COURSE)} progress={progressOf(status, watched)} due={mine.dueOn} />
@@ -121,9 +122,9 @@ export async function AiEngDayPage({ member, dayNo, sp }: { member: CompanyMembe
   const preview = mine === null && viewOf(member) !== "self";
   if (mine === null && !preview) redirect(base);
   const crumbs = [{ href: base, label: viewOf(member) === "self" ? "My Upskill" : "Upskill" }, { href: `${base}/${AI_ENGINEERING_COURSE}`, label: AI_ENG_TITLE }, { label: `Day ${day.day}` }];
-  const head = <OrgPageHead crumbs={crumbs} title={day.title} meta={<><span>Day {day.day}</span><span>About {day.minutes} minutes</span></>} />;
+  const head = <OrgPageHead crumbs={crumbs} title={`Day ${day.day} · ${day.title}`} meta={<span>About {day.minutes} minutes</span>} />;
   if (mine === undefined) return <>{head}<LoadError what="This day" /></>;
-  if (preview) return <>{head}<AiEngDayView slug={member.companySlug} day={day} status={undefined} progress={dayProgress(undefined, null)} allProgress={{}} link={null} installHref={null} preview /></>;
+  if (preview) return <>{head}<AiEngDayFlow slug={member.companySlug} day={day} progress={dayProgress(undefined, null)} lastCheck={null} repo={null} installHref={null} courseHref={`${base}/${AI_ENGINEERING_COURSE}`} preview /></>;
   const [link, status, watched] = await Promise.all([currentLink(member.companyId, member.email, AI_ENGINEERING_COURSE), dayStatus(member.companyId, member.email, AI_ENGINEERING_COURSE), sql ? watchedDays(sql, member.companyId, member.email) : null]);
   if (link === undefined || !status || !watched) return <>{head}<LoadError what="This day" /></>;
   const all = progressOf(status, watched);
@@ -131,7 +132,7 @@ export async function AiEngDayPage({ member, dayNo, sp }: { member: CompanyMembe
     <>
       {head}
       <GithubFlash code={one(sp.github)} reason={one(sp.reason)} />
-      <AiEngDayView slug={member.companySlug} day={day} status={status[day.day]} progress={all[day.day]} allProgress={all} link={link} installHref={installLink(member, AI_ENGINEERING_COURSE)} />
+      <AiEngDayFlow slug={member.companySlug} day={day} progress={all[day.day]} lastCheck={status[day.day]?.lastCheck ?? null} repo={link?.repoFullName ?? null} installHref={installLink(member, AI_ENGINEERING_COURSE)} courseHref={`${base}/${AI_ENGINEERING_COURSE}`} />
     </>
   );
 }
