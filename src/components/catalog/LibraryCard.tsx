@@ -4,24 +4,21 @@ import clsx from "clsx";
 import Image from "next/image";
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
-import type { Level, LibraryCourse, MyCourse, Tint } from "@/data/course-cards";
+import type { Level, LibraryCourse, MyCourse } from "@/data/course-cards";
 import { trackImages } from "@/data/track-images";
+import { istDay } from "@/data/upcoming-courses";
 import { opensLater, releaseDay } from "@/lib/release";
 import { HIDE_MONEY } from "@/lib/site-status";
 import { CourseArt, hasCourseArt } from "./CourseArt";
+import { TINTS } from "./tints";
 
-/** The art ground, its ruled lines and the colour of the big letters. */
-const TINTS: Record<Tint, { bg: string; grid: string; ink: string }> = {
-  clay: { bg: "#fbeae1", grid: "rgba(156,67,32,0.13)", ink: "#9c4320" },
-  violet: { bg: "#ecebfb", grid: "rgba(74,58,166,0.13)", ink: "#4a3aa6" },
-  green: { bg: "#e1f1e9", grid: "rgba(29,106,80,0.13)", ink: "#1d6a50" },
-  blue: { bg: "#e1edfb", grid: "rgba(31,79,143,0.13)", ink: "#1f4f8f" },
-  amber: { bg: "#fbf1da", grid: "rgba(134,88,10,0.13)", ink: "#86580a" },
-  rose: { bg: "#fbe7e8", grid: "rgba(131,5,11,0.1)", ink: "#83050b" },
-  slate: { bg: "#ecebea", grid: "rgba(32,30,29,0.08)", ink: "#6b6867" },
-};
+
 
 const LEVEL_BARS: Record<Level, number> = { Beginner: 1, Intermediate: 2, Advanced: 3 };
+
+/** "2026-12-19" → "19 Dec". */
+const shortDay = (d: string) =>
+  new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`));
 
 /** 12400 → "12.4k", 640 → "640". */
 const compact = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1).replace(/\.0$/, "")}k` : String(n));
@@ -87,14 +84,23 @@ export function LibraryCard({ course: c, mine }: { course: LibraryCourse; mine?:
   const saved = parseSaved(useSyncExternalStore(subscribeSaved, readSaved, () => "[]")).includes(c.slug);
   const t = TINTS[c.tint];
   const opens = useSyncExternalStore(noChange, () => opensLater(c.slug), () => null);
-  const badge = opens ? `Starts ${releaseDay(opens)}` : c.badge;
+  // A roadmap course: its date before it starts, "Running now" during its 10 days. Today is read in the browser.
+  const today = useSyncExternalStore(noChange, istDay, () => null);
+  const run = c.run && today ? (today < c.run.start ? "soon" : today <= c.run.end ? "live" : "done") : null;
+  const badge = opens ? `Starts ${releaseDay(opens)}`
+    : run === "soon" ? `Starts ${shortDay(c.run!.start)}`
+    : run === "live" ? "Running now"
+    : c.badge;
   const d = c.card;
   // A career track keeps its photograph; the featured courses are drawn; the rest get their letters.
   const photo = hasCourseArt(c.slug) ? undefined : (trackImages as Record<string, (typeof trackImages)[keyof typeof trackImages] | undefined>)[c.slug];
   // A course the learner already has opens at their next step instead of offering to enrol.
   const href = mine?.href ?? c.href;
   const linked = href !== null;
-  const cta = mine ? mine.label : !c.open ? "How to ask about this" : linked ? "Enroll" : "Coming soon";
+  const cta = mine ? mine.label
+    : !c.open ? "How to ask about this"
+    : c.run ? (run === "live" || run === "done" ? "See the plan" : "Remind me at kick-off")
+    : linked ? "Enroll" : "Coming soon";
   return (
     <article className={clsx("group relative flex h-full flex-col overflow-hidden rounded-card border border-[#e2e0df] bg-card shadow-card transition-[box-shadow,transform] duration-200 hover:-translate-y-1 hover:shadow-float", linked && "cursor-pointer")}>
       <div

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { AskUs } from "@/components/catalog/AskUs";
+import { RoadmapCoursePage } from "@/components/catalog/RoadmapCoursePage";
 import { ProgramGrid } from "@/components/catalog/ProgramGroups";
 import { StatusBadge } from "@/components/catalog/StatusBadge";
 import { ButtonLink } from "@/components/ui/Button";
@@ -10,18 +11,25 @@ import { availablePrograms, getIndustry, getProgram, getRole, programs, type Pro
 import { enrolment } from "@/data/config";
 import { BUILT_LESSONS, MODULES } from "@/data/system-design/course-app";
 import { getTrack } from "@/data/tracks";
+import { UPCOMING } from "@/data/upcoming-courses";
 import { isListed } from "@/data/course-cards";
 import { LESSON_COUNT } from "@/lib/course-app";
 import { SD_STATS } from "@/lib/sd-offer";
 
+/** The roadmap's courses (data/upcoming-courses) have their pages here too, beside the catalog's programs. */
+const roadmapCourse = (slug: string) => UPCOMING.find((u) => u.slug === slug);
+
 export function generateStaticParams() {
-  return programs.map((p) => ({ slug: p.slug }));
+  return [...programs.map((p) => ({ slug: p.slug })), ...UPCOMING.map((u) => ({ slug: u.slug }))];
 }
 
 export const dynamicParams = false;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const p = getProgram((await params).slug);
+  const slug = (await params).slug;
+  const r = roadmapCourse(slug);
+  if (r) return { title: r.name, description: `${r.area} · 10 days from ${r.start}. ${r.who} Capstone: ${r.capstone}` };
+  const p = getProgram(slug);
   if (!p) return {};
   // A program with no course behind it stays out of search results: a visitor arriving there from a search would find nothing to take.
   return { title: p.name, description: p.summary, ...(p.status === "unavailable" && { robots: { index: false, follow: true } }) };
@@ -253,7 +261,10 @@ function UnavailableProgram({ p }: { p: Program }) {
 }
 
 export default async function ProgramPage({ params }: { params: Promise<{ slug: string }> }) {
-  const p = getProgram((await params).slug);
+  const slug = (await params).slug;
+  const r = roadmapCourse(slug);
+  if (r) return isListed(r.slug) ? <RoadmapCoursePage course={r} /> : redirect("/courses");
+  const p = getProgram(slug);
   if (!p) notFound();
   // Not listed on the live site: the course list instead.
   if (!isListed(p.slug)) redirect("/courses");
