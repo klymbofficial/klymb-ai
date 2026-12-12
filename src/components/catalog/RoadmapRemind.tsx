@@ -2,7 +2,7 @@
 
 import clsx from "clsx";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { UPCOMING, daysBetween, istDay, phaseOf } from "@/data/upcoming-courses";
+import { ROADMAP_COURSES, daysBetween, istDay, phaseOf } from "@/data/upcoming-courses";
 import { myReminders } from "@/lib/upcoming/actions";
 import { RemindButton, readLocal, writeLocal } from "./UpcomingClimb";
 
@@ -14,7 +14,7 @@ const noop = () => () => {};
  * saved by their email, a visitor types one, and this browser remembers it.
  */
 export function RoadmapRemind({ slug }: { slug: string }) {
-  const c = UPCOMING.find((u) => u.slug === slug)!;
+  const c = ROADMAP_COURSES.find((u) => u.slug === slug)!;
   // Read in the browser: the page is built ahead of time, and the date moves on.
   const today = useSyncExternalStore(noop, istDay, () => null);
   const [reminded, setReminded] = useState(false);

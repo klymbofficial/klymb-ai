@@ -12,4 +12,5 @@ export const TINTS: Record<Tint, { bg: string; grid: string; ink: string }> = {
   sky: { bg: "#e0f0f8", grid: "rgba(18,99,138,0.13)", ink: "#12638a" },
   teal: { bg: "#ddf2ef", grid: "rgba(14,107,98,0.13)", ink: "#0e6b62" },
   plum: { bg: "#f2e6f3", grid: "rgba(110,38,112,0.12)", ink: "#6e2670" },
+  olive: { bg: "#eef1dc", grid: "rgba(82,96,26,0.13)", ink: "#52601a" },
 };

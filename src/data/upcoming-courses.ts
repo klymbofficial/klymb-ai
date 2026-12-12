@@ -1,6 +1,6 @@
 /**
  * The AI Engineering course calendar, Dec 2026 – Feb 2027: nine 10-day
- * courses, a new one every Saturday from 5 Dec, so two always run at once.
+ * courses, a new one every week from 15 Dec (moved 10 days later on 12 Dec), so two always run at once.
  * Shown in the library as "The climb" (components/catalog/UpcomingClimb).
  *
  * Source: Klymb_AI_Engineering_Course_Calendar_Dec2026-Feb2027.pdf.
@@ -16,7 +16,7 @@ export interface UpcomingCourse {
   short: string;
   area: string;
   level: string;
-  /** Kick-off Saturday and last day, inclusive. */
+  /** Kick-off day and last day, inclusive. */
   start: string;
   end: string;
   time: string;
@@ -27,6 +27,11 @@ export interface UpcomingCourse {
   demand: string;
   plan: { days: string; title: string; text: string }[];
   capstone: string;
+  /**
+   * For a course off the climb (MORE_COURSES): the path it carries on from.
+   * Its page shows that path's camps, then this course.
+   */
+  continues?: PathId;
 }
 
 export const PATHS: { id: PathId; name: string; color: string; route: number[] }[] = [
@@ -38,7 +43,7 @@ export const PATHS: { id: PathId; name: string; color: string; route: number[] }
 export const UPCOMING: UpcomingCourse[] = [
   {
     slug: "claude-ai-engineer-bootcamp", n: 1, name: "Claude AI Engineer Bootcamp", short: "Claude AI Engineer",
-    area: "AI Engineering", level: "Entry", start: "2026-12-05", end: "2026-12-14", time: "45 min a day",
+    area: "AI Engineering", level: "Entry", start: "2026-12-15", end: "2026-12-24", time: "45 min a day",
     who: "Freshers and engineers with 0–2 years' experience; analysts who code.",
     prereq: "Basic Python (functions, lists, dicts). No AI background needed.",
     stack: ["Python", "Claude API", "Pydantic", "Streamlit", "Claude Code", "pytest"],
@@ -55,7 +60,7 @@ export const UPCOMING: UpcomingCourse[] = [
   },
   {
     slug: "applied-ml-deep-learning", n: 2, name: "Applied ML & Deep Learning for Engineers", short: "Applied ML & DL",
-    area: "ML Engineering", level: "Foundation–Intermediate", start: "2026-12-12", end: "2026-12-21", time: "60–75 min a day",
+    area: "ML Engineering", level: "Foundation–Intermediate", start: "2026-12-22", end: "2026-12-31", time: "60–75 min a day",
     who: "Freshers and 1–2 year engineers moving into ML or AI roles.",
     prereq: "Python; basic statistics (mean, variance, probability).",
     stack: ["NumPy", "pandas", "scikit-learn", "XGBoost", "PyTorch", "Transformers", "SHAP", "FastAPI"],
@@ -72,7 +77,7 @@ export const UPCOMING: UpcomingCourse[] = [
   },
   {
     slug: "rag-ai-search", n: 3, name: "RAG & AI Search Engineering", short: "RAG & AI Search",
-    area: "AI Engineering", level: "Intermediate", start: "2026-12-19", end: "2026-12-28", time: "60–75 min a day",
+    area: "AI Engineering", level: "Intermediate", start: "2026-12-29", end: "2027-01-07", time: "60–75 min a day",
     who: "Engineers building chat, search or Q&A over company knowledge.",
     prereq: "Claude AI Engineer Bootcamp, or experience calling an LLM API from Python.",
     stack: ["Python", "Claude API", "Embeddings", "pgvector / Chroma", "BM25", "Rerankers", "FastAPI"],
@@ -89,7 +94,7 @@ export const UPCOMING: UpcomingCourse[] = [
   },
   {
     slug: "data-engineering-for-ai", n: 4, name: "Data Engineering for AI", short: "Data Engineering",
-    area: "Data Engineering", level: "Foundation–Intermediate", start: "2026-12-26", end: "2027-01-04", time: "60–75 min a day",
+    area: "Data Engineering", level: "Foundation–Intermediate", start: "2027-01-05", end: "2027-01-14", time: "60–75 min a day",
     who: "Freshers and 1–2 year engineers targeting data or AI data roles.",
     prereq: "Python and basic SQL (SELECT, WHERE, GROUP BY).",
     stack: ["SQL", "Python", "DuckDB / Postgres", "dbt", "Airflow", "PySpark", "Delta Lake", "Docker"],
@@ -106,7 +111,7 @@ export const UPCOMING: UpcomingCourse[] = [
   },
   {
     slug: "cloud-devops-for-ai", n: 5, name: "Cloud & DevOps for AI Applications", short: "Cloud & DevOps",
-    area: "Cloud & Platform", level: "Foundation–Intermediate", start: "2027-01-02", end: "2027-01-11", time: "60–75 min a day",
+    area: "Cloud & Platform", level: "Foundation–Intermediate", start: "2027-01-12", end: "2027-01-21", time: "60–75 min a day",
     who: "Developers and IT engineers who need to ship AI apps to production.",
     prereq: "Python, Git basics, comfort with the command line.",
     stack: ["Linux", "Docker", "AWS", "Bedrock", "Terraform", "GitHub Actions", "Kubernetes"],
@@ -123,7 +128,7 @@ export const UPCOMING: UpcomingCourse[] = [
   },
   {
     slug: "agentic-ai-mcp", n: 6, name: "Agentic AI & MCP Engineering", short: "Agentic AI & MCP",
-    area: "AI Engineering", level: "Intermediate", start: "2027-01-09", end: "2027-01-18", time: "60–75 min a day",
+    area: "AI Engineering", level: "Intermediate", start: "2027-01-19", end: "2027-01-28", time: "60–75 min a day",
     who: "Engineers who have built LLM apps and want to build agents.",
     prereq: "Claude AI Engineer Bootcamp (or equivalent tool-use experience).",
     stack: ["Claude API", "Claude Agent SDK", "MCP", "Claude Code", "Postgres", "pytest"],
@@ -140,7 +145,7 @@ export const UPCOMING: UpcomingCourse[] = [
   },
   {
     slug: "mlops-llmops", n: 7, name: "MLOps & LLMOps Engineering", short: "MLOps & LLMOps",
-    area: "ML Platform", level: "Intermediate", start: "2027-01-16", end: "2027-01-25", time: "60–75 min a day",
+    area: "ML Platform", level: "Intermediate", start: "2027-01-26", end: "2027-02-04", time: "60–75 min a day",
     who: "Engineers who build or run ML and LLM systems in production.",
     prereq: "Applied ML or Claude Bootcamp; Docker basics.",
     stack: ["MLflow", "FastAPI", "Docker", "GitHub Actions", "Langfuse", "Evidently", "Grafana"],
@@ -157,7 +162,7 @@ export const UPCOMING: UpcomingCourse[] = [
   },
   {
     slug: "ai-security", n: 8, name: "AI Security Engineering", short: "AI Security",
-    area: "Security", level: "Intermediate", start: "2027-01-23", end: "2027-02-01", time: "60–75 min a day",
+    area: "Security", level: "Intermediate", start: "2027-02-02", end: "2027-02-11", time: "60–75 min a day",
     who: "Developers and security engineers securing AI apps and agents.",
     prereq: "Claude AI Engineer Bootcamp; basic web security concepts help.",
     stack: ["OWASP LLM Top 10", "MITRE ATLAS", "garak", "PyRIT", "Python", "Claude API"],
@@ -174,7 +179,7 @@ export const UPCOMING: UpcomingCourse[] = [
   },
   {
     slug: "forward-deployed-engineer", n: 9, name: "Forward Deployed Engineer Program", short: "Forward Deployed",
-    area: "Capstone Program", level: "Intermediate–Advanced", start: "2027-01-30", end: "2027-02-08", time: "75–90 min a day",
+    area: "Capstone Program", level: "Intermediate–Advanced", start: "2027-02-09", end: "2027-02-18", time: "75–90 min a day",
     who: "Engineers who want client-facing, build-and-ship AI roles.",
     prereq: "Claude AI Engineer Bootcamp + one of RAG, Agentic AI, or Cloud & DevOps.",
     stack: ["Claude API", "Agent SDK", "MCP", "REST", "OAuth / SSO", "Postgres", "Docker"],
@@ -191,7 +196,35 @@ export const UPCOMING: UpcomingCourse[] = [
   },
 ];
 
-export const upcomingSlugs = new Set(UPCOMING.map((c) => c.slug));
+/**
+ * Courses with a library card and their own page, like the climb's, but no
+ * camp on the mountain. Numbered on from the climb.
+ */
+export const MORE_COURSES: UpcomingCourse[] = [
+  {
+    slug: "physical-ai-robotics", n: 10, name: "Physical AI & Robotics Engineering", short: "Physical AI",
+    area: "Physical AI", level: "Intermediate", start: "2027-02-16", end: "2027-02-25", time: "60–75 min a day",
+    who: "ML and software engineers who want to take AI off the screen and into robots, simulation first.",
+    prereq: "Python and PyTorch basics; Applied ML & Deep Learning or equivalent. No robot hardware needed.",
+    stack: ["Python", "ROS 2", "MuJoCo", "Isaac Sim", "OpenCV", "PyTorch", "LeRobot", "Gymnasium"],
+    roles: ["Robotics Software Engineer", "Physical AI Engineer", "Perception Engineer"],
+    demand: "Robotics and embodied-AI teams hire engineers who can work across ML and robots.",
+    plan: [
+      { days: "1–2", title: "Robots in simulation", text: "ROS 2 nodes, topics and transforms; a robot arm in MuJoCo; kinematics." },
+      { days: "3–4", title: "Perception", text: "Camera and depth in sim; find and locate objects; poses in the robot's frame." },
+      { days: "5–6", title: "Learning from demos", text: "Record teleoperated demos; train an imitation-learning policy with LeRobot." },
+      { days: "7–8", title: "Vision-language-action", text: "Run an open VLA model on text instructions, with speed and workspace limits." },
+      { days: "9–10", title: "Sim to real", text: "Domain randomisation, 100-trial evaluation, failure review and the capstone." },
+    ],
+    capstone: "A simulated arm that follows instructions like \"put the red block in the bin\", with a 100-trial success report.",
+    continues: "ml",
+  },
+];
+
+/** Every course with a library card and a page of its own: the climb's, then the rest. */
+export const ROADMAP_COURSES: UpcomingCourse[] = [...UPCOMING, ...MORE_COURSES];
+
+export const upcomingSlugs = new Set(ROADMAP_COURSES.map((c) => c.slug));
 
 /** Today in IST as "YYYY-MM-DD". */
 export const istDay = (d = new Date()) => new Date(d.getTime() + 5.5 * 3600_000).toISOString().slice(0, 10);

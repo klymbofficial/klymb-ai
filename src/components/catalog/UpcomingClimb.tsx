@@ -10,7 +10,7 @@ import { myReminders, remindMe } from "@/lib/upcoming/actions";
 
 /*
  * "The climb": the nine upcoming courses as camps on one mountain, Dec → Feb.
- * Left to right is the calendar (each camp sits on its kick-off Saturday);
+ * Left to right is the calendar (each camp sits on its kick-off day);
  * height is how far up the skills go, the Forward Deployed programme at the
  * summit. The three suggested paths are trails between camps, a flag marks
  * today, and the strip under the ridge shows the 10-day runs overlapping.
@@ -20,8 +20,8 @@ import { myReminders, remindMe } from "@/lib/upcoming/actions";
 const W = 1000;
 const H = 400;
 const BASE = 360;
-const FROM = "2026-11-29";
-const TO = "2027-02-12";
+const FROM = "2026-12-09";
+const TO = "2027-02-22";
 const xOf = (day: string) => 24 + (daysBetween(FROM, day) / daysBetween(FROM, TO)) * (W - 48);
 
 /** Camp height by course number: easy foothills first, the capstone at the summit. */
@@ -113,7 +113,7 @@ export function UpcomingClimb() {
         <div className="min-w-0">
           <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-red-deep">Coming up · Dec – Feb</p>
           <h2 id="climb-title" className="display mt-2 text-[clamp(1.6rem,3.2vw,2.3rem)]">The climb</h2>
-          <p className="mt-1.5 max-w-[46ch] text-[15px] text-muted">Nine 10-day courses, a new one every Saturday. Pick a camp.</p>
+          <p className="mt-1.5 max-w-[46ch] text-[15px] text-muted">Nine 10-day courses, a new one every week. Pick a camp.</p>
         </div>
         <div role="group" aria-label="Suggested paths" className="flex flex-wrap gap-2 max-sm:-mx-5 max-sm:w-[calc(100%+2.5rem)] max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:px-5 max-sm:pb-1">
           {PATHS.map((p) => (
