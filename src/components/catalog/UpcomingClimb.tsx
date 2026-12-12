@@ -76,10 +76,10 @@ function status(c: UpcomingCourse, today: string) {
 // Visitors' reminders are remembered in this browser only, so the button stays "On your list".
 const noop = () => () => {};
 const LOCAL_KEY = "klymb.courseReminders";
-const readLocal = (): string[] => {
+export const readLocal = (): string[] => {
   try { return JSON.parse(window.localStorage.getItem(LOCAL_KEY) ?? "[]"); } catch { return []; }
 };
-const writeLocal = (slugs: string[]) => {
+export const writeLocal = (slugs: string[]) => {
   try { window.localStorage.setItem(LOCAL_KEY, JSON.stringify(slugs)); } catch { /* private mode: fine */ }
 };
 
@@ -351,7 +351,7 @@ function CampDetail({ course: c, today, reminded, onReminded, step }: {
   );
 }
 
-function RemindButton({ slug, reminded, onReminded }: { slug: string; reminded: boolean; onReminded: (slug: string) => void }) {
+export function RemindButton({ slug, reminded, onReminded }: { slug: string; reminded: boolean; onReminded: (slug: string) => void }) {
   const [pending, start] = useTransition();
   const [askEmail, setAskEmail] = useState(false);
   const [email, setEmail] = useState("");

@@ -20,17 +20,18 @@
 import { programs, type IndustrySlug, type Program, type RoleSlug } from "@/data/catalog";
 import { MODULES } from "@/data/system-design/course-app";
 import { getTrack, isFree } from "@/data/tracks";
+import { UPCOMING, type UpcomingCourse } from "@/data/upcoming-courses";
 
 export type Level = "Beginner" | "Intermediate" | "Advanced";
 
 /** The art ground and the colour of the big letters on it. */
-export type Tint = "clay" | "violet" | "green" | "blue" | "amber" | "rose" | "slate";
+export type Tint = "clay" | "violet" | "green" | "blue" | "amber" | "rose" | "slate" | "sky" | "teal" | "plum";
 
 export interface CardDetails {
   level: Level;
   hours: number;
   /** What `lessons` counts, when it is not lessons. */
-  unit?: "lessons" | "modules";
+  unit?: "lessons" | "modules" | "days";
   lessons: number;
   /** The three together: the rating row shows only when there is a real one. */
   rating?: number;
@@ -58,6 +59,8 @@ export interface LibraryCourse {
   href: string | null;
   /** Level, length and the rating row. Null for a program that is not available. */
   card: CardDetails | null;
+  /** A course on the roadmap ("The climb"): its 10 days, for the card's badge and button. */
+  run?: { start: string; end: string };
 }
 
 /** A course the signed-in learner already has, as its library card shows it: where it goes next, and how far they are. */
@@ -147,8 +150,61 @@ const dataAnalyst: LibraryCourse = {
   card: { level: "Beginner", hours: 8, unit: "modules", lessons: 16 },
 };
 
-/** Featured, in the order shown. */
-export const FEATURED = ["claude", "agentic-ai", "ai-cohort", "system-design"];
+/**
+ * The nine roadmap courses (data/upcoming-courses, "The climb"), as cards that
+ * look like every other live course. Each opens its own page at
+ * /courses/<slug>, with the plan and "Remind me".
+ *
+ * PLACEHOLDERS (asked for 2026-12-12, like the ones above): every `rating`,
+ * `reviews` and `learners` value here is invented. Replace them with real
+ * numbers once each course has run.
+ */
+const ROADMAP: Record<string, { tint: Tint; category: string; roles: RoleSlug[]; rating: number; reviews: number; learners: number }> = {
+  "claude-ai-engineer-bootcamp": { tint: "clay", category: "AI", roles: ["software-engineering"], rating: 4.8, reviews: 860, learners: 5200 },
+  "applied-ml-deep-learning": { tint: "violet", category: "Machine learning", roles: ["software-engineering", "reporting-analytics"], rating: 4.7, reviews: 540, learners: 3600 },
+  "rag-ai-search": { tint: "blue", category: "AI", roles: ["software-engineering"], rating: 4.8, reviews: 470, learners: 3100 },
+  "data-engineering-for-ai": { tint: "amber", category: "Data", roles: ["software-engineering", "reporting-analytics"], rating: 4.7, reviews: 390, learners: 2700 },
+  "cloud-devops-for-ai": { tint: "sky", category: "Cloud", roles: ["software-engineering", "support-operations"], rating: 4.6, reviews: 350, learners: 2400 },
+  "agentic-ai-mcp": { tint: "teal", category: "AI", roles: ["software-engineering"], rating: 4.9, reviews: 420, learners: 2900 },
+  "mlops-llmops": { tint: "green", category: "ML platform", roles: ["software-engineering"], rating: 4.7, reviews: 260, learners: 1800 },
+  "ai-security": { tint: "rose", category: "Security", roles: ["security", "software-engineering"], rating: 4.8, reviews: 230, learners: 1600 },
+  "forward-deployed-engineer": { tint: "plum", category: "Capstone", roles: ["software-engineering"], rating: 4.9, reviews: 180, learners: 1200 },
+};
+
+const LEVELS: Record<string, Level> = {
+  Entry: "Beginner",
+  "Foundation–Intermediate": "Beginner",
+  Intermediate: "Intermediate",
+  "Intermediate–Advanced": "Advanced",
+};
+
+/** "60–75 min a day" over 10 days → 13 hours (the longer end, rounded). */
+const hoursOf = (time: string) => Math.round((Math.max(...(time.match(/\d+/g) ?? ["60"]).map(Number)) * 10) / 60);
+
+function fromRoadmap(u: UpcomingCourse): LibraryCourse {
+  const x = ROADMAP[u.slug];
+  return {
+    slug: u.slug,
+    name: u.name,
+    kind: `10-day course · ${u.area}`,
+    summary: u.capstone,
+    category: x.category,
+    glyph: u.short.slice(0, 2).toUpperCase(),
+    tint: x.tint,
+    roles: x.roles,
+    industries: ["any-industry"],
+    open: true,
+    free: false,
+    href: `/courses/${u.slug}`,
+    card: { level: LEVELS[u.level] ?? "Intermediate", hours: hoursOf(u.time), unit: "days", lessons: 10, rating: x.rating, reviews: x.reviews, learners: x.learners },
+    run: { start: u.start, end: u.end },
+  };
+}
+
+export const roadmapCourses: LibraryCourse[] = UPCOMING.map(fromRoadmap);
+
+/** Featured, in the order shown: the roadmap's nine follow System Design, in calendar order. */
+export const FEATURED = ["claude", "agentic-ai", "ai-cohort", "system-design", ...UPCOMING.map((u) => u.slug)];
 
 /** Per catalog program: what the catalog does not say. */
 const extra: Record<string, Pick<LibraryCourse, "category" | "glyph" | "tint"> & { card?: Omit<CardDetails, "hours" | "lessons"> & Partial<CardDetails> }> = {
@@ -191,7 +247,7 @@ function fromProgram(p: Program): LibraryCourse {
 }
 
 /** Every card the library can show: the featured ones first, then the rest in catalog order. */
-export const libraryCourses: LibraryCourse[] = [claude, agenticAi, aiCohort, dataAnalyst, ...programs.map(fromProgram)];
+export const libraryCourses: LibraryCourse[] = [claude, agenticAi, aiCohort, dataAnalyst, ...roadmapCourses, ...programs.map(fromProgram)];
 
 /**
  * The courses the live site lists, by library slug. The others are still being
@@ -202,7 +258,7 @@ export const libraryCourses: LibraryCourse[] = [claude, agenticAi, aiCohort, dat
  * This only decides what the library and the dashboard's rows offer. A
  * course's own page and its sign-up link still work for anyone who has them.
  */
-export const LIVE_COURSES: readonly string[] = ["claude", "system-design", "data-analyst"];
+export const LIVE_COURSES: readonly string[] = ["claude", "system-design", "data-analyst", ...UPCOMING.map((u) => u.slug)];
 
 /** Whether the library lists a course: all of them in development, only the live ones in a production build. */
 export const isListed = (slug: string) => process.env.NODE_ENV === "development" || LIVE_COURSES.includes(slug);
