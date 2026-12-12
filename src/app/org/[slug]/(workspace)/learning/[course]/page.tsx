@@ -2,6 +2,7 @@ import clsx from "clsx";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { AiEngCoursePage } from "@/components/company/learn/AiEngPages";
 import { AssignmentHistory } from "@/components/company/AssignmentParts";
 import { LearnerCourseHome } from "@/components/company/learn/LearnerCourse";
 import { OrgPageHead } from "@/components/company/HiringParts";
@@ -14,7 +15,7 @@ import { seesCatalog } from "@/lib/company/catalog";
 import { assignContext } from "@/lib/company/upskill-assign";
 import { getPublishedBrand } from "@/lib/company/branding-data";
 import { loadLearner } from "@/lib/company/learner-data";
-import { trackedCourse } from "@/lib/company/upskill-course";
+import { AI_ENGINEERING_COURSE, trackedCourse } from "@/lib/company/upskill-course";
 import { loadCourseView } from "@/lib/company/upskill-data";
 import { PEOPLE_FILTERS, attentionReason, biggestDrop, courseFunnel, hardestLessons, learnerStatus, lessonStats, type PeopleFilter } from "@/lib/company/upskill-view";
 import { db } from "@/lib/db/client";
@@ -38,6 +39,8 @@ export default async function UpskillCoursePage({ params, searchParams }: { para
   const { slug, course: courseSlug } = await params;
   const sp = await searchParams;
   const member = await requireCompany(slug);
+  // Checked from GitHub rather than lesson quizzes, so it has its own page (user, 12 Dec).
+  if (courseSlug === AI_ENGINEERING_COURSE) return <AiEngCoursePage member={member} sp={sp} />;
   const course = trackedCourse(courseSlug);
   if (!course) notFound();
   const base = `/org/${member.companySlug}/learning`;
