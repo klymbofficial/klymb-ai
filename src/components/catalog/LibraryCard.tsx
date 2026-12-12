@@ -70,12 +70,18 @@ function LevelBars({ level }: { level: Level }) {
 }
 
 /**
+ * The company workspace's reading of the card: its own destination and button,
+ * and no save button, price or rating. `extra` sits under the course's facts.
+ */
+export interface OrgCard { href?: string; cta: string; newTab?: boolean; extra?: React.ReactNode }
+
+/**
  * One course card, as the library at /courses and /dashboard/library shows it
- * and the dashboard's rows reuse: the art with its pills and the save button,
+ * and the dashboard's rows and the company's Upskill page reuse: the art with its pills and the save button,
  * the name, level, length and rating, and one button. A course the learner
  * already has says Enrolled and opens at their next step.
  */
-export function LibraryCard({ course: c, mine }: { course: LibraryCourse; mine?: MyCourse }) {
+export function LibraryCard({ course: c, mine, org }: { course: LibraryCourse; mine?: MyCourse; org?: OrgCard }) {
   const saved = parseSaved(useSyncExternalStore(subscribeSaved, readSaved, () => "[]")).includes(c.slug);
   const t = TINTS[c.tint];
   const opens = useSyncExternalStore(noChange, () => opensLater(c.slug), () => null);
@@ -85,9 +91,10 @@ export function LibraryCard({ course: c, mine }: { course: LibraryCourse; mine?:
   // A career track keeps its photograph; the featured courses are drawn; the rest get their letters.
   const photo = hasCourseArt(c.slug) ? undefined : (trackImages as Record<string, (typeof trackImages)[keyof typeof trackImages] | undefined>)[c.slug];
   // A course the learner already has opens at their next step instead of offering to enrol.
-  const href = mine?.href ?? c.href;
+  const href = org ? (org.href ?? null) : (mine?.href ?? c.href);
   const linked = href !== null;
-  const cta = mine ? mine.label
+  const cta = org ? org.cta
+    : mine ? mine.label
     : !c.open ? "How to ask about this"
     : c.run ? "Enroll now"
     : linked ? "Enroll" : "Coming soon";
@@ -114,9 +121,9 @@ export function LibraryCard({ course: c, mine }: { course: LibraryCourse; mine?:
           <span className="rounded-lg bg-white/95 px-2.5 py-1 text-[13px] font-semibold text-ink">{c.category}</span>
           {badge && <span className="rounded-lg bg-ink px-2.5 py-1 text-[13px] font-bold text-white">{badge}</span>}
           {mine ? <span className="rounded-lg bg-red-deep px-2.5 py-1 text-[13px] font-bold text-white">Enrolled</span>
-            : c.free && !HIDE_MONEY && <span className="rounded-lg bg-[#e1f4e8] px-2.5 py-1 text-[13px] font-bold text-[#17653a]">Free</span>}
+            : c.free && !HIDE_MONEY && !org && <span className="rounded-lg bg-[#e1f4e8] px-2.5 py-1 text-[13px] font-bold text-[#17653a]">Free</span>}
         </div>
-        <button
+        {!org && <button
           type="button"
           onClick={() => toggleSaved(c.slug)}
           aria-pressed={saved}
@@ -124,7 +131,7 @@ export function LibraryCard({ course: c, mine }: { course: LibraryCourse; mine?:
           className="absolute top-3 right-3 z-10 grid size-9 place-items-center rounded-xl bg-white/95 text-ink shadow-[0_1px_2px_rgba(32,30,29,0.08)] hover:bg-white"
         >
           <svg width="16" height="16" viewBox="0 0 24 24" fill={saved ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z" /></svg>
-        </button>
+        </button>}
         {!c.open && (
           <span className="absolute right-3 bottom-3 rounded-full bg-ink px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.08em] text-white">Not available</span>
         )}
@@ -133,7 +140,7 @@ export function LibraryCard({ course: c, mine }: { course: LibraryCourse; mine?:
       <div className="flex flex-1 flex-col px-5 pt-4 pb-5">
         <h3 className="text-[17px] leading-snug font-bold">
           {linked ? (
-            <Link href={href!} className="after:absolute after:inset-0 after:rounded-card focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:outline-red">
+            <Link href={href!} target={org?.newTab ? "_blank" : undefined} className="after:absolute after:inset-0 after:rounded-card focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:outline-red">
               {c.name}
             </Link>
           ) : (
@@ -152,7 +159,7 @@ export function LibraryCard({ course: c, mine }: { course: LibraryCourse; mine?:
               </li>
               <li className="text-muted"><span className="nums">{d.lessons}</span> {d.unit ?? "lessons"}</li>
             </ul>
-            {d.rating !== undefined && d.reviews !== undefined && d.learners !== undefined && (
+            {!org && d.rating !== undefined && d.reviews !== undefined && d.learners !== undefined && (
               <p className="mt-2 flex flex-wrap items-center gap-x-1.5 text-sm">
                 <svg width="15" height="15" viewBox="0 0 24 24" className="shrink-0 fill-[#b4461f]" aria-hidden="true"><path d="m12 2.5 2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" /></svg>
                 <strong className="nums font-bold">{d.rating.toFixed(1)}</strong>
@@ -166,6 +173,8 @@ export function LibraryCard({ course: c, mine }: { course: LibraryCourse; mine?:
           // Not in the catalog's numbers yet: what it is when it is open, plainly not available when it isn't.
           <p className="mt-3 line-clamp-2 text-sm text-muted">{c.open ? c.summary : "No course or enrolment yet."}</p>
         )}
+
+        {org?.extra}
 
         <div className="mt-auto pt-4">
           {/* Clicks go through to the card's link: the hover filter lifts this label above the link's cover, so it must not catch them. */}

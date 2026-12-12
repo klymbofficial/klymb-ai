@@ -1,7 +1,9 @@
 import clsx from "clsx";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { AI_ENG_DAYS, AI_ENG_TITLE, aiEngDay } from "@/data/ai-engineering/course";
+import { LibraryCard } from "@/components/catalog/LibraryCard";
+import { AI_ENG_DAYS, AI_ENG_SUMMARY, AI_ENG_TITLE, aiEngDay } from "@/data/ai-engineering/course";
+import type { LibraryCourse } from "@/data/course-cards";
 import { OrgPageHead, PANEL } from "@/components/company/HiringParts";
 import { EmptyPanel, LoadError } from "@/components/company/OrgPanels";
 import { AssignCourseButton } from "@/components/company/UpskillPeople";
@@ -124,6 +126,12 @@ export async function AiEngDayPage({ member, dayNo, sp }: { member: CompanyMembe
   );
 }
 
+/** The course as a library card. It is for companies only, so it is not in the B2C library's list. */
+const CARD: LibraryCourse = {
+  slug: AI_ENGINEERING_COURSE, name: AI_ENG_TITLE, kind: "Company course", summary: AI_ENG_SUMMARY,
+  category: "AI", glyph: "AE", tint: "violet", roles: [], industries: ["any-industry"], open: true, free: false, href: null, card: null,
+};
+
 /** The course on the Upskill list, for whoever sees the company or a team. */
 export async function AiEngAdminCard({ member }: { member: CompanyMember }) {
   const sql = db();
@@ -134,18 +142,24 @@ export async function AiEngAdminCard({ member }: { member: CompanyMember }) {
   const started = assigned.filter((p) => Object.keys(status[p.email] ?? {}).length > 0).length;
   const done = assigned.filter((p) => AI_ENG_DAYS.every((d) => status[p.email]?.[d.day]?.completedAt)).length;
   return (
-    <li className={clsx(PANEL, "flex flex-col gap-4 p-5 shadow-sm")}>
-      <div>
-        <h2 className="text-lg font-bold"><Link href={href} className="underline-offset-4 hover:underline">{AI_ENG_TITLE}</Link></h2>
-        <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted"><span>Klymb course</span><span>{AI_ENG_DAYS.length} day out now</span><span>Checked from GitHub</span></p>
-      </div>
-      <p className="text-sm">
-        {people === null ? "Progress couldn't be read just now." : assigned.length === 0 ? <span className="text-muted">Not assigned to anyone yet.</span> : <><strong className="tabular-nums">{assigned.length}</strong> assigned · <strong className="tabular-nums">{started}</strong> pushed work · <strong className="tabular-nums">{done}</strong> finished every day so far</>}
-      </p>
-      <div className="flex flex-wrap gap-x-6 gap-y-2 border-t border-line/20 pt-3 text-sm font-semibold">
-        <Link href={href} className="text-[#1f4fd1] hover:underline">View progress</Link>
-        <Link href={`${href}/days/1`} className="text-[#1f4fd1] hover:underline">Preview Day 1</Link>
-      </div>
+    <li>
+      <LibraryCard
+        course={CARD}
+        org={{
+          href,
+          cta: "View progress",
+          extra: (
+            <div className="mt-3 flex flex-col gap-2 border-t border-line/20 pt-3 text-sm">
+              <p className="text-muted">{AI_ENG_DAYS.length} day out now · Checked from GitHub</p>
+              <p>
+                {people === null ? "Progress couldn't be read just now." : assigned.length === 0 ? <span className="text-muted">Not assigned to anyone yet.</span> : <><strong className="tabular-nums">{assigned.length}</strong> assigned · <strong className="tabular-nums">{started}</strong> pushed work · <strong className="tabular-nums">{done}</strong> finished every day so far</>}
+              </p>
+              {/* The whole card is one link, so this one sits above its cover. */}
+              <Link href={`${href}/days/1`} className="relative z-10 self-start font-semibold text-[#1f4fd1] hover:underline">Preview Day 1</Link>
+            </div>
+          ),
+        }}
+      />
     </li>
   );
 }
