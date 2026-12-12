@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LibraryCard } from "@/components/catalog/LibraryCard";
+import { AiEngAdminCard, AiEngMyCard } from "@/components/company/learn/AiEngPages";
 import { MyCourseCard } from "@/components/company/learn/LearnerCourse";
 import { OrgPageHead } from "@/components/company/HiringParts";
 import { EmptyPanel, LoadError } from "@/components/company/OrgPanels";
@@ -24,13 +25,11 @@ export const metadata: Metadata = { title: "Upskill", robots: { index: false, fo
 
 const TITLES = { company: "Upskill", team: "Team Upskill", self: "My Upskill" } as const;
 
-/** The live library's courses, as the B2C page shows them (the tracked ones first, the rest shown but not assigned), then the company-only ones. */
-const COURSES = [
-  ...libraryCourses
-    .filter((c) => LIVE_COURSES.includes(c.slug))
-    .sort((a, b) => Number(!!trackedCourse(b.slug)) - Number(!!trackedCourse(a.slug))),
-  ...COMPANY_COURSES,
-];
+/** The live library's courses: the ones with lesson progress first (AI Engineering, which isn't in the library, follows them on the page). */
+const LIVE = libraryCourses.filter((c) => LIVE_COURSES.includes(c.slug));
+const TRACKED = LIVE.filter((c) => trackedCourse(c.slug));
+/** Then the rest, shown but not assigned, and the company-only ones. */
+const UNTRACKED = [...LIVE.filter((c) => !trackedCourse(c.slug)), ...COMPANY_COURSES];
 
 /**
  * Upskill (user, 26 Nov): for admins, company heads and team leads, the
@@ -75,21 +74,27 @@ export default async function LearningPage({ params }: { params: Promise<{ slug:
           </div>
         )}
         <ul className="grid gap-6 [grid-template-columns:repeat(auto-fill,minmax(max(280px,calc((100%-48px)/3)),1fr))]">
-          {COURSES.map((c) => {
-            const tracked = trackedCourse(c.slug);
+          {TRACKED.map((c) => {
+            const tracked = trackedCourse(c.slug)!;
             return (
               <li key={c.slug}>
                 <LibraryCard
                   course={c}
-                  org={tracked ? {
+                  org={{
                     href: `/org/${member.companySlug}/learning/${tracked.slug}`,
                     cta: "View progress",
                     extra: <CourseProgress slug={member.companySlug} course={tracked} people={course.people} total={course.totalLessons} now={new Date()} />,
-                  } : c.href ? { href: c.href, cta: "Preview course", newTab: true } : { cta: "Coming soon" }}
+                  }}
                 />
               </li>
             );
           })}
+          <AiEngAdminCard member={member} />
+          {UNTRACKED.map((c) => (
+            <li key={c.slug}>
+              <LibraryCard course={c} org={c.href ? { href: c.href, cta: "Preview course", newTab: true } : { cta: "Coming soon" }} />
+            </li>
+          ))}
         </ul>
         <p className="mt-8 border-t border-line/25 pt-4 text-sm text-muted">Only progress on courses your company assigned is shown; personal course activity stays private.</p>
       </>
@@ -97,16 +102,16 @@ export default async function LearningPage({ params }: { params: Promise<{ slug:
   }
 
   // An employee (user, 26 Nov): the courses assigned to them, each one tap from its next lesson, learned here in the workspace.
-  const [me, brand] = await Promise.all([sql ? loadLearner(sql, member) : Promise.resolve(undefined), getPublishedBrand(member)]);
+  const [me, brand, aiCard] = await Promise.all([sql ? loadLearner(sql, member) : Promise.resolve(undefined), getPublishedBrand(member), AiEngMyCard({ member })]);
   const own = me === null && sql ? (await loadProgress(sql, member)) : null;
   const ownSeat = own?.status === "ok" && !!own.rows[0]?.ownAccess;
   return (
     <>
       <OrgPageHead title={TITLES[view]} meta="Courses your company has given you. Go at your own pace; your next lesson is always one click away." />
-      {me === undefined ? (
+      {me === undefined && !aiCard ? (
         <LoadError what="Your courses" />
-      ) : me ? (
-        <ul className="flex flex-col gap-4"><MyCourseCard slug={member.companySlug} me={me} company={brand.name} /></ul>
+      ) : me || aiCard ? (
+        <ul className="flex flex-col gap-4">{me && <MyCourseCard slug={member.companySlug} me={me} company={brand.name} />}{aiCard}</ul>
       ) : (
         <EmptyPanel title="Nothing assigned yet">
           When {brand.name} gives you a course, it appears here with its due date, and you can start straight away.

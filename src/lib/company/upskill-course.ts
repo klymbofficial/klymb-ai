@@ -52,3 +52,20 @@ export const trackedCourse = (slug: string) => TRACKED_COURSES.find((c) => c.slu
 export function nextLesson(course: TrackedCourse, passed: ReadonlySet<string>): TrackedLesson | null {
   return course.lessons.find((l) => !passed.has(l.id)) ?? null;
 }
+
+/**
+ * The courses a company can assign (user, 12 Dec: AI Engineering for
+ * Beginners joins System Design, checked from GitHub rather than lesson
+ * quizzes). Left out means System Design, as before; anything else unknown
+ * is refused. The database check (0124) allows the same two.
+ */
+export const AI_ENGINEERING_COURSE = "ai-engineering-beginners";
+const ASSIGNABLE = [
+  { slug: SD_COURSE, title: SYSTEM_DESIGN.title, short: "System Design" },
+  { slug: AI_ENGINEERING_COURSE, title: "AI Engineering for Beginners", short: "AI Engineering for Beginners" },
+] as const;
+export type AssignableCourse = (typeof ASSIGNABLE)[number];
+export function assignableCourse(slug?: string | null): AssignableCourse | null {
+  if (slug === undefined || slug === null || slug === "") return ASSIGNABLE[0];
+  return ASSIGNABLE.find((c) => c.slug === slug) ?? null;
+}

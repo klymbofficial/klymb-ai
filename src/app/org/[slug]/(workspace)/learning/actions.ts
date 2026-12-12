@@ -13,7 +13,7 @@ import { site } from "@/data/config";
 import { grievance } from "@/data/legal";
 import { loadCompanyBrand } from "@/lib/company/invite";
 import { changeLearnerAssignment, lastReminderAt, loadCourseView, recordReminder } from "@/lib/company/upskill-data";
-import { SYSTEM_DESIGN, nextLesson } from "@/lib/company/upskill-course";
+import { SYSTEM_DESIGN, assignableCourse, nextLesson } from "@/lib/company/upskill-course";
 import { sendMail, upskillReminderEmail } from "@/lib/mail";
 
 /** What the assign form sends. */
@@ -52,11 +52,11 @@ function refresh(slug: string) {
 }
 
 /** The plan for this form, read fresh from the database, as the preview shows it. */
-async function plan(sql: Db, member: CompanyMember, scope: AssignScope, input: AssignFormInput): Promise<{ ok: true; preview: AssignPreview; plan: AssignPlan; form: ReturnType<typeof readAssignForm> & { ok: true } } | { ok: false; message: string }> {
+async function plan(sql: Db, member: CompanyMember, scope: AssignScope, input: AssignFormInput, course: string): Promise<{ ok: true; preview: AssignPreview; plan: AssignPlan; form: ReturnType<typeof readAssignForm> & { ok: true } } | { ok: false; message: string }> {
   const form = readAssignForm(input);
   if (!form.ok) return form;
   const [people, teams, seats] = await Promise.all([
-    loadAssignPeople(sql, member.companyId, SD_COURSE),
+    loadAssignPeople(sql, member.companyId, course),
     loadTeams(sql, member.companyId),
     sql.scalar<number>`select seat_count from course.companies where id = ${member.companyId}::uuid`,
   ]);
@@ -85,12 +85,14 @@ async function plan(sql: Db, member: CompanyMember, scope: AssignScope, input: A
 }
 
 /** Step one: who this would reach, and who is left out, before anything is written. */
-export async function previewAssignment(slug: string, input: AssignFormInput): Promise<PreviewResult> {
+export async function previewAssignment(slug: string, input: AssignFormInput, courseSlug?: string): Promise<PreviewResult> {
   const who = await assignerFor(slug);
   if (!who) return NOT_ALLOWED;
+  const course = assignableCourse(courseSlug);
+  if (!course) return UNAVAILABLE;
   const sql = db();
   if (!sql) return UNAVAILABLE;
-  const p = await plan(sql, who.member, who.scope, input);
+  const p = await plan(sql, who.member, who.scope, input, course.slug);
   if (!p.ok) return p;
   if (!p.preview.recipients.length) return { ok: false, message: "Everyone you chose already has the course. Nothing to assign." };
   return { ok: true, preview: p.preview };
@@ -102,13 +104,15 @@ export async function previewAssignment(slug: string, input: AssignFormInput): P
  * preview comes back. `requestKey` is made once per preview, so a retried
  * submit lands once. The audit entry records the count, never the list.
  */
-export async function confirmAssignment(slug: string, input: AssignFormInput, expected: string[], requestKey: string): Promise<ConfirmResult> {
+export async function confirmAssignment(slug: string, input: AssignFormInput, expected: string[], requestKey: string, courseSlug?: string): Promise<ConfirmResult> {
   const who = await assignerFor(slug);
   if (!who) return NOT_ALLOWED;
   if (!/^[0-9a-f-]{36}$/i.test(requestKey) || !Array.isArray(expected)) return UNAVAILABLE;
+  const course = assignableCourse(courseSlug);
+  if (!course) return UNAVAILABLE;
   const sql = db();
   if (!sql) return UNAVAILABLE;
-  const p = await plan(sql, who.member, who.scope, input);
+  const p = await plan(sql, who.member, who.scope, input, course.slug);
   if (!p.ok) return p;
   const emails = p.plan.recipients.map((r) => r.email);
   if (!sameRecipients(emails, expected)) {
@@ -117,7 +121,7 @@ export async function confirmAssignment(slug: string, input: AssignFormInput, ex
 
   const out = await createAssignment(sql, {
     companyId: who.member.companyId,
-    course: SD_COURSE,
+    course: course.slug,
     requirement: p.form.value.requirement,
     dueOn: p.form.value.dueOn,
     targetKind: p.form.value.target.kind,
@@ -131,11 +135,11 @@ export async function confirmAssignment(slug: string, input: AssignFormInput, ex
   if (!out) return UNAVAILABLE;
   if (out.status === "repeat") return { ok: true, message: "Already assigned. Nothing more to do." };
   if (out.status === "changed") {
-    const again = await plan(sql, who.member, who.scope, input);
+    const again = await plan(sql, who.member, who.scope, input, course.slug);
     return { ok: false, message: "Someone's course changed while you were assigning. Nothing was saved. Check the new list, then assign.", preview: again.ok ? again.preview : undefined };
   }
   await logCompany(who.member, "company.assignment_create", {
-    course: SD_COURSE,
+    course: course.slug,
     requirement: p.form.value.requirement,
     due_on: p.form.value.dueOn,
     target: p.form.value.target.kind,
@@ -143,21 +147,23 @@ export async function confirmAssignment(slug: string, input: AssignFormInput, ex
   });
   refresh(slug);
   const n = out.added;
-  return { ok: true, message: `System Design assigned to ${n} ${n === 1 ? "person" : "people"}. They find it under Upskill in this workspace.` };
+  return { ok: true, message: `${course.short} assigned to ${n} ${n === 1 ? "person" : "people"}. They find it under Upskill in this workspace.` };
 }
 
 /** Takes the course back from one person. What they did is kept. A lead can only do this for their own team. */
-export async function removeAssignment(slug: string, rawEmail: string): Promise<ConfirmResult> {
+export async function removeAssignment(slug: string, rawEmail: string, courseSlug?: string): Promise<ConfirmResult> {
   const who = await assignerFor(slug);
   if (!who) return NOT_ALLOWED;
+  const course = assignableCourse(courseSlug);
+  if (!course) return UNAVAILABLE;
   const email = normaliseEmail(rawEmail);
   if (!email) return { ok: false, message: "That person isn't in your company." };
   const sql = db();
   if (!sql) return UNAVAILABLE;
-  const changed = await revokeRecipient(sql, who.member.companyId, email, SD_COURSE, who.member.email, who.scope.kind === "team" ? who.scope.teamId : null);
+  const changed = await revokeRecipient(sql, who.member.companyId, email, course.slug, who.member.email, who.scope.kind === "team" ? who.scope.teamId : null);
   if (changed === null) return UNAVAILABLE;
   if (!changed) return { ok: false, message: `${email} doesn't have the course assigned${who.scope.kind === "team" ? " on your team" : ""}.` };
-  await logCompany(who.member, "company.course_unassign", { email, course: SD_COURSE });
+  await logCompany(who.member, "company.course_unassign", { email, course: course.slug });
   refresh(slug);
   return { ok: true, message: `Removed from ${email}. They can no longer open the course; what they did is kept.` };
 }

@@ -11,12 +11,12 @@ import { SD_COURSE } from "@/lib/sd-offer";
  * company, a lead for their team); null for anyone else. Undefined when it
  * can't be read.
  */
-export async function assignContext(sql: Db, member: CompanyMember) {
+export async function assignContext(sql: Db, member: CompanyMember, course: string = SD_COURSE) {
   const assigner = await assignerFor(member.companySlug);
   if (!assigner) return null;
   const teamScope = assigner.scope.kind === "team" ? assigner.scope.teamId : null;
   const [people, teams, history] = await Promise.all([
-    loadAssignPeople(sql, member.companyId, SD_COURSE),
+    loadAssignPeople(sql, member.companyId, course),
     loadTeams(sql, member.companyId),
     listAssignments(sql, member.companyId, teamScope),
   ]);
