@@ -19,6 +19,13 @@ export interface AiEngDay {
   /** Rough reading and task time. */
   minutes: number;
   intro: string;
+  /**
+   * The day's video, played in the workspace (user, 12 Dec: watch, then
+   * push). `standIn` marks a placeholder until the day's own video is made.
+   */
+  video: { src: string; captions?: string; standIn?: boolean };
+  /** The few lines to remember, shown under the video like a System Design lesson's key ideas. */
+  keyIdeas: string[];
   sections: {
     heading: string;
     /** Short plain-text paragraphs. */
@@ -144,6 +151,15 @@ export const AI_ENG_DAYS: AiEngDay[] = [
     day: 1,
     title: "Prompt engineering",
     minutes: 25,
+    // Stand-in until Day 1's own video is made: System Design's free overview.
+    video: { src: "/api/video/overview.mp4", captions: "/videos/system-design/overview.vtt", standIn: true },
+    keyIdeas: [
+      "A prompt is everything the model sees. It doesn't know your company, your reader or your goal unless you say so.",
+      "Zero-shot: ask plainly, but say who it's for, the format and the length.",
+      "Few-shot: show two or three examples of input and output, and the model copies the pattern.",
+      "Give a role and an audience to set the tone, like a support lead writing to an upset customer.",
+      "The first answer is a draft. Change one thing in the prompt at a time and compare.",
+    ],
     intro:
       "A prompt is the text you give an AI model. Today you learn how to write prompts that get useful answers the first time. You need a free account on any chat app, such as ChatGPT, Claude or Gemini, and a free GitHub account. No code today.",
     sections: [
@@ -245,7 +261,7 @@ export const AI_ENG_DAYS: AiEngDay[] = [
         "Write three prompts in any chat app: a zero-shot prompt, a few-shot prompt with at least two examples, and a role prompt. Copy each prompt and the answer you got into day-01/prompts.md in a GitHub repository of your own, add what you learned, and push it.",
       steps: [
         "Sign in to github.com. If you have no account, create a free one.",
-        "Create a repository: click the + at the top right, then New repository. Give it any name, for example ai-engineering. Choose Public, tick Add a README file, and click Create repository.",
+        "Create a repository: click the + at the top right, then New repository. Give it any name, for example ai-engineering. Public or Private both work. Tick Add a README file, and click Create repository.",
         "Easy path, on the website: in your new repository click Add file, then Create new file. In the name box type day-01/prompts.md. Typing the slash makes the day-01 folder for you.",
         "Copy the starter file below and paste it into the big text box.",
         "Open ChatGPT, Claude or Gemini in another tab. Write each of the three prompts there, using your own work tasks if you can. Replace every line in brackets in the file with your real prompt and the real answer you got. Do not leave any bracketed placeholder lines.",
