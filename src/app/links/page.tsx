@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { contact, site, socials } from "@/data/config";
 
 /**
@@ -42,7 +43,7 @@ function Glyph({ name }: { name: "web" | "mail" }) {
   );
 }
 
-/** Each company's own mark in its own colours, drawn by hand (no logo files downloaded). */
+/** Each company's own mark in its own colours, drawn by hand, except Threads, which uses the official image. */
 function BrandLogo({ name }: { name: Exclude<Icon, "web" | "mail"> }) {
   const box = { viewBox: "0 0 24 24", width: 40, height: 40, "aria-hidden": true } as const;
   switch (name) {
@@ -81,18 +82,8 @@ function BrandLogo({ name }: { name: Exclude<Icon, "web" | "mail"> }) {
         </svg>
       );
     case "threads":
-      return (
-        <svg {...box}>
-          <rect width="24" height="24" rx="6" fill="#000" />
-          <path
-            d="M15.6 11.4c-.3-2-1.6-3-3.5-3-2.1 0-3.4 1.5-3.4 3.6 0 2.3 1.4 3.7 3.5 3.7 1.6 0 2.9-1 2.9-2.3 0-1.3-1.1-2.1-2.7-2.1-1.3 0-2.1.6-2.1 1.5 0 .8.7 1.4 1.6 1.4 1.8 0 2.8-1.5 2.8-4 0-3.3-2.1-5.5-5.1-5.5C6.9 4.7 5 7.5 5 12s2.1 7.3 6.1 7.3c2.8 0 4.9-1.2 6-3.4"
-            fill="none"
-            stroke="#fff"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-          />
-        </svg>
-      );
+      // The official mark, as supplied by the team (public/brand/social/threads.png).
+      return <Image src="/brand/social/threads.png" alt="" width={40} height={40} className="rounded-lg" />;
     case "x":
       return (
         <svg {...box}>
