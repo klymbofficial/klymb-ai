@@ -56,6 +56,10 @@ export async function verifyLinkAtCommit(
 
   const outcome: VerifyOutcome = { checked: [], passed: [] };
   for (const day of open) {
+    // A push that holds none of a day's files isn't an attempt at that day: a
+    // Day 1 push mustn't mark Day 2 "Needs changes" before it's begun. Check
+    // again still records it, so the person sees what is missing.
+    if (trigger === "push" && day.files.every((f) => !files.get(f.path))) continue;
     const result = checkDay(day, files);
     const stored = await recordCheck({ link, day: day.day, commitSha: sha, trigger, result });
     if (!stored) {

@@ -64,7 +64,7 @@ export function AiEngDayFlow({ slug, day, progress, lastCheck, repo, installHref
             {preview
               ? <div className="overflow-hidden rounded-2xl bg-black ring-1 ring-black/5"><video className="aspect-video w-full" controls playsInline preload="metadata" src={day.video.src}>{day.video.captions && <track kind="captions" src={day.video.captions} srcLang="en" label="English" />}</video></div>
               : <AiEngPlayer slug={slug} day={day.day} src={day.video.src} captions={day.video.captions} watched={watched} onWatched={() => setWatched(true)} />}
-            {day.video.standIn && <p className="mt-3 text-center text-xs text-muted">Today&apos;s own video is on its way. This introduction stands in.</p>}
+            {day.video.standIn && <p className="mt-3 text-center text-xs text-muted">Today&apos;s own video is on its way. A Klymb lesson stands in until then.</p>}
           </div>
           <ul className="mt-10 grid gap-3 sm:grid-cols-2">
             {day.keyIdeas.map((k, i) => (
@@ -82,7 +82,7 @@ export function AiEngDayFlow({ slug, day, progress, lastCheck, repo, installHref
 
       {step === 1 && (
         <section aria-labelledby="s1" className="mt-10">
-          <Heading id="s1" title="Try three prompts" sub="In ChatGPT, Claude or Gemini. Keep each answer." />
+          <Heading id="s1" title={day.tryTitle} sub={day.trySub} />
           <div className="mt-8 grid gap-3">
             {day.tryIt.map((t, i) => (
               <details key={t.name} className={clsx(SURFACE, "group p-5 sm:p-6")}>
@@ -99,13 +99,15 @@ export function AiEngDayFlow({ slug, day, progress, lastCheck, repo, installHref
               </details>
             ))}
           </div>
-          <div className={clsx(SURFACE, "mt-6 flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6")}>
-            <div>
-              <p className="text-lg font-semibold">Put them in one file</p>
-              <p className="text-[15px] text-muted">Copy the template, fill in your prompts and answers, add what you learned.</p>
-            </div>
-            <CopyText text={day.task.fileTemplate} label="Copy template" />
-          </div>
+          <p className="mt-10 text-center text-sm font-semibold text-muted">{day.task.templates.length > 1 ? "Your starter files" : "Your starter file"}</p>
+          <ul className="mt-3 grid gap-3">
+            {day.task.templates.map((t) => (
+              <li key={t.path} className={clsx(SURFACE, "flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6")}>
+                <span className="break-all font-mono text-[15px] font-semibold">{t.path}</span>
+                <CopyText text={t.text} label="Copy" />
+              </li>
+            ))}
+          </ul>
           <Footer>
             <button type="button" onClick={() => go(0)} className={QUIET}><span aria-hidden="true">←</span> Back</button>
             <button type="button" onClick={() => go(2)} className={PRIMARY}>Next <span aria-hidden="true">→</span></button>

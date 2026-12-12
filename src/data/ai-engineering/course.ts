@@ -4,10 +4,11 @@
  * pushes files to a repository of their own and the checker in
  * src/lib/github/ runs the day's rules against them.
  *
- * Only Day 1 is written. AI_ENG_UPCOMING names later days so the course page
+ * Days 1 and 2 are written. AI_ENG_UPCOMING names later days so the course page
  * can show what comes next. Body text is plain: no HTML, no markdown.
  */
 import type { DayRules } from "@/lib/github/day-rules";
+import { DAY_2 } from "@/data/ai-engineering/day-2";
 
 export const AI_ENG_COURSE = "ai-engineering-beginners";
 export const AI_ENG_TITLE = "AI Engineering for Beginners";
@@ -26,7 +27,9 @@ export interface AiEngDay {
   video: { src: string; captions?: string; standIn?: boolean };
   /** The few lines to remember, shown under the video. Short: one line each. */
   keyIdeas: string[];
-  /** Step 2 of the day's flow: what to try, one card each, with an example to open. */
+  /** Step 2 of the day's flow: its heading, then what to try, one card each, with an example to open. */
+  tryTitle: string;
+  trySub: string;
   tryIt: { name: string; hint: string; example: string }[];
   /** Step 3 in three short lines; task.steps stays as the full help. */
   quickSteps: string[];
@@ -39,8 +42,8 @@ export interface AiEngDay {
   task: {
     summary: string;
     steps: string[];
-    /** The exact starter file the learner copies into their repository. */
-    fileTemplate: string;
+    /** The starter files the learner copies into their repository, in order. */
+    templates: { path: string; text: string }[];
   };
   rules: DayRules;
 }
@@ -163,6 +166,8 @@ export const AI_ENG_DAYS: AiEngDay[] = [
       "Give it a role to set the tone.",
       "Treat the first answer as a draft.",
     ],
+    tryTitle: "Try three prompts",
+    trySub: "In ChatGPT, Claude or Gemini. Keep each answer.",
     tryIt: [
       { name: "Zero-shot", hint: "Ask plainly. Say who it's for, the format and the length.", example: "Summarise this meeting note in three bullet points for someone who missed it. Keep each under 20 words.\n\n(paste a meeting note)" },
       { name: "Few-shot", hint: "Show two examples first. Then the real one.", example: "Sort each ticket into Billing, Login or Bug. Reply with the category only.\n\nExample 1:\nTicket: I was charged twice.\nCategory: Billing\n\nExample 2:\nTicket: The reset link doesn't work.\nCategory: Login\n\nNow this one:\nTicket: The page goes blank when I click Save." },
@@ -283,15 +288,20 @@ export const AI_ENG_DAYS: AiEngDay[] = [
         "Command-line option, if you already use git: run git clone with your repository's URL, then cd into the folder, mkdir day-01, save the filled-in file as day-01/prompts.md, then run: git add day-01/prompts.md, git commit -m \"Day 1 prompts\", git push.",
         "Come back here and run the check. If something is missing, the check tells you what. Edit the file on GitHub (the pencil icon), commit again, and re-run the check.",
       ],
-      fileTemplate: DAY_1_TEMPLATE,
+      templates: [{ path: "day-01/prompts.md", text: DAY_1_TEMPLATE }],
     },
     rules: DAY_1_RULES,
   },
+  DAY_2,
 ];
+
+/** The /api/video files the days play, e.g. "essentials-day-3-en.mp4": the video route lets the course's learners play these. */
+export const aiEngVideoFiles: ReadonlySet<string> = new Set(
+  AI_ENG_DAYS.map((d) => /^\/api\/video\/([a-z0-9-]+\.mp4)$/.exec(d.video.src)?.[1]).filter((f): f is string => !!f),
+);
 
 /** Later days, named only, so the course page can show what is coming. */
 export const AI_ENG_UPCOMING: string[] = [
-  "Calling an LLM from code",
   "Getting structured output (JSON)",
   "Giving the model your documents (RAG basics)",
   "Tools and function calling",

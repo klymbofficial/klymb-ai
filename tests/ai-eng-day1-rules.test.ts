@@ -81,7 +81,7 @@ test("a filled-in file passes", () => {
 });
 
 test("the bare template fails, on the answers and the reflection", () => {
-  const failed = failures(rule, day.task.fileTemplate);
+  const failed = failures(rule, day.task.templates[0].text);
   assert.ok(failed.some((l) => /answer/i.test(l)), "unfilled answers passed");
   assert.ok(failed.some((l) => /what i learned/i.test(l)), "unfilled reflection passed");
 });
