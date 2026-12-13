@@ -10,7 +10,7 @@ import { AiEngDayView } from "@/components/company/learn/AiEngDayView";
 import { AiEngLearnerHome, DayOutline, GithubFlash, RepoPicker, aiEngDayHref } from "@/components/company/learn/AiEngCourse";
 import { longDate } from "@/components/company/learn/LearnerParts";
 import { todayIst } from "@/lib/company/learner-plan";
-import { viewOf, type CompanyMember } from "@/lib/company/access";
+import { isAdmin, viewOf, type CompanyMember } from "@/lib/company/access";
 import { loadAiEngPeople, myAiEngAssignment, watchedDays, watchedForPeople } from "@/lib/company/ai-eng-data";
 import { dayProgress, hasStarted, type DayProgress } from "@/lib/company/ai-eng-progress";
 import { PEOPLE_FILTERS, type PeopleFilter, type PeopleRow } from "@/lib/company/upskill-view";
@@ -120,6 +120,7 @@ export async function AiEngCoursePage({ member, sp }: { member: CompanyMember; s
             people={rows}
             now={new Date().toISOString()}
             canAssign={!!assign}
+            canReset={isAdmin(member)}
             showTeam={viewOf(member) === "company"}
             assign={assign ? { people: assign.people, teams: assign.teams, canEveryone: assign.canEveryone } : null}
             initialFilter={PEOPLE_FILTERS.some((f) => f.key === one(sp.f)) ? (one(sp.f) as PeopleFilter) : "all"}
