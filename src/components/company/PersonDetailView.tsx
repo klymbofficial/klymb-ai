@@ -7,6 +7,7 @@ import {
   activityCalendar, currentStreak, istDate, timeToStart, triesToPass, unitWord,
   type DetailCheck, type DetailUnit, type Pace, type PaceKey, type PersonDetail,
 } from "@/lib/company/person-detail";
+import { GitHubMark } from "@/components/ui/BrandMarks";
 
 /**
  * The detailed half of the admin's person panel (user, 13 Dec), the same for
@@ -185,8 +186,8 @@ export function DayCards({ detail }: { detail: PersonDetail }) {
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 id="pd-days" className={H2}>Day by day</h3>
         {detail.repo ? (
-          <a href={detail.repo.url} target="_blank" rel="noreferrer" className="text-xs font-semibold text-[#1f4fd1] hover:underline">Repository: {detail.repo.name} ↗<span className="sr-only"> (opens GitHub in a new tab)</span></a>
-        ) : <span className="text-xs text-muted">No GitHub repository connected</span>}
+          <a href={detail.repo.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-[#1f4fd1] hover:underline"><GitHubMark className="size-3.5 shrink-0 text-ink" />Repository: {detail.repo.name} ↗<span className="sr-only"> (opens GitHub in a new tab)</span></a>
+        ) : <span className="inline-flex items-center gap-1 text-xs text-muted"><GitHubMark className="size-3.5 shrink-0" />No GitHub repository connected</span>}
       </div>
       {detail.units.map((u) => {
         const latest = u.checks[0];

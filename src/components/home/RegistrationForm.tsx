@@ -17,6 +17,7 @@ import { track } from "@/lib/analytics";
 import { COURSE_REPO_NAMES, emptyRegistration, orderedErrors, validateRegistration, type RegistrationData, type RegistrationErrors } from "@/lib/validation";
 import type { TrackSlug } from "@/types/program";
 import { keepPhoneChars } from "@/lib/phone-input";
+import { GitHubMark } from "@/components/ui/BrandMarks";
 
 const toOptions = (list: string[]) => list.map((v) => ({ value: v, label: v }));
 
@@ -250,7 +251,7 @@ export function RegistrationForm({
         <p className="mt-2 text-xs leading-relaxed text-ink/70">
           No repository yet?{" "}
           <a href={`https://github.com/new?name=${repoName}&visibility=public`} target="_blank" rel="noopener noreferrer" className="font-semibold text-red-strong underline underline-offset-2">
-            Create {repoName} on GitHub
+            <GitHubMark className="mr-1 inline size-3.5 align-[-2px]" />Create {repoName} on GitHub
           </a>{" "}
           (public, about 30 seconds), then paste its link here. We check that it exists and is public when you register.
         </p>

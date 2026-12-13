@@ -9,6 +9,7 @@ import { STAGE_LABEL, type DayProgress, type DayStage } from "@/lib/company/ai-e
 import type { InstallationRepo } from "@/lib/github/app";
 import type { GithubLink } from "@/lib/github/links";
 import { AI_ENGINEERING_COURSE } from "@/lib/company/upskill-course";
+import { GitHubMark } from "@/components/ui/BrandMarks";
 
 /**
  * AI Engineering for Beginners in the workspace, laid out like System Design
@@ -80,7 +81,7 @@ export function GithubLine({ slug, link, installHref }: { slug: string; link: Gi
   if (link) {
     return (
       <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-        <span className="text-muted">GitHub:</span>
+        <span className="inline-flex items-center gap-1.5 text-muted"><GitHubMark className="size-4 text-ink" />GitHub:</span>
         <a href={`https://github.com/${link.repoFullName}`} target="_blank" rel="noreferrer" className="break-all font-semibold underline-offset-4 hover:underline">{link.repoFullName}</a>
         <form action={disconnectRepo.bind(null, slug)}><button type="submit" className="font-semibold text-red-strong underline-offset-4 hover:underline">Change</button></form>
       </p>
@@ -89,7 +90,7 @@ export function GithubLine({ slug, link, installHref }: { slug: string; link: Gi
   return (
     <p className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
       <span className="text-muted">Connect a GitHub repository of your own so your days can be checked.</span>
-      {installHref ? <a href={installHref} className="font-semibold text-red-strong underline-offset-4 hover:underline">Connect GitHub</a> : <span className="font-semibold">GitHub isn&apos;t switched on yet.</span>}
+      {installHref ? <a href={installHref} className="inline-flex items-center gap-1.5 font-semibold text-red-strong underline-offset-4 hover:underline"><GitHubMark className="size-4" />Connect GitHub</a> : <span className="font-semibold">GitHub isn&apos;t switched on yet.</span>}
     </p>
   );
 }
@@ -186,7 +187,7 @@ export function AiEngLearnerHome({ slug, company, link, installHref, progress, l
           ["Last check", lastCheckAt ? new Date(lastCheckAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" }) : "—"],
         ].map(([k, v]) => (
           <div key={k} className={clsx(PANEL, "px-4 py-3")}>
-            <dt className="text-xs font-semibold text-muted">{k}</dt>
+            <dt className="text-xs font-semibold text-muted">{k === "GitHub" ? <span className="inline-flex items-center gap-1.5"><GitHubMark className="size-3.5" />{k}</span> : k}</dt>
             <dd className="mt-1 text-lg font-bold sm:text-xl">{v}</dd>
           </div>
         ))}

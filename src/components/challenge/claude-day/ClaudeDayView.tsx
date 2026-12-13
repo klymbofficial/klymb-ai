@@ -8,6 +8,7 @@ import type { CurriculumDay, DayResource } from "@/types/curriculum";
 import { Markdown } from "@/components/ui/Markdown";
 import { CopyText } from "@/components/admin/CopyText";
 import { DayCard } from "./DayCard";
+import { GitHubMark } from "@/components/ui/BrandMarks";
 
 const CHIPS = [
   { label: "ANTHROPIC", href: "https://www.linkedin.com/company/anthropicresearch/" },
@@ -132,7 +133,7 @@ export function ClaudeDayView({
           <div className="mt-6 flex flex-wrap gap-2">
             {difficulty && <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-red">{difficulty}</span>}
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold ring-1 ring-white/20"><Clock aria-hidden="true" className="size-3.5" />~{entry.estimateMinutes} min</span>
-            <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold ring-1 ring-white/20">{submit ? "Deliverable: GitHub + LinkedIn" : "Free · nothing to submit"}</span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold ring-1 ring-white/20">{submit ? <><GitHubMark className="size-3.5" />Deliverable: GitHub + LinkedIn</> : "Free · nothing to submit"}</span>
             {submitted && (
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-bold text-red"><CheckCircle2 aria-hidden="true" className="size-3.5" />Submitted</span>
             )}

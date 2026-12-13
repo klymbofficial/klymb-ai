@@ -14,7 +14,7 @@ function describedBy(id: string, error?: string) {
   return error ? `${id}-error` : undefined;
 }
 
-function Label({ id, label, optional }: { id: string; label: string; optional?: boolean }) {
+function Label({ id, label, optional }: { id: string; label: React.ReactNode; optional?: boolean }) {
   return (
     <label htmlFor={id} className="block text-[13px] font-bold">
       {label} {optional ? <span className="font-normal text-muted">(optional)</span> : <span aria-hidden="true" className="text-red-deep">*</span>}
@@ -26,7 +26,7 @@ function ErrorText({ id, error }: { id: string; error?: string }) {
   return error ? <p id={`${id}-error`} className="mt-1.5 text-xs font-medium text-error">{error}</p> : null;
 }
 
-interface Base { id: string; label: string; error?: string; optional?: boolean }
+interface Base { id: string; label: React.ReactNode; error?: string; optional?: boolean }
 
 export function TextField({ id, label, error, optional, onChange, ...props }: Base & React.InputHTMLAttributes<HTMLInputElement>) {
   // A phone field never takes letters (lib/phone-input.ts).
