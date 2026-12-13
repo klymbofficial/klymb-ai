@@ -7,6 +7,7 @@ import { getCurriculumDay } from "@/data/curricula";
 import { allTracks as tracks } from "@/data/tracks";
 import { formatDate } from "@/lib/format";
 import { getLearnerDetail } from "@/lib/admin/data";
+import { GitHubMark } from "@/components/ui/BrandMarks";
 
 export default async function LearnerDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const learner = await getLearnerDetail((await params).id);
@@ -39,7 +40,7 @@ export default async function LearnerDetailPage({ params }: { params: Promise<{ 
         <h2 id="evidence" className="display text-xl">Evidence accounts</h2>
         <ul className="mt-3 flex flex-wrap gap-6 text-sm">
           <li>
-            <span className="block text-xs font-extrabold uppercase tracking-[0.14em] text-muted">GitHub</span>
+            <span className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-[0.14em] text-muted"><GitHubMark className="size-3.5" />GitHub</span>
             {learner.github_username
               ? <a href={learner.github_url ?? `https://github.com/${learner.github_username}`} target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-4">{learner.github_username}</a>
               : <span className="font-bold text-red-deep">Not provided</span>}

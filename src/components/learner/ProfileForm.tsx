@@ -5,6 +5,7 @@ import { saveProfileAction, type ProfileFormState } from "@/app/(learn)/learn/pr
 import { Button } from "@/components/ui/Button";
 import { TextField } from "@/components/ui/FormField";
 import type { Profile } from "@/lib/profile-score";
+import { GitHubMark } from "@/components/ui/BrandMarks";
 
 function Group({ title, intro, children }: { title: string; intro?: string; children: React.ReactNode }) {
   return (
@@ -63,7 +64,7 @@ export function ProfileForm({ profile }: { profile: Profile }) {
       </Group>
 
       <Group title="Links">
-        <TextField id="githubUsername" label="GitHub" optional defaultValue={val("githubUsername", profile.githubUsername)} placeholder="https://github.com/your-username" error={e.githubUsername} />
+        <TextField id="githubUsername" label={<span className="inline-flex items-center gap-1.5 align-middle"><GitHubMark className="size-3.5" />GitHub</span>} optional defaultValue={val("githubUsername", profile.githubUsername)} placeholder="https://github.com/your-username" error={e.githubUsername} />
         <TextField id="linkedinSlug" label="LinkedIn" optional defaultValue={val("linkedinSlug", profile.linkedinSlug)} placeholder="https://www.linkedin.com/in/yourname" error={e.linkedinSlug} />
         <div className="sm:col-span-2">
           <TextField id="portfolioUrl" label="Portfolio or résumé link" optional type="url" defaultValue={val("portfolioUrl", profile.portfolioUrl)} placeholder="https://" error={e.portfolioUrl} />

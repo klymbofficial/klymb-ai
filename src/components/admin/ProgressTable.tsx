@@ -6,6 +6,7 @@ import { useState } from "react";
 import { removeLearner, setLearnerStatus, type LearnerStatus } from "@/app/admin/learner-actions";
 import { allTracks as tracks } from "@/data/tracks";
 import type { LearnerProgress } from "@/lib/admin/data";
+import { GitHubMark } from "@/components/ui/BrandMarks";
 
 const trackName = (slug: string) => tracks.find((t) => t.slug === slug)?.name ?? slug;
 
@@ -37,11 +38,11 @@ function EvidenceCell({ learner }: { learner: LearnerProgress }) {
     <span className="flex flex-col gap-1 text-xs">
       {learner.github_username ? (
         <a href={learner.github_url ?? `https://github.com/${learner.github_username}`} target="_blank" rel="noopener noreferrer"
-           className="underline underline-offset-2 hover:text-red-deep">
-          GitHub: {learner.github_username}
+           className="inline-flex items-center gap-1 underline underline-offset-2 hover:text-red-deep">
+          <GitHubMark className="size-3.5 shrink-0" />GitHub: {learner.github_username}
         </a>
       ) : (
-        <span className="font-bold text-red-deep">GitHub missing</span>
+        <span className="inline-flex items-center gap-1 font-bold text-red-deep"><GitHubMark className="size-3.5 shrink-0" />GitHub missing</span>
       )}
       {learner.linkedin_slug ? (
         <a href={learner.linkedin_url ?? `https://www.linkedin.com/in/${learner.linkedin_slug}`} target="_blank" rel="noopener noreferrer"

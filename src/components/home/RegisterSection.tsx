@@ -4,7 +4,7 @@ import { HIDE_MONEY } from "@/lib/site-status";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowLeft, BadgeIndianRupee, BriefcaseBusiness, CalendarDays, Check, FolderGit2, MessagesSquare, ShieldCheck, Target } from "lucide-react";
+import { ArrowLeft, BadgeIndianRupee, BriefcaseBusiness, CalendarDays, Check, MessagesSquare, ShieldCheck, Target } from "lucide-react";
 import { getTrack, priceFrom } from "@/data/tracks";
 import { trackImages } from "@/data/track-images";
 import teamLaptop from "@/assets/track-page/team-laptop.jpg";
@@ -16,13 +16,14 @@ import { RegisterSignIn } from "./RegisterSignIn";
 import { ExpertsStrip } from "./ExpertsStrip";
 import { OfferBadge, OfferPrice } from "@/components/ui/OfferPrice";
 import { StudyBuddy } from "@/components/learner/StudyBuddy";
+import { GitHubMark } from "@/components/ui/BrandMarks";
 
 /** What every track includes. Kept to what the course actually delivers. */
 const INCLUDED = [
   { icon: Target, title: "30 real problems, one a day", body: "Work a team actually does, not videos to watch." },
   { icon: ShieldCheck, title: "4 graded checkpoints", body: "Scored against a rubric, with written feedback." },
   { icon: MessagesSquare, title: "Interview prep", body: "Practise the most-asked questions for your role." },
-  { icon: FolderGit2, title: "A public portfolio on GitHub", body: "Evidence a recruiter can open, built day by day." },
+  { icon: GitHubMark, title: "A public portfolio on GitHub", body: "Evidence a recruiter can open, built day by day." },
 ];
 
 /**

@@ -168,7 +168,7 @@ function Task({ slug, day, progress, lastCheck, repo, installHref, nextHref, pre
         ) : (
           <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-muted">Connect a repository of your own. Klymb only reads it, never changes it.</p>
-            {installHref ? <a href={installHref} className={BTN_RED}>Connect GitHub</a> : <span className="text-sm font-semibold">GitHub isn&apos;t switched on yet. Ask your admin.</span>}
+            {installHref ? <a href={installHref} className={BTN_RED}><GitHubMark className="size-4" />Connect GitHub</a> : <span className="text-sm font-semibold">GitHub isn&apos;t switched on yet. Ask your admin.</span>}
           </div>
         )}
       </section>
