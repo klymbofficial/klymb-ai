@@ -9,7 +9,7 @@ import { OrgPageHead } from "@/components/company/HiringParts";
 import { PendingDot } from "@/components/company/NavFeedback";
 import { EmptyPanel, LoadError } from "@/components/company/OrgPanels";
 import { AssignCourseButton, UpskillPeople } from "@/components/company/UpskillPeople";
-import { viewOf } from "@/lib/company/access";
+import { isAdmin, viewOf } from "@/lib/company/access";
 import { requireCompany } from "@/lib/company/auth";
 import { seesCatalog } from "@/lib/company/catalog";
 import { assignContext } from "@/lib/company/upskill-assign";
@@ -100,6 +100,7 @@ export default async function UpskillCoursePage({ params, searchParams }: { para
           people={view.people}
           now={now.toISOString()}
           canAssign={!!assign}
+          canReset={isAdmin(member)}
           showTeam={viewOf(member) === "company"}
           assign={assign ? { people: assign.people, teams: assign.teams, canEveryone: assign.canEveryone } : null}
           initialFilter={filter}

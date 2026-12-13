@@ -39,6 +39,7 @@ export type CompanyAuditAction = Extract<
   | "company.auto_emails_set"
   | "company.people_export"
   | "company.upskill_export"
+  | "company.progress_reset"
   | "company.jd_read"
   | "company.ai_review_suggest"
   | "company.ai_review_setting"

@@ -7,6 +7,7 @@ import { personDetail } from "@/app/org/[slug]/(workspace)/learning/detail-actio
 import { AssignPanel, type PanelPerson } from "@/components/company/AssignPanel";
 import { Badge, BTN_PRIMARY, BTN_SECONDARY, PANEL, SearchBox, type Tone } from "@/components/company/HiringParts";
 import { Overlay, useConfirm } from "@/components/company/Overlay";
+import { ResetProgress } from "@/components/company/ResetProgress";
 import { ActivityCalendar, DayCards, DetailSkeleton, DetailStats, FinalTries, LessonList, PaceChip, Timeline } from "@/components/company/PersonDetailView";
 import { paceVsDue, unitWord, type PersonDetail } from "@/lib/company/person-detail";
 import { PEOPLE_FILTERS, STATUS_LABEL, attentionReason, learnerStatus, peopleTags, type LearnerStatus, type PeopleCourse, type PeopleFilter, type PeopleRow } from "@/lib/company/upskill-view";
@@ -47,13 +48,15 @@ function Avatar({ name }: { name: string }) {
  * for System Design and AI Engineering.
  */
 export function UpskillPeople({
-  slug, course, people, now, canAssign, showTeam, assign, initialFilter, initialPerson,
+  slug, course, people, now, canAssign, canReset = false, showTeam, assign, initialFilter, initialPerson,
 }: {
   slug: string;
   course: PeopleCourse;
   people: PeopleRow[];
   now: string;
   canAssign: boolean;
+  /** A company admin: may delete someone's progress (user, 13 Dec). */
+  canReset?: boolean;
   showTeam: boolean;
   assign: { people: PanelPerson[]; teams: { id: string; name: string }[]; canEveryone: boolean } | null;
   initialFilter: PeopleFilter;
@@ -209,6 +212,7 @@ export function UpskillPeople({
             person={person}
             now={nowDate}
             canAssign={canAssign}
+            canReset={canReset}
             onAssign={() => { setOpen(null); setAssigning(person.email); }}
             onDone={(r) => { setResult(r); if (r.ok && r.message.startsWith("Removed")) setOpen(null); }}
           />
@@ -231,8 +235,8 @@ export function UpskillPeople({
  * then their full record, read when the panel opens: activity calendar, every
  * lesson or day with its tries, the final's tries, and a timeline.
  */
-function PersonPanel({ slug, course, person: p, now, canAssign, onAssign, onDone }: {
-  slug: string; course: PeopleCourse; person: PeopleRow; now: Date; canAssign: boolean;
+function PersonPanel({ slug, course, person: p, now, canAssign, canReset, onAssign, onDone }: {
+  slug: string; course: PeopleCourse; person: PeopleRow; now: Date; canAssign: boolean; canReset: boolean;
   onAssign: () => void; onDone: (r: ConfirmResult) => void;
 }) {
   const [pending, start] = useTransition();
@@ -321,6 +325,13 @@ function PersonPanel({ slug, course, person: p, now, canAssign, onAssign, onDone
                 </button>
               )}
               {course.can.due && <button type="button" disabled={pending} onClick={() => setEditing(true)} className={BTN_SECONDARY}>Change due date</button>}
+              {canReset && (
+                <ResetProgress
+                  slug={slug} course={course.slug} courseTitle={course.title} email={p.email} name={p.name ?? p.email} ownAccess={p.ownAccess}
+                  detail={detail} disabled={pending}
+                  onDone={(r) => { setMsg(r); onDone(r); setDetail(null); load(); }}
+                />
+              )}
               <button
                 type="button"
                 disabled={pending}

@@ -89,12 +89,28 @@ export async function issueSdCertificate(email: string, name: string, sql: Db | 
   const failed = { ok: false, status: 500, error: "We couldn’t make your certificate right now. Please try again." } as const;
   if (!sql) return failed;
   const existing = await certificateFor(email, SD_COURSE, sql);
-  if (existing) return { ok: true, certificate: existing };
+  if (existing && !existing.revokedAt) return { ok: true, certificate: existing };
 
   const progress = await sdProgress(email, sql);
   if (!progress) return failed;
   const basis = sdCertificateBasis(progress.finals);
   if (!basis) return { ok: false, status: 403, error: `The certificate is for scoring ${FINAL_MARK}% or higher on the final assessment.` };
+
+  // Revoked when a company admin reset their progress (user, 13 Dec): passing
+  // again makes the same certificate valid again, with the new score, date and name.
+  if (existing) {
+    const { error } = await sql.run`
+      update course.certificates
+         set revoked_at = null, name = ${name}, score = ${basis.score}, passed_at = ${basis.passedAt}, issued_at = now(), emailed_at = null
+       where id = ${existing.id} and revoked_at is not null
+    `;
+    if (error) {
+      console.error("certificate reissue failed:", error.code, error.message);
+      return failed;
+    }
+    const again = await certificateFor(email, SD_COURSE, sql);
+    return again && !again.revokedAt ? { ok: true, certificate: again } : failed;
+  }
 
   // A new reference can, very rarely, already be taken: draw again.
   for (let i = 0; i < 4; i++) {
