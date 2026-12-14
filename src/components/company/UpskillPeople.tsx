@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, useTra
 import { changeLearnerDue, removeAssignment, sendUpskillReminder, type ConfirmResult } from "@/app/org/[slug]/(workspace)/learning/actions";
 import { personDetail } from "@/app/org/[slug]/(workspace)/learning/detail-actions";
 import { AssignPanel, type PanelPerson } from "@/components/company/AssignPanel";
+import { OPEN_PERSON } from "@/components/company/OpenPerson";
 import { Badge, BTN_PRIMARY, BTN_SECONDARY, PANEL, SearchBox, type Tone } from "@/components/company/HiringParts";
 import { Overlay, useConfirm } from "@/components/company/Overlay";
 import { ResetProgress } from "@/components/company/ResetProgress";
@@ -75,6 +76,12 @@ export function UpskillPeople({
   // panel renders in the browser only, so showing it in the server's render would disagree with it.
   const hydrated = useSyncExternalStore(noop, () => true, () => false);
   const [assigning, setAssigning] = useState<string | null | false>(false);
+  // A name elsewhere on the page (top performers, attention, activity) opens that person's panel.
+  useEffect(() => {
+    const on = (e: Event) => { const email = (e as CustomEvent<string>).detail; if (typeof email === "string") setOpen(email); };
+    window.addEventListener(OPEN_PERSON, on);
+    return () => window.removeEventListener(OPEN_PERSON, on);
+  }, []);
   const [result, setResult] = useState<ConfirmResult | null>(null);
 
   const facts = (p: PeopleRow) => p;
@@ -149,7 +156,8 @@ export function UpskillPeople({
                     <th className="px-4 py-3 font-semibold">Name</th>
                     {showTeam && <th className="px-4 py-3 font-semibold">Team</th>}
                     <th className="px-4 py-3 font-semibold capitalize">{units}</th>
-                    {course.final && <th className="px-4 py-3 font-semibold">Final</th>}
+                    {course.assessment && <th className="px-4 py-3 font-semibold">{course.assessment.label}</th>}
+                    {course.assessment && <th className="px-4 py-3 font-semibold">{course.assessment.attempts}</th>}
                     <th className="px-4 py-3 font-semibold">Last active</th>
                     <th className="px-4 py-3 font-semibold">Due · pace</th>
                     <th className="px-4 py-3 font-semibold">Status</th>
@@ -172,7 +180,8 @@ export function UpskillPeople({
                         </td>
                         {showTeam && <td className="whitespace-nowrap px-4 py-3">{p.teamName ?? <span className="text-muted">—</span>}</td>}
                         <td className="px-4 py-3">{s === "not_assigned" ? <span className="text-muted">—</span> : <Bar value={p.lessonsPassed} total={totalLessons} tone={s === "completed" ? "#15803d" : "#1f4fd1"} />}</td>
-                        {course.final && <td className="whitespace-nowrap px-4 py-3 tabular-nums">{p.finalBest === null ? <span className="text-muted">—</span> : <span className={p.finalBest >= course.final.mark ? "font-semibold text-[#14532d]" : ""}>{p.finalBest}%</span>}</td>}
+                        {course.assessment && <td className="whitespace-nowrap px-4 py-3 tabular-nums">{p.assessment == null || s === "not_assigned" ? <span className="text-muted">—</span> : <span className={course.assessment.mark !== null && p.assessment >= course.assessment.mark ? "font-semibold text-[#14532d]" : ""}>{p.assessment}%</span>}</td>}
+                        {course.assessment && <td className="whitespace-nowrap px-4 py-3 tabular-nums">{s === "not_assigned" ? <span className="text-muted">—</span> : course.final ? (p.finalAttempts ? `${p.finalAttempts} of ${course.final.tries}` : <span className="text-muted">0</span>) : (p.attempts ?? 0)}</td>}
                         <td className="whitespace-nowrap px-4 py-3 text-muted">{s === "not_assigned" ? "—" : ago(p.lastActive, at)}</td>
                         <td className="whitespace-nowrap px-4 py-3">
                           {p.requirement === "required" ? (p.dueOn ? dueText(p.dueOn) : "Required") : p.requirement === "recommended" ? <span className="text-muted">Recommended</span> : <span className="text-muted">—</span>}

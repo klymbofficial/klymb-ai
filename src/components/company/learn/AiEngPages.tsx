@@ -12,7 +12,10 @@ import { longDate } from "@/components/company/learn/LearnerParts";
 import { todayIst } from "@/lib/company/learner-plan";
 import { isAdmin, viewOf, type CompanyMember } from "@/lib/company/access";
 import { loadAiEngPeople, myAiEngAssignment, watchedDays, watchedForPeople } from "@/lib/company/ai-eng-data";
-import { dayProgress, hasStarted, type DayProgress } from "@/lib/company/ai-eng-progress";
+import { dayProgress, type DayProgress } from "@/lib/company/ai-eng-progress";
+import { loadAiEngDetails } from "@/lib/company/person-detail-data";
+import { measure, type InsightCourse, type InsightPerson } from "@/lib/company/upskill-insights";
+import { CourseInsights } from "@/components/company/UpskillInsights";
 import { PEOPLE_FILTERS, type PeopleFilter, type PeopleRow } from "@/lib/company/upskill-view";
 import type { DayStatusMap } from "@/lib/github/status";
 import { assignContext } from "@/lib/company/upskill-assign";
@@ -63,7 +66,7 @@ async function pickList(member: CompanyMember, sp: Search): Promise<{ repos: Ins
   }
 }
 
-/** learning/ai-engineering-beginners: the learner's home, or the people table for whoever assigns. */
+/** learning/ai-engineering-beginners: the learner's home, or the six-section admin view for whoever assigns (user, 14 Dec). */
 export async function AiEngCoursePage({ member, sp }: { member: CompanyMember; sp: Search }) {
   const base = `/org/${member.companySlug}/learning`;
   const sql = db();
@@ -87,20 +90,25 @@ export async function AiEngCoursePage({ member, sp }: { member: CompanyMember; s
   const [people, assign] = sql ? await Promise.all([loadAiEngPeople(sql, member), assignContext(sql, member, AI_ENGINEERING_COURSE)]) : [null, undefined];
   if (!people || assign === undefined) return <><OrgPageHead crumbs={crumbs} title={AI_ENG_TITLE} /><LoadError what="This course's progress" /></>;
   const assigned = people.filter((p) => p.assigned);
-  const emails = assigned.map((p) => p.email);
-  const [status, watched] = await Promise.all([dayStatusForPeople(member.companyId, emails, AI_ENGINEERING_COURSE), sql ? watchedForPeople(sql, member.companyId, emails) : null]);
-  const progress = Object.fromEntries(emails.map((e) => [e, progressOf(status?.[e] ?? {}, watched?.[e] ?? {})]));
+  const details = sql ? await loadAiEngDetails(sql, member.companyId, assigned.map((p) => ({ email: p.email, assignedAt: p.assignedAt ? new Date(p.assignedAt).toISOString() : null }))) : null;
+  if (!details) return <><OrgPageHead crumbs={crumbs} title={AI_ENG_TITLE} /><LoadError what="This course's progress" /></>;
   const assignBtn = (label?: string) => assign && <AssignCourseButton slug={member.companySlug} course={AI_ENG_TITLE} courseSlug={AI_ENGINEERING_COURSE} people={assign.people} teams={assign.teams} canEveryone={assign.canEveryone} label={label} />;
-  const done = assigned.filter((p) => AI_ENG_DAYS.every((d) => progress[p.email][d.day].complete)).length;
-  // The People tab's rows, as System Design's (lessonsPassed counts days here).
+  const now = new Date();
+  const course: InsightCourse = { unit: "day", total: AI_ENG_DAYS.length, final: null };
+  const insightPeople: InsightPerson[] = assigned.flatMap((p) => {
+    const detail = details.get(p.email);
+    return detail ? [{ email: p.email, name: p.name, teamName: p.teamName, requirement: p.requirement, dueOn: p.dueOn, assignedAt: p.assignedAt ? new Date(p.assignedAt).toISOString() : null, detail }] : [];
+  });
+  const measured = new Map(insightPeople.map((p) => [p.email, measure(p, course, now)]));
+  // The People table's rows, as System Design's (lessonsPassed counts days here).
   const rows: PeopleRow[] = people.map((p) => {
-    const days = p.assigned ? Object.values(progress[p.email]) : [];
-    const times = days.flatMap((d) => [d.watchedAt, d.passedAt]).concat(Object.values(status?.[p.email] ?? {}).map((x) => x.lastCheck.checkedAt)).filter((t): t is string => !!t).map((t) => new Date(t).toISOString());
+    const m = measured.get(p.email);
     return {
       email: p.email, name: p.name, teamName: p.teamName, assigned: p.assigned, ownAccess: false,
       requirement: p.requirement, dueOn: p.dueOn, assignedAt: p.assignedAt ? new Date(p.assignedAt).toISOString() : null,
-      lessonsPassed: days.filter((d) => d.complete).length, started: hasStarted(days), finalBest: null, finalAttempts: 0,
-      lastActive: times.sort().at(-1) ?? null, lastReminder: null,
+      lessonsPassed: m?.done ?? 0, started: m?.started ?? false, finalBest: null, finalAttempts: 0,
+      assessment: m?.firstTryRate ?? null, attempts: m?.failedChecks ?? 0,
+      lastActive: m?.lastActive ? new Date(m.lastActive).toISOString() : null, lastReminder: null,
     };
   });
 
@@ -112,21 +120,26 @@ export async function AiEngCoursePage({ member, sp }: { member: CompanyMember; s
           Assign it to a few people, a team or everyone. Each person connects their own GitHub repository, and a day is complete when the files they push pass its check. They go at their own pace; the videos are optional.
         </EmptyPanel>
       ) : (
-        <>
-          <p className="mb-4 text-sm text-muted"><strong className="text-ink tabular-nums">{assigned.length}</strong> assigned · <strong className="text-ink tabular-nums">{done}</strong> finished every day out so far</p>
-          <UpskillPeople
-            slug={member.companySlug}
-            course={{ slug: AI_ENGINEERING_COURSE, title: AI_ENG_TITLE, unit: "day", total: AI_ENG_DAYS.length, final: null, can: { remind: false, due: false } }}
-            people={rows}
-            now={new Date().toISOString()}
-            canAssign={!!assign}
-            canReset={isAdmin(member)}
-            showTeam={viewOf(member) === "company"}
-            assign={assign ? { people: assign.people, teams: assign.teams, canEveryone: assign.canEveryone } : null}
-            initialFilter={PEOPLE_FILTERS.some((f) => f.key === one(sp.f)) ? (one(sp.f) as PeopleFilter) : "all"}
-            initialPerson={one(sp.person) ?? null}
-          />
-        </>
+        <CourseInsights
+          course={course}
+          people={insightPeople}
+          now={now}
+          showTeam={viewOf(member) === "company"}
+          table={
+            <UpskillPeople
+              slug={member.companySlug}
+              course={{ slug: AI_ENGINEERING_COURSE, title: AI_ENG_TITLE, unit: "day", total: AI_ENG_DAYS.length, final: null, assessment: { label: "First-check passes", attempts: "Failed checks", mark: null }, can: { remind: false, due: false } }}
+              people={rows}
+              now={now.toISOString()}
+              canAssign={!!assign}
+              canReset={isAdmin(member)}
+              showTeam={viewOf(member) === "company"}
+              assign={assign ? { people: assign.people, teams: assign.teams, canEveryone: assign.canEveryone } : null}
+              initialFilter={PEOPLE_FILTERS.some((f) => f.key === one(sp.f)) ? (one(sp.f) as PeopleFilter) : "all"}
+              initialPerson={one(sp.person) ?? null}
+            />
+          }
+        />
       )}
       <p className="mt-8 border-t border-line/25 pt-4 text-sm text-muted">Klymb reads only the repository each person connects for this course, and only to check the day&apos;s files.</p>
     </>
