@@ -149,6 +149,12 @@ export interface PeopleCourse {
   /** Lessons in the course, or days out so far. */
   total: number;
   final: { mark: number; tries: number } | null;
+  /**
+   * The table's score and tries columns (user, 14 Dec): the final and its
+   * tries (System Design), or the first-check pass rate and failed checks
+   * (AI Engineering). `mark` turns a score green.
+   */
+  assessment?: { label: string; attempts: string; mark: number | null };
   /** What whoever assigns can do from a person's panel; removing is always there. */
   can: { remind: boolean; due: boolean };
 }
@@ -159,5 +165,9 @@ export interface PeopleRow extends LearnerFacts {
   name: string | null;
   teamName: string | null;
   finalAttempts: number;
+  /** The `assessment` column's score: the final's best (System Design), the first-check pass rate (AI Engineering). */
+  assessment?: number | null;
+  /** The tries column for AI Engineering: failed checks. */
+  attempts?: number;
   lastReminder: { at: string; by: string; outcome: "sent" | "failed" } | null;
 }

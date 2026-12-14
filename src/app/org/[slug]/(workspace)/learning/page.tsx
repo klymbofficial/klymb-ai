@@ -157,12 +157,12 @@ function CourseProgress({ slug, course, people, total, now }: { slug: string; co
         </>
       )}
       {nudge > 0 && (
-        <Link href={`${href}?tab=people`} className={`${above} self-start rounded-full bg-[#fdf1e7] px-3 py-1 text-xs font-bold text-[#6b3300] hover:underline`}>
+        <Link href={`${href}#attention`} className={`${above} self-start rounded-full bg-[#fdf1e7] px-3 py-1 text-xs font-bold text-[#6b3300] hover:underline`}>
           {nudge} {nudge === 1 ? "person needs" : "people need"} a nudge{overdue ? ` · ${overdue} overdue` : ""}
         </Link>
       )}
       <p className="flex gap-x-5 font-semibold">
-        <Link href={`${href}?tab=people`} className={`${above} text-[#1f4fd1] hover:underline`}>People</Link>
+        <Link href={`${href}#people`} className={`${above} text-[#1f4fd1] hover:underline`}>People</Link>
         <Link href={`/org/${slug}/learning/courses/${course.slug}`} className={`${above} text-[#1f4fd1] hover:underline`}>Preview course</Link>
       </p>
     </div>
