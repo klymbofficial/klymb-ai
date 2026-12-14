@@ -14,6 +14,14 @@ export interface CompanyRow {
   members: number;
   hr_email: string | null;
   hr_name: string | null;
+  /** The first admin used their setup link or has a password: no invite to resend. */
+  hr_set_up: boolean;
+  /** Their latest welcome email (0119), any sender; null when none is recorded. */
+  hr_invite_at: string | null;
+  /** That email failed, was skipped, bounced or was marked spam. */
+  hr_invite_bad: boolean;
+  /** Their newest unused setup link has run out. */
+  hr_link_expired: boolean;
   /** Sign-ups and activity (0119), counts only; null when they couldn't be read. */
   activity: CompanyActivityLine | null;
 }
@@ -26,14 +34,31 @@ export async function getCompanies(): Promise<CompanyRow[] | null> {
   const [{ data, error }, activity] = await Promise.all([sql.rows<Omit<CompanyRow, "activity">>`
     select c.id, c.slug, c.name, c.brand_color, c.logo_url, c.seat_count, c.created_at,
            (select count(*)::int from course.company_members m where m.company_id = c.id and m.removed_at is null) as members,
-           hr.email as hr_email, hr.name as hr_name
+           hr.email as hr_email, hr.name as hr_name,
+           coalesce(hr.set_up, false) as hr_set_up,
+           inv.sent_at as hr_invite_at, coalesce(inv.bad, false) as hr_invite_bad,
+           coalesce(link.expires_at < now(), false) as hr_link_expired
       from course.companies c
       left join lateral (
-        select m.email, m.name from course.company_members m
+        select m.email, m.name,
+               (exists (select 1 from course.company_setup_links k where k.company_id = c.id and k.email = m.email and k.used_at is not null)
+                or exists (select 1 from course.company_passwords pw where pw.email = m.email)) as set_up
+          from course.company_members m
          where m.company_id = c.id and m.role = 'hr' and m.removed_at is null
          order by m.added_at
          limit 1
       ) hr on true
+      left join lateral (
+        select s.sent_at, (s.outcome in ('skipped', 'failed') or s.delivery in ('bounced', 'complained')) as bad
+          from course.company_invite_sends s
+         where s.company_id = c.id and s.email = hr.email
+         order by s.sent_at desc
+         limit 1
+      ) inv on true
+      left join lateral (
+        select max(k.expires_at) as expires_at from course.company_setup_links k
+         where k.company_id = c.id and k.email = hr.email and k.used_at is null
+      ) link on true
      order by c.created_at desc
   `, loadCompaniesActivity(sql)]);
   if (error) return null;

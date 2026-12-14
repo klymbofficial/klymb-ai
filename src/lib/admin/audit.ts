@@ -29,6 +29,7 @@ export type AuditAction =
   | "company.create"
   | "company.update"
   | "company.hr_add"
+  | "company.hr_invite_resend"
   // By a company's own admin (src/lib/company/audit.ts), not by a Klymb admin.
   | "company.person_add"
   | "company.people_import"

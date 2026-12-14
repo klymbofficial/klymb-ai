@@ -11,6 +11,7 @@ import {
   hrEmail,
   logoUrl,
   personName,
+  resendBlocked,
   seatCount,
   slugFromName,
   type Checked,
@@ -166,7 +167,7 @@ test("the seat update re-checks the member count in the same statement", () => {
 test("every change is recorded, and every recorded action has a label", () => {
   const audit = readFileSync("src/lib/admin/audit.ts", "utf8");
   const labels = readFileSync("src/app/admin/(dashboard)/audit/page.tsx", "utf8");
-  for (const action of ["company.create", "company.update", "company.hr_add"]) {
+  for (const action of ["company.create", "company.update", "company.hr_add", "company.hr_invite_resend"]) {
     assert.match(actions, new RegExp(`logAdmin\\(admin, "${action.replace(".", "\\.")}"`), action);
     assert.ok(audit.includes(`"${action}"`), `${action} missing from AuditAction`);
     assert.ok(labels.includes(`"${action}":`), `${action} has no label`);
@@ -192,4 +193,23 @@ test("logos from any https site can display, while scripts stay locked down", ()
   const config = readFileSync("next.config.ts", "utf8");
   assert.match(config, /"img-src 'self' data: blob: https:"/);
   assert.doesNotMatch(config, /script-src[^"`]*\bhttps:(?!\/\/)/);
+});
+
+// ── Resending the first admin's invite ──────────────────────
+
+test("the first admin's invite can be resent only while they haven't set up", () => {
+  assert.equal(resendBlocked({ email: "hr@acme.com", setUp: false }), null);
+  assert.match(resendBlocked({ email: "hr@acme.com", setUp: true }) ?? "", /already set up/);
+  assert.match(resendBlocked({ email: null, setUp: false }) ?? "", /no admin yet/);
+});
+
+test("a resend issues a fresh link, checks set-up on the server and stays out of the company's own activity", () => {
+  const resend = actions.slice(actions.indexOf("export async function resendFirstHrInvite"));
+  assert.match(resend, /const admin = await getAdmin\(\);\s+if \(!admin\) return NOT_ALLOWED;/);
+  assert.match(resend, /resendBlocked\(/);
+  // sendCompanyInvite issues the link through issueSetupLink, which voids the older unused ones.
+  assert.match(resend, /sendCompanyInvite\(\{[^}]*resend: true/);
+  assert.match(readFileSync("src/lib/company/setup-link.ts", "utf8"), /delete from course\.company_setup_links where company_id = \$\{companyId\} and email = \$\{email\} and used_at is null/);
+  const activity = readFileSync("src/lib/admin/b2b-activity-data.ts", "utf8");
+  assert.equal(activity.split("'company.hr_add', 'company.hr_invite_resend')").length - 1, 2, "a Klymb resend isn't the company admin's own action");
 });

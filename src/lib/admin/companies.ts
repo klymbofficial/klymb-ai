@@ -102,6 +102,17 @@ export function firstHrBlocked(c: HrCheck): string | null {
   return null;
 }
 
+/**
+ * Why Klymb staff can't resend the first admin's welcome email, or null when
+ * they can. Once the admin has set up their account the link would only reset
+ * their password, so they use the sign-in page's own reset instead.
+ */
+export function resendBlocked(hr: { email: string | null; setUp: boolean }): string | null {
+  if (!hr.email) return "This company has no admin yet. Add one first.";
+  if (hr.setUp) return `${hr.email} has already set up their account. If they forgot their password, they can reset it on the sign-in page.`;
+  return null;
+}
+
 export function hrEmail(input: unknown): Checked<string> {
   const value = normaliseEmail(input);
   return value ? { ok: true, value } : { ok: false, message: "Enter a valid email for the company's admin." };

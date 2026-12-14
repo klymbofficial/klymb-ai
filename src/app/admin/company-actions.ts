@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getAdmin } from "@/lib/admin/auth";
 import { logAdmin } from "@/lib/admin/audit";
-import { brandColor, companyName, companySlug, firstHrBlocked, hrEmail, logoUrl, personName, seatCount } from "@/lib/admin/companies";
+import { brandColor, companyName, companySlug, firstHrBlocked, hrEmail, logoUrl, personName, resendBlocked, seatCount } from "@/lib/admin/companies";
 import { loadCompanyBrand, sendCompanyInvite } from "@/lib/company/invite";
 import { db } from "@/lib/db/client";
 
@@ -158,4 +158,50 @@ export async function addFirstHr(id: string, rawEmail: string, rawName: string):
       ? `${email.value} is the company's admin and has been sent a welcome email to set up their account.`
       : `${email.value} is the company's admin. The welcome email couldn't be sent just now; it can be resent from the company's People page.`,
   };
+}
+
+/**
+ * Any admin. Sends the first company admin's welcome email again, for when it
+ * was lost or its link ran out. A new 7-day link is issued and their older
+ * unused one stops working (issueSetupLink). Not once they've set up.
+ */
+export async function resendFirstHrInvite(id: string): Promise<CompanyResult> {
+  const admin = await getAdmin();
+  if (!admin) return NOT_ALLOWED;
+  if (!UUID.test(id)) return GONE;
+
+  const sql = db();
+  if (!sql) return UNAVAILABLE;
+  const { data: c, error: readError } = await sql.row<{
+    name: string; logo_url: string | null; brand_color: string | null;
+    hr_email: string | null; hr_name: string | null; set_up: boolean | null;
+  }>`
+    select c.name, c.logo_url, c.brand_color, hr.email as hr_email, hr.name as hr_name, hr.set_up
+      from course.companies c
+      left join lateral (
+        select m.email, m.name,
+               (exists (select 1 from course.company_setup_links k where k.company_id = c.id and k.email = m.email and k.used_at is not null)
+                or exists (select 1 from course.company_passwords pw where pw.email = m.email)) as set_up
+          from course.company_members m
+         where m.company_id = c.id and m.role = 'hr' and m.removed_at is null
+         order by m.added_at
+         limit 1
+      ) hr on true
+     where c.id = ${id}
+  `;
+  if (readError) return UNAVAILABLE;
+  if (!c) return GONE;
+  const blocked = resendBlocked({ email: c.hr_email, setUp: !!c.set_up });
+  if (blocked || !c.hr_email) return { ok: false, message: blocked ?? "This company has no admin yet." };
+
+  const sent = await sendCompanyInvite({
+    companyId: id, email: c.hr_email, name: c.hr_name, role: "admin", resend: true,
+    company: (await loadCompanyBrand(sql, id)) ?? { name: c.name, logoUrl: c.logo_url, brandColor: c.brand_color },
+  });
+  await logAdmin(admin, "company.hr_invite_resend", id, { email: c.hr_email, delivered: sent });
+
+  revalidatePath("/admin/companies");
+  return sent
+    ? { ok: true, message: `Sent to ${c.hr_email} again. The new link lasts 7 days; the old one no longer works.` }
+    : { ok: false, message: `The invite to ${c.hr_email} couldn't be sent just now. Try again in a few minutes.` };
 }
