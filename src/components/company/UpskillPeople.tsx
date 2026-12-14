@@ -376,14 +376,16 @@ function PersonPanel({ slug, course, person: p, now, canAssign, canReset, onAssi
 }
 
 /** The page's one primary action: Assign course, in a side panel. */
-export function AssignCourseButton({ slug, course, courseSlug, people, teams, canEveryone, label = "Assign course" }: {
+export function AssignCourseButton({ slug, course, courseSlug, people, teams, canEveryone, label = "Assign course", tour }: {
   slug: string; course: string; courseSlug?: string; people: PanelPerson[]; teams: { id: string; name: string }[]; canEveryone: boolean; label?: string;
+  /** The workspace tour's marker (OrgTour), on the Upskill page's own button. */
+  tour?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [result, setResult] = useState<ConfirmResult | null>(null);
   return (
     <>
-      <button type="button" onClick={() => { setResult(null); setOpen(true); }} className={BTN_PRIMARY}>+ {label}</button>
+      <button type="button" onClick={() => { setResult(null); setOpen(true); }} data-tour={tour} className={BTN_PRIMARY}>+ {label}</button>
       {result && <p role={result.ok ? "status" : "alert"} className={clsx("basis-full text-sm font-semibold", result.ok ? "text-[#14532d]" : "text-error")}>{result.message}</p>}
       <Overlay open={open} onClose={() => setOpen(false)} title={`Assign ${course}`} kind="drawer" size="lg">
         {open && <AssignPanel slug={slug} courseSlug={courseSlug} courseName={courseSlug ? course : undefined} people={people} teams={teams} canEveryone={canEveryone} preselect={null} onDone={(r) => { setResult(r); setOpen(false); }} onCancel={() => setOpen(false)} />}

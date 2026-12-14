@@ -37,7 +37,8 @@ export function OrgPageHead({ crumbs, title, meta, actions }: { crumbs?: Crumb[]
           <h1 className="display break-words text-3xl">{title}</h1>
           {meta && <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">{meta}</div>}
         </div>
-        {actions && <div className="flex shrink-0 flex-wrap items-start gap-2">{actions}</div>}
+        {/* max-w-full: on a phone a long row of actions wraps instead of running off the screen. */}
+        {actions && <div className="flex max-w-full shrink-0 flex-wrap items-start gap-2">{actions}</div>}
       </div>
     </div>
   );

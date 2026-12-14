@@ -66,7 +66,7 @@ export function TeamWorkspace({ slug, me, data, status, now: nowIso, addAdmin }:
       <OrgPageHead
         title="Team"
         meta={<span className="nums">{used} of {data.seatCount} seats used · {free} free</span>}
-        actions={<button type="button" onClick={() => setCreating(true)} className={BTN_PRIMARY}>Create team</button>}
+        actions={<button type="button" onClick={() => setCreating(true)} data-tour="create-team" className={BTN_PRIMARY}>Create team</button>}
       />
 
       <p className="mb-3 text-sm text-muted nums">
@@ -123,7 +123,7 @@ export function TeamWorkspace({ slug, me, data, status, now: nowIso, addAdmin }:
               </select>
             </label>
           )}
-          <button type="button" onClick={() => setAdding("employee")} aria-label="Add members" title="Add members" className="flex h-10 w-10 items-center justify-center rounded-md text-[#1f4fd1] hover:bg-paper">
+          <button type="button" onClick={() => setAdding("employee")} aria-label="Add members" title="Add members" data-tour="add-members" className="flex h-10 w-10 items-center justify-center rounded-md text-[#1f4fd1] hover:bg-paper">
             <OrgIcon name="plus" size={22} />
           </button>
         </div>
