@@ -127,88 +127,91 @@ export function UpskillPeople({
           </ul>
         </nav>
 
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-3 border-b border-line/25 px-4 py-3">
-            <h2 className="mr-auto text-base font-semibold tabular-nums">{PEOPLE_FILTERS.find((f) => f.key === filter)!.label} ({matching.length})</h2>
-            <a href={`/org/${slug}/learning/${course.slug}/export`} className="inline-flex min-h-10 items-center px-2 text-sm font-semibold text-[#1f4fd1] hover:underline" download>Download CSV</a>
-            <SearchBox label="Search people" placeholder="Search by name or email" value={query} onChange={(v) => { setQuery(v); setPage(0); }} />
-            {showTeam && teams.length > 0 && (
-              <label>
-                <span className="sr-only">Team</span>
-                <select value={team} onChange={(e) => { setTeam(e.target.value); setPage(0); }} className="h-10 rounded-md border border-line/50 bg-white px-3 text-sm">
-                  <option value="all">All teams</option>
-                  {teams.map((t) => <option key={t} value={t}>{t}</option>)}
-                  <option value="none">No team</option>
-                </select>
-              </label>
+        {/* On wide screens the list on the left sets the height and the table scrolls inside it (user, 14 Dec). */}
+        <div className="relative min-w-0 flex-1">
+          <div className="flex flex-col lg:absolute lg:inset-0">
+            <div className="flex shrink-0 flex-wrap items-center gap-3 border-b border-line/25 px-4 py-3">
+              <h2 className="mr-auto text-base font-semibold tabular-nums">{PEOPLE_FILTERS.find((f) => f.key === filter)!.label} ({matching.length})</h2>
+              <a href={`/org/${slug}/learning/${course.slug}/export`} className="inline-flex min-h-10 items-center px-2 text-sm font-semibold text-[#1f4fd1] hover:underline" download>Download CSV</a>
+              <SearchBox label="Search people" placeholder="Search by name or email" value={query} onChange={(v) => { setQuery(v); setPage(0); }} />
+              {showTeam && teams.length > 0 && (
+                <label>
+                  <span className="sr-only">Team</span>
+                  <select value={team} onChange={(e) => { setTeam(e.target.value); setPage(0); }} className="h-10 rounded-md border border-line/50 bg-white px-3 text-sm">
+                    <option value="all">All teams</option>
+                    {teams.map((t) => <option key={t} value={t}>{t}</option>)}
+                    <option value="none">No team</option>
+                  </select>
+                </label>
+              )}
+            </div>
+
+            {shown.length === 0 ? (
+              <p className="px-4 py-12 text-center text-sm text-muted lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
+                {filter === "overdue" ? "Nobody is overdue." : filter === "inactive" ? "Everyone in progress has been active this week." : people.length ? "Nobody matches. Try another filter or search." : "Nobody here yet."}
+              </p>
+            ) : (
+              <div className="overflow-x-auto lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
+                <table className="w-full text-left text-sm">
+                  <thead className="border-b border-line/25 text-xs text-muted lg:sticky lg:top-0 lg:z-10 lg:bg-white lg:shadow-[0_1px_0_rgba(0,0,0,0.08)]">
+                    <tr>
+                      <th className="px-4 py-3 font-semibold">Name</th>
+                      {showTeam && <th className="px-4 py-3 font-semibold">Team</th>}
+                      <th className="px-4 py-3 font-semibold capitalize">{units}</th>
+                      {course.assessment && <th className="px-4 py-3 font-semibold">{course.assessment.label}</th>}
+                      {course.assessment && <th className="px-4 py-3 font-semibold">{course.assessment.attempts}</th>}
+                      <th className="px-4 py-3 font-semibold">Last active</th>
+                      <th className="px-4 py-3 font-semibold">Due · pace</th>
+                      <th className="px-4 py-3 font-semibold">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {shown.map((p) => {
+                      const s = learnerStatus(p, totalLessons);
+                      const why = attentionReason(facts(p), totalLessons, nowDate);
+                      return (
+                        <tr key={p.email} onClick={() => setOpen(p.email)} className="cursor-pointer border-b border-line/15 last:border-0 hover:bg-paper">
+                          <td className="px-4 py-3">
+                            <span className="flex items-center gap-3">
+                              <Avatar name={p.name ?? p.email} />
+                              <span className="min-w-0">
+                                <button type="button" onClick={(e) => { e.stopPropagation(); setOpen(p.email); }} className="block whitespace-nowrap font-semibold hover:underline">{p.name ?? p.email.split("@")[0]}</button>
+                                <span className="block max-w-56 truncate text-xs text-muted">{p.email}</span>
+                              </span>
+                            </span>
+                          </td>
+                          {showTeam && <td className="whitespace-nowrap px-4 py-3">{p.teamName ?? <span className="text-muted">—</span>}</td>}
+                          <td className="px-4 py-3">{s === "not_assigned" ? <span className="text-muted">—</span> : <Bar value={p.lessonsPassed} total={totalLessons} tone={s === "completed" ? "#15803d" : "#1f4fd1"} />}</td>
+                          {course.assessment && <td className="whitespace-nowrap px-4 py-3 tabular-nums">{p.assessment == null || s === "not_assigned" ? <span className="text-muted">—</span> : <span className={course.assessment.mark !== null && p.assessment >= course.assessment.mark ? "font-semibold text-[#14532d]" : ""}>{p.assessment}%</span>}</td>}
+                          {course.assessment && <td className="whitespace-nowrap px-4 py-3 tabular-nums">{s === "not_assigned" ? <span className="text-muted">—</span> : course.final ? (p.finalAttempts ? `${p.finalAttempts} of ${course.final.tries}` : <span className="text-muted">0</span>) : (p.attempts ?? 0)}</td>}
+                          <td className="whitespace-nowrap px-4 py-3 text-muted">{s === "not_assigned" ? "—" : ago(p.lastActive, at)}</td>
+                          <td className="whitespace-nowrap px-4 py-3">
+                            {p.requirement === "required" ? (p.dueOn ? dueText(p.dueOn) : "Required") : p.requirement === "recommended" ? <span className="text-muted">Recommended</span> : <span className="text-muted">—</span>}
+                            {p.assigned && p.requirement === "required" && p.dueOn && s !== "completed" && (() => {
+                              // Overdue already shows under Status, so only the pace before the due date shows here.
+                              const pace = paceVsDue({ assignedAt: p.assignedAt, dueOn: p.dueOn, done: p.lessonsPassed, total: totalLessons, unit: course.unit }, nowDate);
+                              return pace.key === "overdue" ? null : <span className="mt-1 block"><PaceChip pace={pace} /></span>;
+                            })()}
+                          </td>
+                          <td className="px-4 py-3">
+                            <Badge tone={STATUS_TONE[s]}>{STATUS_LABEL[s]}</Badge>
+                            {why && <span className={clsx("mt-1 block whitespace-nowrap text-xs font-semibold", why.urgency >= 3 ? "text-error" : "text-[#6b3300]")}>{why.reason}</span>}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            {pages > 1 && (
+              <div className="flex shrink-0 items-center justify-end gap-2 border-t border-line/25 px-4 py-2 text-sm">
+                <span className="mr-2 text-muted tabular-nums">Page {pageAt + 1} of {pages}</span>
+                <button type="button" disabled={pageAt === 0} onClick={() => setPage(pageAt - 1)} className="rounded-md px-3 py-1.5 font-semibold hover:bg-paper disabled:opacity-40">Previous</button>
+                <button type="button" disabled={pageAt >= pages - 1} onClick={() => setPage(pageAt + 1)} className="rounded-md px-3 py-1.5 font-semibold hover:bg-paper disabled:opacity-40">Next</button>
+              </div>
             )}
           </div>
-
-          {shown.length === 0 ? (
-            <p className="px-4 py-12 text-center text-sm text-muted">
-              {filter === "overdue" ? "Nobody is overdue." : filter === "inactive" ? "Everyone in progress has been active this week." : people.length ? "Nobody matches. Try another filter or search." : "Nobody here yet."}
-            </p>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead className="border-b border-line/25 text-xs text-muted">
-                  <tr>
-                    <th className="px-4 py-3 font-semibold">Name</th>
-                    {showTeam && <th className="px-4 py-3 font-semibold">Team</th>}
-                    <th className="px-4 py-3 font-semibold capitalize">{units}</th>
-                    {course.assessment && <th className="px-4 py-3 font-semibold">{course.assessment.label}</th>}
-                    {course.assessment && <th className="px-4 py-3 font-semibold">{course.assessment.attempts}</th>}
-                    <th className="px-4 py-3 font-semibold">Last active</th>
-                    <th className="px-4 py-3 font-semibold">Due · pace</th>
-                    <th className="px-4 py-3 font-semibold">Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {shown.map((p) => {
-                    const s = learnerStatus(p, totalLessons);
-                    const why = attentionReason(facts(p), totalLessons, nowDate);
-                    return (
-                      <tr key={p.email} onClick={() => setOpen(p.email)} className="cursor-pointer border-b border-line/15 last:border-0 hover:bg-paper">
-                        <td className="px-4 py-3">
-                          <span className="flex items-center gap-3">
-                            <Avatar name={p.name ?? p.email} />
-                            <span className="min-w-0">
-                              <button type="button" onClick={(e) => { e.stopPropagation(); setOpen(p.email); }} className="block whitespace-nowrap font-semibold hover:underline">{p.name ?? p.email.split("@")[0]}</button>
-                              <span className="block max-w-56 truncate text-xs text-muted">{p.email}</span>
-                            </span>
-                          </span>
-                        </td>
-                        {showTeam && <td className="whitespace-nowrap px-4 py-3">{p.teamName ?? <span className="text-muted">—</span>}</td>}
-                        <td className="px-4 py-3">{s === "not_assigned" ? <span className="text-muted">—</span> : <Bar value={p.lessonsPassed} total={totalLessons} tone={s === "completed" ? "#15803d" : "#1f4fd1"} />}</td>
-                        {course.assessment && <td className="whitespace-nowrap px-4 py-3 tabular-nums">{p.assessment == null || s === "not_assigned" ? <span className="text-muted">—</span> : <span className={course.assessment.mark !== null && p.assessment >= course.assessment.mark ? "font-semibold text-[#14532d]" : ""}>{p.assessment}%</span>}</td>}
-                        {course.assessment && <td className="whitespace-nowrap px-4 py-3 tabular-nums">{s === "not_assigned" ? <span className="text-muted">—</span> : course.final ? (p.finalAttempts ? `${p.finalAttempts} of ${course.final.tries}` : <span className="text-muted">0</span>) : (p.attempts ?? 0)}</td>}
-                        <td className="whitespace-nowrap px-4 py-3 text-muted">{s === "not_assigned" ? "—" : ago(p.lastActive, at)}</td>
-                        <td className="whitespace-nowrap px-4 py-3">
-                          {p.requirement === "required" ? (p.dueOn ? dueText(p.dueOn) : "Required") : p.requirement === "recommended" ? <span className="text-muted">Recommended</span> : <span className="text-muted">—</span>}
-                          {p.assigned && p.requirement === "required" && p.dueOn && s !== "completed" && (() => {
-                            // Overdue already shows under Status, so only the pace before the due date shows here.
-                            const pace = paceVsDue({ assignedAt: p.assignedAt, dueOn: p.dueOn, done: p.lessonsPassed, total: totalLessons, unit: course.unit }, nowDate);
-                            return pace.key === "overdue" ? null : <span className="mt-1 block"><PaceChip pace={pace} /></span>;
-                          })()}
-                        </td>
-                        <td className="px-4 py-3">
-                          <Badge tone={STATUS_TONE[s]}>{STATUS_LABEL[s]}</Badge>
-                          {why && <span className={clsx("mt-1 block whitespace-nowrap text-xs font-semibold", why.urgency >= 3 ? "text-error" : "text-[#6b3300]")}>{why.reason}</span>}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
-          {pages > 1 && (
-            <div className="flex items-center justify-end gap-2 border-t border-line/25 px-4 py-2 text-sm">
-              <span className="mr-2 text-muted tabular-nums">Page {pageAt + 1} of {pages}</span>
-              <button type="button" disabled={pageAt === 0} onClick={() => setPage(pageAt - 1)} className="rounded-md px-3 py-1.5 font-semibold hover:bg-paper disabled:opacity-40">Previous</button>
-              <button type="button" disabled={pageAt >= pages - 1} onClick={() => setPage(pageAt + 1)} className="rounded-md px-3 py-1.5 font-semibold hover:bg-paper disabled:opacity-40">Next</button>
-            </div>
-          )}
         </div>
       </div>
 
