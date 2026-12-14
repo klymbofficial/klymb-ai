@@ -81,7 +81,7 @@ export default async function LearningPage({ params }: { params: Promise<{ slug:
             course={c}
             org={{
               href: `/org/${member.companySlug}/learning/${tracked.slug}`,
-              cta: "View progress",
+              cta: course.people.some((p) => p.assigned) ? "View progress" : "Preview course",
               extra: <CourseProgress slug={member.companySlug} course={tracked} people={course.people} total={course.totalLessons} now={new Date()} />,
             }}
           />
