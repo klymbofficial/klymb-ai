@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LibraryCard } from "@/components/catalog/LibraryCard";
-import { AiEngAdminCard, AiEngMyCard } from "@/components/company/learn/AiEngPages";
+import { AI_ENG_CARD, AiEngAdminCard, AiEngMyCard } from "@/components/company/learn/AiEngPages";
 import { MyCourseCard } from "@/components/company/learn/LearnerCourse";
 import { OrgPageHead } from "@/components/company/HiringParts";
 import { EmptyPanel, LoadError } from "@/components/company/OrgPanels";
 import { AssignCourseButton } from "@/components/company/UpskillPeople";
-import { COMPANY_COURSES } from "@/data/company-courses";
-import { LIVE_COURSES, TOP_COURSE, libraryCourses } from "@/data/course-cards";
+import type { LibraryCourse } from "@/data/course-cards";
 import { isAdmin, viewOf } from "@/lib/company/access";
 import { seesCatalog } from "@/lib/company/catalog";
 import { seesCustomCourses } from "@/lib/custom-course/access";
@@ -17,7 +16,9 @@ import { assignContext } from "@/lib/company/upskill-assign";
 import { getPublishedBrand } from "@/lib/company/branding-data";
 import { loadLearner } from "@/lib/company/learner-data";
 import { loadAiEngPeople } from "@/lib/company/ai-eng-data";
-import { SYSTEM_DESIGN, trackedCourse, type TrackedCourse } from "@/lib/company/upskill-course";
+import { TRACKED, UNTRACKED, displayOf } from "@/lib/company/course-display";
+import { loadCourseDisplay } from "@/lib/company/course-display-data";
+import { AI_ENGINEERING_COURSE, SYSTEM_DESIGN, trackedCourse, type TrackedCourse } from "@/lib/company/upskill-course";
 import { loadCourseView, type CoursePerson } from "@/lib/company/upskill-data";
 import { attentionReason, isOverdue, learnerStatus } from "@/lib/company/upskill-view";
 import { db } from "@/lib/db/client";
@@ -25,14 +26,6 @@ import { db } from "@/lib/db/client";
 export const metadata: Metadata = { title: "Upskill", robots: { index: false, follow: false } };
 
 const TITLES = { company: "Upskill", team: "Team Upskill", self: "My Upskill" } as const;
-
-/** The live library's courses: the ones with lesson progress first (AI Engineering, which isn't in the library, follows them on the page). */
-const LIVE = libraryCourses.filter((c) => LIVE_COURSES.includes(c.slug));
-const TRACKED = LIVE.filter((c) => trackedCourse(c.slug));
-/** Then the rest, shown but not assigned, with the company-only ones straight after Forward Deployed Engineer (user, 14 Dec). */
-const REST = LIVE.filter((c) => !trackedCourse(c.slug));
-const AFTER_TOP = REST.findIndex((c) => c.slug === TOP_COURSE) + 1;
-const UNTRACKED = [...REST.slice(0, AFTER_TOP), ...COMPANY_COURSES, ...REST.slice(AFTER_TOP)];
 
 /** The B2C library's grid. */
 const GRID = "grid gap-6 [grid-template-columns:repeat(auto-fill,minmax(max(280px,calc((100%-48px)/3)),1fr))]";
@@ -46,6 +39,10 @@ const GRID = "grid gap-6 [grid-template-columns:repeat(auto-fill,minmax(max(280p
  * tracked one has progress, the others a preview, since nothing records it. An
  * employee sees the courses assigned to them on the same cards, and learns
  * them right here.
+ *
+ * A Klymb admin chooses, per company, which courses show here and which read
+ * "Coming soon" (user, 14 Dec; lib/company/course-display). A course someone
+ * is assigned always shows in Assigned, whatever the setting.
  */
 export default async function LearningPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -55,7 +52,11 @@ export default async function LearningPage({ params }: { params: Promise<{ slug:
 
   // Everyone but an employee sees the course list (user, 26 Nov); an employee sees their own course.
   if (view !== "self") {
-    const [course, assign, aiEngPeople] = sql ? await Promise.all([loadCourseView(sql, member), assignContext(sql, member), loadAiEngPeople(sql, member)]) : [null, undefined, null];
+    const [course, assign, aiEngPeople, display] = sql
+      ? await Promise.all([loadCourseView(sql, member), assignContext(sql, member), loadAiEngPeople(sql, member), loadCourseDisplay(sql, member.companyId)])
+      : [null, undefined, null, {}];
+    const shows = (slug: string) => displayOf(display, slug);
+    const sdAssigned = !!course?.people.some((p) => p.assigned);
     const head = (
       <OrgPageHead
         title={TITLES[view]}
@@ -64,18 +65,23 @@ export default async function LearningPage({ params }: { params: Promise<{ slug:
           <>
             {seesCustomCourses(member) && <Link href={`/org/${member.companySlug}/learning/custom`} className="inline-flex min-h-10 items-center px-2 text-sm font-semibold text-[#1f4fd1] underline-offset-4 hover:underline">Custom courses</Link>}
             {seesCatalog(member) && <Link href={`/org/${member.companySlug}/learning/courses`} className="inline-flex min-h-10 items-center px-2 text-sm font-semibold text-[#1f4fd1] underline-offset-4 hover:underline">Browse catalog</Link>}
-            {assign && <AssignCourseButton slug={member.companySlug} course={SYSTEM_DESIGN.title} people={assign.people} teams={assign.teams} canEveryone={assign.canEveryone} tour="assign-course" />}
+            {assign && (sdAssigned || shows(SYSTEM_DESIGN.slug) === "show") && <AssignCourseButton slug={member.companySlug} course={SYSTEM_DESIGN.title} people={assign.people} teams={assign.teams} canEveryone={assign.canEveryone} tour="assign-course" />}
           </>
         }
       />
     );
     if (!course || assign === undefined) return <>{head}<LoadError what="Upskill activity" /></>;
     // Courses someone here is assigned get their own section above the rest (user, 14 Dec).
-    const anyAssigned = course.people.some((p) => p.assigned);
-    const assigned = anyAssigned ? TRACKED : [];
-    const unassigned = anyAssigned ? [] : TRACKED;
+    const assigned = sdAssigned ? TRACKED : [];
+    const unassigned = sdAssigned ? [] : TRACKED;
     const aiEngAssigned = !!aiEngPeople?.some((p) => p.assigned);
-    const trackedCard = (c: (typeof TRACKED)[number]) => {
+    // The rest, as the admin set them: shown ones first, then the ones coming soon; hidden ones not at all.
+    const showTracked = unassigned.filter((c) => shows(c.slug) === "show");
+    const showAiEng = !aiEngAssigned && shows(AI_ENGINEERING_COURSE) === "show";
+    const showRest = UNTRACKED.filter((c) => shows(c.slug) === "show");
+    const soon: LibraryCourse[] = [...unassigned, ...(aiEngAssigned ? [] : [AI_ENG_CARD]), ...UNTRACKED].filter((c) => shows(c.slug) === "soon");
+    const anyCourse = showTracked.length + showRest.length + soon.length > 0 || showAiEng;
+    const trackedCard = (c: LibraryCourse) => {
       const tracked = trackedCourse(c.slug)!;
       return (
         <li key={c.slug}>
@@ -108,21 +114,30 @@ export default async function LearningPage({ params }: { params: Promise<{ slug:
               {aiEngAssigned && <AiEngAdminCard member={member} people={aiEngPeople} />}
             </ul>
           </section>
-        ) : (
+        ) : anyCourse ? (
           <p className="mb-8 text-sm text-muted">Nothing assigned yet. Pick a course below and assign it.</p>
-        )}
-        <section aria-labelledby="more-title">
-          <h2 id="more-title" className="mb-4 text-lg font-semibold">{assigned.length > 0 || aiEngAssigned ? "More courses" : "Courses"}</h2>
-          <ul className={GRID}>
-            {unassigned.map(trackedCard)}
-            {!aiEngAssigned && <AiEngAdminCard member={member} people={aiEngPeople} />}
-            {UNTRACKED.map((c) => (
-              <li key={c.slug}>
-                <LibraryCard course={c} org={c.href ? { href: c.href, cta: "Preview course", newTab: true } : { cta: "Preview course", solid: true }} />
-              </li>
-            ))}
-          </ul>
-        </section>
+        ) : null}
+        {anyCourse ? (
+          <section aria-labelledby="more-title">
+            <h2 id="more-title" className="mb-4 text-lg font-semibold">{assigned.length > 0 || aiEngAssigned ? "More courses" : "Courses"}</h2>
+            <ul className={GRID}>
+              {showTracked.map(trackedCard)}
+              {showAiEng && <AiEngAdminCard member={member} people={aiEngPeople} />}
+              {showRest.map((c) => (
+                <li key={c.slug}>
+                  <LibraryCard course={c} org={c.href ? { href: c.href, cta: "Preview course", newTab: true } : { cta: "Preview course", solid: true }} />
+                </li>
+              ))}
+              {soon.map((c) => (
+                <li key={c.slug}>
+                  <LibraryCard course={c} org={{ cta: "Coming soon" }} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : assigned.length === 0 && !aiEngAssigned ? (
+          <EmptyPanel title="No courses yet">Klymb adds your company&apos;s courses here as they become ready.</EmptyPanel>
+        ) : null}
         <p className="mt-8 border-t border-line/25 pt-4 text-sm text-muted">Only progress on courses your company assigned is shown; personal course activity stays private.</p>
       </>
     );

@@ -17,6 +17,7 @@ const LABELS: Record<string, string> = {
   "ticket.status": "Updated a support request",
   "company.create": "Created a company",
   "company.update": "Changed company settings",
+  "company.courses": "Changed company courses",
   "company.hr_add": "Added a company's first admin",
   "company.hr_invite_resend": "Resent a company admin's invite",
   "company.delete": "Deleted a company",

@@ -28,6 +28,7 @@ export type AuditAction =
   | "ticket.status"
   | "company.create"
   | "company.update"
+  | "company.courses"
   | "company.hr_add"
   | "company.hr_invite_resend"
   | "company.delete"
