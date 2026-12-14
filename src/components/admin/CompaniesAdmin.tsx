@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { addFirstHr, createCompany, updateCompanySettings, type CompanyResult } from "@/app/admin/company-actions";
+import { addFirstHr, createCompany, resendFirstHrInvite, updateCompanySettings, type CompanyResult } from "@/app/admin/company-actions";
 import { EmptyState } from "@/components/admin/EmptyState";
 import { slugFromName } from "@/lib/admin/companies";
 import type { CompanyRow } from "@/lib/admin/companies-data";
@@ -178,14 +178,7 @@ function HrForm({ company: c }: { company: CompanyRow }) {
   const [name, setName] = useState("");
   const { busy, msg, run } = useAction();
 
-  if (c.hr_email) {
-    return (
-      <p className="border-t border-line/20 pt-4 text-sm">
-        <span className="text-xs font-bold uppercase tracking-wider text-muted">Company admin</span>{" "}
-        <strong>{c.hr_name ?? c.hr_email}</strong>{c.hr_name && <span className="text-muted"> ({c.hr_email})</span>}
-      </p>
-    );
-  }
+  if (c.hr_email) return <CompanyAdminLine company={c} />;
   const noSeat = c.members >= c.seat_count;
 
   return (
@@ -208,5 +201,40 @@ function HrForm({ company: c }: { company: CompanyRow }) {
       {noSeat && !msg && <p className="w-full text-xs text-muted">Set at least one free seat first.</p>}
       <Note msg={msg} />
     </form>
+  );
+}
+
+/** The same on the server and in the browser, so the page never flickers between two times. */
+const sentAt = (at: string) =>
+  new Date(at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+
+/** The company's admin, whether they've set up, and their welcome email sent again while they haven't. */
+function CompanyAdminLine({ company: c }: { company: CompanyRow }) {
+  const { busy, msg, run } = useAction();
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line/20 pt-4 text-sm">
+      <p className="min-w-0 break-words">
+        <span className="text-xs font-bold uppercase tracking-wider text-muted">Company admin</span>{" "}
+        <strong>{c.hr_name ?? c.hr_email}</strong>{c.hr_name && <span className="text-muted"> ({c.hr_email})</span>}
+      </p>
+      {c.hr_set_up ? (
+        <p className="text-xs font-semibold text-muted">Account set up</p>
+      ) : (
+        <>
+          <p className="text-xs text-muted nums">
+            {c.hr_invite_at ? `Invite last sent ${sentAt(c.hr_invite_at)}` : "No invite on record"}
+            {c.hr_invite_bad && <span className="font-semibold text-error"> · not delivered</span>}
+            {c.hr_link_expired && !c.hr_invite_bad && <span className="font-semibold text-error"> · link expired</span>}
+          </p>
+          <button
+            type="button" disabled={busy} className={`${submit} sm:ml-auto`}
+            onClick={() => run(() => resendFirstHrInvite(c.id), "Sent.")}
+          >
+            {busy ? "Sending…" : "Resend invite"}
+          </button>
+        </>
+      )}
+      <Note msg={msg} />
+    </div>
   );
 }
