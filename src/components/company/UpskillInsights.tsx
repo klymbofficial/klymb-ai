@@ -358,7 +358,9 @@ export function ProgressSection({ children }: { children: React.ReactNode }) {
 
 // ── 5. Recent activity ───────────────────────────────────────
 
-const FEED = 12;
+/** Entries shown at first: about the chart's height beside it (user, 14 Dec); the rest, up to FEED_MAX, behind "Show more". */
+const FEED = 3;
+const FEED_MAX = 52;
 const TONE_DOT = { good: C.green, bad: C.red, neutral: C.grey } as const;
 
 export function ActivitySection({ days, items }: { days: ActivityDay[]; items: ActivityItem[] }) {
@@ -406,8 +408,8 @@ export function ActivitySection({ days, items }: { days: ActivityDay[]; items: A
               <ol>{items.slice(0, FEED).map(feedRow)}</ol>
               {items.length > FEED && (
                 <details className="border-t border-line/15">
-                  <summary className="cursor-pointer px-5 py-3 text-sm font-semibold text-[#1f4fd1]">Show {Math.min(40, items.length - FEED)} more</summary>
-                  <ol className="border-t border-line/15">{items.slice(FEED, FEED + 40).map(feedRow)}</ol>
+                  <summary className="cursor-pointer px-5 py-3 text-sm font-semibold text-[#1f4fd1]">Show {Math.min(FEED_MAX, items.length) - FEED} more</summary>
+                  <ol className="border-t border-line/15">{items.slice(FEED, FEED_MAX).map(feedRow)}</ol>
                 </details>
               )}
             </>
