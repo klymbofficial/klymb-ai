@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { personHref } from "@/lib/person-href";
 import { useState } from "react";
 import { refund } from "@/app/admin/payment-actions";
 import { daysUntilCohortEnds, REFUND_EMAIL } from "@/lib/admin/access";
@@ -46,7 +48,7 @@ export function PaymentsTable({ rows, canRefund }: { rows: PaymentRow[]; canRefu
             <tr key={p.id} className="border-b border-line/20 last:border-0">
               <td className="px-4 py-3 whitespace-nowrap">{dateTime(p.created_at)}</td>
               <td className="px-4 py-3">
-                {p.email}
+                <Link href={personHref(p.email)} className="underline underline-offset-2 hover:text-red-deep">{p.email}</Link>
                 {p.referred_by && <span className="block text-xs text-muted">Referred by {p.referred_by}</span>}
               </td>
               <td className="px-4 py-3">{p.track}</td>

@@ -8,7 +8,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
  * keeping the other filters. The query lives in the URL, so a search can be
  * shared or reloaded.
  */
-export function LeadSearch() {
+export function LeadSearch({ placeholder = "Search leads by name, phone, email or college", label = "Search leads" }: { placeholder?: string; label?: string } = {}) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -37,8 +37,8 @@ export function LeadSearch() {
         type="search"
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        placeholder="Search leads by name, phone, email or college"
-        aria-label="Search leads"
+        placeholder={placeholder}
+        aria-label={label}
         className="block w-full border border-line/60 bg-white py-3 pl-11 pr-24 text-base focus:border-ink focus:outline-none"
       />
       <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-muted" aria-live="polite">
