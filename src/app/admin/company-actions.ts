@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getAdmin } from "@/lib/admin/auth";
 import { logAdmin } from "@/lib/admin/audit";
-import { brandColor, companyName, companySlug, firstHrBlocked, hrEmail, logoUrl, personName, resendBlocked, seatCount } from "@/lib/admin/companies";
+import { brandColor, companyName, companySlug, firstHrBlocked, hrEmail, logoUrl, personName, resendBlocked, resendSentMessage, seatCount } from "@/lib/admin/companies";
 import { loadCompanyBrand, sendCompanyInvite } from "@/lib/company/invite";
 import { db } from "@/lib/db/client";
 
@@ -163,7 +163,8 @@ export async function addFirstHr(id: string, rawEmail: string, rawName: string):
 /**
  * Any admin. Sends the first company admin's welcome email again, for when it
  * was lost or its link ran out. A new 7-day link is issued and their older
- * unused one stops working (issueSetupLink). Not once they've set up.
+ * unused one stops working (issueSetupLink). Also after they've set up: the
+ * link then lets them choose a new password.
  */
 export async function resendFirstHrInvite(id: string): Promise<CompanyResult> {
   const admin = await getAdmin();
@@ -191,17 +192,17 @@ export async function resendFirstHrInvite(id: string): Promise<CompanyResult> {
   `;
   if (readError) return UNAVAILABLE;
   if (!c) return GONE;
-  const blocked = resendBlocked({ email: c.hr_email, setUp: !!c.set_up });
+  const blocked = resendBlocked({ email: c.hr_email });
   if (blocked || !c.hr_email) return { ok: false, message: blocked ?? "This company has no admin yet." };
 
   const sent = await sendCompanyInvite({
     companyId: id, email: c.hr_email, name: c.hr_name, role: "admin", resend: true,
     company: (await loadCompanyBrand(sql, id)) ?? { name: c.name, logoUrl: c.logo_url, brandColor: c.brand_color },
   });
-  await logAdmin(admin, "company.hr_invite_resend", id, { email: c.hr_email, delivered: sent });
+  await logAdmin(admin, "company.hr_invite_resend", id, { email: c.hr_email, delivered: sent, was_set_up: !!c.set_up });
 
   revalidatePath("/admin/companies");
   return sent
-    ? { ok: true, message: `Sent to ${c.hr_email} again. The new link lasts 7 days; the old one no longer works.` }
+    ? { ok: true, message: resendSentMessage(c.hr_email, !!c.set_up) }
     : { ok: false, message: `The invite to ${c.hr_email} couldn't be sent just now. Try again in a few minutes.` };
 }

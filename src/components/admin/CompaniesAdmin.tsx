@@ -208,7 +208,7 @@ function HrForm({ company: c }: { company: CompanyRow }) {
 const sentAt = (at: string) =>
   new Date(at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 
-/** The company's admin, whether they've set up, and their welcome email sent again while they haven't. */
+/** The company's admin, whether they've set up, and their welcome email sent again (after set-up it sets a new password). */
 function CompanyAdminLine({ company: c }: { company: CompanyRow }) {
   const { busy, msg, run } = useAction();
   return (
@@ -217,23 +217,18 @@ function CompanyAdminLine({ company: c }: { company: CompanyRow }) {
         <span className="text-xs font-bold uppercase tracking-wider text-muted">Company admin</span>{" "}
         <strong>{c.hr_name ?? c.hr_email}</strong>{c.hr_name && <span className="text-muted"> ({c.hr_email})</span>}
       </p>
-      {c.hr_set_up ? (
-        <p className="text-xs font-semibold text-muted">Account set up</p>
-      ) : (
-        <>
-          <p className="text-xs text-muted nums">
-            {c.hr_invite_at ? `Invite last sent ${sentAt(c.hr_invite_at)}` : "No invite on record"}
-            {c.hr_invite_bad && <span className="font-semibold text-error"> · not delivered</span>}
-            {c.hr_link_expired && !c.hr_invite_bad && <span className="font-semibold text-error"> · link expired</span>}
-          </p>
-          <button
-            type="button" disabled={busy} className={`${submit} sm:ml-auto`}
-            onClick={() => run(() => resendFirstHrInvite(c.id), "Sent.")}
-          >
-            {busy ? "Sending…" : "Resend invite"}
-          </button>
-        </>
-      )}
+      <p className="text-xs text-muted nums">
+        {c.hr_set_up && <span className="font-semibold">Account set up · </span>}
+        {c.hr_invite_at ? `Invite last sent ${sentAt(c.hr_invite_at)}` : "No invite on record"}
+        {c.hr_invite_bad && <span className="font-semibold text-error"> · not delivered</span>}
+        {c.hr_link_expired && !c.hr_invite_bad && !c.hr_set_up && <span className="font-semibold text-error"> · link expired</span>}
+      </p>
+      <button
+        type="button" disabled={busy} className={`${submit} sm:ml-auto`}
+        onClick={() => run(() => resendFirstHrInvite(c.id), "Sent.")}
+      >
+        {busy ? "Sending…" : "Resend invite"}
+      </button>
       <Note msg={msg} />
     </div>
   );

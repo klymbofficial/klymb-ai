@@ -14,7 +14,7 @@ export interface CompanyRow {
   members: number;
   hr_email: string | null;
   hr_name: string | null;
-  /** The first admin used their setup link or has a password: no invite to resend. */
+  /** The first admin used their setup link or has a password; a resend then sets a new password. */
   hr_set_up: boolean;
   /** Their latest welcome email (0119), any sender; null when none is recorded. */
   hr_invite_at: string | null;

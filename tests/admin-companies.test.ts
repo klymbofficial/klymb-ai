@@ -12,6 +12,7 @@ import {
   logoUrl,
   personName,
   resendBlocked,
+  resendSentMessage,
   seatCount,
   slugFromName,
   type Checked,
@@ -197,13 +198,20 @@ test("logos from any https site can display, while scripts stay locked down", ()
 
 // ── Resending the first admin's invite ──────────────────────
 
-test("the first admin's invite can be resent only while they haven't set up", () => {
-  assert.equal(resendBlocked({ email: "hr@acme.com", setUp: false }), null);
-  assert.match(resendBlocked({ email: "hr@acme.com", setUp: true }) ?? "", /already set up/);
-  assert.match(resendBlocked({ email: null, setUp: false }) ?? "", /no admin yet/);
+test("the first admin's invite can be resent whenever the company has an admin, set up or not", () => {
+  assert.equal(resendBlocked({ email: "hr@acme.com" }), null);
+  assert.match(resendBlocked({ email: null }) ?? "", /no admin yet/);
+  assert.match(resendSentMessage("hr@acme.com", true), /new password/);
+  assert.match(resendSentMessage("hr@acme.com", false), /7 days/);
 });
 
-test("a resend issues a fresh link, checks set-up on the server and stays out of the company's own activity", () => {
+test("a new setup link replaces the password of someone who already set up", () => {
+  // The setup page saves through passwordStore, which overwrites an existing password.
+  assert.match(readFileSync("src/lib/company/password-store.ts", "utf8"), /on conflict \(email\) do update set password_hash = excluded\.password_hash/);
+  assert.match(readFileSync("src/app/org/[slug]/setup/actions.ts", "utf8"), /passwordStore\(sql\)\.save\(link\.email/);
+});
+
+test("a resend issues a fresh link and stays out of the company's own activity", () => {
   const resend = actions.slice(actions.indexOf("export async function resendFirstHrInvite"));
   assert.match(resend, /const admin = await getAdmin\(\);\s+if \(!admin\) return NOT_ALLOWED;/);
   assert.match(resend, /resendBlocked\(/);
