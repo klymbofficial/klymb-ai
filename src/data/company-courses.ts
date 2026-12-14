@@ -1,7 +1,7 @@
 /**
  * Courses shown only to companies, on their Upskill page (user, 12 Dec):
  * never in the B2C library, so they stay out of data/course-cards' list.
- * None has lessons or a page yet, so each card reads "Coming soon" and shows
+ * None has lessons or a page yet; each card still reads "Preview course" and shows
  * no level, hours or lesson count. Add those only once the course is real.
  */
 import type { LibraryCourse } from "@/data/course-cards";
