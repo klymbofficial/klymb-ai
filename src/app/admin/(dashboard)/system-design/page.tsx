@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { personHref } from "@/lib/person-href";
 import { EmptyState } from "@/components/admin/EmptyState";
 import { PageTitle } from "@/components/admin/PageTitle";
 import { RangeTabs } from "@/components/admin/RangeTabs";
@@ -154,7 +155,7 @@ export default async function AdminSystemDesignPage({ searchParams }: { searchPa
               <tbody className="divide-y divide-line/25">
                 {learners.map((l) => (
                   <tr key={l.anon}>
-                    <td className="py-2.5 pr-3"><Link className="font-bold underline underline-offset-4" href={`/admin/system-design?learner=${l.anon}`}>{l.email ?? <span className="font-semibold text-muted">Anonymous · {l.anon.slice(0, 6)}</span>}</Link></td>
+                    <td className="py-2.5 pr-3"><Link className="font-bold underline underline-offset-4" href={`/admin/system-design?learner=${l.anon}`}>{l.email ?? <span className="font-semibold text-muted">Anonymous · {l.anon.slice(0, 6)}</span>}</Link>{l.email && <Link href={personHref(l.email)} className="ml-2 text-xs font-bold text-muted underline underline-offset-4">profile</Link>}</td>
                     <td className="py-2.5 pr-3">{l.where === "Browsing" ? <span className="text-muted">Just looking around</span> : l.where}</td>
                     <td className="py-2.5 pr-3">{l.done.length ? <span className="flex flex-wrap gap-1">{l.done.map((d) => <Chip key={d} tone="ok">{dayName(d)}</Chip>)}</span> : <span className="text-muted">–</span>}</td>
                     <td className="nums py-2.5 pr-3">{l.minutes ? `${l.minutes} min` : <span className="text-muted">under a minute</span>}</td>
