@@ -47,6 +47,7 @@ export async function chooseLead(slug: string, teamId: string, rawEmail: string)
   if (target === undefined) return UNAVAILABLE;
   const blocked = leadBlocked(target);
   if (blocked) return { ok: false, message: blocked };
+  if (target?.teamId !== teamId) return { ok: false, message: "Only someone in this team can lead it. Move them here first." };
 
   const changed = await setTeamLead(sql, hr.companyId, teamId, email, hr.email);
   if (changed === null) return UNAVAILABLE;
