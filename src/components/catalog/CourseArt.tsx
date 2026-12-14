@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { Frame, sparkle, useMotion } from "./art-kit";
+import { MORE_ART } from "./MoreArt";
 import { ROADMAP_ART } from "./RoadmapArt";
 
 /**
@@ -295,6 +296,7 @@ const ART: Record<string, () => ReactNode> = {
   "system-design": SystemDesignArt,
   "agentic-ai": AgenticArt,
   ...ROADMAP_ART,
+  ...MORE_ART,
 };
 
 export const hasCourseArt = (slug: string) => slug in ART;
