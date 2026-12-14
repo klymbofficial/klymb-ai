@@ -7,7 +7,7 @@ import { OrgPageHead } from "@/components/company/HiringParts";
 import { EmptyPanel, LoadError } from "@/components/company/OrgPanels";
 import { AssignCourseButton } from "@/components/company/UpskillPeople";
 import { COMPANY_COURSES } from "@/data/company-courses";
-import { LIVE_COURSES, libraryCourses } from "@/data/course-cards";
+import { LIVE_COURSES, TOP_COURSE, libraryCourses } from "@/data/course-cards";
 import { isAdmin, viewOf } from "@/lib/company/access";
 import { seesCatalog } from "@/lib/company/catalog";
 import { seesCustomCourses } from "@/lib/custom-course/access";
@@ -29,8 +29,10 @@ const TITLES = { company: "Upskill", team: "Team Upskill", self: "My Upskill" } 
 /** The live library's courses: the ones with lesson progress first (AI Engineering, which isn't in the library, follows them on the page). */
 const LIVE = libraryCourses.filter((c) => LIVE_COURSES.includes(c.slug));
 const TRACKED = LIVE.filter((c) => trackedCourse(c.slug));
-/** Then the rest, shown but not assigned, and the company-only ones. */
-const UNTRACKED = [...LIVE.filter((c) => !trackedCourse(c.slug)), ...COMPANY_COURSES];
+/** Then the rest, shown but not assigned, with the company-only ones straight after Forward Deployed Engineer (user, 14 Dec). */
+const REST = LIVE.filter((c) => !trackedCourse(c.slug));
+const AFTER_TOP = REST.findIndex((c) => c.slug === TOP_COURSE) + 1;
+const UNTRACKED = [...REST.slice(0, AFTER_TOP), ...COMPANY_COURSES, ...REST.slice(AFTER_TOP)];
 
 /** The B2C library's grid. */
 const GRID = "grid gap-6 [grid-template-columns:repeat(auto-fill,minmax(max(280px,calc((100%-48px)/3)),1fr))]";
@@ -116,7 +118,7 @@ export default async function LearningPage({ params }: { params: Promise<{ slug:
             {!aiEngAssigned && <AiEngAdminCard member={member} people={aiEngPeople} />}
             {UNTRACKED.map((c) => (
               <li key={c.slug}>
-                <LibraryCard course={c} org={c.href ? { href: c.href, cta: "Preview course", newTab: true } : { cta: "Preview course" }} />
+                <LibraryCard course={c} org={c.href ? { href: c.href, cta: "Preview course", newTab: true } : { cta: "Preview course", solid: true }} />
               </li>
             ))}
           </ul>
