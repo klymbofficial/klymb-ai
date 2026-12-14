@@ -116,7 +116,7 @@ export default async function LearningPage({ params }: { params: Promise<{ slug:
             {!aiEngAssigned && <AiEngAdminCard member={member} people={aiEngPeople} />}
             {UNTRACKED.map((c) => (
               <li key={c.slug}>
-                <LibraryCard course={c} org={c.href ? { href: c.href, cta: "Preview course", newTab: true } : { cta: "Coming soon" }} />
+                <LibraryCard course={c} org={c.href ? { href: c.href, cta: "Preview course", newTab: true } : { cta: "Preview course" }} />
               </li>
             ))}
           </ul>
