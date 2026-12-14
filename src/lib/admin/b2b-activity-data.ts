@@ -99,7 +99,7 @@ async function firstActions(sql: Db, companyId: string | null): Promise<Map<stri
      group by target, action
     union all
     select target, 'actor:' || admin_email, min(at) from course.admin_audit_log
-     where action like 'company.%' and action not in ('company.create', 'company.update', 'company.hr_add', 'company.hr_invite_resend')
+     where action like 'company.%' and action not in ('company.create', 'company.update', 'company.hr_add', 'company.hr_invite_resend', 'company.delete')
        and (${companyId}::text is null or target = ${companyId}::text)
      group by target, admin_email
   `;
@@ -122,7 +122,7 @@ async function companyActions(sql: Db, companyId: string, limit = 60): Promise<A
       from course.admin_audit_log a
       left join course.company_members m on m.company_id = ${companyId}::uuid and m.email = a.admin_email
      where a.target = ${companyId}::text and a.action like 'company.%'
-       and a.action not in ('company.create', 'company.update', 'company.hr_add', 'company.hr_invite_resend')
+       and a.action not in ('company.create', 'company.update', 'company.hr_add', 'company.hr_invite_resend', 'company.delete')
      order by a.at desc
      limit ${limit}
   `;

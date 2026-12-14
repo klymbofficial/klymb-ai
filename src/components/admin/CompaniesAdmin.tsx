@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { addFirstHr, createCompany, resendFirstHrInvite, updateCompanySettings, type CompanyResult } from "@/app/admin/company-actions";
+import { addFirstHr, createCompany, deleteCompany, resendFirstHrInvite, updateCompanySettings, type CompanyResult } from "@/app/admin/company-actions";
 import { EmptyState } from "@/components/admin/EmptyState";
-import { slugFromName } from "@/lib/admin/companies";
+import { deleteBlocked, deleteQuestion, slugFromName } from "@/lib/admin/companies";
 import type { CompanyRow } from "@/lib/admin/companies-data";
 
 const input = "border border-line/60 bg-white px-3 py-2 text-sm focus:border-ink focus:outline-none";
@@ -33,15 +33,18 @@ function useAction() {
 }
 
 export function CompaniesAdmin({ companies }: { companies: CompanyRow[] | null }) {
+  // A deleted company's card is gone, so its message shows up here instead.
+  const [deleted, setDeleted] = useState<string | null>(null);
   return (
     <div className="flex flex-col gap-8">
       <CreateCompany />
+      {deleted && <p role="status" className="text-sm font-semibold text-ink">{deleted}</p>}
       {companies === null ? (
         <EmptyState title="Companies unavailable" body="The database isn't reachable from here, or migration 0012 hasn't been run yet." />
       ) : companies.length === 0 ? (
         <EmptyState title="No companies yet" body="Create the first one above. It starts with no seats, so set the seats before adding its admin." />
       ) : (
-        companies.map((c) => <CompanyCard key={c.id} company={c} />)
+        companies.map((c) => <CompanyCard key={c.id} company={c} onDeleted={setDeleted} />)
       )}
     </div>
   );
@@ -82,7 +85,7 @@ function CreateCompany() {
   );
 }
 
-function CompanyCard({ company: c }: { company: CompanyRow }) {
+function CompanyCard({ company: c, onDeleted }: { company: CompanyRow; onDeleted: (message: string) => void }) {
   return (
     <section className="card flex flex-col gap-5 p-5" aria-labelledby={`company-${c.id}`}>
       <header className="flex flex-wrap items-center gap-4">
@@ -106,6 +109,7 @@ function CompanyCard({ company: c }: { company: CompanyRow }) {
       <ActivityLine company={c} />
       <SettingsForm company={c} />
       <HrForm company={c} />
+      <DeleteCompany company={c} onDeleted={onDeleted} />
     </section>
   );
 }
@@ -208,7 +212,7 @@ function HrForm({ company: c }: { company: CompanyRow }) {
 const sentAt = (at: string) =>
   new Date(at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 
-/** The company's admin, whether they've set up, and their welcome email sent again while they haven't. */
+/** The company's admin, whether they've set up, and their welcome email sent again (after set-up it sets a new password). */
 function CompanyAdminLine({ company: c }: { company: CompanyRow }) {
   const { busy, msg, run } = useAction();
   return (
@@ -217,22 +221,42 @@ function CompanyAdminLine({ company: c }: { company: CompanyRow }) {
         <span className="text-xs font-bold uppercase tracking-wider text-muted">Company admin</span>{" "}
         <strong>{c.hr_name ?? c.hr_email}</strong>{c.hr_name && <span className="text-muted"> ({c.hr_email})</span>}
       </p>
-      {c.hr_set_up ? (
-        <p className="text-xs font-semibold text-muted">Account set up</p>
+      <p className="text-xs text-muted nums">
+        {c.hr_set_up && <span className="font-semibold">Account set up · </span>}
+        {c.hr_invite_at ? `Invite last sent ${sentAt(c.hr_invite_at)}` : "No invite on record"}
+        {c.hr_invite_bad && <span className="font-semibold text-error"> · not delivered</span>}
+        {c.hr_link_expired && !c.hr_invite_bad && !c.hr_set_up && <span className="font-semibold text-error"> · link expired</span>}
+      </p>
+      <button
+        type="button" disabled={busy} className={`${submit} sm:ml-auto`}
+        onClick={() => run(() => resendFirstHrInvite(c.id), "Sent.")}
+      >
+        {busy ? "Sending…" : "Resend invite"}
+      </button>
+      <Note msg={msg} />
+    </div>
+  );
+}
+
+/** Deleting a company for good, behind a confirm; explained instead when it has hiring records. */
+function DeleteCompany({ company: c, onDeleted }: { company: CompanyRow; onDeleted: (message: string) => void }) {
+  const { busy, msg, run } = useAction();
+  const blocked = deleteBlocked({ hasHiring: c.has_hiring });
+  return (
+    <div className="flex flex-wrap items-center gap-3 border-t border-line/20 pt-4">
+      {blocked ? (
+        <p className="text-xs text-muted">{blocked}</p>
       ) : (
-        <>
-          <p className="text-xs text-muted nums">
-            {c.hr_invite_at ? `Invite last sent ${sentAt(c.hr_invite_at)}` : "No invite on record"}
-            {c.hr_invite_bad && <span className="font-semibold text-error"> · not delivered</span>}
-            {c.hr_link_expired && !c.hr_invite_bad && <span className="font-semibold text-error"> · link expired</span>}
-          </p>
-          <button
-            type="button" disabled={busy} className={`${submit} sm:ml-auto`}
-            onClick={() => run(() => resendFirstHrInvite(c.id), "Sent.")}
-          >
-            {busy ? "Sending…" : "Resend invite"}
-          </button>
-        </>
+        <button
+          type="button" disabled={busy}
+          className="text-xs font-bold uppercase tracking-wider text-error underline underline-offset-4 disabled:opacity-50"
+          onClick={async () => {
+            if (!window.confirm(deleteQuestion(c.name, c.members))) return;
+            if (await run(() => deleteCompany(c.id), "Deleted.")) onDeleted(`${c.name} was deleted.`);
+          }}
+        >
+          {busy ? "Deleting…" : "Delete company"}
+        </button>
       )}
       <Note msg={msg} />
     </div>

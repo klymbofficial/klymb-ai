@@ -104,13 +104,34 @@ export function firstHrBlocked(c: HrCheck): string | null {
 
 /**
  * Why Klymb staff can't resend the first admin's welcome email, or null when
- * they can. Once the admin has set up their account the link would only reset
- * their password, so they use the sign-in page's own reset instead.
+ * they can. Always allowed once there is an admin: someone who has already
+ * set up chooses a new password through the new link.
  */
-export function resendBlocked(hr: { email: string | null; setUp: boolean }): string | null {
-  if (!hr.email) return "This company has no admin yet. Add one first.";
-  if (hr.setUp) return `${hr.email} has already set up their account. If they forgot their password, they can reset it on the sign-in page.`;
-  return null;
+export function resendBlocked(hr: { email: string | null }): string | null {
+  return hr.email ? null : "This company has no admin yet. Add one first.";
+}
+
+/** What Klymb staff are told after a resend. */
+export function resendSentMessage(email: string, setUp: boolean): string {
+  return setUp
+    ? `Sent to ${email} again. Opening the new link sets a new password; their old link no longer works.`
+    : `Sent to ${email} again. The new link lasts 7 days; the old one no longer works.`;
+}
+
+/**
+ * Why a company can't be deleted, or null when it can. Hiring records
+ * (submissions, reviews, decisions, test versions) are locked against
+ * deletion in the database, so a company that has run hiring tests or
+ * made its own stays.
+ */
+export function deleteBlocked(c: { hasHiring: boolean }): string | null {
+  return c.hasHiring ? "This company has hiring tests or candidate results, which are kept for good. It can't be deleted." : null;
+}
+
+/** The confirm box before a company is deleted. */
+export function deleteQuestion(name: string, members: number): string {
+  const people = members === 0 ? "" : members === 1 ? " 1 person loses access." : ` ${members} people lose access.`;
+  return `Delete ${name} for good?${people} Everything in its workspace is wiped. This can't be undone.`;
 }
 
 export function hrEmail(input: unknown): Checked<string> {

@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getAdmin } from "@/lib/admin/auth";
 import { logAdmin } from "@/lib/admin/audit";
-import { brandColor, companyName, companySlug, firstHrBlocked, hrEmail, logoUrl, personName, resendBlocked, seatCount } from "@/lib/admin/companies";
+import { brandColor, companyName, companySlug, firstHrBlocked, hrEmail, logoUrl, deleteBlocked, personName, resendBlocked, resendSentMessage, seatCount } from "@/lib/admin/companies";
 import { loadCompanyBrand, sendCompanyInvite } from "@/lib/company/invite";
 import { db } from "@/lib/db/client";
 
@@ -163,7 +163,8 @@ export async function addFirstHr(id: string, rawEmail: string, rawName: string):
 /**
  * Any admin. Sends the first company admin's welcome email again, for when it
  * was lost or its link ran out. A new 7-day link is issued and their older
- * unused one stops working (issueSetupLink). Not once they've set up.
+ * unused one stops working (issueSetupLink). Also after they've set up: the
+ * link then lets them choose a new password.
  */
 export async function resendFirstHrInvite(id: string): Promise<CompanyResult> {
   const admin = await getAdmin();
@@ -191,17 +192,73 @@ export async function resendFirstHrInvite(id: string): Promise<CompanyResult> {
   `;
   if (readError) return UNAVAILABLE;
   if (!c) return GONE;
-  const blocked = resendBlocked({ email: c.hr_email, setUp: !!c.set_up });
+  const blocked = resendBlocked({ email: c.hr_email });
   if (blocked || !c.hr_email) return { ok: false, message: blocked ?? "This company has no admin yet." };
 
   const sent = await sendCompanyInvite({
     companyId: id, email: c.hr_email, name: c.hr_name, role: "admin", resend: true,
     company: (await loadCompanyBrand(sql, id)) ?? { name: c.name, logoUrl: c.logo_url, brandColor: c.brand_color },
   });
-  await logAdmin(admin, "company.hr_invite_resend", id, { email: c.hr_email, delivered: sent });
+  await logAdmin(admin, "company.hr_invite_resend", id, { email: c.hr_email, delivered: sent, was_set_up: !!c.set_up });
 
   revalidatePath("/admin/companies");
   return sent
-    ? { ok: true, message: `Sent to ${c.hr_email} again. The new link lasts 7 days; the old one no longer works.` }
+    ? { ok: true, message: resendSentMessage(c.hr_email, !!c.set_up) }
     : { ok: false, message: `The invite to ${c.hr_email} couldn't be sent just now. Try again in a few minutes.` };
+}
+
+/**
+ * Any admin. Deletes a company for good: its people lose access and
+ * everything in its workspace goes with it (on delete cascade). Not once it
+ * has hiring tests or candidate results, which the database keeps for good.
+ * The audit log keeps the record of the company and its deletion.
+ */
+export async function deleteCompany(id: string): Promise<CompanyResult> {
+  const admin = await getAdmin();
+  if (!admin) return NOT_ALLOWED;
+  if (!UUID.test(id)) return GONE;
+
+  const sql = db();
+  if (!sql) return UNAVAILABLE;
+  const { data: c, error: readError } = await sql.row<{ name: string; slug: string; members: number; has_hiring: boolean }>`
+    select c.name, c.slug,
+           (select count(*)::int from course.company_members m where m.company_id = c.id and m.removed_at is null) as members,
+           (exists (select 1 from course.hiring_batches b where b.company_id = c.id)
+            or exists (select 1 from course.catalog_items i where i.owner_company_id = c.id)) as has_hiring
+      from course.companies c where c.id = ${id}
+  `;
+  if (readError) return UNAVAILABLE;
+  if (!c) return GONE;
+  const blocked = deleteBlocked({ hasHiring: c.has_hiring });
+  if (blocked) return { ok: false, message: blocked };
+
+  // The hiring check again inside the delete, so a test made since the read
+  // above stops it. The company's own library questions don't cascade, so
+  // they go in the same statement.
+  const { data: gone, error } = await sql.scalar<number>`
+    with questions as (
+      delete from course.library_questions q
+       where q.owner_company_id = ${id}
+         and not exists (select 1 from course.hiring_batches b where b.company_id = ${id})
+         and not exists (select 1 from course.catalog_items i where i.owner_company_id = ${id})
+    ), gone as (
+      delete from course.companies c
+       where c.id = ${id}
+         and not exists (select 1 from course.hiring_batches b where b.company_id = c.id)
+         and not exists (select 1 from course.catalog_items i where i.owner_company_id = c.id)
+      returning 1
+    )
+    select count(*)::int from gone
+  `;
+  // P0001: a locked hiring record (assessment_versions_frozen and the like); 23503: something else still points at it.
+  if (error?.code === "P0001" || error?.code === "23503") return { ok: false, message: deleteBlocked({ hasHiring: true })! };
+  if (error) {
+    console.error("company delete failed:", error.code, error.message);
+    return { ok: false, message: "That could not be deleted." };
+  }
+  if (!gone) return { ok: false, message: "Something changed meanwhile. Reload and try again." };
+  await logAdmin(admin, "company.delete", id, { name: c.name, slug: c.slug, members: c.members });
+
+  revalidatePath("/admin/companies");
+  return { ok: true, message: `${c.name} was deleted.` };
 }

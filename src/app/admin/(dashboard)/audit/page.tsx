@@ -19,6 +19,7 @@ const LABELS: Record<string, string> = {
   "company.update": "Changed company settings",
   "company.hr_add": "Added a company's first admin",
   "company.hr_invite_resend": "Resent a company admin's invite",
+  "company.delete": "Deleted a company",
   "company.person_add": "Company admin added a person",
   "company.people_import": "Company admin imported people (CSV)",
   "company.person_remove": "Company admin removed a person",
