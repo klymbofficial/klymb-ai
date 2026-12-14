@@ -11,6 +11,8 @@ import {
   hrEmail,
   logoUrl,
   personName,
+  deleteBlocked,
+  deleteQuestion,
   resendBlocked,
   resendSentMessage,
   seatCount,
@@ -168,7 +170,7 @@ test("the seat update re-checks the member count in the same statement", () => {
 test("every change is recorded, and every recorded action has a label", () => {
   const audit = readFileSync("src/lib/admin/audit.ts", "utf8");
   const labels = readFileSync("src/app/admin/(dashboard)/audit/page.tsx", "utf8");
-  for (const action of ["company.create", "company.update", "company.hr_add", "company.hr_invite_resend"]) {
+  for (const action of ["company.create", "company.update", "company.hr_add", "company.hr_invite_resend", "company.delete"]) {
     assert.match(actions, new RegExp(`logAdmin\\(admin, "${action.replace(".", "\\.")}"`), action);
     assert.ok(audit.includes(`"${action}"`), `${action} missing from AuditAction`);
     assert.ok(labels.includes(`"${action}":`), `${action} has no label`);
@@ -219,5 +221,24 @@ test("a resend issues a fresh link and stays out of the company's own activity",
   assert.match(resend, /sendCompanyInvite\(\{[^}]*resend: true/);
   assert.match(readFileSync("src/lib/company/setup-link.ts", "utf8"), /delete from course\.company_setup_links where company_id = \$\{companyId\} and email = \$\{email\} and used_at is null/);
   const activity = readFileSync("src/lib/admin/b2b-activity-data.ts", "utf8");
-  assert.equal(activity.split("'company.hr_add', 'company.hr_invite_resend')").length - 1, 2, "a Klymb resend isn't the company admin's own action");
+  assert.equal(activity.split("'company.hr_add', 'company.hr_invite_resend', 'company.delete')").length - 1, 2, "a Klymb resend isn't the company admin's own action");
+});
+
+// ── Deleting a company ──────────────────────────────────────
+
+test("a company can be deleted only while it has no hiring records", () => {
+  assert.equal(deleteBlocked({ hasHiring: false }), null);
+  assert.match(deleteBlocked({ hasHiring: true }) ?? "", /can't be deleted/);
+  assert.equal(deleteQuestion("Acme", 1), "Delete Acme for good? 1 person loses access. Everything in its workspace is wiped. This can't be undone.");
+  assert.match(deleteQuestion("Acme", 4), /\? 4 people lose access\. /);
+  assert.equal(deleteQuestion("Acme", 0), "Delete Acme for good? Everything in its workspace is wiped. This can't be undone.");
+});
+
+test("the delete is admin-only, re-checks hiring in the same statement and is recorded", () => {
+  const del = actions.slice(actions.indexOf("export async function deleteCompany"));
+  assert.match(del, /const admin = await getAdmin\(\);\s+if \(!admin\) return NOT_ALLOWED;/);
+  const statement = del.slice(del.indexOf("with questions as"), del.indexOf("select count(*)::int from gone"));
+  assert.match(statement, /delete from course\.companies c\s+where c\.id = \$\{id\}\s+and not exists \(select 1 from course\.hiring_batches b where b\.company_id = c\.id\)\s+and not exists \(select 1 from course\.catalog_items i where i\.owner_company_id = c\.id\)/);
+  assert.match(statement, /delete from course\.library_questions q/);
+  assert.match(del, /logAdmin\(admin, "company\.delete", id/);
 });

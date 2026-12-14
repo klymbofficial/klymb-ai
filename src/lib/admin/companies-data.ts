@@ -22,6 +22,8 @@ export interface CompanyRow {
   hr_invite_bad: boolean;
   /** Their newest unused setup link has run out. */
   hr_link_expired: boolean;
+  /** It has run hiring tests or made its own, so it can't be deleted (deleteBlocked). */
+  has_hiring: boolean;
   /** Sign-ups and activity (0119), counts only; null when they couldn't be read. */
   activity: CompanyActivityLine | null;
 }
@@ -37,7 +39,9 @@ export async function getCompanies(): Promise<CompanyRow[] | null> {
            hr.email as hr_email, hr.name as hr_name,
            coalesce(hr.set_up, false) as hr_set_up,
            inv.sent_at as hr_invite_at, coalesce(inv.bad, false) as hr_invite_bad,
-           coalesce(link.expires_at < now(), false) as hr_link_expired
+           coalesce(link.expires_at < now(), false) as hr_link_expired,
+           (exists (select 1 from course.hiring_batches b where b.company_id = c.id)
+            or exists (select 1 from course.catalog_items i where i.owner_company_id = c.id)) as has_hiring
       from course.companies c
       left join lateral (
         select m.email, m.name,
