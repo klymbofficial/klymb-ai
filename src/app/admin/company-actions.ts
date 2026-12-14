@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getAdmin } from "@/lib/admin/auth";
 import { logAdmin } from "@/lib/admin/audit";
 import { brandColor, companyName, companySlug, firstHrBlocked, hrEmail, logoUrl, deleteBlocked, personName, resendBlocked, resendSentMessage, seatCount } from "@/lib/admin/companies";
+import { parseDisplay } from "@/lib/company/course-display";
 import { loadCompanyBrand, sendCompanyInvite } from "@/lib/company/invite";
 import { db } from "@/lib/db/client";
 
@@ -83,6 +84,32 @@ export async function updateCompanySettings(
   if (current.seat_count !== seats.value) changed.seat_count = { from: current.seat_count, to: seats.value };
   if (Object.keys(changed).length) await logAdmin(admin, "company.update", id, changed);
 
+  revalidatePath("/admin/companies");
+  return { ok: true };
+}
+
+/**
+ * Any admin. Which courses the company's Upskill page shows, as coming soon
+ * or not at all (0127). Only Coming soon and Hide are stored.
+ */
+export async function updateCourseDisplay(id: string, form: Record<string, string>): Promise<CompanyResult> {
+  const admin = await getAdmin();
+  if (!admin) return NOT_ALLOWED;
+  if (!UUID.test(id)) return GONE;
+  const display = parseDisplay(form);
+  if (!display.ok) return display;
+
+  const sql = db();
+  if (!sql) return UNAVAILABLE;
+  const { data: count, error } = await sql.run`
+    update course.companies set course_display = ${JSON.stringify(display.value)}::jsonb where id = ${id}
+  `;
+  if (error) {
+    console.error("company courses update failed:", error.code, error.message);
+    return { ok: false, message: "That could not be saved." };
+  }
+  if (!count) return GONE;
+  await logAdmin(admin, "company.courses", id, { course_display: display.value });
   revalidatePath("/admin/companies");
   return { ok: true };
 }

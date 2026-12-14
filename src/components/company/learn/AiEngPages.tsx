@@ -189,7 +189,7 @@ export async function AiEngDayPage({ member, dayNo, sp }: { member: CompanyMembe
 }
 
 /** The course as a library card. It is for companies only, so it is not in the B2C library's list. */
-const CARD: LibraryCourse = {
+export const AI_ENG_CARD: LibraryCourse = {
   slug: AI_ENGINEERING_COURSE, name: AI_ENG_TITLE, kind: "Company course", summary: AI_ENG_SUMMARY,
   category: "AI", glyph: "AE", tint: "violet", roles: [], industries: ["any-industry"], open: true, free: false, href: null, card: null,
 };
@@ -208,7 +208,7 @@ export async function AiEngAdminCard({ member, people: loaded }: { member: Compa
   return (
     <li>
       <LibraryCard
-        course={CARD}
+        course={AI_ENG_CARD}
         org={{
           href,
           cta: "View progress",
@@ -241,7 +241,7 @@ export async function AiEngMyCard({ member }: { member: CompanyMember }) {
   return (
     <li>
       <LibraryCard
-        course={CARD}
+        course={AI_ENG_CARD}
         org={{
           href: next ? `${href}/days/${next.day}` : href,
           cta: next ? `${progress[next.day].stage === "not_started" ? "Start" : "Continue"} Day ${next.day}` : "Open course",

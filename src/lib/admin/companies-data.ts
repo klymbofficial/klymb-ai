@@ -1,5 +1,6 @@
 import "server-only";
 import { getAdmin } from "@/lib/admin/auth";
+import { readDisplay, type DisplayMap } from "@/lib/company/course-display";
 import { loadCompaniesActivity, type CompanyActivityLine } from "@/lib/company/insights-data";
 import { db } from "@/lib/db/client";
 
@@ -26,6 +27,8 @@ export interface CompanyRow {
   has_hiring: boolean;
   /** Sign-ups and activity (0119), counts only; null when they couldn't be read. */
   activity: CompanyActivityLine | null;
+  /** The courses its Upskill page shows as Coming soon or hides (0127); the rest show. */
+  course_display: DisplayMap;
 }
 
 /** Every company with its seat use and first HR person, newest first. Admins only. */
@@ -33,8 +36,8 @@ export async function getCompanies(): Promise<CompanyRow[] | null> {
   if (!(await getAdmin())) return null;
   const sql = db();
   if (!sql) return null;
-  const [{ data, error }, activity] = await Promise.all([sql.rows<Omit<CompanyRow, "activity">>`
-    select c.id, c.slug, c.name, c.brand_color, c.logo_url, c.seat_count, c.created_at,
+  const [{ data, error }, activity] = await Promise.all([sql.rows<Omit<CompanyRow, "activity" | "course_display"> & { course_display: unknown }>`
+    select c.id, c.slug, c.name, c.brand_color, c.logo_url, c.seat_count, c.created_at, c.course_display,
            (select count(*)::int from course.company_members m where m.company_id = c.id and m.removed_at is null) as members,
            hr.email as hr_email, hr.name as hr_name,
            coalesce(hr.set_up, false) as hr_set_up,
@@ -66,5 +69,5 @@ export async function getCompanies(): Promise<CompanyRow[] | null> {
      order by c.created_at desc
   `, loadCompaniesActivity(sql)]);
   if (error) return null;
-  return (data ?? []).map((c) => ({ ...c, activity: activity?.get(c.id) ?? null }));
+  return (data ?? []).map((c) => ({ ...c, course_display: readDisplay(c.course_display), activity: activity?.get(c.id) ?? null }));
 }

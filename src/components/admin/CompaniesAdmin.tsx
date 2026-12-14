@@ -1,10 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { addFirstHr, createCompany, deleteCompany, resendFirstHrInvite, updateCompanySettings, type CompanyResult } from "@/app/admin/company-actions";
+import { addFirstHr, createCompany, deleteCompany, resendFirstHrInvite, updateCompanySettings, updateCourseDisplay, type CompanyResult } from "@/app/admin/company-actions";
 import { EmptyState } from "@/components/admin/EmptyState";
 import { deleteBlocked, deleteQuestion, slugFromName } from "@/lib/admin/companies";
 import type { CompanyRow } from "@/lib/admin/companies-data";
+import { DISPLAYS, DISPLAY_LABEL, type CourseDisplay } from "@/lib/company/course-display-labels";
+
+/** The courses a company's Upskill page can show, and the admin's two shortcuts, from the server. */
+export interface CourseChoices {
+  list: readonly { slug: string; name: string }[];
+  allShown: Record<string, CourseDisplay>;
+  unbuiltSoon: Record<string, CourseDisplay>;
+}
 
 const input = "border border-line/60 bg-white px-3 py-2 text-sm focus:border-ink focus:outline-none";
 const label = "flex flex-col gap-1 text-xs font-bold";
@@ -32,7 +40,7 @@ function useAction() {
   return { busy, msg, run };
 }
 
-export function CompaniesAdmin({ companies }: { companies: CompanyRow[] | null }) {
+export function CompaniesAdmin({ companies, courses }: { companies: CompanyRow[] | null; courses: CourseChoices }) {
   // A deleted company's card is gone, so its message shows up here instead.
   const [deleted, setDeleted] = useState<string | null>(null);
   return (
@@ -44,7 +52,7 @@ export function CompaniesAdmin({ companies }: { companies: CompanyRow[] | null }
       ) : companies.length === 0 ? (
         <EmptyState title="No companies yet" body="Create the first one above. It starts with no seats, so set the seats before adding its admin." />
       ) : (
-        companies.map((c) => <CompanyCard key={c.id} company={c} onDeleted={setDeleted} />)
+        companies.map((c) => <CompanyCard key={c.id} company={c} courses={courses} onDeleted={setDeleted} />)
       )}
     </div>
   );
@@ -85,7 +93,7 @@ function CreateCompany() {
   );
 }
 
-function CompanyCard({ company: c, onDeleted }: { company: CompanyRow; onDeleted: (message: string) => void }) {
+function CompanyCard({ company: c, courses, onDeleted }: { company: CompanyRow; courses: CourseChoices; onDeleted: (message: string) => void }) {
   return (
     <section className="card flex flex-col gap-5 p-5" aria-labelledby={`company-${c.id}`}>
       <header className="flex flex-wrap items-center gap-4">
@@ -108,6 +116,7 @@ function CompanyCard({ company: c, onDeleted }: { company: CompanyRow; onDeleted
       </header>
       <ActivityLine company={c} />
       <SettingsForm company={c} />
+      <CoursesForm company={c} courses={courses} />
       <HrForm company={c} />
       <DeleteCompany company={c} onDeleted={onDeleted} />
     </section>
@@ -174,6 +183,61 @@ function SettingsForm({ company: c }: { company: CompanyRow }) {
       <button type="submit" disabled={busy} className={submit}>{busy ? "Saving…" : "Save"}</button>
       <Note msg={msg} />
     </form>
+  );
+}
+
+/** Which courses the company's Upskill page shows: each one Show, Coming soon or Hide. Folded away until opened. */
+function CoursesForm({ company: c, courses }: { company: CompanyRow; courses: CourseChoices }) {
+  const saved = (): Record<string, CourseDisplay> => Object.fromEntries(courses.list.map((x) => [x.slug, c.course_display[x.slug] ?? "show"]));
+  const [choice, setChoice] = useState(saved);
+  const { busy, msg, run } = useAction();
+  const count = (d: CourseDisplay) => courses.list.filter((x) => (c.course_display[x.slug] ?? "show") === d).length;
+  const summary = [`${count("show")} shown`, count("soon") && `${count("soon")} coming soon`, count("hide") && `${count("hide")} hidden`].filter(Boolean).join(" · ");
+  const shortcut = "text-xs font-bold underline underline-offset-4 disabled:opacity-50";
+
+  return (
+    <details className="group border-t border-line/20 pt-4">
+      <summary className="flex cursor-pointer list-none flex-wrap items-baseline gap-x-3 text-sm [&::-webkit-details-marker]:hidden">
+        <span className="text-xs font-bold uppercase tracking-wider text-muted">Upskill courses</span>
+        <span className="nums">{summary}</span>
+        <span className="ml-auto text-xs font-bold underline underline-offset-4 group-open:hidden">Choose</span>
+      </summary>
+      <form
+        className="mt-4 flex flex-col gap-4"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          await run(() => updateCourseDisplay(c.id, choice), "Saved. The company's Upskill page shows these now.");
+        }}
+      >
+        <p className="flex flex-wrap gap-x-5 gap-y-2">
+          <button type="button" disabled={busy} className={shortcut} onClick={() => setChoice(courses.allShown)}>Show all</button>
+          <button type="button" disabled={busy} className={shortcut} onClick={() => setChoice(courses.unbuiltSoon)}>Unbuilt as coming soon</button>
+        </p>
+        <ul className="flex flex-col divide-y divide-line/20 border-y border-line/20">
+          {courses.list.map((x) => (
+            <li key={x.slug} className="flex flex-col gap-2 py-2 sm:flex-row sm:items-center sm:justify-between">
+              <span className="text-sm font-semibold">{x.name}</span>
+              <fieldset className="flex shrink-0">
+                <legend className="sr-only">{x.name}</legend>
+                {DISPLAYS.map((d) => (
+                  <label
+                    key={d}
+                    className="-ml-px cursor-pointer border border-line/60 px-3 py-1.5 text-xs font-bold first:ml-0 has-[:checked]:z-10 has-[:checked]:border-ink has-[:checked]:bg-ink has-[:checked]:text-paper has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink"
+                  >
+                    <input type="radio" name={`${c.id}-${x.slug}`} value={d} checked={choice[x.slug] === d} onChange={() => setChoice({ ...choice, [x.slug]: d })} className="sr-only" />
+                    {DISPLAY_LABEL[d]}
+                  </label>
+                ))}
+              </fieldset>
+            </li>
+          ))}
+        </ul>
+        <div className="flex flex-wrap items-center gap-3">
+          <button type="submit" disabled={busy} className={submit}>{busy ? "Saving…" : "Save courses"}</button>
+          <Note msg={msg} />
+        </div>
+      </form>
+    </details>
   );
 }
 
