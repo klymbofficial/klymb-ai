@@ -2,7 +2,7 @@
 
 import clsx from "clsx";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { AiEngDay } from "@/data/ai-engineering/course";
 import { checkAgain } from "@/app/org/[slug]/(workspace)/learning/[course]/github-actions";
 import { AiEngPlayer } from "@/components/company/learn/AiEngPlayer";
@@ -20,6 +20,8 @@ import type { LastCheck } from "@/lib/github/status";
 
 type View = "video" | "task";
 const BTN_RED = "inline-flex min-h-10 items-center justify-center gap-2 rounded-md bg-red-strong px-4 text-sm font-bold text-white hover:bg-red-press";
+/** The language last picked for the videos, kept in this browser for every day. */
+const LANG_KEY = "klymb.ai-eng.lang";
 const time = (iso: string) => new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" });
 
 export function AiEngDayView({ slug, day, progress, lastCheck, repo, installHref, nextHref, preview = false }: {
@@ -32,6 +34,21 @@ export function AiEngDayView({ slug, day, progress, lastCheck, repo, installHref
   // Straight to the task once they've begun it; the video first otherwise.
   const [view, setView] = useState<View>(progress.stage === "not_started" || preview ? "video" : "task");
   const [watched, setWatched] = useState(!!progress.watchedAt);
+  // The same lesson in each language it was made in; the first is the default.
+  const langs = [{ lang: day.video.lang ?? "", src: day.video.src }, ...(day.video.other ?? [])];
+  const [lang, setLang] = useState(langs[0].lang);
+  const video = langs.find((l) => l.lang === lang) ?? langs[0];
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(LANG_KEY);
+      // After this render, so the saved choice doesn't cascade a second one.
+      if (saved) queueMicrotask(() => setLang(saved));
+    } catch { /* nothing kept */ }
+  }, []);
+  const pickLang = (l: string) => {
+    setLang(l);
+    try { localStorage.setItem(LANG_KEY, l); } catch { /* private mode */ }
+  };
   const stage = useRef<HTMLDivElement>(null);
   const show = (v: View) => {
     setView(v);
@@ -56,10 +73,20 @@ export function AiEngDayView({ slug, day, progress, lastCheck, repo, installHref
 
         {/* Both stay mounted, so the video keeps its place while the task is up. */}
         <div className={clsx(view !== "video" && "hidden")}>
+          {langs.length > 1 && (
+            <div role="group" aria-label="Video language" className="mb-3 inline-flex rounded-md border border-line/50 bg-white p-0.5 text-xs font-semibold">
+              {langs.map((l) => (
+                <button key={l.lang} type="button" aria-pressed={video.lang === l.lang} onClick={() => pickLang(l.lang)} className={clsx("min-h-8 rounded px-3", video.lang === l.lang ? "bg-red-strong text-white" : "text-ink hover:bg-slate-100")}>
+                  {l.lang}
+                </button>
+              ))}
+            </div>
+          )}
+          {/* Keyed by the file, so a new language loads afresh and keeps its own place. */}
           {preview ? (
-            <div className="overflow-hidden rounded-lg bg-black"><video className="aspect-video w-full" controls playsInline preload="metadata" src={day.video.src} /></div>
+            <div className="overflow-hidden rounded-lg bg-black"><video key={video.src} className="aspect-video w-full" controls playsInline preload="metadata" src={video.src} /></div>
           ) : (
-            <AiEngPlayer slug={slug} day={day.day} src={day.video.src} captions={day.video.captions} watched={watched} onWatched={() => setWatched(true)} />
+            <AiEngPlayer key={video.src} slug={slug} day={day.day} lang={video.lang} src={video.src} captions={video.src === day.video.src ? day.video.captions : undefined} watched={watched} onWatched={() => setWatched(true)} />
           )}
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-muted">{day.video.standIn ? "This day's own video is on its way; a Klymb lesson stands in. " : ""}The video is optional.</p>

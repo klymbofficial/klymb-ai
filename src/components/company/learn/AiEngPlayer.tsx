@@ -9,7 +9,7 @@ import { markWatched } from "@/app/org/[slug]/(workspace)/learning/[course]/gith
  * A day's video (user, 12 Dec: watch, then push). Counts as watched once the
  * viewer has played through 90% of it without skipping ahead, or reached the
  * end that way; then it is saved once on the server. Where they left off and
- * their speed are kept in this browser.
+ * their speed are kept in this browser, separately for each language.
  */
 
 const SPEEDS = [0.75, 1, 1.25, 1.5, 2] as const;
@@ -17,15 +17,18 @@ const DONE_AT = 0.9;
 /** Forward jumps bigger than this (seconds) are a skip, not playback. */
 const SKIP = 3;
 
-export function AiEngPlayer({ slug, day, src, captions, watched: initiallyWatched, onWatched }: {
-  slug: string; day: number; src: string; captions?: string; watched: boolean; onWatched?: () => void;
+export function AiEngPlayer({ slug, day, lang, src, captions, watched: initiallyWatched, onWatched }: {
+  slug: string; day: number;
+  /** The video's language, when the day has more than one: each keeps its own place. */
+  lang?: string;
+  src: string; captions?: string; watched: boolean; onWatched?: () => void;
 }) {
   const router = useRouter();
   const video = useRef<HTMLVideoElement>(null);
   const reached = useRef(0);
   const last = useRef(0);
   const saving = useRef(false);
-  const key = `klymb.ai-eng.day-${day}`;
+  const key = `klymb.ai-eng.day-${day}${lang ? `.${lang.toLowerCase()}` : ""}`;
   const [watched, setWatched] = useState(initiallyWatched);
   const [speed, setSpeed] = useState(1);
   const [progress, setProgress] = useState(0);
