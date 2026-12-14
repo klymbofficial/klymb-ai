@@ -32,7 +32,8 @@ import { requireLearner, type Submission } from "@/lib/learner/data";
 import { adminOnChallenge, dayLock } from "@/lib/access";
 import { requireClaudeWelcome } from "@/lib/claude-setup";
 import { opensLater } from "@/lib/release";
-import { DayLocked, DayPaywall } from "@/components/learner/DayPaywall";
+import { DayLocked, DayPaywall, DaySoon } from "@/components/learner/DayPaywall";
+import { lastOpenDay } from "@/lib/day-lock";
 import { ClaudeDayView } from "@/components/challenge/claude-day/ClaudeDayView";
 import { CLAUDE_TOTAL_DAYS } from "@/components/challenge/claude-days";
 import { CLAUDE_DAY0 } from "@/data/challenges/claude-day0";
@@ -104,7 +105,16 @@ export default async function LearnDayPage({
   if (!entry) notFound();
 
   const track = getTrack(viewer.track)!;
-  const lock = preview ? "open" : await dayLock({ email: viewer.email, track: track.slug, price: track.price, day: dayNumber, submittedDays: viewer.submissions.map((x) => x.day) });
+  // A day still being written opens for nobody, an admin preview included: it has no content.
+  const lock = dayNumber > lastOpenDay(viewer.track) ? "soon" : preview ? "open" : await dayLock({ email: viewer.email, track: track.slug, price: track.price, day: dayNumber, submittedDays: viewer.submissions.map((x) => x.day) });
+  if (lock === "soon") {
+    return (
+      <div className="min-h-screen bg-card">
+        <LearnerTopBar name={viewer.name} image={session?.user?.image} coach={coach} compact />
+        <DaySoon base={base} day={dayNumber} />
+      </div>
+    );
+  }
   if (lock === "previous") {
     const prev = courseDays.find((d) => d.day === dayNumber - 1);
     return (
@@ -152,7 +162,8 @@ export default async function LearnDayPage({
   const kindLabel = entry.kind === "build" ? "Required" : entry.kind === "assessment" ? "Assessment" : "Interview prep";
   const isChallenge = track.kind === "challenge";
   // A challenge's weekly quiz sits on the last day of its week.
-  const lastOfWeek = entry.day === Math.max(...courseDays.filter((d) => d.week === entry.week).map((d) => d.day));
+  // Only days that are ready count: the Claude bootcamp's Week 2 quiz sits on Day 10, its last ready day.
+  const lastOfWeek = entry.day === Math.max(...courseDays.filter((d) => d.week === entry.week && d.day <= lastOpenDay(viewer.track)).map((d) => d.day));
   const quiz = isChallenge && lastOfWeek ? publicQuiz(track.slug, entry.week) : undefined;
   const best = quiz && !preview ? (await bestQuizScores(viewer.id))[entry.week] : undefined;
   // The Claude bootcamp keeps app.klymb.ai's day design (user, 3 Dec).

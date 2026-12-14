@@ -40,7 +40,7 @@ export default function ChallengesPage() {
                   </Link>
                   <div className="flex flex-1 flex-col gap-4 p-7">
                     <div>
-                      <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-muted">60-day challenge{opensLater(c.slug) ? ` · starts ${releaseDay(opensLater(c.slug)!)}` : ""}</p>
+                      <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-muted">{c.becomes}{opensLater(c.slug) ? ` · starts ${releaseDay(opensLater(c.slug)!)}` : ""}</p>
                       <h2 className="display mt-2 text-2xl">{c.name}</h2>
                       <p className="mt-2 text-[15px] leading-relaxed text-muted">{c.description}</p>
                     </div>

@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { challengeContent } from "../src/data/challenges";
 import { curricula } from "../src/data/curricula";
 import { challenges, tracks } from "../src/data/tracks";
+import { dayLockFor, lastOpenDay } from "../src/lib/day-lock";
 import { scoreQuiz } from "../src/lib/quiz-score";
 
 test("there are four challenges, kept out of the career-track list", () => {
@@ -10,19 +11,34 @@ test("there are four challenges, kept out of the career-track list", () => {
   for (const c of challenges) assert.ok(!tracks.includes(c), `${c.slug} is listed as a career track`);
 });
 
-test("every challenge has 60 days, each in a known week, with https resources", () => {
+test("every challenge has its days (Claude 30, the rest 60), each in a known week, with https resources", () => {
   for (const c of challenges) {
     const course = curricula[c.slug];
-    assert.deepEqual(course.days.map((d) => d.day), Array.from({ length: 60 }, (_, i) => i + 1), `${c.slug} days are not 1..60`);
+    const total = c.slug === "claude" ? 30 : 60;
+    const ready = lastOpenDay(c.slug);
+    assert.deepEqual(course.days.map((d) => d.day), Array.from({ length: total }, (_, i) => i + 1), `${c.slug} days are not 1..${total}`);
     for (const d of course.days) {
       assert.ok(course.modules.some((m) => m.week === d.week), `${c.slug} day ${d.day} is in an unknown week`);
       assert.ok(d.title, `${c.slug} day ${d.day} has no title`);
-      assert.ok(d.brief || d.steps.length, `${c.slug} day ${d.day} has no task`);
+      // A day still being written (past lastOpenDay) is a placeholder with no task.
+      if (d.day <= ready) assert.ok(d.brief || d.steps.length, `${c.slug} day ${d.day} has no task`);
       for (const r of d.resources) assert.match(r.url, /^https:\/\//, `${c.slug} day ${d.day} has a non-https resource`);
       // The day page renders the deliverable as HTML, so converted text must carry no tags.
       assert.ok(!/<[a-z]/i.test(d.deliverable), `${c.slug} day ${d.day} deliverable has raw HTML`);
     }
   }
+});
+
+test("the Claude bootcamp carries none of the old course after Day 10, and locks Days 11 to 30", () => {
+  const course = curricula.claude;
+  for (const d of course.days.filter((x) => x.day > 10)) {
+    assert.equal(d.title, "Being updated");
+    assert.ok(!d.brief && !d.prompt && !d.video && !d.steps.length, `claude day ${d.day} still has content`);
+    assert.equal(dayLockFor({ day: d.day, price: 0, paid: true, submittedDays: [d.day - 1, d.day], admin: true, track: "claude" }), "soon");
+  }
+  assert.equal(dayLockFor({ day: 10, price: 0, paid: true, submittedDays: [9], track: "claude" }), "open");
+  assert.ok(challengeContent.claude.quizzes.every((q) => q.week <= 2), "a Claude quiz from the old course is left");
+  assert.equal(lastOpenDay("data-science"), Number.POSITIVE_INFINITY);
 });
 
 test("no other brand is left in the challenge content", () => {

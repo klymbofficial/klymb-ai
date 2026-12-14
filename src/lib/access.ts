@@ -1,7 +1,7 @@
 import "server-only";
 import { getTrack } from "@/data/tracks";
 import { getAdmin } from "@/lib/admin/auth";
-import { dayLockFor } from "@/lib/day-lock";
+import { dayLockFor, lastOpenDay } from "@/lib/day-lock";
 import { db } from "@/lib/db/client";
 import { normaliseEmail } from "@/lib/email";
 
@@ -145,5 +145,6 @@ export async function dayLock({ email, track, price, day, submittedDays }: { ema
   const needsPayment = price > 0 && day > 1 && !submittedDays.includes(day);
   const needsAdmin = day > 1 && !submittedDays.includes(day);
   const admin = needsAdmin && (await adminOnChallenge(email, track));
-  return dayLockFor({ day, price, paid: needsPayment && !admin ? await hasPaid(email, track) : true, submittedDays, admin });
+  if (day > lastOpenDay(track)) return "soon";
+  return dayLockFor({ day, price, paid: needsPayment && !admin ? await hasPaid(email, track) : true, submittedDays, admin, track });
 }

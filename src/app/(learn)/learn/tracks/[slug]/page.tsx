@@ -101,7 +101,8 @@ export default async function TrackHomePage({ params }: { params: Promise<{ slug
   }
 
   const canPractise = topicsFor(learner.track).length > 0;
-  const doneDays = new Set(submissions.map((s) => s.day));
+  // Only the course's own days count: a Claude learner may have submitted old days past Day 30.
+  const doneDays = new Set(submissions.map((s) => s.day).filter((d) => d <= curriculum.days.length));
   const paid = track.price > 0 ? await hasPaid(learner.email, learner.track) : true;
 
   const days: BoardDay[] = curriculum.days.map((d) => ({
@@ -115,13 +116,13 @@ export default async function TrackHomePage({ params }: { params: Promise<{ slug
     date: cohortDayDate(learner.cohort_start, d.day),
     submitted: doneDays.has(d.day),
     // Same rules as the day page: in order, and Days 2+ need a paid seat on a paid track.
-    lock: ((l) => (l === "open" ? undefined : l))(dayLockFor({ day: d.day, price: track.price, paid, submittedDays: doneDays, admin })),
+    lock: ((l) => (l === "open" ? undefined : l))(dayLockFor({ day: d.day, price: track.price, paid, submittedDays: doneDays, admin, track: learner.track })),
   }));
 
   // What to do today, from the learner's own submissions. Once every day is
   // submitted there is no next day: the page says the track is complete.
   const zone = await learnerTimeZone(db(), learner.id);
-  const action = todayAction({ days, submissions, price: track.price, paid, today: todayIn(zone), timeZone: zone, admin });
+  const action = todayAction({ days, submissions, price: track.price, paid, today: todayIn(zone), timeZone: zone, admin, track: learner.track });
   const todayDay = action.kind === "complete" ? null : days.find((d) => d.day === action.day) ?? null;
   const todayEntry = todayDay ? curriculum.days.find((d) => d.day === todayDay.day) ?? null : null;
   const focusDay = todayDay?.day ?? days[days.length - 1].day;
@@ -134,6 +135,7 @@ export default async function TrackHomePage({ params }: { params: Promise<{ slug
   const buddyMessage =
     action.kind === "complete" ? `All ${days.length} days done, ${firstName}. Proud of you.`
     : doneDays.size === 0 ? `Hi ${firstName}, I'm Kamran. Day ${startAtDayZero ? 0 : 1} is ready when you are.`
+    : action.kind === "soon" ? `Every ready day is done, ${firstName}. Day ${action.day} opens once it's ready.`
     : action.kind === "paced" ? `That's today's limit, ${firstName}. Day ${action.day} is ready tomorrow.`
     : streak >= 3 ? `${streak} days in a row! Day ${action.day} next.`
     : `Welcome back, ${firstName}. Day ${action.day} is waiting.`;

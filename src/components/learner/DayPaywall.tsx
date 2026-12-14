@@ -72,3 +72,23 @@ export function DayLocked({ base, day, title, previousDay, previousTitle }: { ba
     </div>
   );
 }
+
+/** A day that is still being written (the Claude bootcamp after Day 10): nothing to open yet. */
+export function DaySoon({ base, day }: { base: string; day: number }) {
+  return (
+    <div className="mx-auto max-w-xl px-4 py-16 text-center sm:py-24">
+      <span className="mx-auto grid size-14 place-items-center rounded-full bg-surface text-muted">
+        <Lock aria-hidden="true" className="size-6" />
+      </span>
+      <p className="mt-6 text-xs font-extrabold uppercase tracking-[0.16em] text-muted">Day {day} · being updated</p>
+      <h1 className="display mt-3 text-[clamp(1.8rem,4vw,2.6rem)] text-balance">This day isn&apos;t ready yet</h1>
+      <p className="mt-4 text-muted">We&apos;re rewriting it. It opens once it&apos;s ready.</p>
+      <Link
+        href={base}
+        className="mt-8 inline-flex items-center gap-2 rounded-full bg-red-strong px-6 py-3 text-sm font-bold text-white transition-[background-color,transform] duration-150 hover:bg-red-press active:scale-[0.97]"
+      >
+        Back to your days
+      </Link>
+    </div>
+  );
+}

@@ -18,7 +18,7 @@ export interface BoardDay {
   date: string;
   submitted: boolean;
   /** Why this day can't be opened yet: the previous day isn't submitted, or it needs payment. */
-  lock?: "previous" | "pay";
+  lock?: "previous" | "pay" | "soon";
 }
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -209,6 +209,7 @@ export function CohortBoard({
             label="Status"
             value={
               active.submitted ? "Submitted"
+              : active.lock === "soon" ? "Locked: being updated"
               : active.lock === "previous" ? `Locked: submit Day ${active.day - 1} first`
               : active.lock === "pay" ? "Locked: unlock the full course"
               : active.day === todayDay ? "Your next day: not yet submitted"
@@ -217,14 +218,19 @@ export function CohortBoard({
           />
         </dl>
 
-        <Link
-          href={`${base}/day/${active.lock === "previous" ? active.day - 1 : active.day}`}
-          className={learnerButton("onDark", "mt-7 w-full")}
-        >
-          {active.lock === "previous" ? `Go to Day ${active.day - 1}`
-            : active.lock === "pay" ? "Unlock the full course"
-            : dayActionLabel(active.day, active.submitted)} <span aria-hidden="true">›</span>
-        </Link>
+        {/* A day still being written has no page to open. */}
+        {active.lock === "soon" ? (
+          <p className="mt-7 px-2 text-sm text-paper/70">This day opens once it&apos;s ready.</p>
+        ) : (
+          <Link
+            href={`${base}/day/${active.lock === "previous" ? active.day - 1 : active.day}`}
+            className={learnerButton("onDark", "mt-7 w-full")}
+          >
+            {active.lock === "previous" ? `Go to Day ${active.day - 1}`
+              : active.lock === "pay" ? "Unlock the full course"
+              : dayActionLabel(active.day, active.submitted)} <span aria-hidden="true">›</span>
+          </Link>
+        )}
       </section>
     </div>
   );

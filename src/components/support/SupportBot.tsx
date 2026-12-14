@@ -24,7 +24,7 @@ interface Me {
   day: number;
   submitted: number;
   streak: number;
-  lock: "open" | "previous" | "pay";
+  lock: "open" | "previous" | "pay" | "soon";
   rework: number[];
   missing: string[];
 }
@@ -535,6 +535,7 @@ function personalLine(id: string, me: Me | null): { text: string; action?: Suppo
   switch (id) {
     case "locked":
     case "missed":
+      if (me.lock === "soon") return { text: `${me.name}, you've done every day that's ready. Day ${me.day} is being updated and opens once it's ready.`, action: { label: "Open my dashboard", href: "/dashboard" } };
       if (me.lock === "pay") return { text: `${me.name}, Day ${me.day} needs payment to open.`, action: { label: "Open my dashboard", href: "/dashboard" } };
       if (me.lock === "previous") return { text: `${me.name}, Day ${prev} isn't submitted yet, so Day ${me.day} is waiting for it.`, action: { label: dayActionLabel(prev, false), href: `/learn/tracks/${me.slug}/day/${prev}` } };
       return { text: `Good news ${me.name}: your next day, Day ${me.day}, is open now.`, action: { label: dayActionLabel(me.day, false), href: `/learn/tracks/${me.slug}/day/${me.day}` } };

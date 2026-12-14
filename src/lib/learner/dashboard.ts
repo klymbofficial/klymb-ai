@@ -10,7 +10,7 @@ import { trackMilestones, SD_BADGES, type CourseBadge, type MedalIcon } from "@/
 import { hasCourseAccess, lessonPasses } from "@/lib/access";
 import { ALL_IDS, LESSON_COUNT, badges, serverState } from "@/lib/course-app";
 import { db } from "@/lib/db/client";
-import { dayActionLabel, dayZeroHref, nextDayFor } from "@/lib/day-lock";
+import { dayActionLabel, dayZeroHref, lastOpenDay, nextDayFor } from "@/lib/day-lock";
 import { SD_COURSE } from "@/lib/sd-offer";
 import { paceOf, type SdProgress } from "@/lib/sd-pace";
 import { IST, dayIn, minutesIn } from "@/lib/timezone";
@@ -118,7 +118,8 @@ function trackCourse(learner: Learner, submissions: Submission[]): DashCourse {
   const challenge = track.kind === "challenge";
   const curriculum = track.contentLive ? getCurriculum(learner.track) : null;
   const total = curriculum?.days.length ?? (challenge ? 60 : 30);
-  const days = new Set(submissions.map((s) => s.day));
+  // Only the course's own days count: a Claude learner may have submitted old days past Day 30.
+  const days = new Set(submissions.map((s) => s.day).filter((d) => d <= total));
   const home = `/learn/tracks/${learner.track}`;
   const base: DashCourse = {
     key: `track:${learner.track}`, title: track.name, kind: challenge ? `${total}-day challenge` : `Career track · ${total} days`, href: home,
@@ -138,6 +139,8 @@ function trackCourse(learner: Learner, submissions: Submission[]): DashCourse {
     const day1 = curriculum.days.find((d) => d.day === 1)?.title;
     return { ...base, action: { label: "Start Day 0", href: dayZero }, next: CLAUDE_DAY0.title, note: day1 ? `Then Day 1: ${day1}.` : null, ready: true };
   }
+  // Every ready day submitted, the next still being written (the Claude bootcamp after Day 10).
+  if (next > lastOpenDay(learner.track)) return { ...base, note: `Day ${next} is being updated. It opens once it's ready.`, action: { label: challenge ? "Open challenge" : "Open track", href: home } };
   return {
     ...base,
     action: { label: dayActionLabel(next, false), href: `${home}/day/${next}` },

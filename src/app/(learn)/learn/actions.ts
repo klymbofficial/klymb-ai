@@ -68,6 +68,7 @@ export async function submitDay(day: number, formData: FormData): Promise<Submit
     day,
     submittedDays: state.submissions.map((x) => x.day),
   });
+  if (lock === "soon") return { ok: false, message: `Day ${day} is being updated and can't be submitted yet.` };
   if (lock === "pay") return { ok: false, message: "Unlock the full course to submit this day." };
   if (lock === "previous") return { ok: false, message: `Submit Day ${day - 1} first: days unlock in order.` };
 
