@@ -42,6 +42,19 @@ export function TodayCard({
     );
   }
 
+  // Every day that's written is submitted; the next is still being updated (the Claude bootcamp after Day 10).
+  if (action.kind === "soon") {
+    return (
+      <Shell id="today-title" eyebrow="All caught up" icon={<CircleCheck aria-hidden="true" className="size-4" />}>
+        <h2 id="today-title" className="display text-2xl text-balance sm:text-3xl">Day {action.day} is being updated</h2>
+        <p className="mt-2 max-w-xl text-sm text-muted sm:text-base">
+          You&apos;ve submitted every day that&apos;s ready. Day {action.day} opens once it&apos;s ready.
+        </p>
+        <div className="mt-5"><a href="#your-days" className={learnerButton("secondary")}>Review your days</a></div>
+      </Shell>
+    );
+  }
+
   if (!day) return null;
   const meta = (
     <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-semibold text-muted">

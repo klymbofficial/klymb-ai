@@ -1,4 +1,13 @@
-export type DayLock = "open" | "previous" | "pay";
+export type DayLock = "open" | "previous" | "pay" | "soon";
+
+/**
+ * The last day a track has ready. The Claude bootcamp runs 30 days, and only
+ * Days 1 to 10 are written; Days 11 to 30 are being rewritten (user, 14 Dec),
+ * so they are locked for everyone, admins included. Every other track: all days.
+ */
+export function lastOpenDay(slug: string | undefined): number {
+  return slug === "claude" ? 10 : Number.POSITIVE_INFINITY;
+}
 
 /**
  * Why a day is locked, if it is. Days unlock in order: Day N opens once Day
@@ -8,8 +17,11 @@ export type DayLock = "open" | "previous" | "pay";
  *
  * `admin`: a Klymb admin taking a challenge opens every day, in any order,
  * without paying (see adminOnChallenge).
+ *
+ * `track`: a day past the track's last ready day (lastOpenDay) is "soon" for everyone.
  */
-export function dayLockFor({ day, price, paid, submittedDays, admin = false }: { day: number; price: number; paid: boolean; submittedDays: Iterable<number>; admin?: boolean }): DayLock {
+export function dayLockFor({ day, price, paid, submittedDays, admin = false, track }: { day: number; price: number; paid: boolean; submittedDays: Iterable<number>; admin?: boolean; track?: string }): DayLock {
+  if (day > lastOpenDay(track)) return "soon";
   if (admin) return "open";
   const done = new Set(submittedDays);
   if (day <= 1 || done.has(day)) return "open";
