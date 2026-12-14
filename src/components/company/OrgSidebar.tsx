@@ -253,7 +253,7 @@ function AccountMenu({ narrow, email, roles, account }: { narrow: boolean; email
               <Link role="menuitem" href={account.billingHref} className={MENU_ITEM}><OrgIcon name="billing" className="shrink-0 text-muted" />Billing</Link>
             )}
             {account.tour && (
-              <button type="button" role="menuitem" onClick={() => { setOpen(false); window.dispatchEvent(new Event(TOUR_EVENT)); }} className={MENU_ITEM}>
+              <button type="button" role="menuitem" onClick={() => { setOpen(false); window.dispatchEvent(new Event(TOUR_EVENT)); }} className={`${MENU_ITEM} max-lg:hidden`}>
                 <OrgIcon name="eye" className="shrink-0 text-muted" />Take the tour
               </button>
             )}

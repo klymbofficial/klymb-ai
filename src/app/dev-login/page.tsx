@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Wordmark } from "@/components/layout/Wordmark";
 import { DEV_USERS, devLoginEnabled } from "@/lib/dev-login";
 import { devSignIn } from "./actions";
+import { ForgetTour } from "./ForgetTour";
 
 export const metadata: Metadata = { title: "Dev sign-in", robots: { index: false, follow: false } };
 
@@ -18,6 +19,7 @@ export default function DevLoginPage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-surface px-4 py-12">
+      <ForgetTour />
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
           <Wordmark className="text-2xl" />

@@ -33,6 +33,12 @@ export const TOUR_STEPS: readonly TourStep[] = [
 /** The sidebar link's `data-tour` value, from its icon: "nav-learning", "nav-teams". */
 export const navTourId = (icon: string) => `nav-${icon}`;
 
+/**
+ * The tour runs only where the sidebar shows (Tailwind's lg, 1024px and up): it's off on phones
+ * and small tablets (user, 14 Dec 2026), and opening there doesn't count as seen.
+ */
+export const TOUR_MEDIA = "(min-width: 1024px)";
+
 /** The window event the account menu's "Take the tour" sends. */
 export const TOUR_EVENT = "klymb-org-tour";
 
@@ -45,6 +51,15 @@ export function tourKey(key: string): "skip" | "next" | "back" | null {
 }
 
 export interface Box { top: number; left: number; width: number; height: number }
+
+/**
+ * Is the target fully on screen, below the sticky bar (`inset`) and clear of the edges? A target
+ * taller than the space counts once its top is in view.
+ */
+export function inView(r: { top: number; bottom: number; left: number; right: number }, view: { width: number; height: number }, inset: number): boolean {
+  if (r.top < inset || r.left < 0 || r.right > view.width) return false;
+  return r.bottom <= view.height || r.bottom - r.top > view.height - inset;
+}
 
 /**
  * Where the card goes beside a target: to its right (the sidebar), else below,
@@ -62,6 +77,9 @@ export function placeCard(target: Box, card: { width: number; height: number }, 
   if (above >= gap) return { side: "top", top: above, left: clampX(target.left + target.width / 2 - card.width / 2) };
   const left = target.left - gap - card.width;
   if (left >= gap) return { side: "left", left, top: clampY(target.top + target.height / 2 - card.height / 2) };
-  // Nothing fits beside it (a tiny screen): sit at the bottom, over the page.
-  return { side: "bottom", top: clampY(view.height - card.height - gap), left: clampX((view.width - card.width) / 2) };
+  // Nothing fits beside it (a tall target on a phone): dock to the half of the screen the target isn't in,
+  // so at least its middle stays uncovered.
+  const centre = (view.width - card.width) / 2;
+  if (target.top + target.height / 2 < view.height / 2) return { side: "bottom", top: clampY(view.height - card.height - gap), left: clampX(centre) };
+  return { side: "top", top: gap, left: clampX(centre) };
 }
