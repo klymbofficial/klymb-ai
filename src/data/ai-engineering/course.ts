@@ -23,8 +23,10 @@ export interface AiEngDay {
   /**
    * The day's video, played in the workspace (user, 12 Dec: watch, then
    * push). `standIn` marks a placeholder until the day's own video is made.
+   * `lang` names the language of `src`; `other` holds the same lesson in other
+   * languages, and a switch above the video picks one (user, 14 Dec).
    */
-  video: { src: string; captions?: string; standIn?: boolean };
+  video: { src: string; captions?: string; standIn?: boolean; lang?: string; other?: { lang: string; src: string }[] };
   /** The few lines to remember, shown under the video. Short: one line each. */
   keyIdeas: string[];
   /** Step 2 of the day's flow: its heading, then what to try, one card each, with an example to open. */
@@ -158,8 +160,7 @@ export const AI_ENG_DAYS: AiEngDay[] = [
     day: 1,
     title: "Prompt engineering",
     minutes: 25,
-    // Stand-in until Day 1's own video is made: System Design's free overview.
-    video: { src: "/api/video/overview.mp4", captions: "/videos/system-design/overview.vtt", standIn: true },
+    video: { src: "/api/video/ai-eng-day-1.mp4", lang: "Hinglish", other: [{ lang: "English", src: "/api/video/ai-eng-day-1-en.mp4" }] },
     keyIdeas: [
       "Say who it's for, the format and the length.",
       "Show two or three examples, and it copies the pattern.",
@@ -295,9 +296,10 @@ export const AI_ENG_DAYS: AiEngDay[] = [
   DAY_2,
 ];
 
-/** The /api/video files the days play, e.g. "essentials-day-3-en.mp4": the video route lets the course's learners play these. */
+/** The /api/video files the days play, in every language, e.g. "ai-eng-day-1-en.mp4": the video route lets the course's learners play these. */
 export const aiEngVideoFiles: ReadonlySet<string> = new Set(
-  AI_ENG_DAYS.map((d) => /^\/api\/video\/([a-z0-9-]+\.mp4)$/.exec(d.video.src)?.[1]).filter((f): f is string => !!f),
+  AI_ENG_DAYS.flatMap((d) => [d.video.src, ...(d.video.other ?? []).map((o) => o.src)])
+    .map((src) => /^\/api\/video\/([a-z0-9-]+\.mp4)$/.exec(src)?.[1]).filter((f): f is string => !!f),
 );
 
 /** Later days, named only, so the course page can show what is coming. */

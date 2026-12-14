@@ -1,7 +1,7 @@
 /**
  * Day 2 of "AI Engineering for Beginners": calling an AI model from Python
  * (user, 13 Dec: Python, Google Gemini's free API key, run it and paste the
- * output; System Design's Day 3 video stands in until the day's own is made).
+ * output). Its own video plays in Hinglish or English (user, 14 Dec).
  *
  * The checker reads files only, it never runs code. So the script is checked
  * for its shape (the library, a role, the call, the key from the
@@ -74,7 +74,7 @@ export const DAY_2: AiEngDay = {
   day: 2,
   title: "Calling an AI model from code",
   minutes: 30,
-  video: { src: "/api/video/essentials-day-3-en.mp4", standIn: true },
+  video: { src: "/api/video/ai-eng-day-2.mp4", lang: "Hinglish", other: [{ lang: "English", src: "/api/video/ai-eng-day-2-en.mp4" }] },
   keyIdeas: [
     "An API lets your code talk to the model, no chat window.",
     "Your key is a password. Keep it out of your files.",

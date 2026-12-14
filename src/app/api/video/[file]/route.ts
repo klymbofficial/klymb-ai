@@ -14,9 +14,9 @@ const FILE = /^[a-z0-9-]+\.mp4$/;
 /**
  * Plays a System Design video: redirects to a fresh signed R2 link. The
  * overview is open to everyone; every lesson needs a seat, through Google or,
- * for a company-assigned seat, the workspace sign-in. A lesson that an AI
- * Engineering day borrows also plays for anyone assigned that course
- * (user, 13 Dec: Day 2 plays System Design's Day 3), and no other. Without
+ * for a company-assigned seat, the workspace sign-in. AI Engineering's day
+ * videos (ai-eng-day-N.mp4, in the same folder of the bucket) also play for
+ * anyone assigned that course, and no other file does. Without
  * R2 keys (local dev) the free videos fall back to their copies in public/,
  * which hold no paid lesson.
  */
