@@ -182,9 +182,9 @@ const CARD: LibraryCourse = {
 };
 
 /** The course on the Upskill list, for whoever sees the company or a team. */
-export async function AiEngAdminCard({ member }: { member: CompanyMember }) {
+export async function AiEngAdminCard({ member, people: loaded }: { member: CompanyMember; people?: Awaited<ReturnType<typeof loadAiEngPeople>> }) {
   const sql = db();
-  const people = sql ? await loadAiEngPeople(sql, member) : null;
+  const people = loaded !== undefined ? loaded : sql ? await loadAiEngPeople(sql, member) : null;
   const href = `/org/${member.companySlug}/learning/${AI_ENGINEERING_COURSE}`;
   const assigned = people?.filter((p) => p.assigned) ?? [];
   const emails = assigned.map((p) => p.email);
