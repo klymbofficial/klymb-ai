@@ -76,6 +76,14 @@ export async function ensureDevUser(user: DevUser): Promise<void> {
           on conflict (company_id, email) do update
              set removed_at = null, team_id = coalesce(course.company_members.team_id, excluded.team_id)
         `;
+        if (roles.includes("admin")) {
+          // Every dev admin sign-in shows the workspace tour again (0126). Its own statement,
+          // so a database from before 0126 still signs in.
+          await sql.rows`
+            update course.company_members set tour_seen_at = null
+             where company_id = ${companyId} and email = ${user.email}
+          `;
+        }
         if (leads && teamId) {
           // One lead per team: if someone else already leads it, this does nothing.
           await sql.rows`

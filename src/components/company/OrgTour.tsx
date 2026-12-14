@@ -7,7 +7,7 @@ import { createPortal } from "react-dom";
 import { markTourSeen } from "@/app/org/tour-actions";
 import { BTN_PRIMARY, BTN_SECONDARY } from "@/components/company/HiringParts";
 import { OrgIcon } from "@/components/company/OrgIcons";
-import { placeCard, TOUR_EVENT, TOUR_STEPS, tourKey, type Box } from "@/lib/company/tour";
+import { inView, placeCard, TOUR_EVENT, TOUR_MEDIA, TOUR_STEPS, tourKey, type Box } from "@/lib/company/tour";
 
 /**
  * The company admin's guided tour (user, 14 Dec 2026). It opens by itself on
@@ -15,7 +15,7 @@ import { placeCard, TOUR_EVENT, TOUR_STEPS, tourKey, type Box } from "@/lib/comp
  * tour" (TOUR_EVENT) any time after. Each step dims the page, cuts a
  * spotlight around its target and puts a small card beside it with Step n of
  * 8, Back, Next and Skip; a target that isn't on screen (the sidebar on a
- * phone) gets a centred card instead. The spotlight follows its target as the
+ * phone) gets a centred card instead. Off below the lg breakpoint (TOUR_MEDIA). The spotlight follows its target as the
  * page scrolls or resizes. Escape skips, the arrow keys move, Tab stays in
  * the card, the rest of the page is inert, and each step is announced.
  * Reduced motion turns the movement off.
@@ -41,6 +41,24 @@ function findTarget(target: string): HTMLElement | null {
   return null;
 }
 
+/** How far down the screen a sticky top bar reaches (the phone's 56px bar); 0 when there is none. */
+function stickyTop(): number {
+  let bottom = 0;
+  for (const h of document.querySelectorAll<HTMLElement>("body header")) {
+    const pos = getComputedStyle(h).position;
+    if (pos !== "sticky" && pos !== "fixed") continue;
+    const r = h.getBoundingClientRect();
+    if (r.height > 0 && r.top <= 0 && r.bottom > bottom) bottom = r.bottom;
+  }
+  return bottom;
+}
+
+/** The visible area: on a phone the layout viewport can be wider than the screen. */
+function viewSize() {
+  const vv = window.visualViewport;
+  return { width: vv?.width ?? document.documentElement.clientWidth, height: vv?.height ?? window.innerHeight };
+}
+
 const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export function OrgTour({ slug, autoStart }: { slug: string; autoStart: boolean }) {
@@ -61,6 +79,8 @@ export function OrgTour({ slug, autoStart }: { slug: string; autoStart: boolean 
   const bodyId = useId();
 
   const open = useCallback((at: number) => {
+    // Off on phones and small tablets: it waits, unseen, for a wider screen.
+    if (!window.matchMedia(TOUR_MEDIA).matches) return;
     opener.current = document.activeElement as HTMLElement | null;
     setFound(null);
     setStep(at);
@@ -80,6 +100,15 @@ export function OrgTour({ slug, autoStart }: { slug: string; autoStart: boolean 
     const t = window.setTimeout(() => open(at), 300);
     return () => window.clearTimeout(t);
   }, [autoStart, slug, open]);
+
+  // The screen narrows past the sidebar (a window resized, a tablet turned): put the tour away, still unseen.
+  useEffect(() => {
+    if (step === null) return;
+    const mq = window.matchMedia(TOUR_MEDIA);
+    const narrowed = () => { if (!mq.matches) { setStep(null); setFound(null); setHole(null); setCardPos(null); } };
+    mq.addEventListener("change", narrowed);
+    return () => mq.removeEventListener("change", narrowed);
+  }, [step]);
 
   // "Take the tour" in the account menu.
   useEffect(() => {
@@ -119,7 +148,8 @@ export function OrgTour({ slug, autoStart }: { slug: string; autoStart: boolean 
     const onPage = !pagePath || pathname === pagePath;
     if (pagePath && !onPage && pushed.current !== pagePath) {
       pushed.current = pagePath;
-      router.push(pagePath);
+      // The tour does the scrolling: Next's own (to the top of the new page) lands after ours.
+      router.push(pagePath, { scroll: false });
     }
     if (onPage) pushed.current = null;
     const started = performance.now();
@@ -148,12 +178,20 @@ export function OrgTour({ slug, autoStart }: { slug: string; autoStart: boolean 
   // Follow the target: bring it into view, then track it through scrolling and resizing.
   useEffect(() => {
     if (!el) return;
-    const r0 = el.getBoundingClientRect();
-    // The phone's top bar is sticky (56px): a target under it counts as out of view.
-    const top = el.closest("aside") ? 0 : 72;
-    if (r0.top < top || r0.bottom > window.innerHeight || r0.left < 0 || r0.right > window.innerWidth) {
-      el.scrollIntoView({ block: "center", inline: "nearest", behavior: reducedMotion() ? "auto" : "smooth" });
-    }
+    const inset = () => (el.closest("aside") ? 0 : stickyTop());
+    // Where the card can't sit beside the target (a phone), put the target near the top so the card fits under it.
+    const narrow = () => viewSize().width < 640;
+    const bring = (smooth: boolean) => {
+      const r = el.getBoundingClientRect();
+      if (inView(r, viewSize(), inset())) return;
+      const behavior = smooth && !reducedMotion() ? "smooth" : "instant";
+      if (narrow()) window.scrollBy({ top: r.top - inset() - 16, behavior });
+      else el.scrollIntoView({ block: "center", inline: "nearest", behavior });
+    };
+    bring(true);
+    // Late layout (images, a skeleton swapping out) or a cut-short smooth scroll can leave it out of view:
+    // check again once things settle, and jump ("instant", as the site's CSS makes "auto" smooth too).
+    const timers = [450, 1000].map((ms) => window.setTimeout(() => bring(false), ms));
     let raf = 0;
     const read = () => {
       const r = el.getBoundingClientRect();
@@ -168,6 +206,7 @@ export function OrgTour({ slug, autoStart }: { slug: string; autoStart: boolean 
     window.addEventListener("scroll", measure, { capture: true, passive: true });
     window.addEventListener("resize", measure);
     return () => {
+      timers.forEach((t) => window.clearTimeout(t));
       cancelAnimationFrame(raf);
       ro.disconnect();
       window.removeEventListener("scroll", measure, { capture: true });
@@ -183,9 +222,7 @@ export function OrgTour({ slug, autoStart }: { slug: string; autoStart: boolean 
   useLayoutEffect(() => {
     if (!placed || !card.current) return;
     const size = { width: card.current.offsetWidth, height: card.current.offsetHeight };
-    // The visible area: on a phone the layout viewport can be wider than the screen.
-    const vv = window.visualViewport;
-    const view = { width: vv?.width ?? document.documentElement.clientWidth, height: vv?.height ?? window.innerHeight };
+    const view = viewSize();
     setCardPos(box
       ? placeCard(box, size, view)
       : { top: Math.max(12, (view.height - size.height) / 2), left: Math.max(12, (view.width - size.width) / 2) });

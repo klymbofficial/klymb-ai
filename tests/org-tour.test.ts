@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
-import { navTourId, placeCard, TOUR_STEPS, tourKey } from "../src/lib/company/tour";
+import { inView, navTourId, placeCard, TOUR_STEPS, tourKey } from "../src/lib/company/tour";
 
 const view = { width: 1280, height: 800 };
 const card = { width: 336, height: 200 };
@@ -47,4 +47,23 @@ test("on a phone the card always stays on screen", () => {
   const p = placeCard({ top: 300, left: 20, width: 335, height: 300 }, { width: 351, height: 220 }, phone);
   assert.ok(p.left >= 12 && p.left + 351 <= phone.width - 12 + 0.5);
   assert.ok(p.top >= 12 && p.top + 220 <= phone.height - 12);
+});
+
+test("on a phone a tall target keeps its middle clear: the card docks to the other half", () => {
+  const phone = { width: 375, height: 667 };
+  const c = { width: 351, height: 220 };
+  // Target in the top half: card at the bottom.
+  const low = placeCard({ top: 70, left: 12, width: 351, height: 380 }, c, phone);
+  assert.equal(low.top, phone.height - c.height - 12);
+  // Target in the bottom half: card at the top.
+  const high = placeCard({ top: 200, left: 12, width: 351, height: 440 }, c, phone);
+  assert.equal(high.top, 12);
+});
+
+test("a target counts as on screen only below the sticky top bar", () => {
+  const phone = { width: 375, height: 667 };
+  assert.equal(inView({ top: 40, bottom: 80, left: 20, right: 180 }, phone, 56), false, "under the 56px bar");
+  assert.equal(inView({ top: 60, bottom: 100, left: 20, right: 180 }, phone, 56), true);
+  assert.equal(inView({ top: 640, bottom: 680, left: 20, right: 180 }, phone, 56), false, "past the bottom");
+  assert.equal(inView({ top: 60, bottom: 900, left: 0, right: 375 }, phone, 56), true, "taller than the screen, top showing");
 });
