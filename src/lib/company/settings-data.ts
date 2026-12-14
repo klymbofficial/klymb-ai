@@ -145,3 +145,24 @@ export async function aiReviewOn(sql: Pick<Db, "row">, companyId: string): Promi
   const { data, error } = await sql.row<{ on: boolean }>`select ai_review_suggestions as on from course.companies where id = ${companyId}::uuid`;
   return !error && !!data?.on;
 }
+
+/**
+ * Whether this member has seen the workspace tour (0126). True when the read
+ * fails or the column isn't there yet, so the tour never opens by mistake.
+ */
+export async function loadTourSeen(sql: Pick<Db, "row">, companyId: string, email: string): Promise<boolean> {
+  const { data, error } = await sql.row<{ seen: boolean }>`
+    select tour_seen_at is not null as seen from course.company_members
+     where company_id = ${companyId}::uuid and email = ${email} and removed_at is null
+  `;
+  return error || !data ? true : data.seen;
+}
+
+/** Records that this member skipped or finished the tour; the first time is kept. */
+export async function saveTourSeen(sql: Pick<Db, "run">, companyId: string, email: string): Promise<boolean> {
+  const { data, error } = await sql.run`
+    update course.company_members set tour_seen_at = coalesce(tour_seen_at, now())
+     where company_id = ${companyId}::uuid and email = ${email} and removed_at is null
+  `;
+  return !error && data === 1;
+}

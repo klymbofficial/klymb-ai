@@ -10,6 +10,7 @@ import { OrgIcon } from "@/components/company/OrgIcons";
 import { CloseX, useOverlayFocus, usePresence } from "@/components/company/Overlay";
 import { PendingDot } from "@/components/company/NavFeedback";
 import { isCurrent, type OrgNavGroup } from "@/lib/company/nav";
+import { navTourId, TOUR_EVENT } from "@/lib/company/tour";
 
 export interface OrgSidebarProps {
   groups: OrgNavGroup[];
@@ -19,8 +20,8 @@ export interface OrgSidebarProps {
   roles: string[];
   /** Where Support writes to: the company's own contact, or Klymb's. */
   supportHref: string;
-  /** The account menu: the company's name, Settings, and Billing (Plan and usage; null unless an admin). */
-  account: { company: string; settingsHref: string; billingHref: string | null };
+  /** The account menu: the company's name, Settings, Billing (Plan and usage; null unless an admin), and Take the tour (admins). */
+  account: { company: string; settingsHref: string; billingHref: string | null; tour: boolean };
 }
 
 // The focus ring reads --color-red; on the dark sidebar it is white so it shows whatever the company's accent.
@@ -60,6 +61,13 @@ export function OrgSidebar({ groups, brand, email, roles, supportHref, account }
   // Animate only a person's own toggle, never the switch to the remembered state after loading.
   const [animate, setAnimate] = useState(false);
 
+  // The tour (started from the account menu inside the drawer, on a phone) closes the drawer first.
+  useEffect(() => {
+    const close = () => setOpen(false);
+    window.addEventListener(TOUR_EVENT, close);
+    return () => window.removeEventListener(TOUR_EVENT, close);
+  }, []);
+
   // Moving to another page closes the drawer.
   const [lastPath, setLastPath] = useState(pathname);
   if (lastPath !== pathname) {
@@ -82,6 +90,7 @@ export function OrgSidebar({ groups, brand, email, roles, supportHref, account }
                 href={item.href}
                 aria-current={current ? "page" : undefined}
                 title={narrow ? item.label : undefined}
+                data-tour={navTourId(item.icon)}
                 className={clsx(
                   "flex min-h-10 items-center gap-2.5 rounded-md px-2.5 text-sm transition-colors",
                   narrow && "justify-center",
@@ -204,7 +213,7 @@ const MENU_ITEM = "flex min-h-10 w-full items-center gap-3 rounded-md px-3 text-
  * The signed-in person at the foot of the sidebar. Clicking it opens a small
  * menu above it, like HackerEarth's: the company's name, then Settings
  * (Personal, and for admins Company), Billing (Plan and usage, admins
- * only) and Logout. Adding people is on the Team page. Escape or a click outside closes it.
+ * only), Take the tour (admins) and Logout. Adding people is on the Team page. Escape or a click outside closes it.
  */
 function AccountMenu({ narrow, email, roles, account }: { narrow: boolean; email: string; roles: string[]; account: OrgSidebarProps["account"] }) {
   const [open, setOpen] = useState(false);
@@ -242,6 +251,11 @@ function AccountMenu({ narrow, email, roles, account }: { narrow: boolean; email
             <Link role="menuitem" href={account.settingsHref} className={MENU_ITEM}><OrgIcon name="settings" className="shrink-0 text-muted" />Settings</Link>
             {account.billingHref && (
               <Link role="menuitem" href={account.billingHref} className={MENU_ITEM}><OrgIcon name="billing" className="shrink-0 text-muted" />Billing</Link>
+            )}
+            {account.tour && (
+              <button type="button" role="menuitem" onClick={() => { setOpen(false); window.dispatchEvent(new Event(TOUR_EVENT)); }} className={MENU_ITEM}>
+                <OrgIcon name="eye" className="shrink-0 text-muted" />Take the tour
+              </button>
             )}
             <form action={signOutOfCompany}>
               <button type="submit" role="menuitem" className={MENU_ITEM}><OrgIcon name="signout" className="shrink-0 text-muted" />Logout</button>

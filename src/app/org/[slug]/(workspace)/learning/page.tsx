@@ -62,7 +62,7 @@ export default async function LearningPage({ params }: { params: Promise<{ slug:
           <>
             {seesCustomCourses(member) && <Link href={`/org/${member.companySlug}/learning/custom`} className="inline-flex min-h-10 items-center px-2 text-sm font-semibold text-[#1f4fd1] underline-offset-4 hover:underline">Custom courses</Link>}
             {seesCatalog(member) && <Link href={`/org/${member.companySlug}/learning/courses`} className="inline-flex min-h-10 items-center px-2 text-sm font-semibold text-[#1f4fd1] underline-offset-4 hover:underline">Browse catalog</Link>}
-            {assign && <AssignCourseButton slug={member.companySlug} course={SYSTEM_DESIGN.title} people={assign.people} teams={assign.teams} canEveryone={assign.canEveryone} />}
+            {assign && <AssignCourseButton slug={member.companySlug} course={SYSTEM_DESIGN.title} people={assign.people} teams={assign.teams} canEveryone={assign.canEveryone} tour="assign-course" />}
           </>
         }
       />
