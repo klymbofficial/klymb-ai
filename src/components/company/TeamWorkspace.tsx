@@ -9,6 +9,7 @@ import { Badge, BTN_PRIMARY, BTN_SECONDARY, OrgPageHead, PANEL, SearchBox } from
 import { OrgIcon } from "@/components/company/OrgIcons";
 import { Overlay, useConfirm } from "@/components/company/Overlay";
 import { CreateTeam, LeadForm, MoveOne } from "@/components/company/TeamForms";
+import { TeamIcon, teamLabel } from "@/components/company/TeamIcon";
 import { ROLE_LABEL } from "@/lib/company/access";
 import type { CompanyPeople, PersonRow, TeamRow } from "@/lib/company/people-data";
 import { agoWords, JOURNEY_FILTERS, matchesFilter, PROBLEM_HINT, PROBLEM_LABEL, type Journey, type JourneyFilter, type TimelineEvent } from "@/lib/company/journey";
@@ -83,11 +84,16 @@ export function TeamWorkspace({ slug, me, data, status, now: nowIso, addAdmin }:
               <button
                 type="button"
                 onClick={() => setTeamId(t.id)}
-                className={clsx(PANEL, "flex h-full w-full flex-col items-start gap-1.5 p-5 text-left shadow-sm transition-colors hover:border-ink")}
+                className={clsx(PANEL, "flex h-full w-full items-start gap-4 p-5 text-left shadow-sm transition-colors hover:border-ink")}
               >
-                <span className="text-lg font-semibold">{t.name}</span>
-                <span className="text-sm text-muted nums">{t.members} {t.members === 1 ? "member" : "members"}</span>
-                <span className="text-xs text-muted">Lead: {t.lead_name ?? t.lead_email ?? "none yet"}</span>
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#1f4fd1]/10 text-[#1f4fd1]">
+                  <TeamIcon name={t.name} size={22} />
+                </span>
+                <span className="flex min-w-0 flex-col gap-1.5">
+                  <span className="truncate text-lg font-semibold">{teamLabel(t.name)}</span>
+                  <span className="text-sm text-muted nums">{t.members} {t.members === 1 ? "member" : "members"}</span>
+                  <span className="text-xs text-muted">Lead: {t.lead_name ?? t.lead_email ?? "none yet"}</span>
+                </span>
               </button>
             </li>
           ))}
@@ -181,7 +187,7 @@ export function TeamWorkspace({ slug, me, data, status, now: nowIso, addAdmin }:
         {adding && <AddPanel slug={slug} teams={data.teams} free={free} role={adding} />}
       </Overlay>
 
-      <Overlay open={team !== null} onClose={() => setTeamId(null)} title={team?.name ?? ""} description={team ? `${team.members} ${team.members === 1 ? "member" : "members"}` : undefined} kind="drawer" size="md">
+      <Overlay open={team !== null} onClose={() => setTeamId(null)} title={team ? teamLabel(team.name) : ""} description={team ? `${team.members} ${team.members === 1 ? "member" : "members"}` : undefined} kind="drawer" size="md">
         {team && <TeamPanel slug={slug} team={team} people={data.active} onOpen={(e) => { setTeamId(null); setEmail(e); }} />}
       </Overlay>
 

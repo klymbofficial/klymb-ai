@@ -52,13 +52,19 @@ export function CreateTeam({ slug, onDone }: { slug: string; onDone?: () => void
   );
 }
 
-/** Choose or change a team's lead from anyone active; someone from another team moves to this one. */
+/** Choose or change a team's lead from the people already in that team. */
 export function LeadForm({ slug, team: t, people }: { slug: string; team: TeamRow; people: PersonRow[] }) {
   const [email, setEmail] = useState("");
   const { busy, result, run } = useAction();
-  const choices = people.filter((p) => p.email !== t.lead_email);
-  const picked = choices.find((p) => p.email === email);
-  const fromElsewhere = picked && picked.team_id !== t.id;
+  const choices = people.filter((p) => p.team_id === t.id && p.email !== t.lead_email);
+
+  if (choices.length === 0) {
+    return (
+      <p className="text-xs text-muted">
+        {t.lead_email ? "Nobody else is in this team yet." : "Nobody is in this team yet."} Open a member and move them here to make them lead.
+      </p>
+    );
+  }
 
   return (
     <form
@@ -73,15 +79,12 @@ export function LeadForm({ slug, team: t, people }: { slug: string; team: TeamRo
         <select required value={email} onChange={(e) => setEmail(e.target.value)} className={input}>
           <option value="">Choose a person…</option>
           {choices.map((p) => (
-            <option key={p.email} value={p.email}>{who(p)}{p.team_id !== t.id ? ` · ${p.team_name ?? "no team"}` : ""}</option>
+            <option key={p.email} value={p.email}>{who(p)}</option>
           ))}
         </select>
       </label>
-      {(t.lead_email || fromElsewhere) && !result && (
-        <p className="text-xs text-muted">
-          {t.lead_email && "The current lead stays on the team and keeps everything else they do. "}
-          {fromElsewhere && `${picked.name ?? picked.email} will move to ${t.name}${picked.lead_team_id ? `, leaving ${picked.team_name} without a lead` : ""}.`}
-        </p>
+      {t.lead_email && !result && (
+        <p className="text-xs text-muted">The current lead stays on the team and keeps everything else they do.</p>
       )}
       <div><button type="submit" disabled={busy || !email} className={BTN_PRIMARY}>{busy ? "Saving…" : "Make lead"}</button></div>
       <Note result={result} />
