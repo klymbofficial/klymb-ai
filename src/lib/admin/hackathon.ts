@@ -5,12 +5,28 @@ import { db } from "@/lib/db/client";
 /** Postgres: no such table. Code can go live before its migration. */
 const UNDEFINED_TABLE = "42P01";
 
+export interface AdminMember {
+  name: string;
+  /** Email and phone only for the Klymb company account; empty for other admins. */
+  email: string;
+  phone: string;
+  type: "student" | "professional";
+  /** College for a student, company for a working professional. */
+  college: string;
+  /** Graduation year for a student, job title for a professional. */
+  detail: string;
+  isLeader: boolean;
+  joinedAt: string;
+  /** The college link they registered through, if any. */
+  sourceLink: string | null;
+}
+
 export interface AdminTeam {
   id: string;
   code: string;
   name: string | null;
-  /** College for a student, company for a working professional. */
-  members: { name: string; email: string; college: string; isLeader: boolean }[];
+  createdAt: string;
+  members: AdminMember[];
   entry: { briefId: string; repoUrl: string; liveUrl: string; aiLogUrl: string; notes: string | null; updatedAt: string } | null;
   /** This judge's marks, if they have scored it. */
   mine: { product: number; prompting: number; polish: number; comment: string | null } | null;
@@ -20,16 +36,46 @@ export interface AdminTeam {
   place: number | null;
 }
 
-/** Every team of one event with its entry and scores, best average first. Admin only: the caller checks. */
-export async function adminTeams(judgeEmail: string, hackathon: HackathonConfig = HACKATHON): Promise<{ teams: AdminTeam[]; interest: number; published: boolean }> {
+interface MemberRow {
+  team_id: string; name: string; email: string; phone: string; participant_type: string | null;
+  college: string | null; company: string | null; graduation_year: number | null; job_title: string | null;
+  is_leader: boolean; created_at: string; source_link: string | null;
+}
+
+/** One event's members, oldest first within each team, leaders first. */
+function memberRows(event: string) {
+  return db()!.rows<MemberRow>`
+    select team_id, name, email, phone, participant_type, college, company, graduation_year, job_title, is_leader, created_at, source_link
+      from course.hackathon_members where event_id = ${event} order by is_leader desc, created_at
+  `;
+}
+
+function toMember(m: MemberRow, withContact: boolean): AdminMember {
+  const pro = m.participant_type === "professional";
+  return {
+    name: m.name,
+    email: withContact ? m.email : "",
+    phone: withContact ? m.phone : "",
+    type: pro ? "professional" : "student",
+    college: (pro ? m.company : m.college) ?? m.college ?? m.company ?? "",
+    detail: pro ? m.job_title ?? "" : m.graduation_year ? `Class of ${m.graduation_year}` : "",
+    isLeader: m.is_leader,
+    joinedAt: new Date(m.created_at).toISOString(),
+    sourceLink: m.source_link,
+  };
+}
+
+/**
+ * Every team of one event with its entry and scores, best average first. Admin only: the caller checks.
+ * `withContact` adds each member's email and phone; only the Klymb company account gets them.
+ */
+export async function adminTeams(judgeEmail: string, hackathon: HackathonConfig = HACKATHON, withContact = false): Promise<{ teams: AdminTeam[]; interest: number; published: boolean }> {
   const sql = db();
   if (!sql) return { teams: [], interest: 0, published: false };
   const event = hackathon.eventId;
   const [teams, members, entries, scores, results, interest] = await Promise.all([
-    sql.rows<{ id: string; code: string; name: string | null }>`select id, code, name from course.hackathon_teams where event_id = ${event} order by created_at`,
-    sql.rows<{ team_id: string; name: string; email: string; college: string; is_leader: boolean }>`
-      select team_id, name, email, coalesce(college, company) as college, is_leader from course.hackathon_members where event_id = ${event} order by is_leader desc, created_at
-    `,
+    sql.rows<{ id: string; code: string; name: string | null; created_at: string }>`select id, code, name, created_at from course.hackathon_teams where event_id = ${event} order by created_at`,
+    memberRows(event),
     sql.rows<{ team_id: string; brief_id: string; repo_url: string; live_url: string; ai_log_url: string; notes: string | null; updated_at: string }>`
       select e.team_id, e.brief_id, e.repo_url, e.live_url, e.ai_log_url, e.notes, e.updated_at
         from course.hackathon_entries e join course.hackathon_teams t on t.id = e.team_id where t.event_id = ${event}
@@ -48,8 +94,11 @@ export async function adminTeams(judgeEmail: string, hackathon: HackathonConfig 
     const e = (entries.data ?? []).find((x) => x.team_id === t.id);
     const mine = s.find((x) => x.judge_email === judgeEmail);
     return {
-      ...t,
-      members: (members.data ?? []).filter((m) => m.team_id === t.id).map((m) => ({ name: m.name, email: m.email, college: m.college, isLeader: m.is_leader })),
+      id: t.id,
+      code: t.code,
+      name: t.name,
+      createdAt: new Date(t.created_at).toISOString(),
+      members: (members.data ?? []).filter((m) => m.team_id === t.id).map((m) => toMember(m, withContact)),
       entry: e ? { briefId: e.brief_id, repoUrl: e.repo_url, liveUrl: e.live_url, aiLogUrl: e.ai_log_url, notes: e.notes, updatedAt: new Date(e.updated_at).toISOString() } : null,
       mine: mine ? { product: mine.product, prompting: mine.prompting, polish: mine.polish, comment: mine.comment } : null,
       average: s.length ? Math.round((s.reduce((n, x) => n + x.product + x.prompting + x.polish, 0) / s.length) * 10) / 10 : null,
@@ -134,4 +183,77 @@ export async function createLink(slug: string, label: string, createdBy: string)
   if (error) { console.error("hackathon link create failed:", error.code); return { ok: false, message: "That link could not be saved." }; }
   if (!data) return { ok: false, message: `klymb.ai/h/${slug} already exists. Pick another short name.` };
   return { ok: true };
+}
+
+export interface DailyRegistrations {
+  /** IST date, YYYY-MM-DD. */
+  day: string;
+  people: number;
+  teams: number;
+  /** People registered up to and including this day. */
+  total: number;
+}
+
+/** New people and new teams per IST day for one event, from the first sign-up to today, with no gaps. Admin only: the caller checks. */
+export async function adminDaily(hackathon: HackathonConfig = HACKATHON): Promise<DailyRegistrations[]> {
+  const sql = db();
+  if (!sql) return [];
+  const event = hackathon.eventId;
+  const { data, error } = await sql.rows<{ day: string; people: number; teams: number }>`
+    with p as (
+      select (created_at at time zone 'Asia/Kolkata')::date as day, count(*)::int as n from course.hackathon_members where event_id = ${event} group by 1
+    ), t as (
+      select (created_at at time zone 'Asia/Kolkata')::date as day, count(*)::int as n from course.hackathon_teams where event_id = ${event} group by 1
+    ), days as (
+      select generate_series(
+        (select min(day) from (select day from p union all select day from t) x),
+        (now() at time zone 'Asia/Kolkata')::date,
+        interval '1 day'
+      )::date as day
+    )
+    select to_char(d.day, 'YYYY-MM-DD') as day, coalesce(p.n, 0) as people, coalesce(t.n, 0) as teams
+      from days d left join p on p.day = d.day left join t on t.day = d.day
+     order by d.day
+  `;
+  if (error) { if (error.code !== UNDEFINED_TABLE) console.error("admin hackathon daily read failed:", error.code); return []; }
+  let total = 0;
+  return (data ?? []).map((r) => ({ ...r, total: (total += r.people) }));
+}
+
+/** One row per registered person of one event, for the CSV download. Contains contact details: Klymb company account only, the caller checks. */
+export async function adminRegistrationRows(hackathon: HackathonConfig = HACKATHON) {
+  const sql = db();
+  if (!sql) return null;
+  const event = hackathon.eventId;
+  const [teams, members, entries] = await Promise.all([
+    sql.rows<{ id: string; code: string; name: string | null }>`select id, code, name from course.hackathon_teams where event_id = ${event}`,
+    memberRows(event),
+    sql.rows<{ team_id: string }>`select e.team_id from course.hackathon_entries e join course.hackathon_teams t on t.id = e.team_id where t.event_id = ${event}`,
+  ]);
+  if (teams.error || members.error) { console.error("admin hackathon export read failed:", (teams.error ?? members.error)!.code); return null; }
+  const byId = new Map((teams.data ?? []).map((t) => [t.id, t]));
+  const size = new Map<string, number>();
+  for (const m of members.data ?? []) size.set(m.team_id, (size.get(m.team_id) ?? 0) + 1);
+  const submitted = new Set((entries.data ?? []).map((e) => e.team_id));
+  return (members.data ?? [])
+    .map((m) => ({ m, t: byId.get(m.team_id) }))
+    .sort((a, b) => (a.t?.code ?? "").localeCompare(b.t?.code ?? "") || Number(b.m.is_leader) - Number(a.m.is_leader))
+    .map(({ m, t }) => {
+      const x = toMember(m, true);
+      return {
+        "Team code": t?.code ?? "",
+        "Team name": t?.name ?? "",
+        "Team size": size.get(m.team_id) ?? 1,
+        Leader: x.isLeader ? "Yes" : "",
+        Name: x.name,
+        Email: x.email,
+        Phone: x.phone,
+        Type: x.type === "professional" ? "Professional" : "Student",
+        "College / company": x.college,
+        "Grad year / job title": x.detail,
+        "College link": x.sourceLink ?? "",
+        "Registered (IST)": new Date(m.created_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }),
+        "Entry submitted": submitted.has(m.team_id) ? "Yes" : "No",
+      };
+    });
 }

@@ -1,12 +1,14 @@
 import Link from "next/link";
-import { CopyLink, LinkForm, ResultsForm, ScoreForm } from "@/components/hackathon/AdminForms";
+import { CopyLink, LinkForm, ResultsForm } from "@/components/hackathon/AdminForms";
 import { EmptyState } from "@/components/admin/EmptyState";
 import { PageTitle } from "@/components/admin/PageTitle";
 import { StatTile } from "@/components/admin/StatTile";
 import { site } from "@/data/config";
 import { HACKATHON, HACKATHONS, hackathonBySlug } from "@/data/hackathon";
 import { requireAdmin } from "@/lib/admin/auth";
-import { adminLinks, adminTeams } from "@/lib/admin/hackathon";
+import { adminDaily, adminLinks, adminTeams } from "@/lib/admin/hackathon";
+import { AdminTeamList } from "@/components/hackathon/AdminTeamList";
+import { DailyRegistrations } from "@/components/hackathon/DailyRegistrations";
 import { canManageCollegeLinks } from "@/lib/hackathon-validate";
 
 export const dynamic = "force-dynamic";
@@ -21,7 +23,12 @@ export default async function AdminHackathonPage({ searchParams }: { searchParam
   const h = hackathonBySlug((await searchParams).event ?? "") ?? HACKATHON;
   // College links are for the Klymb company account only; other admins never get the data.
   const showLinks = canManageCollegeLinks(admin.email);
-  const [{ teams, interest, published }, links] = await Promise.all([adminTeams(admin.email, h), showLinks ? adminLinks() : Promise.resolve([])]);
+  // Email and phone, and the CSV with them, are for the same account.
+  const [{ teams, interest, published }, links, daily] = await Promise.all([
+    adminTeams(admin.email, h, showLinks),
+    showLinks ? adminLinks() : Promise.resolve([]),
+    adminDaily(h),
+  ]);
   const entries = teams.filter((t) => t.entry);
   const label = (t: (typeof teams)[number]) => t.name || t.members[0]?.name || t.code;
   const current = Object.fromEntries(teams.filter((t) => t.place).map((t) => [t.place!, t.id]));
@@ -45,28 +52,28 @@ export default async function AdminHackathonPage({ searchParams }: { searchParam
         <StatTile label="Entries" value={String(entries.length)} />
       </div>
 
+      <section className="mb-8 rounded-card border border-line/30 bg-card p-5">
+        <h2 className="mb-1 text-lg font-extrabold">Daily registrations</h2>
+        <p className="mb-4 text-sm text-muted">New people signing up each day (IST), counting everyone on a team, not just leaders.</p>
+        <DailyRegistrations days={daily} />
+      </section>
+
+      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-3">
+        <h2 className="text-lg font-extrabold">Teams</h2>
+        {showLinks && teams.length > 0 && (
+          <a href={`/admin/hackathon/export?event=${h.slug}`} className="rounded-lg border border-line/50 px-3 py-1.5 text-xs font-bold hover:bg-ink hover:text-paper">Download CSV</a>
+        )}
+      </div>
       {teams.length === 0 ? (
         <EmptyState title="No teams yet" body="Teams appear here once registration opens and people sign up. Set the event's dates in src/data/hackathon/index.ts." />
       ) : (
-        <ol className="flex flex-col gap-4">
-          {teams.map((t) => (
-            <li key={t.id} className="rounded-card border border-line/30 bg-card p-5">
-              <div className="flex flex-wrap items-baseline justify-between gap-3">
-                <p className="text-lg font-extrabold">{label(t)} <span className="text-sm font-normal text-muted">· {t.code}{t.place ? ` · #${t.place}` : ""}</span></p>
-                <p className="text-sm font-bold">{t.average != null ? `${t.average}/30 from ${t.judges} judge${t.judges === 1 ? "" : "s"}` : "Not scored"}</p>
-              </div>
-              <p className="mt-1 text-sm text-muted">{t.members.map((m) => `${m.name}${m.isLeader ? " (leader)" : ""}, ${m.college}`).join(" · ")}</p>
-              {t.entry ? (
-                <div className="mt-3 flex flex-wrap gap-4 text-sm">
-                  <span className="font-semibold">{h.briefs.find((b) => b.id === t.entry!.briefId)?.title ?? t.entry.briefId}</span>
-                  {h.entryFields.map((f) => <a key={f.key} href={t.entry![f.key]} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">{f.short}</a>)}
-                </div>
-              ) : <p className="mt-3 text-sm text-muted">No entry yet.</p>}
-              {t.entry?.notes && <p className="mt-2 text-sm"><span className="font-bold">Notes: </span>{t.entry.notes}</p>}
-              {t.entry && <div className="mt-4 border-t border-line/20 pt-4"><ScoreForm teamId={t.id} mine={t.mine} labels={Object.fromEntries(h.criteria.map((c) => [c.key, c.title]))} /></div>}
-            </li>
-          ))}
-        </ol>
+        <AdminTeamList
+          teams={teams}
+          entryFields={h.entryFields.map((f) => ({ key: f.key, short: f.short }))}
+          briefs={Object.fromEntries(h.briefs.map((b) => [b.id, b.title]))}
+          labels={Object.fromEntries(h.criteria.map((c) => [c.key, c.title]))}
+          showContact={showLinks}
+        />
       )}
 
       {entries.length > 0 && (
