@@ -39,9 +39,10 @@ const UNDEFINED_TABLE = "42P01";
 export async function hasCourseAccess(email: string, course: string) {
   const sql = db();
   if (!sql) return true;
+  // An active Klymb All-Access subscription opens every course sold by enrolment, today's and later ones.
   const { data, error } = await sql.rows<{ id: string }>`
     select id from course.enrollments
-     where email = ${email} and course = ${course} and status = 'active'
+     where email = ${email} and course in (${course}, 'subscription') and status = 'active'
      limit 1
   `;
   if (error) return error.code !== UNDEFINED_TABLE;

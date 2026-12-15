@@ -31,6 +31,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page("/hackathons", 0.7, "weekly"),
     ...listed(challenges).map((c) => page(`/challenges/${c.slug}`, 0.8, "monthly")),
     page("/system-design", 0.9, "weekly"),
+    page("/subscription", 0.9, "weekly"),
     page("/webinar", 0.8, "weekly"),
     page("/workshop", 0.8, "weekly"),
     page("/learn/system-design", 0.8, "weekly"),
