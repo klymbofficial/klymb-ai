@@ -27,7 +27,7 @@ export default async function AdminHackathonPage({ searchParams }: { searchParam
   const [{ teams, interest, published }, links, daily] = await Promise.all([
     adminTeams(admin.email, h, showLinks),
     showLinks ? adminLinks() : Promise.resolve([]),
-    adminDaily(h),
+    showLinks ? adminDaily() : Promise.resolve([]),
   ]);
   const entries = teams.filter((t) => t.entry);
   const label = (t: (typeof teams)[number]) => t.name || t.members[0]?.name || t.code;
@@ -51,12 +51,6 @@ export default async function AdminHackathonPage({ searchParams }: { searchParam
         <StatTile label="People" value={String(teams.reduce((n, t) => n + t.members.length, 0))} />
         <StatTile label="Entries" value={String(entries.length)} />
       </div>
-
-      <section className="mb-8 rounded-card border border-line/30 bg-card p-5">
-        <h2 className="mb-1 text-lg font-extrabold">Daily registrations</h2>
-        <p className="mb-4 text-sm text-muted">New people signing up each day (IST), counting everyone on a team, not just leaders.</p>
-        <DailyRegistrations days={daily} />
-      </section>
 
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-3">
         <h2 className="text-lg font-extrabold">Teams</h2>
@@ -89,6 +83,11 @@ export default async function AdminHackathonPage({ searchParams }: { searchParam
         <p className="mt-1 mb-4 text-sm text-muted">
           Give each college its own link. It opens the page with both hackathons and remembers the college for 30 days, so everyone who registers after opening it is counted here, whether they start a team or join one.
         </p>
+        <div className="mb-6 rounded-card border border-line/20 p-4">
+          <h3 className="mb-1 font-extrabold">Daily registrations, both hackathons</h3>
+          <p className="mb-4 text-sm text-muted">New people signing up each day (IST), everyone on a team, from every source. Hover a bar for the split.</p>
+          <DailyRegistrations days={daily} events={HACKATHONS.map((x) => ({ id: x.eventId, name: x.shortName.replace(/ Hackathon$/, "") }))} />
+        </div>
         <LinkForm origin={site.url} />
         {links.length === 0 ? (
           <p className="mt-5 text-sm text-muted">No college links yet.</p>
