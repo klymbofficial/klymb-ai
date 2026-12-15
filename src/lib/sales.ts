@@ -57,6 +57,7 @@ export const STATUS_NOTE_MAX = 120;
 
 export const SOURCES = [
   { key: "socials", label: "Socials" },
+  { key: "linkedin", label: "LinkedIn" },
   { key: "bought", label: "Bought data" },
   { key: "referral", label: "Referral" },
   { key: "hackathon", label: "Hackathon" },
