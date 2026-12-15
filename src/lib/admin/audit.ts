@@ -87,6 +87,7 @@ export type AuditAction =
   | "hackathon.score"
   | "hackathon.results"
   | "hackathon.link"
+  | "hackathon.export"
   | "chat.reply"
   | "chat.status"
   | "internship.status"
