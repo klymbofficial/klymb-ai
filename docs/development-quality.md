@@ -19,8 +19,21 @@ Examples for this worktree:
 
 1. Reproduce a reported bug with a failing behavioral test.
 2. Fix the cause. Reuse `src/lib/phone-input.ts` and the existing validators. Read challenge lengths from `src/data/challenge-settings.ts`; do not duplicate them in new copy.
-3. Run the focused tests. Test both valid and invalid input and check the server independently of browser filtering.
-4. Inspect the real page, including a mobile viewport. Unit tests do not prove that a form actually calls the helper.
+3. Put the cases in a data-driven test table and run the focused tests. Cover success, invalid input, lower and upper boundaries, and empty/optional input when relevant. Check the server independently of browser filtering.
+4. Add or update a Playwright journey for the real page, including mobile when layout or input behavior matters. Unit tests do not prove that a form actually calls the helper.
+
+Example case matrix:
+
+| Case | Input | Expected |
+| --- | --- | --- |
+| Success | normal valid value | accepted and saved |
+| Invalid | letters or malformed value | rejected with a useful error |
+| Lower boundary | smallest allowed value | accepted or rejected according to the rule |
+| Upper boundary | largest allowed value | accepted |
+| Over boundary | one step above the maximum | rejected without truncation |
+| Empty | blank optional or required field | handled according to the field rule |
+
+Keep the matrix in the test code as an array and loop over it. Future cases then require one new row. CI runs the matrix on every pull request through `npm run verify:release`.
 
 Keep historical identifiers such as `60-days-of-claude` stable unless a migration is deliberately planned. A lesson's sample “60-day appeals policy” is unrelated to the course's duration. Do not globally replace every occurrence of 60.
 
@@ -36,7 +49,22 @@ npm run verify:release
 
 The GitHub workflow `.github/workflows/quality.yml` runs this command for pull requests to `main` and pushes to `main`, without production secrets. It retains browser failure traces and screenshots. Installing the workflow alone does not block merging: configure the `Tests, build and browser checks` status as required in GitHub's branch rules, require a reviewed PR, and keep bypass access limited. This worktree does not change GitHub branch rules.
 
-Use a second review pass against the acceptance criteria: Claude can implement and Codex review, or the reverse. Ask for specific defects, missing negative cases and conflicting product copy. A reviewer should inspect the diff and evidence, not merely repeat the author's summary. The human owner approves the product behavior and release.
+Use a second code review pass against the acceptance criteria: Claude can implement and Codex review, or the reverse. Ask for specific defects, missing negative cases and conflicting product copy. A reviewer should inspect the diff and automated evidence, not merely repeat the author's summary. The human owner approves the product behavior and release.
+
+## Human browser review without agent browsing
+
+Agents should automate behavior that can be asserted, then tell the owner what still needs human judgment. Do not use agent browser sessions for routine visual review. Put this checklist in the PR:
+
+```md
+### Manual QA for owner
+- [ ] URL: <preview URL and path>
+  Role/viewport: <learner/admin, desktop/mobile>
+  Do: <short sequence of actions>
+  Expect: <observable result>
+  Pay attention to: <copy, spacing, clarity, loading/error state, or another visual risk>
+```
+
+Use separate rows only when the role, viewport, or risk changes. The agent reports automated results separately and leaves these boxes unchecked for the owner. If the owner finds a problem, add it as an automated regression case whenever the behavior is machine-checkable.
 
 Failures are release blockers. Do not skip failing tests, weaken assertions to fit a bug, or say “verified” when a required check did not run. If an assertion is stale, confirm the intended product change in history before updating the expectation.
 
@@ -44,7 +72,7 @@ Failures are release blockers. Do not skip failing tests, weaken assertions to f
 
 Add automated acceptance journeys in priority order: sign-in and onboarding; enrollment and phone/profile saving; payment and access; lesson completion and progress; company permissions. Use a dedicated test database and test payment credentials for these; the public-page suite needs neither. Add a regression test for each production defect.
 
-For each release, try the changed journey in a preview as a real learner and, when relevant, a company admin. Check error messages, empty states, slow responses and mobile layout. After release, watch errors and failed sign-ins/enrollments/payments, with private user data excluded, and keep a rollback path. Expand coverage from observed failures and user feedback.
+For each release, give the owner the exact changed journey to try in preview as a real learner and, when relevant, a company admin. Point out error messages, empty states, slow responses and mobile layout only where they are relevant to the change. After release, watch errors and failed sign-ins/enrollments/payments, with private user data excluded, and keep a rollback path. Expand coverage from observed failures and user feedback.
 
 ## Baseline failures investigated in this worktree
 
