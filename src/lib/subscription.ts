@@ -19,7 +19,7 @@ export const SUBSCRIPTION_PRICE = 2000;
 export const SUBSCRIPTION_PRICE_PAISE = SUBSCRIPTION_PRICE * 100;
 /** The list price it is discounted from, shown struck through. */
 export const SUBSCRIPTION_MRP = 6000;
-export const SUBSCRIPTION_DISCOUNT = Math.round((1 - SUBSCRIPTION_PRICE / SUBSCRIPTION_MRP) * 100);
+export const SUBSCRIPTION_DISCOUNT = Math.floor((1 - SUBSCRIPTION_PRICE / SUBSCRIPTION_MRP) * 100);
 
 /** Shown beside the consent box and kept with the date they ticked it. */
 export const SUBSCRIPTION_CONSENT =
