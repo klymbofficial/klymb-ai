@@ -5,8 +5,9 @@ import { INTERNSHIP, internshipApplicationOf, internshipProblems } from "../src/
 
 const good = { name: " Rohan  Sharma ", email: "Rohan@Gmail.com", dial: "91", phone: "98765 43210", role: "student", hours: "10to20", why: "I talk to people all day and love selling things I use.", linkedin: "", instagram: "@rohan", city: " Pune ", org: "DTU, 3rd year", experience: "" };
 
-test("the internship starts on 1 Dec 2026, for 3 months, at 20% commission", () => {
-  assert.equal(INTERNSHIP.startsLabel, "1 December 2026");
+test("the internship starts on 15 Dec 2026, for 3 months, at 20% commission", () => {
+  // Intake moved in 0d5ab5a; the acceptance expectation must follow that decision.
+  assert.equal(INTERNSHIP.startsLabel, "15 December 2026");
   assert.equal(INTERNSHIP.months, 3);
   assert.equal(INTERNSHIP.commissionPct, 20);
 });

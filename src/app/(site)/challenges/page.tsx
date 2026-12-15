@@ -11,22 +11,22 @@ import { trackImages } from "@/data/track-images";
 import { challenges } from "@/data/tracks";
 
 export const metadata: Metadata = {
-  title: "60-day challenges",
-  description: "One scoped task a day for 60 days, built in public on GitHub and LinkedIn, with a quiz every week.",
+  title: "Daily challenges",
+  description: "Build a skill with one scoped task a day, shared on GitHub and LinkedIn, with a quiz every week. Each challenge lists its own duration.",
 };
 
 // Rebuilt every five minutes, so the "starts" wording goes away by itself on the release day.
 export const revalidate = 300;
 
-/** The four 60-day challenges, side by side. */
+/** Daily challenges, each with its own duration. */
 export default function ChallengesPage() {
   // On the live site no challenge is listed yet, so the page goes to the course list.
   if (listed(challenges).length === 0) redirect("/courses");
   return (
     <>
       <PageHeader
-        eyebrow="60-day challenges"
-        title="One task a day. Sixty days. In public."
+        eyebrow="Daily challenges"
+        title="One task a day. Build in public."
         intro="Pick a skill and build it every day: a scoped task, pushed to GitHub and posted on LinkedIn, with a quiz at the end of each week. Go at your own pace."
       />
       <section aria-label="All challenges" className="mx-auto max-w-7xl px-4 py-12 sm:px-6">

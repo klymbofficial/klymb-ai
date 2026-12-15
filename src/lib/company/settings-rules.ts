@@ -36,6 +36,7 @@ const isZone = (z: string) => { try { new Intl.DateTimeFormat("en-US", { timeZon
 
 const text = (v: unknown) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim() : "");
 const PHONE = /^\+?[0-9 ()-]{6,24}$/;
+const validPhone = (phone: string) => PHONE.test(phone) && /^\d{6,15}$/.test(phone.replace(/\D/g, ""));
 
 export type Problem<F extends string> = { ok: false; field: F; message: string };
 
@@ -54,7 +55,7 @@ export function readProfile(raw: Record<string, unknown>): { ok: true; value: Pr
   const jobTitle = text(raw.jobTitle) || null;
   if (jobTitle && jobTitle.length > 80) return { ok: false, field: "jobTitle", message: "Keep the job title to 80 characters." };
   const phone = text(raw.phone) || null;
-  if (phone && !PHONE.test(phone)) return { ok: false, field: "phone", message: "Enter a phone number with digits only, for example +91 98765 43210." };
+  if (phone && !validPhone(phone)) return { ok: false, field: "phone", message: "Enter a phone number with digits only, for example +91 98765 43210." };
   const timeZone = text(raw.timeZone);
   if (!timeZone || timeZone.length > 64 || !isZone(timeZone)) return { ok: false, field: "timeZone", message: "Choose a timezone from the list." };
   const language = LANGUAGES.find((l) => l.code === raw.language)?.code;
@@ -70,7 +71,7 @@ export interface CompanyDetails {
 
 export function readCompanyDetails(raw: Record<string, unknown>): { ok: true; value: CompanyDetails } | Problem<keyof CompanyDetails> {
   const phone = text(raw.phone) || null;
-  if (phone && !PHONE.test(phone)) return { ok: false, field: "phone", message: "Enter a phone number with digits only, for example +91 22 4000 1234." };
+  if (phone && !validPhone(phone)) return { ok: false, field: "phone", message: "Enter a phone number with digits only, for example +91 22 4000 1234." };
   let website = text(raw.website) || null;
   if (website) {
     if (!/^https?:\/\//i.test(website)) website = `https://${website}`;

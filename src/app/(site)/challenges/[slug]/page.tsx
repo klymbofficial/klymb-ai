@@ -11,6 +11,7 @@ import { Eyebrow } from "@/components/ui/Eyebrow";
 import { getCurriculum } from "@/data/curricula";
 import { trackImages } from "@/data/track-images";
 import { challenges, getTrack } from "@/data/tracks";
+import { challengeDuration } from "@/data/challenge-settings";
 
 export function generateStaticParams() {
   return challenges.map((c) => ({ slug: c.slug }));
@@ -23,7 +24,7 @@ export const revalidate = 300;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const c = getTrack((await params).slug);
-  return c ? { title: `${c.name}: ${c.slug === "claude" ? 30 : 60}-day challenge`, description: c.description } : {};
+  return c?.kind === "challenge" ? { title: `${c.name}: ${challengeDuration(c.slug)}-day challenge`, description: c.description } : {};
 }
 
 const STEPS = [
@@ -52,12 +53,12 @@ export default async function ChallengePage({ params }: { params: Promise<{ slug
         <div className="card overflow-hidden rounded-slab shadow-float">
           <div className="grid lg:grid-cols-[1.15fr_1fr]">
             <div className="p-8 sm:p-12 lg:p-14">
-              <Appear><span className="text-xs font-extrabold uppercase tracking-[0.16em] text-red-deep">60-day challenge</span></Appear>
+              <Appear><span className="text-xs font-extrabold uppercase tracking-[0.16em] text-red-deep">{c.becomes}</span></Appear>
               <Appear delay={0.08} y={24}><h1 id="challenge-title" className="display mt-4 text-[clamp(2.4rem,6vw,4rem)]">{c.name}</h1></Appear>
               <Appear delay={0.16}><p className="mt-5 max-w-xl text-[15px] leading-relaxed text-muted sm:text-base">{c.description}</p></Appear>
               <Appear delay={0.24} className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <ChallengeEnroll slug={c.slug} opens={opens} className="inline-flex items-center justify-center rounded-lg border-2 border-red-strong bg-red-strong px-5 py-3 text-sm font-bold text-white hover:bg-red-press disabled:cursor-progress disabled:opacity-70">Enroll now</ChallengeEnroll>
-                <ButtonLink href="#weeks" variant="secondary" soft className="border-line hover:bg-ink">See the 60 days</ButtonLink>
+                <ButtonLink href="#weeks" variant="secondary" soft className="border-line hover:bg-ink">See the {course.days.length} days</ButtonLink>
               </Appear>
               <Appear delay={0.28}>
                 <ul className="mt-6 flex flex-wrap gap-1.5">
@@ -93,7 +94,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ slug
       </section>
 
       <section id="weeks" aria-labelledby="weeks-title" className="mx-auto max-w-7xl scroll-mt-24 px-4 pt-6 pb-16 sm:px-6 sm:pb-24">
-        <Eyebrow>The 60 days</Eyebrow>
+        <Eyebrow>The {course.days.length} days</Eyebrow>
         <h2 id="weeks-title" className="display mt-3 text-[clamp(1.75rem,3.6vw,2.6rem)]">Every day, planned.</h2>
         <div className="mt-8 flex flex-col gap-3">
           {course.modules.map((m) => {

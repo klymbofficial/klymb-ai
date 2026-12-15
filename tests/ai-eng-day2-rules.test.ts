@@ -81,6 +81,11 @@ test("the script's rules see the files apart", () => {
 });
 
 test("only the days' own videos are lent", () => {
-  assert.ok(aiEngVideoFiles.has("essentials-day-3-en.mp4"));
-  assert.ok(!aiEngVideoFiles.has("essentials-day-4-en.mp4"));
+  // 15ae27d replaced the System Design stand-ins with both languages of each lesson.
+  assert.deepEqual([...aiEngVideoFiles].sort(), [
+    "ai-eng-day-1-en.mp4", "ai-eng-day-1.mp4", "ai-eng-day-2-en.mp4", "ai-eng-day-2.mp4",
+  ]);
+  for (const unrelated of ["essentials-day-3-en.mp4", "essentials-day-4-en.mp4", "overview.mp4", "ai-eng-day-3.mp4"]) {
+    assert.ok(!aiEngVideoFiles.has(unrelated), unrelated);
+  }
 });

@@ -1,4 +1,5 @@
 import "server-only";
+import { challengeDuration } from "@/data/challenge-settings";
 import { randomUUID } from "node:crypto";
 import { BUILT_LESSONS, MODULES } from "@/data/system-design/course-app";
 import { inviteSenderName, readableBrandColor, type CompanyBrand } from "@/lib/company/brand";
@@ -610,18 +611,19 @@ export function welcomeEmail(p: { name: string; trackName: string; becomes: stri
   return { subject, html, text };
 }
 
-/** The welcome for a 60-day challenge: no checkpoints or interview prep, a task a day in public and a weekly quiz. */
+/** The welcome for a daily challenge, using the same duration as its curriculum. */
 /** `opensOn` ("5 December") is set while the challenge takes enrolments but has not opened. */
-export function challengeWelcomeEmail(p: { name: string; challengeName: string; siteUrl: string; supportEmail: string; opensOn?: string; /** The learners' WhatsApp group, for a challenge that has one. */ group?: string; /** The challenge page, where the share kit is. */ sharePath?: string }) {
+export function challengeWelcomeEmail(p: { name: string; challengeName: string; challengeSlug: string; siteUrl: string; supportEmail: string; opensOn?: string; /** The learners' WhatsApp group, for a challenge that has one. */ group?: string; /** The challenge page, where the share kit is. */ sharePath?: string }) {
   const site = esc(p.siteUrl);
+  const days = challengeDuration(p.challengeSlug);
   const subject = `Welcome to Klymb.ai, ${p.name}`;
   const text = [
     `Hi ${p.name},`, "",
-    `Welcome to Klymb.ai. You're on the ${p.challengeName} 60-day challenge.`, "",
+    `Welcome to Klymb.ai. You're on the ${p.challengeName} ${days}-day challenge.`, "",
     ...(p.opensOn
       ? [`You're enrolled. Day 1 opens on ${p.opensOn} at 12:00 AM India time, and each day opens once the one before is in.`]
       : [`Start Day 1: ${p.siteUrl}/learn`, "Start any day: Day 1 opens as soon as you are enrolled, and each day opens once the one before is in."]), "",
-    "Your 60 days",
+    `Your ${days} days`,
     "One scoped task a day, usually under an hour.",
     "Push the work to GitHub and post about it on LinkedIn: both links are your submission.",
     "A short quiz at the end of every week, marked straight away.", "",
@@ -638,10 +640,10 @@ export function challengeWelcomeEmail(p: { name: string; challengeName: string; 
     preview: `You're on the ${p.challengeName} challenge. Day 1 ${p.opensOn ? `opens on ${p.opensOn}` : "is open"}.`,
     eyebrow: "Welcome to Klymb.ai",
     title: `Glad you're here, ${esc(p.name)}.`,
-    intro: `You're on the <strong style="color:#fff">${esc(p.challengeName)}</strong> 60-day challenge. Sixty days from now, you'll have sixty days of public, dated work to show for it.`,
+    intro: `You're on the <strong style="color:#fff">${esc(p.challengeName)}</strong> ${days}-day challenge. Build a body of public, dated work, one task at a time.`,
     sections: [
       `${sectionTitle(p.opensOn ? "You're enrolled" : "Start when you're ready")}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid ${C.line}">${row("Challenge", p.challengeName)}${row("Starts", p.opensOn ? `${p.opensOn}, 12:00 AM India time` : "Any day you choose")}</table>${button(`${site}/learn`, p.opensOn ? "See your challenge" : "Start Day 1")}`,
-      `${sectionTitle("Your 60 days")}<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+      `${sectionTitle(`Your ${days} days`)}<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
         ${step(1, "One task a day", "Scoped to usually under an hour. Each day opens once the one before is submitted.")}
         ${step(2, "Built in public", "Push the work to your GitHub repository and post about it on LinkedIn. Both links are your submission.")}
         ${step(3, "A quiz every week", "A short multiple-choice quiz at the end of each week, marked straight away with the reasons.")}

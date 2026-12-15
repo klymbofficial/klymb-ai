@@ -17,7 +17,7 @@ export async function sendWelcome({ email, name, track }: { email: string; name:
   if (!t) return;
   const opens = opensLater(t.slug);
   const mail = t.kind === "challenge"
-    ? challengeWelcomeEmail({ name: name.split(" ")[0] || "there", challengeName: t.name, siteUrl: site.url, supportEmail: MAIL_SUPPORT, opensOn: opens ? releaseDay(opens) : undefined, ...(t.slug === "claude" ? { group: CLAUDE_WHATSAPP_GROUP, sharePath: "/challenges/claude" } : {}) })
+    ? challengeWelcomeEmail({ name: name.split(" ")[0] || "there", challengeName: t.name, challengeSlug: t.slug, siteUrl: site.url, supportEmail: MAIL_SUPPORT, opensOn: opens ? releaseDay(opens) : undefined, ...(t.slug === "claude" ? { group: CLAUDE_WHATSAPP_GROUP, sharePath: "/challenges/claude" } : {}) })
     : welcomeEmail({
     name: name.split(" ")[0] || "there",
     trackName: t.name,

@@ -192,9 +192,9 @@ function CardRow({ id, title, sub, items }: { id: string; title: string; sub: st
 /** Initials for a card's art: "Data Science" → "DS". */
 const initials = (name: string) => name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
 
-/** A 60-day challenge the library doesn't list yet, as a library card. */
+/** A challenge the library doesn't list yet, as a library card. */
 const challengeCard = (t: (typeof challenges)[number]): LibraryCourse => ({
-  slug: t.slug, name: t.name, kind: "60-day challenge", summary: t.description, category: "Challenge", glyph: initials(t.name), tint: "clay",
+  slug: t.slug, name: t.name, kind: t.becomes, summary: t.description, category: "Challenge", glyph: initials(t.name), tint: "clay",
   roles: [], industries: ["any-industry"], open: true, free: true, href: publicPath(t), card: null,
 });
 
@@ -221,7 +221,7 @@ export function LibraryRows({ mine }: { mine: Record<string, MyCourse> }) {
   const careers = row(tracks.map((t) => card(t.slug)));
   const dsa = row([DSA]);
   // Named for what is in it: with no challenge listed yet, it is just the courses.
-  const withChallenges = first.some((i) => i.course.kind === "60-day challenge");
+  const withChallenges = first.some((i) => challenges.some((c) => c.slug === i.course.slug));
   return (
     <div id="library" className="flex scroll-mt-24 flex-col gap-10">
       {first.length > 0 && (

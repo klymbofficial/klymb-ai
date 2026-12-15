@@ -36,7 +36,7 @@ export function TextField({ id, label, error, optional, onChange, ...props }: Ba
       <Label id={id} label={label} optional={optional} />
       <input id={id} name={id} aria-invalid={!!error} aria-describedby={describedBy(id, error)} required={!optional}
         spellCheck={props.type === "email" || props.type === "tel" || props.type === "url" ? false : undefined}
-        className={clsx(control, error ? invalid : normal)} {...props}
+        className={clsx(control, error ? invalid : normal)} {...props} inputMode={tel ? "tel" : props.inputMode}
         onChange={tel ? (e) => { keepPhoneChars(e); onChange?.(e); } : onChange} />
       <ErrorText id={id} error={error} />
     </div>

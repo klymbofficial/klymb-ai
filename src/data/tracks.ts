@@ -3,6 +3,7 @@
  * Days 7, 14, 21, 28 = weekly assessments. Days 29–30 = interview prep.
  */
 import type { Track, TrackSlug, TrackWeek, WeekNumber } from "@/types/program";
+import { challengeDuration, CLAUDE_TOTAL_DAYS } from "@/data/challenge-settings";
 
 type ChallengeInput = [title: string, problem: string];
 
@@ -28,7 +29,7 @@ function week(
   };
 }
 
-/** A 60-day challenge: free, open, its 60 days built in, shown under /challenges. */
+/** A daily challenge: its duration comes from the shared product settings. */
 function challenge(slug: TrackSlug, name: string, description: string, skills: string[], outcomes: string[]): Track {
   return {
     slug,
@@ -37,7 +38,7 @@ function challenge(slug: TrackSlug, name: string, description: string, skills: s
     available: true,
     contentLive: true,
     price: 0,
-    becomes: "60-day challenge",
+    becomes: `${challengeDuration(slug)}-day challenge`,
     description,
     whoItsFor: ["Students and freshers preparing for interviews", "Anyone who learns best by building every day"],
     skills,
@@ -407,9 +408,9 @@ export const allTracks: Track[] = [
   // The career-track fields that only the /tracks pages read (weeks,
   // checkpoints, interview questions) are left empty.
   // Opened 5 December. 30 days, not 60 (user, 14 Dec).
-  { ...challenge("claude", "Claude AI Bootcamp for Engineers", "Master Claude AI in 30 days: one scoped task a day, shipped in public.",
+  { ...challenge("claude", "Claude AI Bootcamp for Engineers", `Master Claude AI in ${CLAUDE_TOTAL_DAYS} days: one scoped task a day, shipped in public.`,
     ["Prompting", "Context engineering", "Artifacts", "Claude API", "Agents"],
-    ["Write prompts that work reliably", "Build apps and agents with Claude", "Ship a public build every day"]), becomes: "30-day challenge", opensOn: "2026-12-05" },
+    ["Write prompts that work reliably", "Build apps and agents with Claude", "Ship a public build every day"]), opensOn: "2026-12-05" },
   challenge("artificial-intelligence", "Artificial Intelligence", "Build with models, agents and data, one task a day for 60 days.",
     ["Python", "LLMs", "RAG", "Agents", "Evaluation"],
     ["Build and ship LLM-powered features end to end", "Design retrieval and agent workflows", "Evaluate and improve model quality"]),

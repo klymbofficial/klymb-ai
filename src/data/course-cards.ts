@@ -20,6 +20,7 @@
 import { programs, type IndustrySlug, type Program, type RoleSlug } from "@/data/catalog";
 import { MODULES } from "@/data/system-design/course-app";
 import { getTrack, isFree } from "@/data/tracks";
+import { CLAUDE_TOTAL_DAYS } from "@/data/challenge-settings";
 import { ROADMAP_COURSES, type UpcomingCourse } from "@/data/upcoming-courses";
 
 export type Level = "Beginner" | "Intermediate" | "Advanced";
@@ -75,8 +76,8 @@ const SD_LESSONS = MODULES.reduce((n, m) => n + m.lessons.length, 0);
 const claude: LibraryCourse = {
   slug: "claude",
   name: "Claude AI Bootcamp for Engineers",
-  kind: "30-day challenge",
-  summary: "Master Claude AI in 30 days: one scoped task a day, shipped in public.",
+  kind: `${CLAUDE_TOTAL_DAYS}-day challenge`,
+  summary: getTrack("claude")!.description,
   category: "AI",
   glyph: "C",
   tint: "clay",
@@ -85,7 +86,7 @@ const claude: LibraryCourse = {
   open: true,
   free: true,
   href: "/challenges/claude",
-  card: { level: "Beginner", hours: 30, lessons: 30, rating: 4.8, reviews: 2140, learners: 12400 },
+  card: { level: "Beginner", hours: 30, lessons: CLAUDE_TOTAL_DAYS, rating: 4.8, reviews: 2140, learners: 12400 },
 };
 
 /**

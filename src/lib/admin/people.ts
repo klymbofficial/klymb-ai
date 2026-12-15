@@ -1,4 +1,5 @@
 import "server-only";
+import { challengeDuration, CLAUDE_TOTAL_DAYS } from "@/data/challenge-settings";
 import { MODULES } from "@/data/system-design/course-app";
 import { allTracks } from "@/data/tracks";
 import { getAdmin } from "@/lib/admin/auth";
@@ -25,7 +26,7 @@ export const COURSE_NAMES: Record<string, string> = {
   ...Object.fromEntries(allTracks.map((t) => [t.slug, t.kind === "challenge" && t.slug === "claude" ? "Claude bootcamp" : t.name])),
 };
 const courseName = (c: string) => COURSE_NAMES[c] ?? c;
-const trackDays = (slug: string) => (allTracks.find((t) => t.slug === slug)?.kind === "challenge" ? 60 : 30);
+const trackDays = (slug: string) => (allTracks.find((t) => t.slug === slug)?.kind === "challenge" ? challengeDuration(slug) : 30);
 
 const iso = (v: string | Date | null | undefined) => (v ? new Date(v).toISOString() : null);
 const latest = (...at: (string | null | undefined)[]) => at.filter((a): a is string => !!a).sort().at(-1) ?? null;
@@ -52,7 +53,8 @@ export async function getLearnerRows(email?: string): Promise<LearnerRow[]> {
     sql.rows<{ learner_id: string; n: number; day: number; last: string }>`
       select s.learner_id, count(*)::int as n, max(s.day)::int as day, max(s.submitted_at) as last
         from course.day_submissions s join course.learners l on l.id = s.learner_id
-       where ${only}::text is null or lower(l.email) = ${only}
+       where (${only}::text is null or lower(l.email) = ${only})
+         and (l.track <> 'claude' or s.day <= ${CLAUDE_TOTAL_DAYS})
        group by s.learner_id
     `,
     sql.rows<{ id: string; email: string; course: string; status: string; source: string; created_at: string; timezone: string | null; coupon: string | null; method: string | null }>`

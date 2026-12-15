@@ -1,3 +1,5 @@
+import { CLAUDE_READY_DAYS } from "@/data/challenge-settings";
+
 export type DayLock = "open" | "previous" | "pay" | "soon";
 
 /**
@@ -6,7 +8,7 @@ export type DayLock = "open" | "previous" | "pay" | "soon";
  * so they are locked for everyone, admins included. Every other track: all days.
  */
 export function lastOpenDay(slug: string | undefined): number {
-  return slug === "claude" ? 10 : Number.POSITIVE_INFINITY;
+  return slug === "claude" ? CLAUDE_READY_DAYS : Number.POSITIVE_INFINITY;
 }
 
 /**

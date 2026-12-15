@@ -1,4 +1,5 @@
 import "server-only";
+import { challengeDuration } from "@/data/challenge-settings";
 import { MODULES } from "@/data/system-design/course-app";
 import { COURSES } from "@/data/courses/registry";
 import type { MyCourse } from "@/data/course-cards";
@@ -117,7 +118,7 @@ function trackCourse(learner: Learner, submissions: Submission[]): DashCourse {
   const track = getTrack(learner.track)!;
   const challenge = track.kind === "challenge";
   const curriculum = track.contentLive ? getCurriculum(learner.track) : null;
-  const total = curriculum?.days.length ?? (challenge ? 60 : 30);
+  const total = curriculum?.days.length ?? (challenge ? challengeDuration(track.slug) : 30);
   // Only the course's own days count: a Claude learner may have submitted old days past Day 30.
   const days = new Set(submissions.map((s) => s.day).filter((d) => d <= total));
   const home = `/learn/tracks/${learner.track}`;
