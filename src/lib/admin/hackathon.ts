@@ -188,36 +188,44 @@ export async function createLink(slug: string, label: string, createdBy: string)
 export interface DailyRegistrations {
   /** IST date, YYYY-MM-DD. */
   day: string;
+  /** New people that day, per event id. */
+  byEvent: Record<string, number>;
+  /** New people that day, all events. */
   people: number;
+  /** New teams that day, all events. */
   teams: number;
-  /** People registered up to and including this day. */
+  /** People registered up to and including this day, all events. */
   total: number;
 }
 
-/** New people and new teams per IST day for one event, from the first sign-up to today, with no gaps. Admin only: the caller checks. */
-export async function adminDaily(hackathon: HackathonConfig = HACKATHON): Promise<DailyRegistrations[]> {
+/** New people (split by event) and new teams per IST day across every hackathon, from the first sign-up to today, with no gaps. Admin only: the caller checks. */
+export async function adminDaily(): Promise<DailyRegistrations[]> {
   const sql = db();
   if (!sql) return [];
-  const event = hackathon.eventId;
-  const { data, error } = await sql.rows<{ day: string; people: number; teams: number }>`
-    with p as (
-      select (created_at at time zone 'Asia/Kolkata')::date as day, count(*)::int as n from course.hackathon_members where event_id = ${event} group by 1
-    ), t as (
-      select (created_at at time zone 'Asia/Kolkata')::date as day, count(*)::int as n from course.hackathon_teams where event_id = ${event} group by 1
-    ), days as (
-      select generate_series(
-        (select min(day) from (select day from p union all select day from t) x),
-        (now() at time zone 'Asia/Kolkata')::date,
-        interval '1 day'
-      )::date as day
-    )
-    select to_char(d.day, 'YYYY-MM-DD') as day, coalesce(p.n, 0) as people, coalesce(t.n, 0) as teams
-      from days d left join p on p.day = d.day left join t on t.day = d.day
-     order by d.day
-  `;
-  if (error) { if (error.code !== UNDEFINED_TABLE) console.error("admin hackathon daily read failed:", error.code); return []; }
+  const events = HACKATHONS.map((h) => h.eventId);
+  const [people, teams] = await Promise.all([
+    sql.rows<{ day: string; event_id: string; n: number }>`
+      select to_char((created_at at time zone 'Asia/Kolkata')::date, 'YYYY-MM-DD') as day, event_id, count(*)::int as n
+        from course.hackathon_members where event_id = any(${events}::text[]) group by 1, 2
+    `,
+    sql.rows<{ day: string; n: number }>`
+      select to_char((created_at at time zone 'Asia/Kolkata')::date, 'YYYY-MM-DD') as day, count(*)::int as n
+        from course.hackathon_teams where event_id = any(${events}::text[]) group by 1
+    `,
+  ]);
+  for (const r of [people, teams]) if (r.error) { if (r.error.code !== UNDEFINED_TABLE) console.error("admin hackathon daily read failed:", r.error.code); return []; }
+  const seen = [...(people.data ?? []).map((r) => r.day), ...(teams.data ?? []).map((r) => r.day)].sort();
+  if (!seen.length) return [];
+  // Every day from the first sign-up to today in India, so quiet days show as zero.
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+  const days: string[] = [];
+  for (let d = new Date(`${seen[0]}T00:00:00Z`); d.toISOString().slice(0, 10) <= today; d.setUTCDate(d.getUTCDate() + 1)) days.push(d.toISOString().slice(0, 10));
   let total = 0;
-  return (data ?? []).map((r) => ({ ...r, total: (total += r.people) }));
+  return days.map((day) => {
+    const byEvent = Object.fromEntries(events.map((e) => [e, (people.data ?? []).find((r) => r.day === day && r.event_id === e)?.n ?? 0]));
+    const n = Object.values(byEvent).reduce((x, y) => x + y, 0);
+    return { day, byEvent, people: n, teams: (teams.data ?? []).find((r) => r.day === day)?.n ?? 0, total: (total += n) };
+  });
 }
 
 /** One row per registered person of one event, for the CSV download. Contains contact details: Klymb company account only, the caller checks. */
