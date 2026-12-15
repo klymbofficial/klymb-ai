@@ -9,10 +9,10 @@ import { input } from "@/components/admin/sales/styles";
  * doesn't follow them to another laptop or phone. {name} becomes the lead's
  * first name; anything else can still be changed in WhatsApp before sending.
  */
-export const DEFAULT_WHATSAPP_MESSAGE = `Hi {name}, Sarthak here 👋
+export const DEFAULT_WHATSAPP_MESSAGE = `Hi {name} 👋 This is Sarthak from Team Klymb AI.
 linkedin.com/in/sarthak-gupta7
 
-I'm building Klymb.ai and wanted to connect on a short call. Got something I think you'll find useful. Can I share?`;
+I saw your profile on LinkedIn. We're building something to help tech folks grow faster in their careers. Got 10 minutes for a quick call this week?`;
 
 const KEY = "klymb.sales.whatsappMessage";
 const EVENT = "klymb:whatsapp-message";
