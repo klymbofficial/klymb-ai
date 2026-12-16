@@ -29,16 +29,22 @@ export const SUBSCRIPTION_STAGES = ["Student (still studying)", "Fresher (gradua
 export const SUBSCRIPTION_CONSENT =
   "I agree that Klymb.ai may use my name, phone number, city, study or work details and LinkedIn profile (if I add one) to contact me about my subscription, mentorship and placement support.";
 
-/** The placement refund, said once here and read by the page and the receipt. */
+/** The interview refund, said once here and read by the page and the receipt. */
 export const subscriptionRefund = {
-  headline: "Not placed within 6 months of finishing? We refund 100% of your fee.",
+  short: "No interview call in 6 months? 100% refund.",
+  headline: "No interview call within 6 months of finishing your recommended courses? We refund 100% of your fee.",
+  steps: [
+    { title: "Finish your recommended courses", body: "The courses your mentor picks for your target role, with their assessments." },
+    { title: "Give it 6 months", body: "Attend your mentorship sessions and apply to the roles we share with you." },
+    { title: "No interview call? Full refund", body: "If not a single company calls you for an interview, you get 100% of your fee back." },
+  ],
   conditions: [
-    "Finish the courses your mentor recommends for your target role, including their assessments.",
-    "Attend your mentorship sessions and apply to the roles we share with you during the 6 months.",
+    "The 6 months start the day you finish all the courses your mentor recommends, including their assessments.",
+    "During those 6 months, attend your mentorship sessions and apply to the roles we share with you.",
     "Claim within 30 days after the 6 months end, by writing to us from the email you paid with.",
   ],
   payout: "Refunds are paid to the original payment method within 14 working days of a verified claim. If the payment is too old for our payment provider to refund, we pay it by bank transfer instead.",
-  notAJob: "Placement support means mentorship, referrals and interview preparation; the hiring decision is always the employer's.",
+  notAJob: "We promise interview calls, not a job offer: the hiring decision is always the employer's.",
 };
 
 /** The three shapes of the form: what someone is now decides what else it asks. */
