@@ -3,10 +3,12 @@ import Link from "next/link";
 import { LibraryCard } from "@/components/catalog/LibraryCard";
 import { AI_ENG_CARD, AiEngAdminCard, AiEngMyCard } from "@/components/company/learn/AiEngPages";
 import { MyCourseCard } from "@/components/company/learn/LearnerCourse";
+import { MyPath, TeamPaths } from "@/components/company/learn/LearningPaths";
 import { OrgPageHead } from "@/components/company/HiringParts";
 import { EmptyPanel, LoadError } from "@/components/company/OrgPanels";
 import { AssignCourseButton } from "@/components/company/UpskillPeople";
 import type { LibraryCourse } from "@/data/course-cards";
+import { GRANT_ONLY_COURSES } from "@/data/company-courses";
 import { isAdmin, viewOf } from "@/lib/company/access";
 import { seesCatalog } from "@/lib/company/catalog";
 import { seesCustomCourses } from "@/lib/custom-course/access";
@@ -18,6 +20,7 @@ import { loadLearner } from "@/lib/company/learner-data";
 import { loadAiEngPeople } from "@/lib/company/ai-eng-data";
 import { TRACKED, UNTRACKED, displayOf } from "@/lib/company/course-display";
 import { loadCourseDisplay } from "@/lib/company/course-display-data";
+import { loadPathTeams, teamPaths } from "@/lib/company/learning-paths-data";
 import { AI_ENGINEERING_COURSE, SYSTEM_DESIGN, trackedCourse, type TrackedCourse } from "@/lib/company/upskill-course";
 import { loadCourseView, type CoursePerson } from "@/lib/company/upskill-data";
 import { attentionReason, isOverdue, learnerStatus } from "@/lib/company/upskill-view";
@@ -43,6 +46,10 @@ const GRID = "grid gap-6 [grid-template-columns:repeat(auto-fill,minmax(max(280p
  * A Klymb admin chooses, per company, which courses show here and which read
  * "Coming soon" (user, 14 Dec; lib/company/course-display). A course someone
  * is assigned always shows in Assigned, whatever the setting.
+ *
+ * Department learning paths (user, 16 Dec; lib/company/learning-paths) sit
+ * under Assigned: every team's for an admin, the lead's own team's for a
+ * team lead, and an employee's own team's under their courses.
  */
 export default async function LearningPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -52,9 +59,17 @@ export default async function LearningPage({ params }: { params: Promise<{ slug:
 
   // Everyone but an employee sees the course list (user, 26 Nov); an employee sees their own course.
   if (view !== "self") {
-    const [course, assign, aiEngPeople, display] = sql
-      ? await Promise.all([loadCourseView(sql, member), assignContext(sql, member), loadAiEngPeople(sql, member), loadCourseDisplay(sql, member.companyId)])
-      : [null, undefined, null, {}];
+    const [course, assign, aiEngPeople, display, teams] = sql
+      ? await Promise.all([
+          loadCourseView(sql, member),
+          assignContext(sql, member),
+          loadAiEngPeople(sql, member),
+          loadCourseDisplay(sql, member.companyId),
+          // A team lead sees their own team's path; a lead without a team sees none.
+          view === "team" ? (member.leadTeamId ? loadPathTeams(sql, member.companyId, member.leadTeamId) : Promise.resolve([])) : loadPathTeams(sql, member.companyId),
+        ])
+      : [null, undefined, null, {}, null];
+    const paths = teams ? teamPaths(teams, display) : [];
     const shows = (slug: string) => displayOf(display, slug);
     const sdAssigned = !!course?.people.some((p) => p.assigned);
     const head = (
@@ -78,7 +93,15 @@ export default async function LearningPage({ params }: { params: Promise<{ slug:
     // The rest, as the admin set them: shown ones first, then the ones coming soon; hidden ones not at all.
     const showTracked = unassigned.filter((c) => shows(c.slug) === "show");
     const showAiEng = !aiEngAssigned && shows(AI_ENGINEERING_COURSE) === "show";
+    // The courses Klymb gave this company in particular (the healthcare ones) lead the list (user, 16 Dec).
     const showRest = UNTRACKED.filter((c) => shows(c.slug) === "show");
+    const showGranted = showRest.filter((c) => GRANT_ONLY_COURSES.includes(c.slug));
+    const showOthers = showRest.filter((c) => !GRANT_ONLY_COURSES.includes(c.slug));
+    const previewCard = (c: LibraryCourse) => (
+      <li key={c.slug}>
+        <LibraryCard course={c} org={c.href ? { href: c.href, cta: "Preview course", newTab: true } : { cta: "Preview course", solid: true }} />
+      </li>
+    );
     const soon: LibraryCourse[] = [...unassigned, ...(aiEngAssigned ? [] : [AI_ENG_CARD]), ...UNTRACKED].filter((c) => shows(c.slug) === "soon");
     const anyCourse = showTracked.length + showRest.length + soon.length > 0 || showAiEng;
     const trackedCard = (c: LibraryCourse) => {
@@ -117,17 +140,15 @@ export default async function LearningPage({ params }: { params: Promise<{ slug:
         ) : anyCourse ? (
           <p className="mb-8 text-sm text-muted">Nothing assigned yet. Pick a course below and assign it.</p>
         ) : null}
+        <TeamPaths paths={paths} />
         {anyCourse ? (
           <section aria-labelledby="more-title">
             <h2 id="more-title" className="mb-4 text-lg font-semibold">{assigned.length > 0 || aiEngAssigned ? "More courses" : "Courses"}</h2>
             <ul className={GRID}>
+              {showGranted.map(previewCard)}
               {showTracked.map(trackedCard)}
               {showAiEng && <AiEngAdminCard member={member} people={aiEngPeople} />}
-              {showRest.map((c) => (
-                <li key={c.slug}>
-                  <LibraryCard course={c} org={c.href ? { href: c.href, cta: "Preview course", newTab: true } : { cta: "Preview course", solid: true }} />
-                </li>
-              ))}
+              {showOthers.map(previewCard)}
               {soon.map((c) => (
                 <li key={c.slug}>
                   <LibraryCard course={c} org={{ cta: "Coming soon" }} />
@@ -144,7 +165,14 @@ export default async function LearningPage({ params }: { params: Promise<{ slug:
   }
 
   // An employee (user, 26 Nov): the courses assigned to them, each one tap from its next lesson, learned here in the workspace.
-  const [me, brand, aiCard] = await Promise.all([sql ? loadLearner(sql, member) : Promise.resolve(undefined), getPublishedBrand(member), AiEngMyCard({ member })]);
+  const [me, brand, aiCard, myTeam, display] = await Promise.all([
+    sql ? loadLearner(sql, member) : Promise.resolve(undefined),
+    getPublishedBrand(member),
+    AiEngMyCard({ member }),
+    sql && member.teamId ? loadPathTeams(sql, member.companyId, member.teamId) : Promise.resolve(null),
+    sql ? loadCourseDisplay(sql, member.companyId) : Promise.resolve({}),
+  ]);
+  const myPath = myTeam ? teamPaths(myTeam, display)[0] ?? null : null;
   const own = me === null && sql ? (await loadProgress(sql, member)) : null;
   const ownSeat = own?.status === "ok" && !!own.rows[0]?.ownAccess;
   return (
@@ -160,6 +188,7 @@ export default async function LearningPage({ params }: { params: Promise<{ slug:
           {ownSeat && <> You also have your own System Design seat: <Link href="/learn/system-design" className="font-semibold text-ink underline underline-offset-2">open it on Klymb.ai</Link>. What you do there stays private.</>}
         </EmptyPanel>
       )}
+      {myPath && <MyPath path={myPath} />}
       <p className="mt-8 border-t border-line/25 pt-4 text-sm text-muted">Progress on courses your company assigned is shared with {brand.name}. Anything you learn on your own stays private.</p>
     </>
   );

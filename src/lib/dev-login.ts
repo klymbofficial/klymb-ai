@@ -40,13 +40,24 @@ export interface DevCompany {
   name: string;
   /** Published branding to start with, so the two companies look different from the first sign-in. */
   brand?: { displayName: string; accent: string; welcome: string; supportEmail: string; supportText: string };
+  /** Teams made with the company, whoever signs in first. */
+  teams?: readonly string[];
+  /** People added with it who never sign in, so its pages have someone in each team. */
+  people?: readonly { email: string; name: string; team: string }[];
+  /** Its Upskill course settings (0127) to start with, as /admin/companies stores them. */
+  courses?: Readonly<Record<string, "show" | "soon" | "hide">>;
 }
 
 /** Dev Company's one team, led by Dev Lead, with Dev Employee on it. */
 export const DEV_TEAM = "Engineering";
 
 /** Two fake companies, so a member of one can be checked against the other's pages. */
-export const DEV_COMPANY: DevCompany = { slug: "dev-company", name: "Dev Company" };
+export const DEV_COMPANY: DevCompany = {
+  slug: "dev-company",
+  name: "Dev Company",
+  // The healthcare courses, shown here too (user, 16 Dec).
+  courses: { "ai-medical-coding-billing": "show", "ai-rcm-claims": "show", "ai-healthcare-analytics": "show" },
+};
 export const DEV_COMPANY_TWO: DevCompany = {
   slug: "dev-company-two",
   name: "Dev Company Two",
@@ -57,6 +68,36 @@ export const DEV_COMPANY_TWO: DevCompany = {
     supportEmail: "learning@dev-two.klymb.test",
     supportText: "Learning team, weekdays 10 to 6 IST",
   },
+};
+
+/**
+ * A demo of a branded enterprise workspace (user, 16 Dec): Vee Healthtek AI
+ * Academy, with a team per department so each gets its learning path
+ * (lib/company/learning-paths), and the three healthcare courses shown.
+ * The accent is Vee Healthtek's orange (#d08a2c) darkened until white text
+ * on it passes 4.5:1. The logo isn't seeded: upload it on the Branding page.
+ */
+export const VEE_TEAMS = ["Medical Coding", "Billing & AR", "Analytics & Operations", "Quality & Compliance"] as const;
+export const VEE_COMPANY: DevCompany = {
+  slug: "vee-healthtek",
+  name: "Vee Healthtek",
+  brand: {
+    displayName: "Vee Healthtek AI Academy",
+    accent: "#a8661a",
+    welcome: "Welcome to the Vee Healthtek AI Academy. Your department's learning path, assigned courses and progress are all here.",
+    supportEmail: "ai-academy@vee-healthtek.klymb.test",
+    supportText: "Learning & Development, weekdays 9 to 6 IST",
+  },
+  teams: VEE_TEAMS,
+  people: [
+    { email: "vee-coder-two@klymb.test", name: "Priya Raman", team: "Medical Coding" },
+    { email: "vee-coder-three@klymb.test", name: "Arjun Mehta", team: "Medical Coding" },
+    { email: "vee-ar-two@klymb.test", name: "Kavya Nair", team: "Billing & AR" },
+    { email: "vee-ar-three@klymb.test", name: "Rahul Iyer", team: "Billing & AR" },
+    { email: "vee-analyst-two@klymb.test", name: "Sneha Pillai", team: "Analytics & Operations" },
+    { email: "vee-qa-two@klymb.test", name: "Vikram Das", team: "Quality & Compliance" },
+  ],
+  courses: { "ai-medical-coding-billing": "show", "ai-rcm-claims": "show", "ai-healthcare-analytics": "show" },
 };
 
 /** Every address is on the reserved .test domain, so none can be a real mailbox. */
@@ -89,6 +130,36 @@ export const DEV_USERS: readonly DevUser[] = [
     memberships: [{ company: DEV_COMPANY, roles: ["reviewer"] }],
     label: "Reviewer",
     blurb: `Reviewer at ${DEV_COMPANY.name}. Approves or declines each version of a test before recruiters can pick it.`,
+  },
+  {
+    email: "vee-admin@klymb.test", name: "Vee L&D Admin", role: "company",
+    memberships: [{ company: VEE_COMPANY, roles: ["admin"] }],
+    label: "Vee Healthtek admin",
+    blurb: "Admin of the branded Vee Healthtek AI Academy. Sees every department's learning path.",
+  },
+  {
+    email: "vee-coder@klymb.test", name: "Vee Coder", role: "company",
+    memberships: [{ company: VEE_COMPANY, roles: ["employee"], team: "Medical Coding" }],
+    label: "Vee Healthtek coder",
+    blurb: "Employee in Medical Coding. Sees their own learning path.",
+  },
+  {
+    email: "vee-ar@klymb.test", name: "Vee AR Specialist", role: "company",
+    memberships: [{ company: VEE_COMPANY, roles: ["employee"], team: "Billing & AR" }],
+    label: "Vee Healthtek A/R",
+    blurb: "Employee in Billing & AR. Sees their own learning path.",
+  },
+  {
+    email: "vee-analyst@klymb.test", name: "Vee Analyst", role: "company",
+    memberships: [{ company: VEE_COMPANY, roles: ["employee"], team: "Analytics & Operations" }],
+    label: "Vee Healthtek analyst",
+    blurb: "Employee in Analytics & Operations. Sees their own learning path.",
+  },
+  {
+    email: "vee-qa-lead@klymb.test", name: "Vee QA Lead", role: "company",
+    memberships: [{ company: VEE_COMPANY, roles: ["employee"], team: "Quality & Compliance", leads: true }],
+    label: "Vee Healthtek team lead",
+    blurb: "Leads Quality & Compliance. Sees that team's path and progress.",
   },
 ];
 
