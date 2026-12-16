@@ -2,39 +2,17 @@ import Link from "next/link";
 import { EmptyState } from "@/components/admin/EmptyState";
 import { PageTitle } from "@/components/admin/PageTitle";
 import { requireAdmin } from "@/lib/admin/auth";
-import { db } from "@/lib/db/client";
+import { STAGE_LABEL, statusOf, subscriptionRows } from "@/lib/admin/subscription";
 import { personHref } from "@/lib/person-href";
-import { SUBSCRIPTION, SUBSCRIPTION_NAME, stageOf } from "@/lib/subscription";
+import { SUBSCRIPTION_NAME, stageOf } from "@/lib/subscription";
 
 const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric" });
-
-interface Row {
-  name: string; email: string; phone: string; city: string; experience: string; linkedin: string | null;
-  college: string | null; branch: string | null; study_year: string | null; company: string | null; job_role: string | null;
-  created_at: string; seat: string | null; paid_at: string | null;
-}
-
-const STAGE_LABEL = { student: "Student", fresher: "Fresher", working: "Working" } as const;
 
 /** Everyone who filled in the All-Access form: who they are, where they study or work, and whether they paid. Subscribers first. */
 export default async function AdminSubscriptionPage() {
   await requireAdmin();
-  const sql = db();
-  const { data, error } = sql
-    ? await sql.rows<Row>`
-        select r.name, r.email, r.phone, r.city, r.experience, r.linkedin,
-               r.college, r.branch, r.study_year, r.company, r.job_role, r.created_at,
-               e.status as seat, e.created_at as paid_at
-          from course.course_registrations r
-          left join lateral (
-            select status, created_at from course.enrollments
-             where email = r.email and course = r.course and status <> 'revoked'
-             order by created_at desc limit 1
-          ) e on true
-         where r.course = ${SUBSCRIPTION}
-         order by (e.status = 'active') desc nulls last, coalesce(e.created_at, r.created_at) desc
-         limit 1000`
-    : { data: null, error: null };
+  const data = await subscriptionRows();
+  const error = data === null;
   const rows = data ?? [];
   const active = rows.filter((r) => r.seat === "active").length;
   const refunded = rows.filter((r) => r.seat === "refunded").length;
@@ -46,6 +24,9 @@ export default async function AdminSubscriptionPage() {
         eyebrow="Courses"
         title={`${SUBSCRIPTION_NAME} subscription`}
         intro="Everyone who filled in the form at klymb.ai/subscription. Subscribers come first. Someone who filled the form but has not paid is shown as Not paid, so sales can follow up."
+        actions={rows.length > 0 && (
+          <a href="/admin/subscription/export" download className="rounded-lg border border-line/50 px-3 py-1.5 text-xs font-bold hover:bg-ink hover:text-paper">Export to Excel</a>
+        )}
       />
       {error ? (
         <EmptyState title="Could not load" body="The database could not be read. If the 0129 and 0130 migrations have not run here, run them first." />
@@ -79,7 +60,7 @@ export default async function AdminSubscriptionPage() {
                       <td className="pr-4">{where || <span className="text-muted">Not given</span>}{r.linkedin && <><br /><span className="text-muted">{r.linkedin}</span></>}</td>
                       <td className="pr-4">{r.city}</td>
                       <td className={r.seat === "active" ? "pr-4 font-bold text-red-deep" : "pr-4 text-muted"}>
-                        {r.seat === "active" ? "Subscribed" : r.seat === "refunded" ? "Refunded" : "Not paid"}
+                        {statusOf(r)}
                       </td>
                       <td className="text-muted">{when(r.paid_at ?? r.created_at)}</td>
                     </tr>
