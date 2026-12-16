@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { experienceOptions } from "@/data/program";
 import { joinProblems, linkedInState } from "@/lib/analyst-course";
-import { SUBSCRIPTION_CONSENT, SUBSCRIPTION_NAME, SUBSCRIPTION_PRICE } from "@/lib/subscription";
+import { SUBSCRIPTION_CONSENT, SUBSCRIPTION_NAME, SUBSCRIPTION_PRICE, SUBSCRIPTION_STAGES } from "@/lib/subscription";
 import { formatINR } from "@/lib/format";
 import { loadCheckout, type RazorpaySuccess } from "@/lib/razorpay-checkout";
 import { DIAL_CODES, INDIA_DIAL } from "@/lib/sd-offer";
@@ -39,7 +38,7 @@ export function SubscriptionJoinForm({ initial, email, doneHref }: { initial: In
     e.preventDefault();
     if (busy) return;
     setError(null);
-    const problems = joinProblems({ name, dial, phone, city, experience, linkedin, consent });
+    const problems = joinProblems({ name, dial, phone, city, experience, linkedin, consent }, SUBSCRIPTION_STAGES);
     if (problems.length) return setError(`Add ${problems.join(", ")}.`);
 
     setBusy(true);
@@ -109,10 +108,10 @@ export function SubscriptionJoinForm({ initial, email, doneHref }: { initial: In
           <input id="sj-city" autoComplete="address-level2" value={city} onChange={(e) => setCity(e.target.value)} className={input} />
         </div>
         <div>
-          <label htmlFor="sj-exp" className={label}>Work experience</label>
+          <label htmlFor="sj-exp" className={label}>Where are you now?</label>
           <select id="sj-exp" value={experience} onChange={(e) => setExperience(e.target.value)} className={`${input} cursor-pointer`}>
             <option value="">Choose one</option>
-            {experienceOptions.map((o) => <option key={o} value={o}>{o}</option>)}
+            {SUBSCRIPTION_STAGES.map((o) => <option key={o} value={o}>{o}</option>)}
           </select>
         </div>
       </div>

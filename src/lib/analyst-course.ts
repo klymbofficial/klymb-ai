@@ -47,14 +47,15 @@ export interface JoinInput {
 }
 
 /** What is wrong with a join form, in the order the form shows its fields. Empty when it can be saved. */
-export function joinProblems(d: JoinInput): string[] {
+/** `options`: the choices the form offers for experience; the subscription adds Student and Fresher. */
+export function joinProblems(d: JoinInput, options: readonly string[] = experienceOptions): string[] {
   const out: string[] = [];
   if (!d.name.trim()) out.push("your name");
   else if (d.name.trim().length > LIMITS.name) out.push(`a name under ${LIMITS.name} characters`);
   if (!phoneOf(d.dial, d.phone)) out.push("a valid phone number");
   if (!d.city.trim()) out.push("your city");
   else if (d.city.trim().length > CITY_MAX) out.push(`a city under ${CITY_MAX} characters`);
-  if (!experienceOptions.includes(d.experience)) out.push("your experience");
+  if (!options.includes(d.experience)) out.push("your experience");
   if (linkedInState(d.linkedin ?? "") === "bad") out.push("a LinkedIn link like linkedin.com/in/your-name, or leave it blank");
   if (!d.consent) out.push("your agreement to be contacted");
   return out;
