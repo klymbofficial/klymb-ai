@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { currentEmail } from "@/auth";
 import { LINKEDIN_MAX, joinProblems } from "@/lib/analyst-course";
-import { SUBSCRIPTION, SUBSCRIPTION_PRICE_PAISE } from "@/lib/subscription";
+import { SUBSCRIPTION, SUBSCRIPTION_PRICE_PAISE, SUBSCRIPTION_STAGES } from "@/lib/subscription";
 import { db } from "@/lib/db/client";
 import { todayInIndia } from "@/lib/learn";
 import { createOrder, razorpayKeys } from "@/lib/razorpay";
@@ -33,7 +33,7 @@ export async function POST(req: Request) {
     linkedin: clamp(body?.linkedin, LINKEDIN_MAX + 1),
     consent: body?.consent === true,
   };
-  const problems = joinProblems(input);
+  const problems = joinProblems(input, SUBSCRIPTION_STAGES);
   if (problems.length) return NextResponse.json({ error: `Add ${problems.join(", ")}.` }, { status: 400 });
 
   const limit = await checkRateLimit("subscription_order", { limit: 10, windowMinutes: 60, identity: email });

@@ -56,7 +56,7 @@ const UPCOMING = [
 const BENEFITS = [
   { title: "Every course, including upcoming ones", body: "One subscription opens the whole Klymb.ai library. New courses open for you the day they launch, at no extra cost." },
   { title: "1:1 mentorship", body: "A mentor of your own who reviews your progress, answers your questions and keeps you on track." },
-  { title: "Whole career guidance", body: "Choosing a target role, fixing your resume and LinkedIn, and planning what to learn next." },
+  { title: "Whole career guidance", body: "Choosing a target role, fixing your resume and LinkedIn, and planning what to learn next. Still in college? Your mentor plans around your semester so you are job-ready by graduation." },
   { title: "Course recommendations", body: "Your mentor suggests the exact Klymb.ai courses to take for the role you want, in the right order." },
   { title: "Placement support", body: "Referrals, job leads, mock interviews and interview preparation once your recommended courses are done." },
   { title: "100% refund if not placed", body: subscriptionRefund.headline },
@@ -118,7 +118,7 @@ export default async function SubscriptionPage() {
             Every course. A mentor. A <span className="pr-[0.06em] italic text-red-strong">job.</span>
           </h1>
           <p className="max-w-[54ch] text-[clamp(17px,1.5vw,21px)] leading-normal text-ink/80">
-            One subscription for every Klymb.ai course, including the ones still to come, with 1:1 mentorship, career guidance and placement support.
+            One subscription for every Klymb.ai course, including the ones still to come, with 1:1 mentorship, career guidance and placement support. For college students, freshers and working professionals.
           </p>
 
           <div className="flex max-w-[560px] flex-wrap items-end gap-x-5 gap-y-2 border-t-2 border-ink pt-4">

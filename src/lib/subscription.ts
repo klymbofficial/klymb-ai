@@ -8,6 +8,7 @@
  * career guidance and placement support, backed by a refund if the
  * subscriber is not placed within six months of finishing.
  */
+import { experienceOptions } from "@/data/program";
 
 /** The product's slug in course.payments.track, course.enrollments.course and course.course_registrations.course. */
 export const SUBSCRIPTION = "subscription";
@@ -20,6 +21,9 @@ export const SUBSCRIPTION_PRICE_PAISE = SUBSCRIPTION_PRICE * 100;
 /** The list price it is discounted from, shown struck through. */
 export const SUBSCRIPTION_MRP = 6000;
 export const SUBSCRIPTION_DISCOUNT = Math.floor((1 - SUBSCRIPTION_PRICE / SUBSCRIPTION_MRP) * 100);
+
+/** Who they are now: students and freshers can subscribe as well as working professionals. */
+export const SUBSCRIPTION_STAGES = ["Student (still studying)", "Fresher (graduated, not working yet)", ...experienceOptions.map((o) => `Working, ${o}`)];
 
 /** Shown beside the consent box and kept with the date they ticked it. */
 export const SUBSCRIPTION_CONSENT =
