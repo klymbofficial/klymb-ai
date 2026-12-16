@@ -6,6 +6,7 @@ import { db } from "@/lib/db/client";
 import { daysSince, standingByActivity, type LearnerRow, type Standing } from "@/lib/learner-standing";
 import { SD_COURSE } from "@/lib/sd-offer";
 import { paceOf } from "@/lib/sd-pace";
+import { SUBSCRIPTION, SUBSCRIPTION_NAME } from "@/lib/subscription";
 import { timeZoneOf } from "@/lib/timezone";
 
 /**
@@ -22,6 +23,7 @@ const DA_MODULES = 16;
 export const COURSE_NAMES: Record<string, string> = {
   [SD_COURSE]: "System Design",
   [DA_COURSE]: "Data Analyst",
+  [SUBSCRIPTION]: `${SUBSCRIPTION_NAME} subscription`,
   ...Object.fromEntries(allTracks.map((t) => [t.slug, t.kind === "challenge" && t.slug === "claude" ? "Claude bootcamp" : t.name])),
 };
 const courseName = (c: string) => COURSE_NAMES[c] ?? c;
@@ -143,6 +145,9 @@ export async function getLearnerRows(email?: string): Promise<LearnerRow[]> {
       if (pace.finalBest !== null) note = `final ${pace.finalBest}%${note ? ` · ${note}` : ""}`;
       if (e.status === "refunded") note = `refunded${note ? ` · ${note}` : ""}`;
       rows.push({ ...base, done: pace.passed.length, total: SD_LESSONS, day: pace.day, unit: "lessons", standing, note, lastActive });
+    } else if (e.course === SUBSCRIPTION) {
+      // A pass to every course, not a course of its own: nothing to count, so no progress bar.
+      rows.push({ ...base, done: 0, total: 0, day: null, unit: "courses", standing: "on-track", note: e.status === "refunded" ? "refunded" : "pass to every course", lastActive: null });
     } else {
       const d = daOf.get(e.email);
       const lastActive = iso(d?.last);

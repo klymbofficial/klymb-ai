@@ -18,6 +18,8 @@ export function StandingChip({ s }: { s: Standing }) {
 }
 
 export function Progress({ r }: { r: LearnerRow }) {
+  // The All-Access subscription has nothing of its own to finish.
+  if (!r.total) return <span className="text-sm font-bold">All courses</span>;
   const pct = r.total ? Math.min(100, Math.round((100 * r.done) / r.total)) : 0;
   return (
     <span className="flex flex-col gap-1">
