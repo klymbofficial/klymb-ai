@@ -30,8 +30,8 @@ export const metadata: Metadata = { title: "Upskill", robots: { index: false, fo
 
 const TITLES = { company: "Upskill", team: "Team Upskill", self: "My Upskill" } as const;
 
-/** The B2C library's grid. */
-const GRID = "grid gap-6 [grid-template-columns:repeat(auto-fill,minmax(max(280px,calc((100%-48px)/3)),1fr))]";
+/** The B2C library's grid. Every row is as tall as the tallest card, so all cards match. */
+const GRID = "grid auto-rows-fr gap-6 [grid-template-columns:repeat(auto-fill,minmax(max(280px,calc((100%-48px)/3)),1fr))]";
 
 /**
  * Upskill (user, 26 Nov): for admins, company heads and team leads, the
