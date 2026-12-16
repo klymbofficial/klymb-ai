@@ -58,6 +58,32 @@ export async function ensureDevUser(user: DevUser): Promise<void> {
             on conflict (company_id) do nothing
           `;
         }
+        // A company's own teams, people and course settings, only the first time for the settings.
+        for (const name of company.teams ?? []) {
+          await sql.rows`
+            insert into course.teams (company_id, name) values (${companyId}, ${name})
+            on conflict (company_id, name) do nothing
+          `;
+        }
+        for (const p of company.people ?? []) {
+          await sql.rows`
+            with t as (select id from course.teams where company_id = ${companyId} and name = ${p.team})
+            insert into course.company_members (email, company_id, role, name, team_id)
+            select ${p.email}, ${companyId}, 'employee', ${p.name}, (select id from t)
+            on conflict (company_id, email) do nothing
+          `;
+          await sql.rows`
+            insert into course.company_member_roles (company_id, email, role, granted_by)
+            values (${companyId}, ${p.email}, 'employee', 'dev sign-in')
+            on conflict (company_id, email, role) do nothing
+          `;
+        }
+        if (company.courses) {
+          await sql.rows`
+            update course.companies set course_display = ${JSON.stringify(company.courses)}::jsonb
+             where id = ${companyId} and course_display = '{}'::jsonb
+          `;
+        }
         // A dev team, made the first time anyone on it signs in.
         let teamId: string | null = null;
         if (team) {

@@ -1,10 +1,11 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
+import { GRANT_ONLY_COURSES } from "../src/data/company-courses";
 import { BUILT_COURSES, UPSKILL_COURSES, allShown, displayOf, parseDisplay, readDisplay, unbuiltSoon } from "../src/lib/company/course-display";
 
-test("nothing stored: every course shows", () => {
+test("nothing stored: every course shows but the grant-only ones", () => {
   const map = readDisplay({});
-  for (const c of UPSKILL_COURSES) assert.equal(displayOf(map, c.slug), "show");
+  for (const c of UPSKILL_COURSES) assert.equal(displayOf(map, c.slug), GRANT_ONLY_COURSES.includes(c.slug) ? "hide" : "show");
   assert.deepEqual(readDisplay(null), {});
   assert.deepEqual(readDisplay([]), {});
 });
@@ -28,7 +29,7 @@ test("saving refuses unknown courses and values", () => {
 test("shortcuts: all shown, or built shown and the rest coming soon", () => {
   assert.ok(Object.values(allShown()).every((d) => d === "show"));
   const soon = unbuiltSoon();
-  for (const c of UPSKILL_COURSES) assert.equal(soon[c.slug], BUILT_COURSES.includes(c.slug) ? "show" : "soon");
+  for (const c of UPSKILL_COURSES) assert.equal(soon[c.slug], BUILT_COURSES.includes(c.slug) ? "show" : GRANT_ONLY_COURSES.includes(c.slug) ? "hide" : "soon");
   assert.equal(soon["ai-literacy"], "soon");
   assert.equal(soon["system-design"], "show");
 });

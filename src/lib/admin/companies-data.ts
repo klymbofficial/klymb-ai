@@ -1,6 +1,6 @@
 import "server-only";
 import { getAdmin } from "@/lib/admin/auth";
-import { readDisplay, type DisplayMap } from "@/lib/company/course-display";
+import { everyDisplay, readDisplay, type CourseDisplay } from "@/lib/company/course-display";
 import { loadCompaniesActivity, type CompanyActivityLine } from "@/lib/company/insights-data";
 import { db } from "@/lib/db/client";
 
@@ -27,8 +27,8 @@ export interface CompanyRow {
   has_hiring: boolean;
   /** Sign-ups and activity (0119), counts only; null when they couldn't be read. */
   activity: CompanyActivityLine | null;
-  /** The courses its Upskill page shows as Coming soon or hides (0127); the rest show. */
-  course_display: DisplayMap;
+  /** How its Upskill page shows each course (0127), defaults filled in. */
+  course_display: Record<string, CourseDisplay>;
 }
 
 /** Every company with its seat use and first HR person, newest first. Admins only. */
@@ -69,5 +69,5 @@ export async function getCompanies(): Promise<CompanyRow[] | null> {
      order by c.created_at desc
   `, loadCompaniesActivity(sql)]);
   if (error) return null;
-  return (data ?? []).map((c) => ({ ...c, course_display: readDisplay(c.course_display), activity: activity?.get(c.id) ?? null }));
+  return (data ?? []).map((c) => ({ ...c, course_display: everyDisplay(readDisplay(c.course_display)), activity: activity?.get(c.id) ?? null }));
 }

@@ -2,7 +2,7 @@ import { strict as assert } from "node:assert";
 import { test } from "node:test";
 import type { Session } from "next-auth";
 import { adminEmailFrom, companyEmailFrom, verifiedEmailFrom } from "../src/auth";
-import { DEV_COMPANY, DEV_COMPANY_TWO, DEV_TEAM, DEV_USERS, devLandingPath, devLoginEnabled, devUserByEmail } from "../src/lib/dev-login";
+import { DEV_COMPANY, DEV_COMPANY_TWO, DEV_TEAM, DEV_USERS, VEE_COMPANY, VEE_TEAMS, devLandingPath, devLoginEnabled, devUserByEmail } from "../src/lib/dev-login";
 
 const session = (user: Record<string, unknown> | null): Session =>
   ({ user, expires: "2099-01-01" }) as unknown as Session;
@@ -84,12 +84,12 @@ test("a dev session for an address outside the list is nothing, even while enabl
   });
 });
 
-test("there are two dev companies, each with its own admin, and one person in both", () => {
+test("there are three dev companies, each with its own admin, and one person in both of the first two", () => {
   const company = DEV_USERS.filter((u) => u.role === "company");
   const slugs = (u: (typeof company)[number]) => (u.memberships ?? []).map((m) => m.company.slug);
   assert.notEqual(DEV_COMPANY.slug, DEV_COMPANY_TWO.slug);
   const admins = company.filter((u) => u.memberships?.length === 1 && u.memberships[0].roles.includes("admin"));
-  assert.deepEqual(admins.map((u) => slugs(u)[0]).sort(), [DEV_COMPANY.slug, DEV_COMPANY_TWO.slug].sort());
+  assert.deepEqual(admins.map((u) => slugs(u)[0]).sort(), [DEV_COMPANY.slug, DEV_COMPANY_TWO.slug, VEE_COMPANY.slug].sort());
   for (const u of admins) assert.equal(devLandingPath(u), `/org/${slugs(u)[0]}`, u.email);
   const both = company.find((u) => (u.memberships?.length ?? 0) > 1);
   assert.ok(both, "someone belongs to both companies");
@@ -121,4 +121,12 @@ test("the reviewer fixture reviews tests at the dev company, and does nothing el
   assert.ok(reviewer?.memberships);
   assert.deepEqual(reviewer.memberships, [{ company: DEV_COMPANY, roles: ["reviewer"] }]);
   assert.equal(devLandingPath(reviewer), `/org/${DEV_COMPANY.slug}`);
+});
+
+test("Vee Healthtek: every person is on one of its teams, and its branding passes the brand rules", () => {
+  const teams = new Set<string>(VEE_TEAMS);
+  for (const p of VEE_COMPANY.people ?? []) assert.ok(teams.has(p.team), p.email);
+  for (const u of DEV_USERS) for (const m of u.memberships ?? []) if (m.company.slug === VEE_COMPANY.slug && m.team) assert.ok(teams.has(m.team), u.email);
+  for (const p of VEE_COMPANY.people ?? []) assert.ok(p.email.endsWith("@klymb.test"), p.email);
+  assert.ok(VEE_COMPANY.brand && /^#[0-9a-f]{6}$/.test(VEE_COMPANY.brand.accent));
 });

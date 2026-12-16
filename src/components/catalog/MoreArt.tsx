@@ -339,6 +339,160 @@ function LiteracyArt() {
   );
 }
 
+/* The three healthcare courses (user, 16 Dec). Every chart, claim and code is made up: no real patient. */
+
+/** AI for Medical Coding and Billing: a visit note is read line by line, and codes come out checked. */
+function MedicalCodingArt() {
+  const motion = useMotion();
+  const INK = "#0e6b62";
+  const LINE = "#8fd0c6";
+  const PALE = "#ddf2ef";
+  const codes = [
+    { y: 74, code: "E11.9", note: "Diabetes" },
+    { y: 112, code: "I10", note: "Hypertension" },
+    { y: 150, code: "99214", note: "Office visit" },
+  ];
+  return (
+    <Frame>
+      {(shadow) => (
+        <>
+          <g filter={shadow}><rect x="24" y="56" width="156" height="124" rx="14" fill="#fff" /></g>
+          <path d="M40 72h8m-4-4v8" stroke="#e8706a" strokeWidth="2.2" strokeLinecap="round" />
+          <text x="54" y="75.5" {...TEXT} fill={DARK}>Visit note</text>
+          <text x="166" y="75.5" fontSize="8" fontWeight="800" fill={INK} textAnchor="end">SYNTHETIC</text>
+          <path d="M24 86h156" stroke={PALE} />
+          <rect x="34" y="94" width="136" height="12" rx="4" fill={PALE} opacity="0.9">
+            {motion && <animate attributeName="y" values="94;114;134;154;94" keyTimes="0;0.25;0.5;0.75;1" dur="4s" calcMode="discrete" repeatCount="indefinite" />}
+          </rect>
+          {[97, 117, 137, 157].map((y, i) => (
+            <rect key={y} x="40" y={y} width={[118, 92, 110, 74][i]} height="6" rx="3" fill={LINE} />
+          ))}
+
+          <Wire d="M180 118C196 118 194 112 206 112" line={LINE} ink={INK} motion={motion} />
+          <g filter={shadow}><circle cx="222" cy="112" r="15" fill={INK} /></g>
+          <g transform="translate(222 112)"><path d={sparkle(8)} fill="#fff">{spin(motion)}</path></g>
+
+          {codes.map((c, i) => (
+            <g key={c.code}>
+              <Wire d={`M237 112C248 112 244 ${c.y} 256 ${c.y}`} line={LINE} ink={INK} motion={motion} dur={2.4} begin={i * 0.8} />
+              <g filter={shadow}><rect x="256" y={c.y - 15} width="104" height="30" rx="10" fill="#fff" /></g>
+              <text x="268" y={c.y - 1} fontSize="10.5" fontWeight="800" fill={INK}>{c.code}</text>
+              <text x="268" y={c.y + 9} fontSize="7.5" fontWeight="700" fill="#6b6867">{c.note}</text>
+              <circle cx="346" cy={c.y} r="6.5" fill="#2fa36b">{i === codes.length - 1 ? blink(motion, "1.8s") : null}</circle>
+              {check(346, c.y, "#fff", 1.4)}
+            </g>
+          ))}
+        </>
+      )}
+    </Frame>
+  );
+}
+
+/** AI for Revenue Cycle Management and Claims Analysis: a denied claim is found in the queue and an appeal is drafted. */
+function RcmClaimsArt() {
+  const motion = useMotion();
+  const INK = "#86580a";
+  const MID = "#c58a1c";
+  const LINE = "#e6c98a";
+  const PALE = "#fbf1da";
+  const rows = [
+    { y: 100, id: "CLM-1042", label: "Paid", fill: "#e1f1e9", ink: "#1d6a50" },
+    { y: 126, id: "CLM-1043", label: "Denied", fill: "#fbe7e8", ink: "#c8413a" },
+    { y: 152, id: "CLM-1044", label: "Pending", fill: PALE, ink: INK },
+  ];
+  return (
+    <Frame>
+      {(shadow) => (
+        <>
+          <g filter={shadow}><rect x="24" y="56" width="168" height="124" rx="14" fill="#fff" /></g>
+          <text x="38" y="77.5" {...TEXT} fill={DARK}>Claims queue</text>
+          <path d="M24 86h168" stroke={PALE} />
+          {rows.map((r) => (
+            <g key={r.id}>
+              <rect x="36" y={r.y - 6} width="5" height="5" rx="1" fill={LINE} />
+              <text x="48" y={r.y} fontSize="9" fontWeight="700" fill="#4d4a49">{r.id}</text>
+              <rect x="122" y={r.y - 10} width="58" height="15" rx="7.5" fill={r.fill}>{r.label === "Denied" ? blink(motion, "1.6s") : null}</rect>
+              <text x="151" y={r.y + 0.5} fontSize="8.5" fontWeight="800" fill={r.ink} textAnchor="middle">{r.label}</text>
+            </g>
+          ))}
+
+          <Wire d="M192 122C206 122 204 96 218 96" line={LINE} ink={INK} motion={motion} />
+          <g filter={shadow}><circle cx="232" cy="96" r="14" fill={INK} /></g>
+          <g transform="translate(232 96)"><path d={sparkle(7.5)} fill="#fff">{spin(motion)}</path></g>
+
+          <g filter={shadow}><rect x="252" y="64" width="108" height="86" rx="12" fill="#fff" /></g>
+          <text x="264" y="83" {...TEXT} fill={DARK}>Appeal draft</text>
+          <rect x="264" y="92" width="38" height="13" rx="6.5" fill="#fbe7e8" />
+          <text x="283" y="101.5" fontSize="8" fontWeight="800" fill="#c8413a" textAnchor="middle">CO-197</text>
+          <rect x="264" y="112" width="84" height="5" rx="2.5" fill={PALE} />
+          <rect x="264" y="112" width="84" height="5" rx="2.5" fill={MID} opacity="0.7">
+            {motion && <animate attributeName="width" values="6;84;84" keyTimes="0;0.7;1" dur="3s" repeatCount="indefinite" />}
+          </rect>
+          <rect x="264" y="123" width="62" height="5" rx="2.5" fill={PALE} />
+          <rect x="264" y="134" width="70" height="5" rx="2.5" fill={PALE} />
+          <rect x="336" y="131.5" width="1.8" height="10" rx="0.9" fill={INK}>
+            {motion && <animate attributeName="opacity" values="1;0;1" dur="1s" calcMode="discrete" repeatCount="indefinite" />}
+          </rect>
+
+          <g filter={shadow}><rect x="262" y="158" width="94" height="22" rx="11" fill={INK} /></g>
+          {check(276, 169, "#fff")}
+          <text x="286" y="172.5" fontSize="9.5" fontWeight="800" fill="#fff">Ready to send</text>
+        </>
+      )}
+    </Frame>
+  );
+}
+
+/** AI for Healthcare Analytics and Operational Productivity: A/R days fall as the team's work is planned. */
+function HealthcareAnalyticsArt() {
+  const motion = useMotion();
+  const INK = "#1f4f8f";
+  const MID = "#3b7dd8";
+  const LINE = "#a9c6ec";
+  const PALE = "#e1edfb";
+  const bars = [62, 54, 50, 41, 36, 30];
+  const BASE = 166;
+  const R = 17;
+  const C = 2 * Math.PI * R;
+  return (
+    <Frame>
+      {(shadow) => (
+        <>
+          <g filter={shadow}><rect x="24" y="56" width="190" height="124" rx="14" fill="#fff" /></g>
+          <text x="38" y="77.5" {...TEXT} fill={DARK}>A/R days</text>
+          <text x="200" y="77.5" fontSize="10" fontWeight="800" fill="#1d6a50" textAnchor="end">↓ 12%</text>
+          <path d={`M36 ${BASE}h166`} stroke={PALE} />
+          {bars.map((h, i) => {
+            const x = 44 + i * 26;
+            return (
+              <rect key={x} x={x} y={BASE - h} width="16" height={h} rx="4" fill={i === bars.length - 1 ? MID : LINE}>
+                {motion && <animate attributeName="height" values={`0;${h};${h}`} keyTimes="0;0.4;1" dur="3.6s" begin={`${i * 0.12}s`} repeatCount="indefinite" />}
+                {motion && <animate attributeName="y" values={`${BASE};${BASE - h};${BASE - h}`} keyTimes="0;0.4;1" dur="3.6s" begin={`${i * 0.12}s`} repeatCount="indefinite" />}
+              </rect>
+            );
+          })}
+          <path d={bars.map((h, i) => `${i ? "L" : "M"}${52 + i * 26} ${BASE - h - 8}`).join("")} fill="none" stroke={INK} strokeWidth="1.6" strokeDasharray="3 3" strokeLinecap="round" />
+
+          <g filter={shadow}><rect x="232" y="56" width="126" height="58" rx="12" fill="#fff" /></g>
+          <g transform="translate(250 85)"><path d={sparkle(7)} fill={MID}>{spin(motion)}</path></g>
+          <text x="264" y="81" {...TEXT} fill={DARK}>Insight</text>
+          <rect x="264" y="89" width="80" height="5" rx="2.5" fill={PALE} />
+          <rect x="264" y="99" width="56" height="5" rx="2.5" fill={PALE} />
+
+          <g filter={shadow}><rect x="232" y="124" width="126" height="56" rx="12" fill="#fff" /></g>
+          <circle cx="260" cy="152" r={R} fill="none" stroke={PALE} strokeWidth="5" />
+          <circle cx="260" cy="152" r={R} fill="none" stroke="#2fa36b" strokeWidth="5" strokeLinecap="round" strokeDasharray={`${C * 0.86} ${C}`} transform="rotate(-90 260 152)">
+            {motion && <animate attributeName="stroke-dasharray" values={`0 ${C};${C * 0.86} ${C};${C * 0.86} ${C}`} keyTimes="0;0.5;1" dur="3.6s" repeatCount="indefinite" />}
+          </circle>
+          <text x="260" y="155" fontSize="8.5" fontWeight="800" fill={DARK} textAnchor="middle">86%</text>
+          <text x="284" y="149" {...TEXT} fill={DARK}>Worked</text>
+          <text x="284" y="161" fontSize="8.5" fontWeight="700" fill="#6b6867">today&apos;s plan</text>
+        </>
+      )}
+    </Frame>
+  );
+}
+
 /* The industry programs sit on the slate tint: grey ink, with one colour for what matters. */
 const S_INK = "#4d4a49";
 const S_LINE = "#bdbab8";
@@ -534,6 +688,9 @@ export const MORE_ART: Record<string, () => ReactNode> = {
   "ai-in-governance": GovernanceArt,
   "ai-in-supply-chain": SupplyChainArt,
   "ai-literacy": LiteracyArt,
+  "ai-medical-coding-billing": MedicalCodingArt,
+  "ai-rcm-claims": RcmClaimsArt,
+  "ai-healthcare-analytics": HealthcareAnalyticsArt,
   "ai-in-insurance": InsuranceArt,
   "ai-in-banking": BankingArt,
   cybersecurity: CyberArt,
