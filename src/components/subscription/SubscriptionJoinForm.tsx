@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { joinProblems, linkedInState } from "@/lib/analyst-course";
-import { SUBSCRIPTION_CONSENT, SUBSCRIPTION_NAME, SUBSCRIPTION_PRICE, SUBSCRIPTION_STAGES } from "@/lib/subscription";
+import { PROFILE_MAX, STUDY_YEARS, SUBSCRIPTION_CONSENT, SUBSCRIPTION_NAME, SUBSCRIPTION_PRICE, SUBSCRIPTION_STAGES, profileProblems, stageOf } from "@/lib/subscription";
 import { formatINR } from "@/lib/format";
 import { loadCheckout, type RazorpaySuccess } from "@/lib/razorpay-checkout";
 import { DIAL_CODES, INDIA_DIAL } from "@/lib/sd-offer";
@@ -11,7 +11,7 @@ const base = "box-border min-h-12 rounded-xl border border-ink/25 bg-paper px-4 
 const input = `${base} w-full`;
 const label = "mb-2 block text-sm font-bold";
 
-interface Initial { name: string; dial: string; phone: string; city: string; experience: string; linkedin: string }
+interface Initial { name: string; dial: string; phone: string; city: string; experience: string; linkedin: string; college: string; branch: string; studyYear: string; company: string; jobRole: string }
 
 const Arrow = () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>;
 
@@ -28,6 +28,12 @@ export function SubscriptionJoinForm({ initial, email, doneHref }: { initial: In
   const [city, setCity] = useState(initial.city);
   const [experience, setExperience] = useState(initial.experience);
   const [linkedin, setLinkedin] = useState(initial.linkedin);
+  const [college, setCollege] = useState(initial.college);
+  const [branch, setBranch] = useState(initial.branch);
+  const [studyYear, setStudyYear] = useState(initial.studyYear);
+  const [company, setCompany] = useState(initial.company);
+  const [jobRole, setJobRole] = useState(initial.jobRole);
+  const stage = stageOf(experience);
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [paid, setPaid] = useState(false);
@@ -38,7 +44,10 @@ export function SubscriptionJoinForm({ initial, email, doneHref }: { initial: In
     e.preventDefault();
     if (busy) return;
     setError(null);
-    const problems = joinProblems({ name, dial, phone, city, experience, linkedin, consent }, SUBSCRIPTION_STAGES);
+    const problems = [
+      ...joinProblems({ name, dial, phone, city, experience, linkedin, consent }, SUBSCRIPTION_STAGES),
+      ...profileProblems(stage, { college, branch, studyYear, company, jobRole }),
+    ];
     if (problems.length) return setError(`Add ${problems.join(", ")}.`);
 
     setBusy(true);
@@ -49,7 +58,7 @@ export function SubscriptionJoinForm({ initial, email, doneHref }: { initial: In
     const res = await fetch("/api/subscription/order", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, dial, phone, city, experience, linkedin, consent }),
+      body: JSON.stringify({ name, dial, phone, city, experience, linkedin, consent, college, branch, studyYear, company, jobRole }),
     }).catch(() => null);
     const order = await res?.json().catch(() => null);
     if (res?.status === 409 && order?.enrolled) { window.location.assign(doneHref); return; }
@@ -115,6 +124,41 @@ export function SubscriptionJoinForm({ initial, email, doneHref }: { initial: In
           </select>
         </div>
       </div>
+
+      {/* Asked by stage: students and freshers about their studies, working people about their job. */}
+      {(stage === "student" || stage === "fresher") && (
+        <div className="grid gap-[18px] [grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))]">
+          <div className="col-span-full">
+            <label htmlFor="sj-college" className={label}>College name</label>
+            <input id="sj-college" autoComplete="organization" maxLength={PROFILE_MAX.college} value={college} onChange={(e) => setCollege(e.target.value)} className={input} />
+          </div>
+          <div>
+            <label htmlFor="sj-branch" className={label}>Branch</label>
+            <input id="sj-branch" placeholder="e.g. Computer Science" maxLength={PROFILE_MAX.branch} value={branch} onChange={(e) => setBranch(e.target.value)} className={input} />
+          </div>
+          {stage === "student" && (
+            <div>
+              <label htmlFor="sj-year" className={label}>Year of study</label>
+              <select id="sj-year" value={studyYear} onChange={(e) => setStudyYear(e.target.value)} className={`${input} cursor-pointer`}>
+                <option value="">Choose one</option>
+                {STUDY_YEARS.map((y) => <option key={y} value={y}>{y}</option>)}
+              </select>
+            </div>
+          )}
+        </div>
+      )}
+      {stage === "working" && (
+        <div className="grid gap-[18px] [grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))]">
+          <div>
+            <label htmlFor="sj-company" className={label}>Company</label>
+            <input id="sj-company" autoComplete="organization" maxLength={PROFILE_MAX.company} value={company} onChange={(e) => setCompany(e.target.value)} className={input} />
+          </div>
+          <div>
+            <label htmlFor="sj-role" className={label}>Role</label>
+            <input id="sj-role" autoComplete="organization-title" placeholder="e.g. Software Engineer" maxLength={PROFILE_MAX.jobRole} value={jobRole} onChange={(e) => setJobRole(e.target.value)} className={input} />
+          </div>
+        </div>
+      )}
 
       <div>
         <label htmlFor="sj-li" className={label}>LinkedIn profile <span className="font-normal text-ink/65">(optional)</span></label>
