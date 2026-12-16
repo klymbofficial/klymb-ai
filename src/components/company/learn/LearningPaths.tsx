@@ -33,33 +33,6 @@ function Steps({ steps, label }: { steps: TeamPath["steps"]; label: string }) {
   );
 }
 
-/**
- * Department learning paths (user, 16 Dec), for whoever looks after people:
- * one block per team that has a path, its courses as numbered steps.
- */
-export function TeamPaths({ paths }: { paths: TeamPath[] }) {
-  if (!paths.length) return null;
-  return (
-    <section aria-labelledby="paths-title" className="mb-10">
-      <h2 id="paths-title" className="text-lg font-semibold">Learning paths</h2>
-      <p className="mt-1 text-sm text-muted">Each department&apos;s courses, in the order to take them.</p>
-      {paths.map(({ path, team, steps }) => (
-        <div key={team.id} className="mt-6 border-t border-line/25 pt-5">
-          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <h3 className="font-semibold">{path.department}</h3>
-            <span className="text-sm text-muted">
-              {team.name !== path.department && <>{team.name} team · </>}
-              <span className="tabular-nums">{team.people}</span> {team.people === 1 ? "person" : "people"}
-            </span>
-          </div>
-          <p className="mt-1 text-sm text-muted">{path.summary}</p>
-          <Steps steps={steps} label={`${path.department} path`} />
-        </div>
-      ))}
-    </section>
-  );
-}
-
 /** An employee's own path: their department's courses, in order. */
 export function MyPath({ path }: { path: TeamPath }) {
   return (

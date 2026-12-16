@@ -3,7 +3,7 @@ import Link from "next/link";
 import { LibraryCard } from "@/components/catalog/LibraryCard";
 import { AI_ENG_CARD, AiEngAdminCard, AiEngMyCard } from "@/components/company/learn/AiEngPages";
 import { MyCourseCard } from "@/components/company/learn/LearnerCourse";
-import { MyPath, TeamPaths } from "@/components/company/learn/LearningPaths";
+import { MyPath } from "@/components/company/learn/LearningPaths";
 import { OrgPageHead } from "@/components/company/HiringParts";
 import { EmptyPanel, LoadError } from "@/components/company/OrgPanels";
 import { AssignCourseButton } from "@/components/company/UpskillPeople";
@@ -47,9 +47,9 @@ const GRID = "grid gap-6 [grid-template-columns:repeat(auto-fill,minmax(max(280p
  * "Coming soon" (user, 14 Dec; lib/company/course-display). A course someone
  * is assigned always shows in Assigned, whatever the setting.
  *
- * Department learning paths (user, 16 Dec; lib/company/learning-paths) sit
- * under Assigned: every team's for an admin, the lead's own team's for a
- * team lead, and an employee's own team's under their courses.
+ * An employee sees their department's learning path (user, 16 Dec;
+ * lib/company/learning-paths) under their courses. Admins and leads don't:
+ * the same courses are already in More courses (user, 16 Dec).
  */
 export default async function LearningPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -59,17 +59,9 @@ export default async function LearningPage({ params }: { params: Promise<{ slug:
 
   // Everyone but an employee sees the course list (user, 26 Nov); an employee sees their own course.
   if (view !== "self") {
-    const [course, assign, aiEngPeople, display, teams] = sql
-      ? await Promise.all([
-          loadCourseView(sql, member),
-          assignContext(sql, member),
-          loadAiEngPeople(sql, member),
-          loadCourseDisplay(sql, member.companyId),
-          // A team lead sees their own team's path; a lead without a team sees none.
-          view === "team" ? (member.leadTeamId ? loadPathTeams(sql, member.companyId, member.leadTeamId) : Promise.resolve([])) : loadPathTeams(sql, member.companyId),
-        ])
-      : [null, undefined, null, {}, null];
-    const paths = teams ? teamPaths(teams, display) : [];
+    const [course, assign, aiEngPeople, display] = sql
+      ? await Promise.all([loadCourseView(sql, member), assignContext(sql, member), loadAiEngPeople(sql, member), loadCourseDisplay(sql, member.companyId)])
+      : [null, undefined, null, {}];
     const shows = (slug: string) => displayOf(display, slug);
     const sdAssigned = !!course?.people.some((p) => p.assigned);
     const head = (
@@ -140,7 +132,6 @@ export default async function LearningPage({ params }: { params: Promise<{ slug:
         ) : anyCourse ? (
           <p className="mb-8 text-sm text-muted">Nothing assigned yet. Pick a course below and assign it.</p>
         ) : null}
-        <TeamPaths paths={paths} />
         {anyCourse ? (
           <section aria-labelledby="more-title">
             <h2 id="more-title" className="mb-4 text-lg font-semibold">{assigned.length > 0 || aiEngAssigned ? "More courses" : "Courses"}</h2>
