@@ -27,7 +27,7 @@ export const SUBSCRIPTION_STAGES = ["Student (still studying)", "Fresher (gradua
 
 /** Shown beside the consent box and kept with the date they ticked it. */
 export const SUBSCRIPTION_CONSENT =
-  "I agree that Klymb.ai may use my name, phone number, city, experience and LinkedIn profile (if I add one) to contact me about my subscription, mentorship and placement support.";
+  "I agree that Klymb.ai may use my name, phone number, city, study or work details and LinkedIn profile (if I add one) to contact me about my subscription, mentorship and placement support.";
 
 /** The placement refund, said once here and read by the page and the receipt. */
 export const subscriptionRefund = {
@@ -40,3 +40,45 @@ export const subscriptionRefund = {
   payout: "Refunds are paid to the original payment method within 14 working days of a verified claim. If the payment is too old for our payment provider to refund, we pay it by bank transfer instead.",
   notAJob: "Placement support means mentorship, referrals and interview preparation; the hiring decision is always the employer's.",
 };
+
+/** The three shapes of the form: what someone is now decides what else it asks. */
+export type Stage = "student" | "fresher" | "working";
+export const stageOf = (choice: string): Stage | null =>
+  choice.startsWith("Student") ? "student" : choice.startsWith("Fresher") ? "fresher" : choice.startsWith("Working") ? "working" : null;
+
+export const STUDY_YEARS = ["1st year", "2nd year", "3rd year", "4th year", "5th year"];
+
+/** Study and work details. Only the ones the stage asks for are kept; the rest are null. */
+export interface Profile { college: string; branch: string; studyYear: string; company: string; jobRole: string }
+export const PROFILE_MAX = { college: 120, branch: 80, company: 120, jobRole: 80 } as const;
+
+/** What is missing or wrong for this stage, in the order the form shows it. */
+export function profileProblems(stage: Stage | null, p: Profile): string[] {
+  const out: string[] = [];
+  const need = (v: string, max: number, what: string) => {
+    if (!v.trim()) out.push(what);
+    else if (v.trim().length > max) out.push(`${what} under ${max} characters`);
+  };
+  if (stage === "student" || stage === "fresher") {
+    need(p.college, PROFILE_MAX.college, "your college");
+    need(p.branch, PROFILE_MAX.branch, "your branch");
+  }
+  if (stage === "student" && !STUDY_YEARS.includes(p.studyYear)) out.push("your year of study");
+  if (stage === "working") {
+    need(p.company, PROFILE_MAX.company, "your company");
+    need(p.jobRole, PROFILE_MAX.jobRole, "your role");
+  }
+  return out;
+}
+
+/** The profile as stored: trimmed, and null for what this stage doesn't ask. */
+export function profileToSave(stage: Stage | null, p: Profile) {
+  const study = stage === "student" || stage === "fresher";
+  return {
+    college: study ? p.college.trim() : null,
+    branch: study ? p.branch.trim() : null,
+    studyYear: stage === "student" ? p.studyYear : null,
+    company: stage === "working" ? p.company.trim() : null,
+    jobRole: stage === "working" ? p.jobRole.trim() : null,
+  };
+}

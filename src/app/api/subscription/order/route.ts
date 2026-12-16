@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { currentEmail } from "@/auth";
 import { LINKEDIN_MAX, joinProblems } from "@/lib/analyst-course";
-import { SUBSCRIPTION, SUBSCRIPTION_PRICE_PAISE, SUBSCRIPTION_STAGES } from "@/lib/subscription";
+import { PROFILE_MAX, SUBSCRIPTION, SUBSCRIPTION_PRICE_PAISE, SUBSCRIPTION_STAGES, profileProblems, profileToSave, stageOf } from "@/lib/subscription";
 import { db } from "@/lib/db/client";
 import { todayInIndia } from "@/lib/learn";
 import { createOrder, razorpayKeys } from "@/lib/razorpay";
@@ -33,7 +33,16 @@ export async function POST(req: Request) {
     linkedin: clamp(body?.linkedin, LINKEDIN_MAX + 1),
     consent: body?.consent === true,
   };
-  const problems = joinProblems(input, SUBSCRIPTION_STAGES);
+  // Student: college, branch, year. Fresher: college, branch. Working: company, role.
+  const stage = stageOf(input.experience);
+  const profile = {
+    college: clamp(body?.college, PROFILE_MAX.college + 1),
+    branch: clamp(body?.branch, PROFILE_MAX.branch + 1),
+    studyYear: String(body?.studyYear ?? ""),
+    company: clamp(body?.company, PROFILE_MAX.company + 1),
+    jobRole: clamp(body?.jobRole, PROFILE_MAX.jobRole + 1),
+  };
+  const problems = [...joinProblems(input, SUBSCRIPTION_STAGES), ...profileProblems(stage, profile)];
   if (problems.length) return NextResponse.json({ error: `Add ${problems.join(", ")}.` }, { status: 400 });
 
   const limit = await checkRateLimit("subscription_order", { limit: 10, windowMinutes: 60, identity: email });
@@ -52,12 +61,15 @@ export async function POST(req: Request) {
 
   // Checked above, so never null: +<country code><number>.
   const contact = phoneOf(input.dial, input.phone)!;
+  const pr = profileToSave(stage, profile);
   const saved = await sql.run`
-    insert into course.course_registrations (email, course, name, phone, city, experience, linkedin, consent_at)
-    values (${email}, ${SUBSCRIPTION}, ${input.name.trim()}, ${contact}, ${input.city.trim()}, ${input.experience}, ${input.linkedin.trim() || null}, now())
+    insert into course.course_registrations (email, course, name, phone, city, experience, linkedin, consent_at, college, branch, study_year, company, job_role)
+    values (${email}, ${SUBSCRIPTION}, ${input.name.trim()}, ${contact}, ${input.city.trim()}, ${input.experience}, ${input.linkedin.trim() || null}, now(),
+            ${pr.college}, ${pr.branch}, ${pr.studyYear}, ${pr.company}, ${pr.jobRole})
     on conflict (email, course) do update
       set name = excluded.name, phone = excluded.phone, city = excluded.city, experience = excluded.experience,
-          linkedin = excluded.linkedin, consent_at = excluded.consent_at, updated_at = now()
+          linkedin = excluded.linkedin, consent_at = excluded.consent_at, college = excluded.college, branch = excluded.branch,
+          study_year = excluded.study_year, company = excluded.company, job_role = excluded.job_role, updated_at = now()
   `;
   if (saved.error) {
     console.error("course_registrations save failed:", saved.error.code, saved.error.message);

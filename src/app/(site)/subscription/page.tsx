@@ -84,12 +84,12 @@ export default async function SubscriptionPage() {
   const sql = db();
 
   let subscribed = false;
-  let saved: { name: string; phone: string; city: string; experience: string; linkedin: string | null } | null = null;
+  let saved: { name: string; phone: string; city: string; experience: string; linkedin: string | null; college: string | null; branch: string | null; study_year: string | null; company: string | null; job_role: string | null } | null = null;
   if (email && sql) {
     const [seat, reg] = await Promise.all([
       sql.row<{ id: string }>`select id from course.enrollments where email = ${email} and course = ${SUBSCRIPTION} and status = 'active'`,
-      sql.row<{ name: string; phone: string; city: string; experience: string; linkedin: string | null }>`
-        select name, phone, city, experience, linkedin from course.course_registrations where email = ${email} and course = ${SUBSCRIPTION}
+      sql.row<{ name: string; phone: string; city: string; experience: string; linkedin: string | null; college: string | null; branch: string | null; study_year: string | null; company: string | null; job_role: string | null }>`
+        select name, phone, city, experience, linkedin, college, branch, study_year, company, job_role from course.course_registrations where email = ${email} and course = ${SUBSCRIPTION}
       `,
     ]);
     subscribed = !!seat.data;
@@ -103,6 +103,11 @@ export default async function SubscriptionPage() {
     city: saved?.city ?? "",
     experience: saved?.experience ?? "",
     linkedin: saved?.linkedin ?? "",
+    college: saved?.college ?? "",
+    branch: saved?.branch ?? "",
+    studyYear: saved?.study_year ?? "",
+    company: saved?.company ?? "",
+    jobRole: saved?.job_role ?? "",
   };
   const inApp = inAppBrowser((await headers()).get("user-agent") ?? "");
   const available = listedCourses.filter((c) => c.open);
