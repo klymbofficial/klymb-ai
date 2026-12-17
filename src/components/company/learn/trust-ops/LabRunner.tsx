@@ -12,7 +12,7 @@ import { CaseMediaView } from "@/components/company/learn/trust-ops/MediaView";
 import type { CaseFile, Metric } from "@/data/trust-ops/types";
 import type { PublicLab, PublicSection, PublicTask, TaskResult } from "@/lib/trust-ops/scoring";
 import { mediaHref } from "@/lib/trust-ops/media";
-import { type CourseWhere } from "@/lib/trust-ops/where";
+import { onClientLink, type CourseWhere } from "@/lib/trust-ops/where";
 
 /**
  * One scored piece of AI Content Integrity & Trust Operations (user, 15 +
@@ -283,7 +283,7 @@ export function LabRunner({ at, lab: latest, preview, nextHref, nextLabel = "Nex
           <section aria-live="polite" className={clsx(PANEL, "p-5 sm:p-6", done.result.passed ? "border-[#15803d]" : "border-[#d97706]")}>
             <p className={clsx("text-xs font-bold uppercase tracking-wide", done.result.passed ? "text-[#14532d]" : "text-[#6b3300]")}>{done.result.passed ? "Passed" : "Not passed yet"}</p>
             <h2 className="mt-1 text-2xl font-bold tabular-nums">{done.percent}%</h2>
-            <p className="text-sm text-muted">{done.result.score} of {done.result.max} points{done.preview ? " · Preview: not recorded" : done.saved ? " · Saved to your progress" : " · Couldn't be saved; try submitting again"}</p>
+            <p className="text-sm text-muted">{done.result.score} of {done.result.max} points{done.preview ? (onClientLink(at) ? " · Preview score" : " · Preview: not recorded") : done.saved ? " · Saved to your progress" : " · Couldn't be saved; try submitting again"}</p>
             {done.result.critical && <p className="mt-3 rounded-md bg-[#fdf3f3] p-3 text-sm font-semibold text-[#7a1f1f]">A critical error fails the attempt whatever the score, such as acting on a detector score alone. It&apos;s marked below.</p>}
             <ul className="mt-4 flex flex-col gap-1.5 text-sm">
               {done.result.rules.map((r) => (
@@ -305,7 +305,7 @@ export function LabRunner({ at, lab: latest, preview, nextHref, nextLabel = "Nex
         <section className={clsx(PANEL, "p-5 sm:p-6")}>
           <p className="text-sm"><Inline text={lab.summary} /></p>
           <p className="mt-2 text-sm text-muted"><Inline text={lab.setup} /></p>
-          {preview && <p className="mt-3 rounded-md bg-[#e3ecfb] p-3 text-sm text-[#163d7a]">Preview: you can try this and see your score after submitting, but nothing is recorded.</p>}
+          {preview && <p className="mt-3 rounded-md bg-[#e3ecfb] p-3 text-sm text-[#163d7a]">{onClientLink(at) ? "Preview: you can try this and see your score after submitting. It doesn't go on anyone's learner record." : "Preview: you can try this and see your score after submitting, but nothing is recorded."}</p>}
           {lab.limitMinutes && !done && <p className="mt-3 text-sm font-semibold">Time: <Countdown key={started} since={started} minutes={lab.limitMinutes} onEnd={timeUp} /></p>}
           {lab.timed && (
             <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">

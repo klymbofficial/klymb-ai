@@ -97,7 +97,11 @@ export type AuditAction =
   | "webinar.meet_link"
   | "webinar.meet_link_test"
   | "b2b.deal_delete"
-  | "b2b.workspace_link";
+  | "b2b.workspace_link"
+  | "preview_link.create"
+  | "preview_link.rename"
+  | "preview_link.off"
+  | "preview_link.on";
 
 /**
  * Records an admin action. Never throws and never blocks the action itself:

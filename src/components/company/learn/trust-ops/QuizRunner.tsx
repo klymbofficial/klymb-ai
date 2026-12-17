@@ -11,7 +11,7 @@ import { CaseMediaView } from "@/components/company/learn/trust-ops/MediaView";
 import type { CaseMedia, Choice } from "@/data/trust-ops/types";
 import type { PublicLab, TaskResult } from "@/lib/trust-ops/scoring";
 import { mediaHref } from "@/lib/trust-ops/media";
-import { type CourseWhere } from "@/lib/trust-ops/where";
+import { onClientLink, type CourseWhere } from "@/lib/trust-ops/where";
 
 /**
  * The required tests of AI Content Integrity (user, 17 Dec): the module
@@ -230,7 +230,7 @@ export function QuizRunner({ at: place, lab: latest, preview, intro, nextHref, n
           <li>You can review every answer before you submit.{lab.limitMinutes ? " When time runs out, your answers are submitted as they stand." : ""}</li>
           {lab.hideKey && <li>After submitting you see your score and which answers were right. The answers themselves stay hidden.</li>}
         </ul>
-        {preview && <p className="mt-5 rounded-md bg-[#e3ecfb] p-3 text-sm text-[#163d7a]">Preview: you can try this and see your score, but nothing is recorded.</p>}
+        {preview && <p className="mt-5 rounded-md bg-[#e3ecfb] p-3 text-sm text-[#163d7a]">{onClientLink(place) ? "Preview: you can try this and see your score. It doesn't go on anyone's learner record." : "Preview: you can try this and see your score, but nothing is recorded."}</p>}
         <div className="mt-6 flex flex-wrap gap-3">
           <button type="button" onClick={() => { setStarted(Date.now()); setAt(0); }} className={clsx(BTN_PRIMARY, "min-h-11 px-6")}>Start <span aria-hidden="true">→</span></button>
           <Link href={homeHref} className={BTN_GHOST}>{homeLabel}</Link>
@@ -258,7 +258,7 @@ export function QuizRunner({ at: place, lab: latest, preview, intro, nextHref, n
           <section aria-live="polite" className={clsx(PANEL, "p-5 sm:p-6", done.result.passed ? "border-[#15803d]" : "border-[#d97706]")}>
             <p className={clsx("text-xs font-bold uppercase tracking-wide", done.result.passed ? "text-[#14532d]" : "text-[#6b3300]")}>{done.result.passed ? "Passed" : "Not passed yet"}</p>
             <h2 className="mt-1 text-3xl font-bold tabular-nums">{done.percent}%</h2>
-            <p className="text-sm text-muted">{done.result.score} of {done.result.max} points{done.preview ? " · Preview: not recorded" : done.saved ? " · Saved to your progress" : " · Couldn't be saved; try submitting again"}</p>
+            <p className="text-sm text-muted">{done.result.score} of {done.result.max} points{done.preview ? (onClientLink(place) ? " · Preview score" : " · Preview: not recorded") : done.saved ? " · Saved to your progress" : " · Couldn't be saved; try submitting again"}</p>
             <ul className="mt-4 flex flex-col gap-1.5 text-sm">
               {done.result.rules.map((r) => (
                 <li key={r.label} className="flex items-center justify-between gap-3">

@@ -9,7 +9,7 @@ import { viewOf } from "@/lib/company/access";
 import { requireCompany } from "@/lib/company/auth";
 import { myAttempts, myTrustOpsAssignment, recordLabAttempt } from "@/lib/company/trust-ops-data";
 import { percentOf, readAnswers, scoreLab, type LabResult } from "@/lib/trust-ops/scoring";
-import { previewCodeOk } from "@/lib/trust-ops/preview-link";
+import { previewLink, recordPreviewAttempt } from "@/lib/trust-ops/preview-links";
 import { readWhere, type CourseWhere } from "@/lib/trust-ops/where";
 import { db } from "@/lib/db/client";
 
@@ -42,8 +42,8 @@ function withoutKey(r: LabResult): LabResult {
  * never recorded. A learner can only submit what is open to them: a module's
  * work once the module before it is complete, the final once every module is,
  * and the final at most three times (user, 17 Dec). On the private preview
- * link (no sign-in) it is the same as an admin's preview, once the link's
- * code checks out.
+ * link (no sign-in) it is the same as an admin's preview, once the link is
+ * on, and the score goes on that client's link activity (Admin › Preview links).
  */
 export async function submitLab(at: CourseWhere, labSlug: string, raw: unknown): Promise<SubmitLabResult> {
   const where = readWhere(at);
@@ -51,9 +51,12 @@ export async function submitLab(at: CourseWhere, labSlug: string, raw: unknown):
   const listed = trustOpsLab(labSlug);
   if (!listed) return { ok: false, message: "That doesn't exist." };
   if ("preview" in where) {
-    if (!previewCodeOk(where.preview)) return { ok: false, message: LINK_OFF };
+    const link = await previewLink(where.preview);
+    if (!link) return { ok: false, message: LINK_OFF };
     const scored = scoreLab(listed, readAnswers(listed, raw));
-    return { ok: true, result: listed.hideKey ? withoutKey(scored) : scored, percent: percentOf(scored), saved: false, preview: true, retry: true };
+    const percent = percentOf(scored);
+    await recordPreviewAttempt(link, listed.slug, { percent, passed: scored.passed });
+    return { ok: true, result: listed.hideKey ? withoutKey(scored) : scored, percent, saved: false, preview: true, retry: true };
   }
   const member = await requireCompany(where.company);
   const sql = db();
@@ -99,7 +102,7 @@ export async function submitLab(at: CourseWhere, labSlug: string, raw: unknown):
 async function mayUseLab16(at: CourseWhere): Promise<boolean> {
   const where = readWhere(at);
   if (!where) return false;
-  if ("preview" in where) return previewCodeOk(where.preview);
+  if ("preview" in where) return !!(await previewLink(where.preview));
   const member = await requireCompany(where.company);
   const sql = db();
   if (!sql) return false;

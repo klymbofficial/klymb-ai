@@ -17,6 +17,7 @@ const links = [
   { href: "/admin/learners", label: "Learners & progress" },
   { href: "/admin/companies", label: "Companies" },
   { href: "/admin/b2b-activity", label: "Client activity" },
+  { href: "/admin/preview-links", label: "Preview links" },
   { href: "/admin/catalog", label: "Business catalog" },
   { href: "/admin/custom-courses", label: "Custom courses" },
   { href: "/admin/system-design", label: "System Design" },

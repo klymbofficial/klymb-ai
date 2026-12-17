@@ -42,7 +42,7 @@ import { measure, type InsightCourse, type InsightPerson } from "@/lib/company/u
 import { PEOPLE_FILTERS, type PeopleFilter, type PeopleRow } from "@/lib/company/upskill-view";
 import { publicLab } from "@/lib/trust-ops/scoring";
 import { db } from "@/lib/db/client";
-import { courseHome, whereKey, type CourseWhere } from "@/lib/trust-ops/where";
+import { courseHome, onClientLink, whereKey, type CourseWhere } from "@/lib/trust-ops/where";
 
 /**
  * AI Content Integrity & Trust Operations in a company workspace (user,
@@ -323,7 +323,7 @@ export function ModuleView({ at, top, a, no }: { at: CourseWhere; top: Crumb[]; 
       />
       <Walkthrough id={WALK.module} steps={MODULE_WALK} autoStart />
       <CourseShell nav={navFor(at, a, { module: no, page: "overview" })}>
-        {a.preview && <p className="mb-5 rounded-md bg-[#e3ecfb] p-3 text-sm text-[#163d7a]">Preview: you see the module as your people will. Checks and labs are scored for you, but nothing is recorded.</p>}
+        {a.preview && <p className="mb-5 rounded-md bg-[#e3ecfb] p-3 text-sm text-[#163d7a]">Preview: you see the module as your people will. Checks and labs are scored for you, {onClientLink(at) ? "and nothing goes on anyone's learner record." : "but nothing is recorded."}</p>}
         {ms?.complete && <p className="mb-5 rounded-md bg-[#e7f6ec] p-3 text-sm text-[#14532d]">Module complete. {nextModule ? `Module ${nextModule.no} is open.` : "The final assessment is open."}</p>}
         <div className="flex min-w-0 flex-col gap-6">
           <section id="video" data-walk="module-video" aria-labelledby="video-h" className={clsx(PANEL, "scroll-mt-4 overflow-hidden")}>
