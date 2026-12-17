@@ -73,6 +73,10 @@ const LABELS: Record<string, string> = {
   "partner.pause": "Paused a partner link",
   "partner.resume": "Turned a partner link back on",
   "partner.payout": "Recorded a partner payout",
+  "preview_link.create": "Made a client's course preview link",
+  "preview_link.rename": "Renamed a course preview link",
+  "preview_link.off": "Switched a course preview link off",
+  "preview_link.on": "Switched a course preview link back on",
 };
 
 const UUID = /^[0-9a-f-]{36}$/i;

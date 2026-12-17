@@ -12,6 +12,13 @@ export const PREVIEW_PATH = "/course-preview";
 export const courseHome = (w: CourseWhere) =>
   "preview" in w ? `${PREVIEW_PATH}/${w.preview}` : `/org/${w.company}/learning/content-integrity`;
 
+/**
+ * On a client's preview link, Klymb sees what they open and score (Admin ›
+ * Preview links), so the course never tells them "nothing is recorded" there,
+ * only that nothing goes on a learner record. An admin's own preview records nothing.
+ */
+export const onClientLink = (w: CourseWhere) => "preview" in w;
+
 /** A short name for this place, for keys kept in the browser. */
 export const whereKey = (w: CourseWhere) => ("preview" in w ? "preview" : w.company);
 

@@ -23,7 +23,7 @@ export function TrustOpsPreviewHome({ at }: { at: CourseWhere }) {
         <div className="max-w-2xl">
           <p className="text-xs font-bold uppercase tracking-wide text-red-strong">Course preview</p>
           <p className="mt-2 text-balance">{TRUST_OPS_SUMMARY}</p>
-          <p className="mt-3 text-sm text-muted">You see the course as your people will. Every module is open. The checks, labs and final assessment are scored for you, but nothing is recorded.</p>
+          <p className="mt-3 text-sm text-muted">You see the course as your people will. Every module is open. The checks, labs and final assessment are scored for you, and nothing goes on anyone&apos;s learner record. Klymb sees which parts you open and try, and your scores, so we can help with your evaluation.</p>
         </div>
         <Link href={moduleHref(at, 1)} className={clsx(BTN_PRIMARY, "min-h-11 shrink-0 self-start px-5 lg:self-center")}>Start with Module 1 <span aria-hidden="true">→</span></Link>
       </section>

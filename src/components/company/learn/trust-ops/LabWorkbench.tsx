@@ -12,7 +12,7 @@ import { SPECTROGRAM } from "@/data/trust-ops/glossary";
 import { LAB_HUNT_WALK, LAB_INSPECT_WALK, LAB_MISSION_WALK, LAB_REVEAL_WALK, LAB_SAMPLE_WALK, WALK } from "@/data/trust-ops/walkthroughs";
 import type { CaseFile, CaseMedia } from "@/data/trust-ops/types";
 import { mediaHref, mediaOf } from "@/lib/trust-ops/media";
-import { whereKey, type CourseWhere } from "@/lib/trust-ops/where";
+import { onClientLink, whereKey, type CourseWhere } from "@/lib/trust-ops/where";
 import type { PublicLab, PublicTask } from "@/lib/trust-ops/scoring";
 
 /**
@@ -249,7 +249,7 @@ export function LabWorkbench({ at, lab, preview, where, nextHref, nextLabel, hom
         ))}
       </nav>
 
-      {preview && <p className="mb-4 rounded-md bg-[#e3ecfb] p-3 text-sm text-[#163d7a]">Preview: you can do the whole lab and see your score, but nothing is recorded.</p>}
+      {preview && <p className="mb-4 rounded-md bg-[#e3ecfb] p-3 text-sm text-[#163d7a]">{onClientLink(at) ? "Preview: you can do the whole lab and see your score. It doesn't go on anyone's learner record." : "Preview: you can do the whole lab and see your score, but nothing is recorded."}</p>}
 
       {st.view === 0 && (
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
