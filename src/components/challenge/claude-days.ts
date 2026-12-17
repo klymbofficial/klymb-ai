@@ -16,4 +16,4 @@ export const CLAUDE_DAYS: readonly { title: string; stage: string }[] = [
 ];
 
 /** The challenge runs 30 days. Days 11 to 30 are locked while their content is rewritten, so their titles are not shipped to the page. */
-export const CLAUDE_TOTAL_DAYS = 30;
+export { CLAUDE_TOTAL_DAYS } from "@/data/challenge-settings";

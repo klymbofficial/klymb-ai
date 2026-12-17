@@ -27,7 +27,7 @@ const BUILD_FAQ: [string, string][] = [
 ];
 
 const TEST_FAQ: [string, string][] = [
-  ["How do the weekly quizzes work?", "Each 60-day challenge ends every week with a short multiple-choice quiz, on that week’s last day. Your best try is the one kept."],
+  ["How do the weekly quizzes work?", "Each challenge ends every week with a short multiple-choice quiz, on that week’s last available day. Your best try is the one kept."],
   ["What do badges mean?", "Badges mark submitted work, not reviewer approval. Share any you’ve earned on LinkedIn from its course."],
   ["How does the hackathon work?", "Build for 48 hours, solo or in a team of up to three, from Friday kickoff to Sunday deadline. Submit a public GitHub repo, a live deployed URL and your AI-usage log before the deadline."],
   ["Are the live webinars free?", "Yes. Register, and the details come to your email."],
@@ -78,7 +78,7 @@ export default async function DashboardPage() {
   ];
 
   const quizCard = !quiz
-    ? { title: "Weekly quizzes", status: "They come with the 60-day challenges: one at the end of every week.", cta: { label: "See the challenges", href: "/challenges", solid: false }, done: false }
+    ? { title: "Weekly quizzes", status: "They come with the daily challenges: one at the end of every week.", cta: { label: "See the challenges", href: "/challenges", solid: false }, done: false }
     : quiz.best
       ? { title: `${quiz.title}: week ${quiz.week}`, status: `Best try: ${quiz.best.score} of ${quiz.best.total}.`, cta: { label: "Try it again", href: quiz.href, solid: false }, done: true }
       : quiz.ready

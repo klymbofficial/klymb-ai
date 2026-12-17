@@ -178,8 +178,8 @@ export function ClaudeChallenge({ opens, facts }: { /** "5 December" while the c
         <section aria-labelledby="kc-title" className="kc-hero" data-hero="">
           <div className="kc-hero-head">
             <div className="kc-hero-title">
-              <span className="kc-eyebrow kc-kicker">Claude AI Bootcamp for Engineers · 30 days</span>
-              <h1 id="kc-title" className="kc-h1">Same you.<br /><span className="kc-em">30 days</span> apart.</h1>
+              <span className="kc-eyebrow kc-kicker">Claude AI Bootcamp for Engineers · {CLAUDE_TOTAL_DAYS} days</span>
+              <h1 id="kc-title" className="kc-h1">Same you.<br /><span className="kc-em">{CLAUDE_TOTAL_DAYS} days</span> apart.</h1>
             </div>
             <div className="kc-hero-aside">
               <EnrollControl enrollment={enrollment} opens={opens} className="kc-cta kc-cta--red">Enroll now <Arrow /></EnrollControl>
@@ -197,19 +197,19 @@ export function ClaudeChallenge({ opens, facts }: { /** "5 December" while the c
             onKeyDown={nudge}
             tabIndex={0}
             role="slider"
-            aria-label="Day 1 against day 30"
+            aria-label={`Day 1 against day ${CLAUDE_TOTAL_DAYS}`}
             aria-valuemin={4}
             aria-valuemax={96}
             aria-valuenow={50}
-            aria-valuetext="Drag, or use the arrow keys, to compare day 1 with day 30"
+            aria-valuetext={`Drag, or use the arrow keys, to compare day 1 with day ${CLAUDE_TOTAL_DAYS}`}
           >
             <div className="kc-pane kc-pane--after">
-              <span className="kc-eyebrow kc-pane-label">Day 30 · You + Claude</span>
+              <span className="kc-eyebrow kc-pane-label">Day {CLAUDE_TOTAL_DAYS} · You + Claude</span>
               <div className="kc-pane-list">
                 <span className="kc-chip"><Tick />Portfolio site, live</span>
                 <span className="kc-chip"><Tick />Your own Claude agent</span>
-                <span className="kc-chip"><Tick />30 projects on GitHub</span>
-                <span className="kc-chip kc-chip--hot">30 LinkedIn posts. Recruiters noticing.</span>
+                <span className="kc-chip"><Tick />{CLAUDE_TOTAL_DAYS} projects on GitHub</span>
+                <span className="kc-chip kc-chip--hot">{CLAUDE_TOTAL_DAYS} LinkedIn posts. Recruiters noticing.</span>
               </div>
               <span className="kc-big">Shipping.</span>
             </div>
@@ -253,7 +253,7 @@ export function ClaudeChallenge({ opens, facts }: { /** "5 December" while the c
 
         <section id="days" aria-labelledby="kc-days" className="kc-section">
           <div className="kc-days-head">
-            <h2 id="kc-days" className="kc-h2">30 squares.<br />Fill them all.</h2>
+            <h2 id="kc-days" className="kc-h2">{CLAUDE_TOTAL_DAYS} squares.<br />Fill them all.</h2>
           </div>
           <div className="kc-days">
             <div ref={grid} className="kc-grid" aria-hidden="true">

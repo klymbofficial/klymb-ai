@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    "playwright-report/**",
+    "test-results/**",
     // Local design references and screenshot tooling (not checked in).
     ".context/**",
     // Local worktrees, each a full copy of the repo (not checked in).

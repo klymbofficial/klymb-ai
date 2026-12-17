@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { experienceOptions, roleOptions } from "@/data/program";
 import { contact, enrolment } from "@/data/config";
 import { getTrack, tracks } from "@/data/tracks";
+import { challengeDuration } from "@/data/challenge-settings";
 import { isListed, listed } from "@/data/course-cards";
 import { Button } from "@/components/ui/Button";
 import { TextField } from "@/components/ui/FormField";
@@ -83,7 +84,7 @@ export function RegistrationForm({
   const offered = listed(tracks);
   const trackOptions = invited && isListed(invited.slug) && !offered.includes(invited) ? [...offered, invited] : offered;
   const isChallenge = chosenTrack?.kind === "challenge";
-  const total = isChallenge ? 60 : 30;
+  const total = isChallenge ? challengeDuration(data.track) : 30;
   const busy = pending;
   // False on the server and until this form is hydrated. Before that a press
   // of Register would be a plain browser submit, which puts the name, email

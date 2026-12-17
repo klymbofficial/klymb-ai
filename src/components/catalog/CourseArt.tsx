@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { CLAUDE_TOTAL_DAYS } from "@/data/challenge-settings";
 import { Frame, sparkle, useMotion } from "./art-kit";
 import { MORE_ART } from "./MoreArt";
 import { ROADMAP_ART } from "./RoadmapArt";
@@ -12,19 +13,19 @@ import { ROADMAP_ART } from "./RoadmapArt";
  * Every drawing is 380 × 200, the card art's 19:10 box.
  */
 
-/** Claude Challenge: a 60-day streak filling in, and a prompt being written. */
+/** Claude Challenge: a daily streak filling in, using the course's real length. */
 function ClaudeArt() {
   const motion = useMotion();
   const INK = "#9c4320";
   const MID = "#d9764a";
-  const DONE = 37;
+  const DONE = Math.min(6, CLAUDE_TOTAL_DAYS - 1);
   const LEVELS = [0.32, 0.52, 0.76, 1];
   return (
     <Frame>
       {(shadow) => (
         <>
-          <text x="26" y="93" fontSize="10.5" fontWeight="800" letterSpacing="0.9" fill={INK}>DAY {DONE + 1} OF 60</text>
-          {Array.from({ length: 60 }, (_, i) => {
+          <text x="26" y="93" fontSize="10.5" fontWeight="800" letterSpacing="0.9" fill={INK}>DAY {DONE + 1} OF {CLAUDE_TOTAL_DAYS}</text>
+          {Array.from({ length: CLAUDE_TOTAL_DAYS }, (_, i) => {
             const x = 26 + Math.floor(i / 5) * 14.5;
             const y = 102 + (i % 5) * 14.5;
             if (i < DONE) return <rect key={i} x={x} y={y} width="11" height="11" rx="3" fill={INK} opacity={LEVELS[((i * 37 + 11) % 13) % 4]} />;

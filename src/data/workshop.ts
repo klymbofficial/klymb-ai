@@ -1,3 +1,5 @@
+import { CLAUDE_TOTAL_DAYS } from "@/data/challenge-settings";
+
 /**
  * The words on /webinar, the long public page for the current webinar (now
  * the free, global "Claude Masterclass"). The date, time and sign-up come from src/lib/webinar.ts; the
@@ -101,7 +103,7 @@ export const PAGE = {
   closeAccent: "Make it work for you.",
   metaTitle: "Claude Masterclass, live",
   metaPitch: "Learn prompting, Claude connectors, custom skills and MCP live, with a surprise at the end.",
-  footer: "klymb.ai · Claude AI Engineer Bootcamp, free for 60 days",
+  footer: `klymb.ai · Claude AI Engineer Bootcamp, free for ${CLAUDE_TOTAL_DAYS} days`,
 } as const;
 
 /** "If you nod at any of these". */

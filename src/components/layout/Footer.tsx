@@ -53,7 +53,7 @@ export function Footer() {
               title="Programs"
               links={[
                 { label: "Courses", href: "/courses" },
-                ...(listed(challenges).length ? [{ label: "60-day challenges", href: "/challenges" }] : []),
+                ...(listed(challenges).length ? [{ label: "Daily challenges", href: "/challenges" }] : []),
                 ...listed(tracks).map((t) => ({ label: t.name, href: `/tracks/${t.slug}` })),
                 { label: "System Design", href: "/system-design" },
                 ...(isListed("agentic-ai") ? [{ label: "Agentic AI Systems", href: "/courses/agentic-ai" }] : []),

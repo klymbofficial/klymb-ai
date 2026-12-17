@@ -11,10 +11,15 @@
     "vercel-build": "sh scripts/vercel-build.sh",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --import tsx --test tests/*.test.ts",
+    "test": "npm run test:unit && npm run test:server",
+    "test:unit": "node --import tsx --test tests/*.test.ts",
+    "test:server": "node --conditions=react-server --import tsx --test tests/server/*.test.ts",
+    "test:e2e": "playwright test",
+    "typecheck": "next typegen && tsc --noEmit",
     "db:migrate": "node --import tsx scripts/migrate.ts",
     "db:seed-bank": "node --import tsx scripts/seed-question-bank.ts",
-    "verify": "tsc --noEmit && eslint && npm run test && next build"
+    "verify": "npm run check:names && npm run typecheck && npm run lint && npm test && npm run build",
+    "verify:release": "npm run verify && npm run test:e2e"
   },
   "dependencies": {
     "@google-analytics/data": "^7.1.0",
@@ -42,6 +47,7 @@
     "web-push": "^3.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/pg": "^8.11.10",

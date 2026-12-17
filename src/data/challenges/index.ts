@@ -7,6 +7,7 @@
  * their answers, so nothing here may reach a client component.
  */
 import type { ChallengeQuiz, CurriculumDay, CurriculumModule } from "@/types/curriculum";
+import { CLAUDE_READY_DAYS as CLAUDE_READY, CLAUDE_TOTAL_DAYS as CLAUDE_TOTAL } from "@/data/challenge-settings";
 import claude from "./claude.json";
 import artificialIntelligence from "./artificial-intelligence.json";
 import softwareEngineering from "./software-engineering.json";
@@ -21,8 +22,6 @@ type ChallengeContent = { days: CurriculumDay[]; modules: CurriculumModule[]; qu
  * content (locked by lastOpenDay), and the rest is dropped, with its modules
  * and quizzes.
  */
-const CLAUDE_READY = 10;
-const CLAUDE_TOTAL = 30;
 const BEING_UPDATED = "Being updated";
 
 function claudeContent(source: ChallengeContent): ChallengeContent {

@@ -74,7 +74,11 @@ export type SdRole = "student" | "working";
 export function mobileOf(value: unknown) {
   // Never a number typed with letters in it (lib/phone-input.ts).
   if (!isPhoneText(value)) return null;
-  const digits = String(value ?? "").replace(/\D/g, "").slice(-10);
+  let digits = String(value ?? "").replace(/\D/g, "");
+  // Accept a local mobile, an Indian country code, or the domestic trunk 0.
+  // Never turn an arbitrary overlong number into someone else's valid mobile.
+  if (digits.length === 12 && digits.startsWith("91")) digits = digits.slice(2);
+  else if (digits.length === 11 && digits.startsWith("0")) digits = digits.slice(1);
   return /^[6-9]\d{9}$/.test(digits) ? digits : null;
 }
 

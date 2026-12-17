@@ -41,10 +41,21 @@ const ASSESSMENT_TABLES = ["assessment_drafts", "assessment_versions", "company_
 /** Added by 0052: hiring batches, their candidates, and every email sent to them. */
 const BATCH_TABLES = ["hiring_batches", "batch_candidates", "batch_mail_log"];
 
-test("migrations are ordered and uniquely numbered", () => {
-  const numbers = files.map((f) => f.slice(0, 4));
-  assert.equal(new Set(numbers).size, numbers.length, "two migrations share a number");
-  assert.deepEqual([...numbers].sort(), numbers);
+test("new migrations have unique numbers; historical filename identities stay intact", () => {
+  // The migration ledger (scripts/migrate.ts) keys by the FULL filename, not
+  // the numeric prefix. Renaming a historical file would make it run again.
+  // Freeze the collisions already on main; any additional collision fails.
+  const byNumber: Record<string, string[]> = {};
+  for (const file of files) {
+    assert.match(file, /^\d{4}_[a-z0-9_]+\.sql$/);
+    (byNumber[file.slice(0, 4)] ??= []).push(file);
+  }
+  const collisions = Object.fromEntries(Object.entries(byNumber).filter(([, names]) => names.length > 1));
+  assert.deepEqual(collisions, {
+    "0049": ["0049_refund_claims.sql", "0049_webinar_payments.sql"],
+    "0107": ["0107_manual_payments.sql", "0107_sales_rep_targets.sql"],
+    "0121": ["0121_certificate_name_fix.sql", "0121_hackathon_college_links.sql", "0121_partners.sql"],
+  }, "A new duplicate migration number was introduced, or a historical file was renamed");
 });
 
 test("every table is created in the course schema", () => {
