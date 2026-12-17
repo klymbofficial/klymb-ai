@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { AiEngCoursePage } from "@/components/company/learn/AiEngPages";
+import { TrustOpsCoursePage } from "@/components/company/learn/trust-ops/TrustOpsPages";
+import { TRUST_OPS_COURSE } from "@/data/trust-ops/course";
 import { AssignmentHistory } from "@/components/company/AssignmentParts";
 import { LearnerCourseHome } from "@/components/company/learn/LearnerCourse";
 import { OrgPageHead } from "@/components/company/HiringParts";
@@ -39,6 +41,8 @@ export default async function UpskillCoursePage({ params, searchParams }: { para
   const member = await requireCompany(slug);
   // Checked from GitHub rather than lesson quizzes, so it has its own page (user, 12 Dec).
   if (courseSlug === AI_ENGINEERING_COURSE) return <AiEngCoursePage member={member} sp={sp} />;
+  // Ten labs, scored on submit (user, 15 Dec).
+  if (courseSlug === TRUST_OPS_COURSE) return <TrustOpsCoursePage member={member} sp={sp} />;
   const course = trackedCourse(courseSlug);
   if (!course) notFound();
   const base = `/org/${member.companySlug}/learning`;

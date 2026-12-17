@@ -29,7 +29,7 @@ test("saving refuses unknown courses and values", () => {
 test("shortcuts: all shown, or built shown and the rest coming soon", () => {
   assert.ok(Object.values(allShown()).every((d) => d === "show"));
   const soon = unbuiltSoon();
-  for (const c of UPSKILL_COURSES) assert.equal(soon[c.slug], BUILT_COURSES.includes(c.slug) ? "show" : GRANT_ONLY_COURSES.includes(c.slug) ? "hide" : "soon");
+  for (const c of UPSKILL_COURSES) assert.equal(soon[c.slug], GRANT_ONLY_COURSES.includes(c.slug) ? "hide" : BUILT_COURSES.includes(c.slug) ? "show" : "soon");
   assert.equal(soon["ai-literacy"], "soon");
   assert.equal(soon["system-design"], "show");
 });

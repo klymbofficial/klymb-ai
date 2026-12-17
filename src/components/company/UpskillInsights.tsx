@@ -134,13 +134,13 @@ function SegmentBar({ parts, label }: { parts: { label: string; value: number; c
 export function OverviewSection({ course, o, final, checks }: { course: InsightCourse; o: Overview; final: FinalResults | null; checks: CheckResults | null }) {
   const unit = unitWord(course.unit, 2);
   return (
-    <Section id="overview" title="Course overview" note={`Where the ${o.assigned === 1 ? "1 person assigned stands" : `${o.assigned} people assigned stand`}, and how ${final ? "the final assessment" : "their GitHub checks"} went.`}>
+    <Section id="overview" title="Course overview" note={`Where the ${o.assigned === 1 ? "1 person assigned stands" : `${o.assigned} people assigned stand`}, and how ${final ? "the final assessment" : course.unit === "module" ? "their module checks" : "their GitHub checks"} went.`}>
       <div className="grid gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className={clsx(PANEL, "overflow-hidden")}>
           <dl className="grid grid-cols-2 gap-px bg-line/20 sm:grid-cols-4">
             <Tile label="Assigned" value={o.assigned} note={`${o.avgProgress}% average progress`} />
             <Tile label="Progressing" value={o.progressing} note={`${pct(o.progressing, o.assigned)}% of assigned`} />
-            <Tile label={course.unit === "lesson" ? "Passed every lesson" : "Every day done"} value={o.finished} note={o.finished ? `${pct(o.finished, o.assigned)}% of assigned` : "Nobody yet"} />
+            <Tile label={course.unit === "day" ? "Every day done" : `Passed every ${course.unit}`} value={o.finished} note={o.finished ? `${pct(o.finished, o.assigned)}% of assigned` : "Nobody yet"} />
             <Tile label="Overdue" value={o.overdue} tone={o.overdue ? "bad" : undefined} note={o.overdue ? "Required, past the due date" : "Nobody is late"} />
           </dl>
           <div className="border-t border-line/20 p-4 sm:p-5">
@@ -156,7 +156,7 @@ export function OverviewSection({ course, o, final, checks }: { course: InsightC
             />
           </div>
         </div>
-        {final ? <FinalPanel f={final} /> : checks ? <ChecksPanel c={checks} /> : null}
+        {final ? <FinalPanel f={final} /> : checks && course.unit === "day" ? <ChecksPanel c={checks} /> : null}
       </div>
     </Section>
   );
@@ -240,9 +240,9 @@ function ChecksPanel({ c }: { c: CheckResults }) {
 // ── 2. Top performers ────────────────────────────────────────
 
 export function TopSection({ course, top, showTeam }: { course: InsightCourse; top: Performer[]; showTeam: boolean }) {
-  const lesson = course.unit === "lesson";
+  const lesson = course.unit !== "day";
   return (
-    <Section id="top" title="Top course performers" note={lesson ? "Ranked by the final, then lessons passed, quiz average and fewest tries." : "Ranked by days complete, then first-check passes and fewest failed checks."}>
+    <Section id="top" title="Top course performers" note={course.unit === "module" ? "Ranked by the final, then modules complete, average check score and fewest tries." : lesson ? "Ranked by the final, then lessons passed, quiz average and fewest tries." : "Ranked by days complete, then first-check passes and fewest failed checks."}>
       <div className={PANEL}>
         {top.length === 0 ? (
           <p className="px-5 py-10 text-center text-sm text-muted">Shows once someone passes a {course.unit}.</p>
@@ -251,7 +251,7 @@ export function TopSection({ course, top, showTeam }: { course: InsightCourse; t
             {top.map(({ m, evidence }, i) => {
               // The bar: the final (or quiz average before it) for System Design; days done for AI Engineering.
               const score = lesson ? (m.finalBest ?? m.quizAvg ?? 0) : pct(m.done, course.total);
-              const scoreLabel = lesson ? (m.finalBest !== null ? "Final" : "Quiz avg") : "Done";
+              const scoreLabel = lesson ? (m.finalBest !== null ? "Final" : course.unit === "module" ? "Check avg" : "Quiz avg") : "Done";
               return (
                 <li key={m.person.email} className="grid grid-cols-[1.5rem_minmax(0,1fr)] items-center gap-x-3 gap-y-2 border-b border-line/15 px-4 py-3 last:border-0 sm:grid-cols-[2rem_minmax(0,1fr)_14rem] sm:px-5">
                   <span className="text-lg font-semibold tabular-nums text-muted">{i + 1}</span>
@@ -423,9 +423,9 @@ export function ActivitySection({ days, items }: { days: ActivityDay[]; items: A
 // ── 6. Course difficulties ───────────────────────────────────
 
 export function DifficultySection({ course, ds, assigned }: { course: InsightCourse; ds: UnitDifficulty[]; assigned: number }) {
-  const lesson = course.unit === "lesson";
+  const lesson = course.unit !== "day";
   const top = hardest(ds);
-  const name = (d: UnitDifficulty) => (lesson ? `Lesson ${d.no}: ${d.title}` : `Day ${d.no}: ${d.title}`);
+  const name = (d: UnitDifficulty) => (lesson ? `${course.unit === "module" ? "Module" : "Lesson"} ${d.no}: ${d.title}` : `Day ${d.no}: ${d.title}`);
   const groups = [...new Set(ds.map((d) => d.group))];
   return (
     <Section id="difficulties" title="Course difficulties" note={`Where several people get stuck or need many tries, so you can arrange help. Stuck: tried and not passed yet.`}>
@@ -459,7 +459,7 @@ export function DifficultySection({ course, ds, assigned }: { course: InsightCou
       )}
       <div className={clsx(PANEL, "p-4 sm:p-5")}>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h3 className="text-sm font-bold">{lesson ? "Lesson by lesson" : "Day by day"}, out of {plural(assigned, "person", "people")}</h3>
+          <h3 className="text-sm font-bold">{course.unit === "module" ? "Module by module" : lesson ? "Lesson by lesson" : "Day by day"}, out of {plural(assigned, "person", "people")}</h3>
           <ul className="flex gap-4 text-xs text-muted">
             <li className="flex items-center gap-1.5"><span aria-hidden="true" className="size-2.5 rounded-sm" style={{ backgroundColor: C.blue }} />Passed</li>
             <li className="flex items-center gap-1.5"><span aria-hidden="true" className="size-2.5 rounded-sm" style={{ backgroundColor: C.orange }} />Stuck</li>

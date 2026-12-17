@@ -40,8 +40,8 @@ test("a path drops the courses a company can't see, keeping the order", () => {
   assert.deepEqual(visibleSteps(p, (s) => s !== p.courses[1]), [p.courses[0], p.courses[2]]);
 });
 
-test("the healthcare courses are hidden until an admin shows them", () => {
-  assert.equal(GRANT_ONLY_COURSES.length, 3);
+test("the healthcare courses and AI Content Integrity are hidden until an admin shows them", () => {
+  assert.equal(GRANT_ONLY_COURSES.length, 4);
   for (const slug of GRANT_ONLY_COURSES) {
     assert.ok(known.has(slug), slug);
     assert.equal(displayOf({}, slug), "hide");
@@ -60,5 +60,5 @@ test("the healthcare courses are hidden until an admin shows them", () => {
 
 test("Vee Healthtek's demo company is shown all three healthcare courses", () => {
   const map = readDisplay(VEE_COMPANY.courses);
-  for (const slug of GRANT_ONLY_COURSES) assert.equal(displayOf(map, slug), "show");
+  for (const slug of GRANT_ONLY_COURSES.filter((s) => s !== "content-integrity")) assert.equal(displayOf(map, slug), "show");
 });

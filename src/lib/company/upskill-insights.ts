@@ -111,7 +111,7 @@ export function measure(p: InsightPerson, course: InsightCourse, now: Date): Per
     lastActive: lastActivity(d),
     pace: paceVsDue({ assignedAt: p.assignedAt, dueOn: p.requirement === "required" ? p.dueOn : null, done, total: course.total, unit: course.unit }, now),
     finalBest, finalTries: finalAttempts.length, finalPassed,
-    quizAvg: d.unit === "lesson" ? avg(d.units.filter((u) => u.score !== null).map((u) => u.score!)) : null,
+    quizAvg: d.unit !== "day" ? avg(d.units.filter((u) => u.score !== null).map((u) => u.score!)) : null,
     triesToPass: triesToPass(d.units),
     firstTryRate, failedChecks,
     assessment: d.unit === "day" ? firstTryRate : finalBest,
@@ -228,20 +228,20 @@ export function topPerformers(ms: readonly PersonMeasure[], course: InsightCours
   const ranked = ms
     .filter((m) => m.done > 0 || m.finalPassed)
     .sort((a, b) =>
-      course.unit === "lesson"
+      course.unit !== "day"
         ? Number(b.finalPassed) - Number(a.finalPassed) || (b.finalBest ?? -1) - (a.finalBest ?? -1) || b.done - a.done || (b.quizAvg ?? 0) - (a.quizAvg ?? 0) || (a.triesToPass ?? 99) - (b.triesToPass ?? 99)
         : b.done - a.done || (b.firstTryRate ?? 0) - (a.firstTryRate ?? 0) || a.failedChecks - b.failedChecks || firstDone(a).localeCompare(firstDone(b)),
     );
   return ranked.slice(0, n).map((m) => {
     const ev: string[] = [];
-    if (course.unit === "lesson") {
+    if (course.unit !== "day") {
       if (m.finalBest !== null && course.final) {
         const first = [...(m.person.detail.final?.attempts ?? [])].sort((x, y) => x.no - y.no).findIndex((a) => a.score >= course.final!.mark);
         ev.push(m.finalPassed ? `Final ${m.finalBest}%${first === 0 ? " on the first try" : `, passed on try ${first + 1}`}` : `Final ${m.finalBest}%, not passed yet`);
       }
       ev.push(`${m.done} of ${w(course.total)} passed`);
-      if (m.quizAvg !== null) ev.push(`Quiz average ${m.quizAvg}%`);
-      if (m.triesToPass !== null) ev.push(`${m.triesToPass} ${m.triesToPass === 1 ? "try" : "tries"} a lesson`);
+      if (m.quizAvg !== null) ev.push(`${course.unit === "module" ? "Check average" : "Quiz average"} ${m.quizAvg}%`);
+      if (m.triesToPass !== null) ev.push(`${m.triesToPass} ${m.triesToPass === 1 ? "try" : "tries"} a ${course.unit}`);
     } else {
       ev.push(`${m.done} of ${w(course.total)} complete`);
       if (m.firstTryRate !== null) ev.push(`${m.firstTryRate}% passed on the first check`);
@@ -281,9 +281,9 @@ export function attentionFor(m: PersonMeasure, course: InsightCourse, now: Date)
   }
   const stuck = p.detail.units.filter((u) => failedTries(u) >= REPEAT_TRIES).sort((a, b) => failedTries(b) - failedTries(a))[0];
   if (stuck) {
-    const name = course.unit === "lesson" ? `lesson ${stuck.no}: ${stuck.title}` : `Day ${stuck.no}`;
+    const name = course.unit !== "day" ? `${course.unit} ${stuck.no}: ${stuck.title}` : `Day ${stuck.no}`;
     const n = failedTries(stuck);
-    out.push({ kind: "repeated", text: course.unit === "lesson" ? `${n} tries on ${name}, best ${stuck.score ?? 0}%` : `${n} failed checks on ${name}` });
+    out.push({ kind: "repeated", text: course.unit !== "day" ? `${n} tries on ${name}, best ${stuck.score ?? 0}%` : `${n} failed checks on ${name}` });
   } else if (course.final && !m.finalPassed && m.finalTries >= 2) {
     out.push({ kind: "repeated", text: `${m.finalTries} final tries without a pass, best ${m.finalBest}%` });
   }
@@ -321,10 +321,10 @@ export function recentActivity(people: readonly InsightPerson[], course: Insight
     const add = (at: string, text: string, tone: ActivityTone, sub?: string) => out.push({ at, email: p.email, who, text, sub, tone });
     const d = p.detail;
     for (const u of d.units) {
-      if (d.unit === "lesson") {
+      if (d.unit !== "day") {
         const tries = u.tries > 1 ? `, ${u.tries} tries` : "";
-        if (u.doneAt) add(u.doneAt, `completed lesson ${u.no}: ${u.title}`, "good", `Quiz ${u.score}%${tries}`);
-        else if (u.lastAt) add(u.lastAt, `hasn't passed lesson ${u.no}: ${u.title} yet`, "bad", `Best ${u.score ?? 0}%${tries}`);
+        if (u.doneAt) add(u.doneAt, `completed ${d.unit} ${u.no}: ${u.title}`, "good", `${d.unit === "module" ? "Check" : "Quiz"} ${u.score}%${tries}`);
+        else if (u.lastAt) add(u.lastAt, `hasn't passed ${d.unit} ${u.no}: ${u.title} yet`, "bad", `Best ${u.score ?? 0}%${tries}`);
       } else {
         if (u.watchedAt) add(u.watchedAt, `watched the Day ${u.no} video`, "neutral");
         for (const c of u.checks) {

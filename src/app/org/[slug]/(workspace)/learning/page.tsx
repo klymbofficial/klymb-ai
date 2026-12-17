@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LibraryCard } from "@/components/catalog/LibraryCard";
 import { AI_ENG_CARD, AiEngAdminCard, AiEngMyCard } from "@/components/company/learn/AiEngPages";
+import { TRUST_OPS_CARD, TrustOpsAdminCard, TrustOpsMyCard } from "@/components/company/learn/trust-ops/TrustOpsPages";
+import { TRUST_OPS_COURSE } from "@/data/trust-ops/course";
+import { loadTrustOpsPeople } from "@/lib/company/trust-ops-data";
 import { MyCourseCard } from "@/components/company/learn/LearnerCourse";
 import { MyPath } from "@/components/company/learn/LearningPaths";
 import { OrgPageHead } from "@/components/company/HiringParts";
@@ -59,9 +62,9 @@ export default async function LearningPage({ params }: { params: Promise<{ slug:
 
   // Everyone but an employee sees the course list (user, 26 Nov); an employee sees their own course.
   if (view !== "self") {
-    const [course, assign, aiEngPeople, display] = sql
-      ? await Promise.all([loadCourseView(sql, member), assignContext(sql, member), loadAiEngPeople(sql, member), loadCourseDisplay(sql, member.companyId)])
-      : [null, undefined, null, {}];
+    const [course, assign, aiEngPeople, trustPeople, display] = sql
+      ? await Promise.all([loadCourseView(sql, member), assignContext(sql, member), loadAiEngPeople(sql, member), loadTrustOpsPeople(sql, member), loadCourseDisplay(sql, member.companyId)])
+      : [null, undefined, null, null, {}];
     const shows = (slug: string) => displayOf(display, slug);
     const sdAssigned = !!course?.people.some((p) => p.assigned);
     const head = (
@@ -85,6 +88,8 @@ export default async function LearningPage({ params }: { params: Promise<{ slug:
     // The rest, as the admin set them: shown ones first, then the ones coming soon; hidden ones not at all.
     const showTracked = unassigned.filter((c) => shows(c.slug) === "show");
     const showAiEng = !aiEngAssigned && shows(AI_ENGINEERING_COURSE) === "show";
+    const trustAssigned = !!trustPeople?.some((p) => p.assigned);
+    const showTrust = !trustAssigned && shows(TRUST_OPS_COURSE) === "show";
     // The courses Klymb gave this company in particular (the healthcare ones) lead the list (user, 16 Dec).
     const showRest = UNTRACKED.filter((c) => shows(c.slug) === "show");
     const showGranted = showRest.filter((c) => GRANT_ONLY_COURSES.includes(c.slug));
@@ -94,8 +99,8 @@ export default async function LearningPage({ params }: { params: Promise<{ slug:
         <LibraryCard course={c} org={c.href ? { href: c.href, cta: "Preview course", newTab: true } : { cta: "Preview course", solid: true }} />
       </li>
     );
-    const soon: LibraryCourse[] = [...unassigned, ...(aiEngAssigned ? [] : [AI_ENG_CARD]), ...UNTRACKED].filter((c) => shows(c.slug) === "soon");
-    const anyCourse = showTracked.length + showRest.length + soon.length > 0 || showAiEng;
+    const soon: LibraryCourse[] = [...unassigned, ...(aiEngAssigned ? [] : [AI_ENG_CARD]), ...(trustAssigned ? [] : [TRUST_OPS_CARD]), ...UNTRACKED].filter((c) => shows(c.slug) === "soon");
+    const anyCourse = showTracked.length + showRest.length + soon.length > 0 || showAiEng || showTrust;
     const trackedCard = (c: LibraryCourse) => {
       const tracked = trackedCourse(c.slug)!;
       return (
@@ -121,12 +126,13 @@ export default async function LearningPage({ params }: { params: Promise<{ slug:
             </EmptyPanel>
           </div>
         )}
-        {assigned.length > 0 || aiEngAssigned ? (
+        {assigned.length > 0 || aiEngAssigned || trustAssigned ? (
           <section aria-labelledby="assigned-title" className="mb-10">
             <h2 id="assigned-title" className="mb-4 text-lg font-semibold">Assigned</h2>
             <ul className={GRID}>
               {assigned.map(trackedCard)}
               {aiEngAssigned && <AiEngAdminCard member={member} people={aiEngPeople} />}
+              {trustAssigned && <TrustOpsAdminCard member={member} people={trustPeople} />}
             </ul>
           </section>
         ) : anyCourse ? (
@@ -134,8 +140,9 @@ export default async function LearningPage({ params }: { params: Promise<{ slug:
         ) : null}
         {anyCourse ? (
           <section aria-labelledby="more-title">
-            <h2 id="more-title" className="mb-4 text-lg font-semibold">{assigned.length > 0 || aiEngAssigned ? "More courses" : "Courses"}</h2>
+            <h2 id="more-title" className="mb-4 text-lg font-semibold">{assigned.length > 0 || aiEngAssigned || trustAssigned ? "More courses" : "Courses"}</h2>
             <ul className={GRID}>
+              {showTrust && <TrustOpsAdminCard member={member} people={trustPeople} />}
               {showGranted.map(previewCard)}
               {showTracked.map(trackedCard)}
               {showAiEng && <AiEngAdminCard member={member} people={aiEngPeople} />}
@@ -147,7 +154,7 @@ export default async function LearningPage({ params }: { params: Promise<{ slug:
               ))}
             </ul>
           </section>
-        ) : assigned.length === 0 && !aiEngAssigned ? (
+        ) : assigned.length === 0 && !aiEngAssigned && !trustAssigned ? (
           <EmptyPanel title="No courses yet">Klymb adds your company&apos;s courses here as they become ready.</EmptyPanel>
         ) : null}
         <p className="mt-8 border-t border-line/25 pt-4 text-sm text-muted">Only progress on courses your company assigned is shown; personal course activity stays private.</p>
@@ -156,10 +163,11 @@ export default async function LearningPage({ params }: { params: Promise<{ slug:
   }
 
   // An employee (user, 26 Nov): the courses assigned to them, each one tap from its next lesson, learned here in the workspace.
-  const [me, brand, aiCard, myTeam, display] = await Promise.all([
+  const [me, brand, aiCard, trustCard, myTeam, display] = await Promise.all([
     sql ? loadLearner(sql, member) : Promise.resolve(undefined),
     getPublishedBrand(member),
     AiEngMyCard({ member }),
+    TrustOpsMyCard({ member }),
     sql && member.teamId ? loadPathTeams(sql, member.companyId, member.teamId) : Promise.resolve(null),
     sql ? loadCourseDisplay(sql, member.companyId) : Promise.resolve({}),
   ]);
@@ -169,10 +177,10 @@ export default async function LearningPage({ params }: { params: Promise<{ slug:
   return (
     <>
       <OrgPageHead title={TITLES[view]} meta="Courses your company has given you. Go at your own pace; your next lesson is always one click away." />
-      {me === undefined && !aiCard ? (
+      {me === undefined && !aiCard && !trustCard ? (
         <LoadError what="Your courses" />
-      ) : me || aiCard ? (
-        <ul className={GRID}>{me && <MyCourseCard slug={member.companySlug} me={me} company={brand.name} />}{aiCard}</ul>
+      ) : me || aiCard || trustCard ? (
+        <ul className={GRID}>{me && <MyCourseCard slug={member.companySlug} me={me} company={brand.name} />}{aiCard}{trustCard}</ul>
       ) : (
         <EmptyPanel title="Nothing assigned yet">
           When {brand.name} gives you a course, it appears here with its due date, and you can start straight away.
