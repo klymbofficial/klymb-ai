@@ -12,6 +12,7 @@ import { SPECTROGRAM } from "@/data/trust-ops/glossary";
 import { LAB_HUNT_WALK, LAB_INSPECT_WALK, LAB_MISSION_WALK, LAB_REVEAL_WALK, LAB_SAMPLE_WALK, WALK } from "@/data/trust-ops/walkthroughs";
 import type { CaseFile, CaseMedia } from "@/data/trust-ops/types";
 import { mediaHref, mediaOf } from "@/lib/trust-ops/media";
+import { whereKey, type CourseWhere } from "@/lib/trust-ops/where";
 import type { PublicLab, PublicTask } from "@/lib/trust-ops/scoring";
 
 /**
@@ -140,11 +141,11 @@ function Viewer({ files, href, label }: { files: CaseMedia[]; href: (n: string) 
 
 // ── The lab ──
 
-export function LabWorkbench({ slug, lab, preview, where, nextHref, nextLabel, homeHref, homeLabel }: {
-  slug: string; lab: PublicLab; preview: boolean; where: Record<string, string>;
+export function LabWorkbench({ at, lab, preview, where, nextHref, nextLabel, homeHref, homeLabel }: {
+  at: CourseWhere; lab: PublicLab; preview: boolean; where: Record<string, string>;
   nextHref: string | null; nextLabel: string; homeHref: string; homeLabel: string;
 }) {
-  const storeKey = `klymb-lab-1-6:${slug}`;
+  const storeKey = `klymb-lab-1-6:${whereKey(at)}`;
   const [st, setSt] = useState<State>(FRESH);
   const [ready, setReady] = useState(false);
   const [busy, start] = useTransition();
@@ -171,7 +172,7 @@ export function LabWorkbench({ slug, lab, preview, where, nextHref, nextLabel, h
   const nextTask = inspect.tasks.find((t) => t.id === "s6-next") as Extract<PublicTask, { kind: "choice" }>;
   const categories = bucketTask.buckets;
   const items = methodTask.items;
-  const href = (n: string) => mediaHref(slug, lab.slug, n);
+  const href = (n: string) => mediaHref(at, lab.slug, n);
   const loggedCount = cases.filter((c) => st.saved[c.ref]).length;
   const answered = items.filter((it) => st.hunt[it.id]?.method && st.hunt[it.id]?.bucket).length;
 
@@ -192,9 +193,9 @@ export function LabWorkbench({ slug, lab, preview, where, nextHref, nextLabel, h
   useEffect(() => {
     if (!ready || st.view !== 2 || st.files) return;
     let live = true;
-    lab16HuntFiles(slug, st.pick).then((f) => { if (live) { if (f) set((s) => ({ ...s, files: f })); else setMsg("The hunt couldn't load. Try again in a minute."); } });
+    lab16HuntFiles(at, st.pick).then((f) => { if (live) { if (f) set((s) => ({ ...s, files: f })); else setMsg("The hunt couldn't load. Try again in a minute."); } });
     return () => { live = false; };
-  }, [ready, st.view, st.files, st.pick, slug]);
+  }, [ready, st.view, st.files, st.pick, at]);
 
   const submit = () => {
     if (answered < items.length && !warned) { setWarned(true); setMsg(`${answered} of ${items.length} answered. Unanswered items count as wrong. Press again to submit.`); return; }
@@ -214,7 +215,7 @@ export function LabWorkbench({ slug, lab, preview, where, nextHref, nextLabel, h
       "hunt-clues": Object.fromEntries(items.map((it) => [it.id, st.hunt[it.id]?.clue ?? ""])),
     };
     start(async () => {
-      const r = await submitLab(slug, lab.slug, answers);
+      const r = await submitLab(at, lab.slug, answers);
       if (!r.ok) { setMsg(r.message); return; }
       setWarned(false);
       set((s) => ({ ...s, done: r, view: 3 }));
@@ -306,7 +307,7 @@ export function LabWorkbench({ slug, lab, preview, where, nextHref, nextLabel, h
           if (!canSave) { setMsg(isS6 ? "Choose a category, a confidence, the failing checks and the next step to save." : "Choose a category and a confidence to save."); return; }
           setMsg("");
           set((s) => ({ ...s, saved: { ...s.saved, [c.ref]: true } }));
-          lab16CheckSample(slug, `b-${c.ref.toLowerCase()}`, l.bucket!).then((r) => { if (r) set((s) => ({ ...s, checked: { ...s.checked, [c.ref]: r } })); });
+          lab16CheckSample(at, `b-${c.ref.toLowerCase()}`, l.bucket!).then((r) => { if (r) set((s) => ({ ...s, checked: { ...s.checked, [c.ref]: r } })); });
         };
         return (
           <div className="grid gap-5 lg:grid-cols-[15rem_minmax(0,1fr)]">

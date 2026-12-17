@@ -2,7 +2,7 @@ import clsx from "clsx";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { LibraryCard } from "@/components/catalog/LibraryCard";
-import { Badge, BTN_PRIMARY, BTN_SECONDARY, OrgPageHead, PANEL } from "@/components/company/HiringParts";
+import { Badge, BTN_PRIMARY, BTN_SECONDARY, OrgPageHead, PANEL, type Crumb } from "@/components/company/HiringParts";
 import { ProgressMeter } from "@/components/company/OrgCharts";
 import { EmptyPanel, LoadError } from "@/components/company/OrgPanels";
 import { AssignCourseButton, UpskillPeople } from "@/components/company/UpskillPeople";
@@ -42,6 +42,7 @@ import { measure, type InsightCourse, type InsightPerson } from "@/lib/company/u
 import { PEOPLE_FILTERS, type PeopleFilter, type PeopleRow } from "@/lib/company/upskill-view";
 import { publicLab } from "@/lib/trust-ops/scoring";
 import { db } from "@/lib/db/client";
+import { courseHome, whereKey, type CourseWhere } from "@/lib/trust-ops/where";
 
 /**
  * AI Content Integrity & Trust Operations in a company workspace (user,
@@ -53,6 +54,10 @@ import { db } from "@/lib/db/client";
  */
 
 type Search = Record<string, string | string[] | undefined>;
+/** The course in this member's workspace. */
+const orgAt = (member: CompanyMember): CourseWhere => ({ company: member.companySlug });
+/** The breadcrumbs before the course's own: My Upskill for a learner, Upskill for whoever assigns. */
+const orgTop = (member: CompanyMember): Crumb[] => [{ href: `/org/${member.companySlug}/learning`, label: viewOf(member) === "self" ? "My Upskill" : "Upskill" }];
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 const when = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
 const TOTAL = TRUST_OPS_MODULES.length;
@@ -81,7 +86,7 @@ function ModuleBadge({ m }: { m: ModuleStanding }) {
 }
 
 /** The eight modules, with where this person stands on each (none in a preview). */
-function ModuleList({ slug, st }: { slug: string; st: CourseStanding | null }) {
+export function ModuleList({ at, st }: { at: CourseWhere; st: CourseStanding | null }) {
   return (
     <ol className={clsx(PANEL, "divide-y divide-line/20")}>
       {TRUST_OPS_MODULES.map((m, i) => {
@@ -91,16 +96,16 @@ function ModuleList({ slug, st }: { slug: string; st: CourseStanding | null }) {
           <li key={m.no} data-walk={i === 0 ? "home-modules" : undefined} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex min-w-0 items-center gap-4">
             {/* eslint-disable-next-line @next/next/no-img-element -- a private video thumbnail */}
-            <img src={posterHref(slug, m.no)} alt="" loading="lazy" className={clsx("hidden aspect-video w-32 shrink-0 rounded border border-line/30 object-cover sm:block", locked && "opacity-50 grayscale")} />
+            <img src={posterHref(at, m.no)} alt="" loading="lazy" className={clsx("hidden aspect-video w-32 shrink-0 rounded border border-line/30 object-cover sm:block", locked && "opacity-50 grayscale")} />
             <div className="min-w-0">
               <p className="text-xs font-bold uppercase tracking-wide text-muted">Module {m.no} · {m.videoMinutes} min video · {readingOrder(m.no).length - 1} lessons{labsOfModule(m.no).length ? ` · ${labsOfModule(m.no).length} optional ${labsOfModule(m.no).length === 1 ? "lab" : "labs"}` : ""}</p>
-              {locked ? <p className="font-semibold text-muted">{m.title}</p> : <Link href={moduleHref(slug, m.no)} className="font-semibold hover:underline">{m.title}</Link>}
+              {locked ? <p className="font-semibold text-muted">{m.title}</p> : <Link href={moduleHref(at, m.no)} className="font-semibold hover:underline">{m.title}</Link>}
               <p className="mt-0.5 text-sm text-muted">{m.subtitle}</p>
             </div>
             </div>
             <div className="flex shrink-0 items-center gap-3">
               {s && <ModuleBadge m={s} />}
-              {!locked && <Link href={moduleHref(slug, m.no)} className={clsx(LINK, "text-sm")}>{!s ? "Preview" : s.complete ? "Review" : s.lastAt ? "Continue" : "Start"}</Link>}
+              {!locked && <Link href={moduleHref(at, m.no)} className={clsx(LINK, "text-sm")}>{!s ? "Preview" : s.complete ? "Review" : s.lastAt ? "Continue" : "Start"}</Link>}
             </div>
           </li>
         );
@@ -112,9 +117,9 @@ function ModuleList({ slug, st }: { slug: string; st: CourseStanding | null }) {
           <p className="mt-0.5 text-sm text-muted">{finalAssessment.sections[0].tasks.length} questions · {FINAL_PASS}% to pass · {FINAL_TRIES} tries</p>
         </div>
         <div className="flex shrink-0 items-center gap-3">
-          {!st ? <Link href={labHref(slug, finalAssessment)} className={clsx(LINK, "text-sm")}>Preview</Link>
-            : st.final.passedAt ? <><Badge tone="green">Passed · {st.final.best}%</Badge><Link href={certificateHref(slug)} className={clsx(LINK, "text-sm")}>Certificate</Link></>
-            : st.final.open ? (st.final.left ? <Link href={labHref(slug, finalAssessment)} className={clsx(LINK, "text-sm")}>{st.final.tries ? "Try again" : "Take the final"}</Link> : <Badge tone="red">No tries left</Badge>)
+          {!st ? <Link href={labHref(at, finalAssessment)} className={clsx(LINK, "text-sm")}>Preview</Link>
+            : st.final.passedAt ? <><Badge tone="green">Passed · {st.final.best}%</Badge><Link href={certificateHref(at)} className={clsx(LINK, "text-sm")}>Certificate</Link></>
+            : st.final.open ? (st.final.left ? <Link href={labHref(at, finalAssessment)} className={clsx(LINK, "text-sm")}>{st.final.tries ? "Try again" : "Take the final"}</Link> : <Badge tone="red">No tries left</Badge>)
             : <Badge tone="grey">Locked</Badge>}
         </div>
       </li>
@@ -122,9 +127,9 @@ function ModuleList({ slug, st }: { slug: string; st: CourseStanding | null }) {
   );
 }
 
-function LearnerHome({ slug, st, attempts, steps, locked }: { slug: string; st: CourseStanding; attempts: LabAttempt[]; steps: ModuleStep[]; locked?: string }) {
+function LearnerHome({ at, st, attempts, steps, locked }: { at: CourseWhere; st: CourseStanding; attempts: LabAttempt[]; steps: ModuleStep[]; locked?: string }) {
   const sl = standings(attempts);
-  const next = courseNext(slug, st, sl, steps, longDate);
+  const next = courseNext(at, st, sl, steps, longDate);
   const progress = courseProgress(st, sl, steps);
   const lockedNote = !locked ? null
     : locked === "final" ? "The final assessment opens once all eight modules are complete."
@@ -143,7 +148,7 @@ function LearnerHome({ slug, st, attempts, steps, locked }: { slug: string; st: 
           <h2 className="mt-2 text-2xl font-bold text-balance">{next.title}</h2>
           <p className="mt-1 text-sm text-muted">{next.meta}</p>
           {next.href && next.label && (next.module
-            ? <ContinueLink company={slug} module={next.module} reading={next.reading} fallback={{ label: next.label, href: next.href }} className={clsx(BTN_PRIMARY, "mt-5 min-h-11 px-5")} />
+            ? <ContinueLink company={whereKey(at)} module={next.module} reading={next.reading} fallback={{ label: next.label, href: next.href }} className={clsx(BTN_PRIMARY, "mt-5 min-h-11 px-5")} />
             : <Link href={next.href} className={clsx(BTN_PRIMARY, "mt-5 min-h-11 px-5")}>{next.label} <span aria-hidden="true">→</span></Link>)}
         </div>
         <div data-walk="home-progress" className="w-full shrink-0 rounded-md bg-slate-50 p-4 lg:w-72">
@@ -156,7 +161,7 @@ function LearnerHome({ slug, st, attempts, steps, locked }: { slug: string; st: 
           <p className="mt-3 text-xs text-muted">Each module: watch the video, read the lessons, then pass its short check to open the next one. Labs are optional practice.</p>
         </div>
       </section>
-      <ModuleList slug={slug} st={st} />
+      <ModuleList at={at} st={st} />
     </div>
   );
 }
@@ -174,7 +179,7 @@ export async function TrustOpsCoursePage({ member, sp }: { member: CompanyMember
     return (
       <>
         <OrgPageHead crumbs={crumbs} title={TRUST_OPS_TITLE} meta={<AssignedMeta company={brand.name} required={mine.requirement === "required"} due={mine.dueOn} />} actions={<HowThisWorks id={WALK.home} />} />
-        <LearnerHome slug={member.companySlug} st={courseStanding(attempts)} attempts={attempts} steps={steps} locked={one(sp.locked)} />
+        <LearnerHome at={orgAt(member)} st={courseStanding(attempts)} attempts={attempts} steps={steps} locked={one(sp.locked)} />
         <Walkthrough id={WALK.home} steps={HOME_WALK} autoStart />
       </>
     );
@@ -211,7 +216,7 @@ export async function TrustOpsCoursePage({ member, sp }: { member: CompanyMember
         crumbs={crumbs}
         title={TRUST_OPS_TITLE}
         meta={<><span>{TOTAL} modules · {TRUST_OPS_MODULES.reduce((s, m) => s + m.videoMinutes, 0)} min of video · final and certificate</span><span>Self-paced · every check and attempt recorded</span></>}
-        actions={<><Link href={moduleHref(member.companySlug, 1)} className="inline-flex min-h-10 items-center gap-1.5 px-2 text-sm font-semibold text-[#1f4fd1] underline-offset-4 hover:underline">Preview the course</Link>{assignBtn()}</>}
+        actions={<><Link href={moduleHref(orgAt(member), 1)} className="inline-flex min-h-10 items-center gap-1.5 px-2 text-sm font-semibold text-[#1f4fd1] underline-offset-4 hover:underline">Preview the course</Link>{assignBtn()}</>}
       />
       {assigned.length === 0 ? (
         <>
@@ -219,7 +224,7 @@ export async function TrustOpsCoursePage({ member, sp }: { member: CompanyMember
             Assign it to a few people, a team or everyone. They work through eight modules, each closed by a short check, then take the final for their certificate. Every attempt shows here.
           </EmptyPanel>
           <h2 className="mb-4 mt-10 text-lg font-semibold">What&apos;s in it</h2>
-          <ModuleList slug={member.companySlug} st={null} />
+          <ModuleList at={orgAt(member)} st={null} />
         </>
       ) : (
         <CourseInsights
@@ -248,13 +253,15 @@ export async function TrustOpsCoursePage({ member, sp }: { member: CompanyMember
 }
 
 /** Who is looking, and what they may open: a learner's standing, or a preview for whoever assigns. Redirects anyone else. */
-type Access = { preview: true; st: null; attempts: LabAttempt[]; steps: ModuleStep[] } | { preview: false; st: CourseStanding; attempts: LabAttempt[]; steps: ModuleStep[] };
+export type Access = { preview: true; st: null; attempts: LabAttempt[]; steps: ModuleStep[] } | { preview: false; st: CourseStanding; attempts: LabAttempt[]; steps: ModuleStep[] };
+/** A preview: everything open, nothing recorded (an admin's preview, or the private preview link). */
+export const PREVIEW: Access = { preview: true, st: null, attempts: [], steps: [] };
 async function access(member: CompanyMember): Promise<Access | null> {
   const sql = db();
   const mine = sql ? await myTrustOpsAssignment(sql, member) : undefined;
   if (mine === null) {
     if (viewOf(member) === "self") redirect(`/org/${member.companySlug}/learning`);
-    return { preview: true, st: null, attempts: [], steps: [] };
+    return PREVIEW;
   }
   const [attempts, steps] = mine && sql ? await Promise.all([myAttempts(sql, member), mySteps(sql, member)]) : [null, null];
   return attempts && steps ? { preview: false, st: courseStanding(attempts), attempts, steps } : null;
@@ -268,11 +275,11 @@ function Tick({ done, preview }: { done: boolean; preview: boolean }) {
 }
 
 /** The course sidebar for this person: where they stand, what they passed, which videos they watched. */
-function navFor(member: CompanyMember, a: Access, here: NavHere) {
+function navFor(at: CourseWhere, a: Access, here: NavHere) {
   const sl = standings(a.attempts);
   return (
     <CourseNav
-      slug={member.companySlug}
+      at={at}
       st={a.st}
       passed={(n) => !!sl[n]?.passedAt}
       watched={(m) => a.steps.some((x) => x.module === m && x.step === "video")}
@@ -287,21 +294,24 @@ function navFor(member: CompanyMember, a: Access, here: NavHere) {
  * follows the course contents in order, whether or not the module is done).
  */
 export async function TrustOpsModulePage({ member, no }: { member: CompanyMember; no: number }) {
+  if (!trustOpsModule(no)) notFound();
+  return <ModuleView at={orgAt(member)} top={orgTop(member)} a={await access(member)} no={no} />;
+}
+
+/** One module's page, wherever the course is shown: `top` is the breadcrumbs before the course's, `a` who is looking (null if that couldn't be read). */
+export function ModuleView({ at, top, a, no }: { at: CourseWhere; top: Crumb[]; a: Access | null; no: number }) {
   const m = trustOpsModule(no);
   if (!m) notFound();
-  const base = `/org/${member.companySlug}/learning`;
-  const home = `${base}/${TRUST_OPS_COURSE}`;
-  const crumbs = [{ href: base, label: viewOf(member) === "self" ? "My Upskill" : "Upskill" }, { href: home, label: TRUST_OPS_TITLE }, { label: `Module ${m.no}` }];
-  const a = await access(member);
+  const home = courseHome(at);
+  const crumbs = [...top, { href: home, label: TRUST_OPS_TITLE }, { label: `Module ${m.no}` }];
   if (!a) return <><OrgPageHead crumbs={crumbs} title={m.title} /><LoadError what="This module" /></>;
   const ms = a.st?.modules[no - 1];
   if (ms && !ms.open) redirect(`${home}?locked=${no}`);
-  const slug = member.companySlug;
   const prevModule = trustOpsModule(no - 1);
   const nextModule = trustOpsModule(no + 1);
   const watched = a.steps.some((x) => x.module === no && x.step === "video");
   const firstLesson = readingOrder(no)[0];
-  const next = firstLesson ? { label: `Next: ${firstLesson.no} ${firstLesson.title}`, href: lessonHref(slug, no, lessonSlug(firstLesson)) } : null;
+  const next = firstLesson ? { label: `Next: ${firstLesson.no} ${firstLesson.title}`, href: lessonHref(at, no, lessonSlug(firstLesson)) } : null;
 
   return (
     <>
@@ -312,18 +322,18 @@ export async function TrustOpsModulePage({ member, no }: { member: CompanyMember
         actions={<HowThisWorks id={WALK.module} />}
       />
       <Walkthrough id={WALK.module} steps={MODULE_WALK} autoStart />
-      <CourseShell nav={navFor(member, a, { module: no, page: "overview" })}>
+      <CourseShell nav={navFor(at, a, { module: no, page: "overview" })}>
         {a.preview && <p className="mb-5 rounded-md bg-[#e3ecfb] p-3 text-sm text-[#163d7a]">Preview: you see the module as your people will. Checks and labs are scored for you, but nothing is recorded.</p>}
         {ms?.complete && <p className="mb-5 rounded-md bg-[#e7f6ec] p-3 text-sm text-[#14532d]">Module complete. {nextModule ? `Module ${nextModule.no} is open.` : "The final assessment is open."}</p>}
         <div className="flex min-w-0 flex-col gap-6">
           <section id="video" data-walk="module-video" aria-labelledby="video-h" className={clsx(PANEL, "scroll-mt-4 overflow-hidden")}>
             <h2 id="video-h" className="flex items-center gap-2 border-b border-line/25 px-5 py-3 text-sm font-bold"><Tick done={watched} preview={a.preview} />Watch the video <span className="font-normal text-muted">· {m.videoMinutes} min</span></h2>
-            <ModuleVideo slug={slug} module={no} src={videoHref(slug, no)} poster={posterHref(slug, no)} title={`Module ${m.no} video: ${m.title}`} done={watched} record={!a.preview} next={next} />
+            <ModuleVideo at={at} module={no} src={videoHref(at, no)} poster={posterHref(at, no)} title={`Module ${m.no} video: ${m.title}`} done={watched} record={!a.preview} next={next} />
           </section>
 
           <nav aria-label="Module" className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
             {prevModule
-              ? <Link href={moduleHref(slug, prevModule.no)} className={clsx(BTN_SECONDARY, "justify-start")}><span aria-hidden="true">←</span> Module {prevModule.no}</Link>
+              ? <Link href={moduleHref(at, prevModule.no)} className={clsx(BTN_SECONDARY, "justify-start")}><span aria-hidden="true">←</span> Module {prevModule.no}</Link>
               : <Link href={home} className={clsx(BTN_SECONDARY, "justify-start")}><span aria-hidden="true">←</span> Course home</Link>}
             {next && <Link data-walk="module-next" href={next.href} className={clsx(BTN_PRIMARY, "min-h-11")}>{next.label} <span aria-hidden="true">→</span></Link>}
           </nav>
@@ -334,39 +344,42 @@ export async function TrustOpsModulePage({ member, no }: { member: CompanyMember
 }
 
 /** What a lesson leads to: its lab (1.6 → Lab 1.6), or the module's required test for the "assessment" lessons. */
-function lessonActivity(slug: string, module: number, lesson: { no: string; title: string }): { title: string; href: string; required: boolean } | null {
+function lessonActivity(at: CourseWhere, module: number, lesson: { no: string; title: string }): { title: string; href: string; required: boolean } | null {
   const lab = trustOpsLab(lesson.no.replace(".", "-"));
-  if (lab && lab.no === lesson.no && (lab.kind ?? "lab") === "lab") return { title: `Lab ${lab.no} · ${lab.title}`, href: labHref(slug, lab), required: false };
-  if (lesson.no === ASSESSMENT_NO) return { title: "Module 1 assessment", href: labHref(slug, assessment17A), required: true };
-  if (/assessment/i.test(lesson.title)) { const m = trustOpsModule(module)!; return { title: m.check.title, href: labHref(slug, m.check), required: true }; }
+  if (lab && lab.no === lesson.no && (lab.kind ?? "lab") === "lab") return { title: `Lab ${lab.no} · ${lab.title}`, href: labHref(at, lab), required: false };
+  if (lesson.no === ASSESSMENT_NO) return { title: "Module 1 assessment", href: labHref(at, assessment17A), required: true };
+  if (/assessment/i.test(lesson.title)) { const m = trustOpsModule(module)!; return { title: m.check.title, href: labHref(at, m.check), required: true }; }
   return null;
 }
 
 /** learning/content-integrity/modules/[module]/lessons/[lesson]: one lesson of the workbook, read in the page. */
 export async function TrustOpsLessonPage({ member, no, lessonSlugParam }: { member: CompanyMember; no: number; lessonSlugParam: string }) {
+  if (!trustOpsModule(no) || !lessonBySlug(no, lessonSlugParam)) notFound();
+  return <LessonView at={orgAt(member)} top={orgTop(member)} a={await access(member)} no={no} lessonSlugParam={lessonSlugParam} />;
+}
+
+/** One lesson's page, wherever the course is shown (see ModuleView). */
+export function LessonView({ at, top, a, no, lessonSlugParam }: { at: CourseWhere; top: Crumb[]; a: Access | null; no: number; lessonSlugParam: string }) {
   const m = trustOpsModule(no);
   const lesson = m ? lessonBySlug(no, lessonSlugParam) : null;
   if (!m || !lesson) notFound();
-  const base = `/org/${member.companySlug}/learning`;
-  const home = `${base}/${TRUST_OPS_COURSE}`;
-  const slug = member.companySlug;
+  const home = courseHome(at);
   const isSummary = lesson.no.endsWith(".S");
-  const crumbs = [{ href: base, label: viewOf(member) === "self" ? "My Upskill" : "Upskill" }, { href: home, label: TRUST_OPS_TITLE }, { href: moduleHref(slug, no), label: `Module ${no}` }, { label: isSummary ? "Summary" : lesson.no }];
-  const a = await access(member);
+  const crumbs = [...top, { href: home, label: TRUST_OPS_TITLE }, { href: moduleHref(at, no), label: `Module ${no}` }, { label: isSummary ? "Summary" : lesson.no }];
   if (!a) return <><OrgPageHead crumbs={crumbs} title={lesson.title} /><LoadError what="This lesson" /></>;
   const ms = a.st?.modules[no - 1];
   if (ms && !ms.open) redirect(`${home}?locked=${no}`);
 
   const order = readingOrder(no);
-  const at = order.findIndex((l) => l.no === lesson.no);
-  const prev = order[at - 1];
-  const nextLesson = order[at + 1];
-  const activity = lessonActivity(slug, no, lesson);
+  const pos = order.findIndex((l) => l.no === lesson.no);
+  const prev = order[pos - 1];
+  const nextLesson = order[pos + 1];
+  const activity = lessonActivity(at, no, lesson);
   const sl = standings(a.attempts);
-  const firstRequired = no === 1 && !sl[ASSESSMENT_NO]?.passedAt ? { title: "Module 1 assessment", href: labHref(slug, assessment17A) } : { title: m.check.title, href: labHref(slug, m.check) };
+  const firstRequired = no === 1 && !sl[ASSESSMENT_NO]?.passedAt ? { title: "Module 1 assessment", href: labHref(at, assessment17A) } : { title: m.check.title, href: labHref(at, m.check) };
   const next = nextLesson
-    ? { label: `Next: ${nextLesson.no.endsWith(".S") ? nextLesson.title : `${nextLesson.no} ${nextLesson.title}`}`, href: lessonHref(slug, no, lessonSlug(nextLesson)) }
-    : { label: ms?.complete ? (trustOpsModule(no + 1) ? `Start Module ${no + 1}` : "On to the final") : `Take the ${firstRequired.title}`, href: ms?.complete ? (trustOpsModule(no + 1) ? moduleHref(slug, no + 1) : labHref(slug, finalAssessment)) : firstRequired.href };
+    ? { label: `Next: ${nextLesson.no.endsWith(".S") ? nextLesson.title : `${nextLesson.no} ${nextLesson.title}`}`, href: lessonHref(at, no, lessonSlug(nextLesson)) }
+    : { label: ms?.complete ? (trustOpsModule(no + 1) ? `Start Module ${no + 1}` : "On to the final") : `Take the ${firstRequired.title}`, href: ms?.complete ? (trustOpsModule(no + 1) ? moduleHref(at, no + 1) : labHref(at, finalAssessment)) : firstRequired.href };
 
   return (
     <>
@@ -376,16 +389,16 @@ export async function TrustOpsLessonPage({ member, no, lessonSlugParam }: { memb
         meta={
           <span data-walk="lesson-progress" className="flex flex-wrap gap-x-4 gap-y-1">
             <span>Module {no} · {m.title}</span>
-            {!isSummary && <span>Lesson {at + 1} of {order.length - (order.at(-1)?.no.endsWith(".S") ? 1 : 0)}</span>}
+            {!isSummary && <span>Lesson {pos + 1} of {order.length - (order.at(-1)?.no.endsWith(".S") ? 1 : 0)}</span>}
             <span>{readMinutes(lesson)} min read</span>
             {nextLesson && <span>Then {minutesFrom(no, nextLesson.no)} min more in this module</span>}
           </span>
         }
         actions={<HowThisWorks id={WALK.lesson} />}
       />
-      <LessonReading company={slug} last={{ module: no, slug: lessonSlug(lesson), no: lesson.no, title: lesson.title, href: lessonHref(slug, no, lessonSlug(lesson)) }} />
+      <LessonReading company={whereKey(at)} last={{ module: no, slug: lessonSlug(lesson), no: lesson.no, title: lesson.title, href: lessonHref(at, no, lessonSlug(lesson)) }} />
       <Walkthrough id={WALK.lesson} steps={LESSON_WALK} autoStart />
-      <CourseShell nav={navFor(member, a, { module: no, page: "lesson", key: lessonSlug(lesson) })}>
+      <CourseShell nav={navFor(at, a, { module: no, page: "lesson", key: lessonSlug(lesson) })}>
         <article data-lesson-body="" className={clsx(PANEL, "mx-auto max-w-3xl p-5 sm:p-8")}>
           <LessonBlocks blocks={lesson.blocks} />
           {!nextLesson && !ms?.complete && (
@@ -407,9 +420,9 @@ export async function TrustOpsLessonPage({ member, no, lessonSlugParam }: { memb
         </article>
         <nav aria-label="Lessons" className="mx-auto mt-6 flex max-w-3xl flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
           {prev
-            ? <Link href={lessonHref(slug, no, lessonSlug(prev))} className={clsx(BTN_SECONDARY, "justify-start")}><span aria-hidden="true">←</span> {prev.no.endsWith(".S") ? "Summary" : prev.no}</Link>
-            : <Link href={moduleHref(slug, no)} className={clsx(BTN_SECONDARY, "justify-start")}><span aria-hidden="true">←</span> Module {no} overview</Link>}
-          {!a.preview || nextLesson ? <Link data-walk="lesson-next" href={next.href} className={clsx(BTN_PRIMARY, "min-h-11")}>{next.label} <span aria-hidden="true">→</span></Link> : <Link href={labHref(slug, m.check)} className={clsx(BTN_PRIMARY, "min-h-11")}>Preview the {m.check.title} <span aria-hidden="true">→</span></Link>}
+            ? <Link href={lessonHref(at, no, lessonSlug(prev))} className={clsx(BTN_SECONDARY, "justify-start")}><span aria-hidden="true">←</span> {prev.no.endsWith(".S") ? "Summary" : prev.no}</Link>
+            : <Link href={moduleHref(at, no)} className={clsx(BTN_SECONDARY, "justify-start")}><span aria-hidden="true">←</span> Module {no} overview</Link>}
+          {!a.preview || nextLesson ? <Link data-walk="lesson-next" href={next.href} className={clsx(BTN_PRIMARY, "min-h-11")}>{next.label} <span aria-hidden="true">→</span></Link> : <Link href={labHref(at, m.check)} className={clsx(BTN_PRIMARY, "min-h-11")}>Preview the {m.check.title} <span aria-hidden="true">→</span></Link>}
         </nav>
       </CourseShell>
     </>
@@ -421,32 +434,36 @@ export async function TrustOpsLessonPage({ member, no, lessonSlugParam }: { memb
  * still needs (Module 1 needs its check and its assessment), then the next
  * module; the final, to the certificate; a practice lab, back to its module.
  */
-function nextAfter(slug: string, lab: Lab, passed: (no: string) => boolean): { href: string; label: string } {
-  if (lab.kind === "final") return { href: certificateHref(slug), label: "View your certificate" };
+function nextAfter(at: CourseWhere, lab: Lab, passed: (no: string) => boolean): { href: string; label: string } {
+  if (lab.kind === "final") return { href: certificateHref(at), label: "View your certificate" };
   if (lab.kind === "check" || lab.kind === "assessment") {
     const other = lab.kind === "check" && lab.module === 1 ? { no: ASSESSMENT_NO, lab: assessment17A as Lab } : lab.kind === "assessment" ? { no: `check-1`, lab: trustOpsModule(1)!.check } : null;
-    if (other && !passed(other.no)) return { href: labHref(slug, other.lab), label: `Now the ${other.lab.title}` };
-    if (trustOpsModule(lab.module + 1)) return { href: moduleHref(slug, lab.module + 1), label: `Start Module ${lab.module + 1}` };
-    return { href: labHref(slug, finalAssessment), label: "On to the final" };
+    if (other && !passed(other.no)) return { href: labHref(at, other.lab), label: `Now the ${other.lab.title}` };
+    if (trustOpsModule(lab.module + 1)) return { href: moduleHref(at, lab.module + 1), label: `Start Module ${lab.module + 1}` };
+    return { href: labHref(at, finalAssessment), label: "On to the final" };
   }
-  return { href: moduleHref(slug, lab.module), label: `Back to Module ${lab.module}` };
+  return { href: moduleHref(at, lab.module), label: `Back to Module ${lab.module}` };
 }
 
 /** learning/content-integrity/labs/[lab]: a lab, a module check, the assessment or the final. */
 export async function TrustOpsLabPage({ member, labSlug }: { member: CompanyMember; labSlug: string }) {
+  if (!trustOpsLab(labSlug)) notFound();
+  return <LabView at={orgAt(member)} top={orgTop(member)} a={await access(member)} labSlug={labSlug} />;
+}
+
+/** A lab, check, assessment or the final, wherever the course is shown (see ModuleView). */
+export function LabView({ at, top, a, labSlug }: { at: CourseWhere; top: Crumb[]; a: Access | null; labSlug: string }) {
   const listed = trustOpsLab(labSlug);
   if (!listed) notFound();
-  const base = `/org/${member.companySlug}/learning`;
-  const home = `${base}/${TRUST_OPS_COURSE}`;
+  const home = courseHome(at);
   const isFinal = listed.no === FINAL_NO;
   const name = listed.kind === "lab" || !listed.kind ? `Lab ${listed.no}` : listed.title;
   const crumbs = [
-    { href: base, label: viewOf(member) === "self" ? "My Upskill" : "Upskill" },
+    ...top,
     { href: home, label: TRUST_OPS_TITLE },
-    ...(isFinal ? [] : [{ href: moduleHref(member.companySlug, listed.module), label: `Module ${listed.module}` }]),
+    ...(isFinal ? [] : [{ href: moduleHref(at, listed.module), label: `Module ${listed.module}` }]),
     { label: name },
   ];
-  const a = await access(member);
   if (!a) return <><OrgPageHead crumbs={crumbs} title={listed.title} /><LoadError what="This page" /></>;
 
   let lab = listed;
@@ -462,14 +479,14 @@ export async function TrustOpsLabPage({ member, labSlug }: { member: CompanyMemb
           <section className={clsx(PANEL, "p-6")}>
             <p className="text-lg font-bold">{a.st.final.passedAt ? `You passed on ${longDate(a.st.final.passedAt)} with ${a.st.final.best}%.` : `You've used all ${FINAL_TRIES} tries. Your best was ${a.st.final.best}%.`}</p>
             <p className="mt-1 text-sm text-muted">{a.st.final.passedAt ? "Your certificate is ready." : "Ask your company admin if you need another try."}</p>
-            <div className="mt-5 flex gap-3">{a.st.final.passedAt && <Link href={certificateHref(member.companySlug)} className={BTN_PRIMARY}>View your certificate</Link>}<Link href={home} className={BTN_SECONDARY}>Back to the course</Link></div>
+            <div className="mt-5 flex gap-3">{a.st.final.passedAt && <Link href={certificateHref(at)} className={BTN_PRIMARY}>View your certificate</Link>}<Link href={home} className={BTN_SECONDARY}>Back to the course</Link></div>
           </section>
         </>
       );
     }
   }
   const sl = standings(a.attempts);
-  const next = nextAfter(member.companySlug, lab, (n) => !!sl[n]?.passedAt);
+  const next = nextAfter(at, lab, (n) => !!sl[n]?.passedAt);
   const completes = a.preview || !a.st ? null : passCompletes(lab, a.st, sl, isFinal);
   const meta = isFinal
     ? <><span>{FINAL_PASS}% to pass</span><span>{a.st ? `${a.st.final.left} of ${FINAL_TRIES} tries left` : `${FINAL_TRIES} tries`}</span>{standing?.tries ? <span>Best so far {standing.best}%</span> : null}</>
@@ -477,11 +494,11 @@ export async function TrustOpsLabPage({ member, labSlug }: { member: CompanyMemb
   return (
     <>
       <OrgPageHead crumbs={crumbs} title={lab.kind === "lab" || !lab.kind ? `Lab ${lab.no} · ${lab.title}` : lab.title} meta={meta} />
-      <CourseShell rail={false} nav={navFor(member, a, isFinal ? { page: "final" } : { module: lab.module, page: "lab", key: lab.no })}>
+      <CourseShell rail={false} nav={navFor(at, a, isFinal ? { page: "final" } : { module: lab.module, page: "lab", key: lab.no })}>
       {lab.kind && lab.kind !== "lab" ? (
         <QuizRunner
           key={lab.no}
-          slug={member.companySlug}
+          at={at}
           lab={publicLab(lab)}
           preview={a.preview}
           intro={[
@@ -491,30 +508,30 @@ export async function TrustOpsLabPage({ member, labSlug }: { member: CompanyMemb
           ]}
           nextHref={a.preview && isFinal ? null : next.href}
           nextLabel={next.label}
-          homeHref={isFinal ? home : moduleHref(member.companySlug, lab.module)}
+          homeHref={isFinal ? home : moduleHref(at, lab.module)}
           homeLabel={isFinal ? "Back to the course" : `Back to Module ${lab.module}`}
           completes={completes}
         />
       ) : lab.no === "1.6" ? (
         <LabWorkbench
-          slug={member.companySlug}
+          at={at}
           lab={publicLab(lab)}
           preview={a.preview}
           where={SAMPLE_WHERE}
           nextHref={next.href}
           nextLabel={next.label}
-          homeHref={moduleHref(member.companySlug, lab.module)}
+          homeHref={moduleHref(at, lab.module)}
           homeLabel={`Back to Module ${lab.module}`}
         />
       ) : (
       <LabRunner
         key={lab.no}
-        slug={member.companySlug}
+        at={at}
         lab={publicLab(lab)}
         preview={a.preview}
         nextHref={a.preview && isFinal ? null : next.href}
         nextLabel={next.label}
-        homeHref={isFinal ? home : moduleHref(member.companySlug, lab.module)}
+        homeHref={isFinal ? home : moduleHref(at, lab.module)}
         homeLabel={isFinal ? "Back to the course" : `Module ${lab.module}`}
       />
       )}
@@ -589,7 +606,7 @@ export async function TrustOpsAdminCard({ member, people: loaded }: { member: Co
                 {people === null ? "Progress couldn't be read just now." : assigned.length === 0 ? <span className="text-muted">Not assigned to anyone yet.</span> : <><strong className="tabular-nums">{assigned.length}</strong> assigned · <strong className="tabular-nums">{started}</strong> started · <strong className="tabular-nums">{certified}</strong> certified</>}
               </p>
               {/* The whole card is one link, so this one sits above its cover. */}
-              <Link href={moduleHref(member.companySlug, 1)} className="relative z-10 self-start font-semibold text-[#1f4fd1] hover:underline">Preview Module 1</Link>
+              <Link href={moduleHref(orgAt(member), 1)} className="relative z-10 self-start font-semibold text-[#1f4fd1] hover:underline">Preview Module 1</Link>
             </div>
           ),
         }}
@@ -611,7 +628,7 @@ export async function TrustOpsMyCard({ member }: { member: CompanyMember }) {
       <LibraryCard
         course={TRUST_OPS_CARD}
         org={{
-          href: next ? moduleHref(member.companySlug, next.no) : st.final.passedAt ? certificateHref(member.companySlug) : href,
+          href: next ? moduleHref(orgAt(member), next.no) : st.final.passedAt ? certificateHref(orgAt(member)) : href,
           cta: next ? `${next.lastAt ? "Continue" : "Start"} Module ${next.no}` : st.final.passedAt ? "View certificate" : "Open course",
           extra: (
             <div className="mt-3 flex flex-col gap-2 border-t border-line/20 pt-3 text-sm">

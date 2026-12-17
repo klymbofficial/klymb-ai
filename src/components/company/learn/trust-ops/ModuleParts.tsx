@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { markModuleStep } from "@/app/org/[slug]/(workspace)/learning/[course]/module-actions";
+import type { CourseWhere } from "@/lib/trust-ops/where";
 
 /**
  * The module video (user, 17 Dec). It ticks "Watch the video" the first time
@@ -11,13 +12,14 @@ import { markModuleStep } from "@/app/org/[slug]/(workspace)/learning/[course]/m
  * records nothing.
  */
 
-function useMark(slug: string, module: number, step: "video", done: boolean, record: boolean, onDone: () => void) {
+function useMark(at: CourseWhere, module: number, step: "video", done: boolean, record: boolean, onDone: () => void) {
   const router = useRouter();
-  const sent = useRef(done || !record);
+  // Only a learner in a company workspace has a checklist to tick; the preview link has none.
+  const sent = useRef(done || !record || !("company" in at));
   return () => {
-    if (sent.current) return;
+    if (sent.current || !("company" in at)) return;
     sent.current = true;
-    void markModuleStep(slug, module, step).then((r) => {
+    void markModuleStep(at.company, module, step).then((r) => {
       if (r.ok) { onDone(); router.refresh(); }
       else sent.current = false;
     });
@@ -28,9 +30,9 @@ function useMark(slug: string, module: number, step: "video", done: boolean, rec
  * `next` (user, 17 Dec: a clear "what next" after every step): once the video
  * is ticked, a line under it says so, with one button to the next thing.
  */
-export function ModuleVideo({ slug, module, src, poster, title, done, record, next }: { slug: string; module: number; src: string; poster: string; title: string; done: boolean; record: boolean; next?: { label: string; href: string } | null }) {
+export function ModuleVideo({ at, module, src, poster, title, done, record, next }: { at: CourseWhere; module: number; src: string; poster: string; title: string; done: boolean; record: boolean; next?: { label: string; href: string } | null }) {
   const [justDone, setJustDone] = useState(false);
-  const mark = useMark(slug, module, "video", done, record, () => setJustDone(true));
+  const mark = useMark(at, module, "video", done, record, () => setJustDone(true));
   return (
     <>
       <video

@@ -8,6 +8,7 @@ import { finalAssessment, FINAL_PASS, FINAL_TRIES } from "@/data/trust-ops/final
 import { lessonSlug, minutesFrom, readingOrder } from "@/data/trust-ops/lessons";
 import type { Lab } from "@/data/trust-ops/types";
 import type { LabStanding, ModuleStep } from "@/lib/company/trust-ops-data";
+import type { CourseWhere } from "@/lib/trust-ops/where";
 
 /**
  * A learner's one next step, how far through they are, and what a pass
@@ -47,7 +48,7 @@ export interface NextStep {
  * its lessons (until one of its tests is tried), then its first required test
  * not passed; then the final; then the certificate.
  */
-export function courseNext(slug: string, st: CourseStanding, sl: Record<string, LabStanding>, steps: readonly ModuleStep[], date: (d: string) => string): NextStep {
+export function courseNext(w: CourseWhere, st: CourseStanding, sl: Record<string, LabStanding>, steps: readonly ModuleStep[], date: (d: string) => string): NextStep {
   const watched = (n: number) => steps.some((x) => x.module === n && x.step === "video");
   const ms = st.modules.find((m) => !m.complete);
   if (ms) {
@@ -56,13 +57,13 @@ export function courseNext(slug: string, st: CourseStanding, sl: Record<string, 
     const first = readingOrder(ms.no)[0];
     const todo = req.find((l) => !sl[l.no]?.passedAt) ?? req[req.length - 1];
     const tried = req.some((l) => (sl[l.no]?.tries ?? 0) > 0);
-    const step = !watched(ms.no) ? { label: `Watch the Module ${ms.no} video`, href: `${moduleHref(slug, ms.no)}#video`, reading: false, what: `${m.videoMinutes} min video` }
-      : !tried && first ? { label: `Start reading: ${first.no} ${first.title}`, href: lessonHref(slug, ms.no, lessonSlug(first)), reading: true, what: `${readingOrder(ms.no).length} short lessons` }
-      : { label: `Take the ${todo.title}`, href: labHref(slug, todo), reading: false, what: todo.kind === "assessment" ? "Timed, 25 min" : "8 questions, 6 to pass, as many tries as you need" };
+    const step = !watched(ms.no) ? { label: `Watch the Module ${ms.no} video`, href: `${moduleHref(w, ms.no)}#video`, reading: false, what: `${m.videoMinutes} min video` }
+      : !tried && first ? { label: `Start reading: ${first.no} ${first.title}`, href: lessonHref(w, ms.no, lessonSlug(first)), reading: true, what: `${readingOrder(ms.no).length} short lessons` }
+      : { label: `Take the ${todo.title}`, href: labHref(w, todo), reading: false, what: todo.kind === "assessment" ? "Timed, 25 min" : "8 questions, 6 to pass, as many tries as you need" };
     return { module: ms.no, eyebrow: `Up next · Module ${ms.no} of ${TOTAL}`, title: m.title, meta: `${m.subtitle} · ${step.what}`, label: step.label, href: step.href, reading: step.reading };
   }
-  if (st.final.passedAt) return { module: null, eyebrow: "Course complete", title: "You've passed the final.", meta: `Passed on ${date(st.final.passedAt)} with ${st.final.best}%.`, label: "View your certificate", href: certificateHref(slug), reading: false };
-  if (st.final.left) return { module: null, eyebrow: "Every module complete", title: "The final assessment", meta: `${FINAL_PASS}% to pass · ${st.final.left} of ${FINAL_TRIES} tries left`, label: st.final.tries ? "Try the final again" : "Take the final", href: labHref(slug, finalAssessment), reading: false };
+  if (st.final.passedAt) return { module: null, eyebrow: "Course complete", title: "You've passed the final.", meta: `Passed on ${date(st.final.passedAt)} with ${st.final.best}%.`, label: "View your certificate", href: certificateHref(w), reading: false };
+  if (st.final.left) return { module: null, eyebrow: "Every module complete", title: "The final assessment", meta: `${FINAL_PASS}% to pass · ${st.final.left} of ${FINAL_TRIES} tries left`, label: st.final.tries ? "Try the final again" : "Take the final", href: labHref(w, finalAssessment), reading: false };
   return { module: null, eyebrow: "Every module complete", title: "No tries left at the final", meta: "Ask your company admin if you need another try.", label: null, href: null, reading: false };
 }
 

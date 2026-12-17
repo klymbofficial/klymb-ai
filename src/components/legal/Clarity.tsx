@@ -8,7 +8,8 @@ import { readConsent } from "@/lib/consent";
  * Microsoft Clarity: heatmaps, scroll depth, rage and dead clicks, and session
  * recordings. Off until NEXT_PUBLIC_CLARITY_ID is set, and then it loads only
  * for visitors who tapped OK on the cookie notice. Clarity masks what people
- * type by default; admin and the learner app are left out entirely.
+ * type by default; admin, the learner app and the private course preview
+ * link are left out entirely.
  */
 const CLARITY_ID = process.env.NEXT_PUBLIC_CLARITY_ID;
 
@@ -18,7 +19,7 @@ declare global {
   }
 }
 
-const PRIVATE = ["/admin", "/learn", "/dashboard"];
+const PRIVATE = ["/admin", "/learn", "/dashboard", "/course-preview"];
 
 export function Clarity() {
   const pathname = usePathname();

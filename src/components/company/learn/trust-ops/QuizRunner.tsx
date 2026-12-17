@@ -11,6 +11,7 @@ import { CaseMediaView } from "@/components/company/learn/trust-ops/MediaView";
 import type { CaseMedia, Choice } from "@/data/trust-ops/types";
 import type { PublicLab, TaskResult } from "@/lib/trust-ops/scoring";
 import { mediaHref } from "@/lib/trust-ops/media";
+import { type CourseWhere } from "@/lib/trust-ops/where";
 
 /**
  * The required tests of AI Content Integrity (user, 17 Dec): the module
@@ -84,8 +85,8 @@ function Answer({ on, label, n, onClick, disabled }: { on: boolean; label: strin
   );
 }
 
-export function QuizRunner({ slug, lab: latest, preview, intro, nextHref, nextLabel = "Next", homeHref, homeLabel = "Back to the course", completes = null }: {
-  slug: string;
+export function QuizRunner({ at: place, lab: latest, preview, intro, nextHref, nextLabel = "Next", homeHref, homeLabel = "Back to the course", completes = null }: {
+  at: CourseWhere;
   lab: PublicLab;
   preview: boolean;
   /** Lines for the start screen: pass mark, tries, best so far. */
@@ -140,13 +141,13 @@ export function QuizRunner({ slug, lab: latest, preview, intro, nextHref, nextLa
   const submit = useCallback(() => {
     setError(null);
     start(async () => {
-      const out = await submitLab(slug, lab.slug, answersRef.current);
+      const out = await submitLab(place, lab.slug, answersRef.current);
       if (!out.ok) { setError(out.message); return; }
       setDone(out);
       setReview(false);
       requestAnimationFrame(() => top.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
     });
-  }, [slug, lab.slug]);
+  }, [place, lab.slug]);
   const timeUp = useCallback(() => { if (!done) submit(); }, [done, submit]);
   const again = () => { setLab(latest); setAnswers({}); setDone(null); setError(null); setStarted(null); setAt(0); setReview(false); window.scrollTo({ top: 0 }); };
 
@@ -168,7 +169,7 @@ export function QuizRunner({ slug, lab: latest, preview, intro, nextHref, nextLa
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  const href = (name: string) => mediaHref(slug, lab.slug, name);
+  const href = (name: string) => mediaHref(place, lab.slug, name);
   const results = done ? new Map(done.result.tasks.map((r) => [r.id, r])) : null;
   const resultOf = (x: Question): { ok: boolean; r: TaskResult | undefined; note?: string } => {
     const r = results?.get(x.task);

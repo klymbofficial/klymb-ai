@@ -12,6 +12,7 @@ import { CaseMediaView } from "@/components/company/learn/trust-ops/MediaView";
 import type { CaseFile, Metric } from "@/data/trust-ops/types";
 import type { PublicLab, PublicSection, PublicTask, TaskResult } from "@/lib/trust-ops/scoring";
 import { mediaHref } from "@/lib/trust-ops/media";
+import { type CourseWhere } from "@/lib/trust-ops/where";
 
 /**
  * One scored piece of AI Content Integrity & Trust Operations (user, 15 +
@@ -244,7 +245,7 @@ function Countdown({ since, minutes, onEnd }: { since: number; minutes: number; 
  * as it was when submitted: the page may hand over the assessment's other
  * form afterwards, which "Try again" then opens.
  */
-export function LabRunner({ slug, lab: latest, preview, nextHref, nextLabel = "Next", homeHref, homeLabel = "Back to the course" }: { slug: string; lab: PublicLab; preview: boolean; nextHref: string | null; nextLabel?: string; homeHref: string; homeLabel?: string }) {
+export function LabRunner({ at, lab: latest, preview, nextHref, nextLabel = "Next", homeHref, homeLabel = "Back to the course" }: { at: CourseWhere; lab: PublicLab; preview: boolean; nextHref: string | null; nextLabel?: string; homeHref: string; homeLabel?: string }) {
   const [lab, setLab] = useState(latest);
   const [answers, setAnswers] = useState<Answers>({});
   const answersRef = useRef(answers);
@@ -265,7 +266,7 @@ export function LabRunner({ slug, lab: latest, preview, nextHref, nextLabel = "N
   const submit = () => {
     setError(null);
     start(async () => {
-      const out = await submitLab(slug, lab.slug, answersRef.current);
+      const out = await submitLab(at, lab.slug, answersRef.current);
       if (!out.ok) { setError(out.message); return; }
       setDone(out);
       requestAnimationFrame(() => top.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
@@ -314,7 +315,7 @@ export function LabRunner({ slug, lab: latest, preview, nextHref, nextLabel = "N
           )}
         </section>
 
-        {lab.sections.slice(0, open).map((s, i) => <SectionView key={s.title} s={s} n={i} answers={answers} set={set} locked={!!done || pending} results={results} href={(name) => mediaHref(slug, lab.slug, name)} />)}
+        {lab.sections.slice(0, open).map((s, i) => <SectionView key={s.title} s={s} n={i} answers={answers} set={set} locked={!!done || pending} results={results} href={(name) => mediaHref(at, lab.slug, name)} />)}
 
         {open < lab.sections.length && !done && (
           <div className={clsx(PANEL, "flex flex-wrap items-center justify-between gap-3 p-5")}>

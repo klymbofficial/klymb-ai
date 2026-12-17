@@ -1,4 +1,5 @@
 import type { Lab } from "@/data/trust-ops/types";
+import { courseHome, type CourseWhere } from "@/lib/trust-ops/where";
 
 /**
  * Media files on lab cases (user, 15 Dec): kind by extension, and the only
@@ -39,5 +40,5 @@ export function labHasFile(lab: Lab, name: string): boolean {
 export const mediaKey = (labSlug: string, name: string) => `trust-ops/${labSlug}/${name}`;
 
 /** The page address the browser asks for; the route checks who is asking. */
-export const mediaHref = (companySlug: string, labSlug: string, name: string) =>
-  `/org/${companySlug}/learning/content-integrity/labs/${labSlug}/media/${name}`;
+export const mediaHref = (w: CourseWhere, labSlug: string, name: string) =>
+  `${courseHome(w)}/labs/${labSlug}/media/${name}`;
