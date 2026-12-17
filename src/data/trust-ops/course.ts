@@ -19,6 +19,7 @@ import { module1, module2, module3, module4 } from "./modules-1-4";
 import { module5, module6, module7, module8 } from "./modules-5-8";
 import type { TrustModule } from "./module-types";
 import type { Lab } from "./types";
+import { courseHome, type CourseWhere } from "@/lib/trust-ops/where";
 
 export const TRUST_OPS_COURSE = "content-integrity";
 export const TRUST_OPS_TITLE = "AI Content Integrity & Trust Operations";
@@ -43,15 +44,15 @@ export const labsForMedia = (slug: string): Lab[] => (slug === assessment17A.slu
 export const trustOpsModule = (no: number) => TRUST_OPS_MODULES.find((m) => m.no === no) ?? null;
 export const labsOfModule = (no: number) => TRUST_OPS_LABS.filter((l) => l.module === no);
 
-const base = (companySlug: string) => `/org/${companySlug}/learning/${TRUST_OPS_COURSE}`;
-export const labHref = (companySlug: string, lab: Pick<Lab, "slug">) => `${base(companySlug)}/labs/${lab.slug}`;
-export const moduleHref = (companySlug: string, no: number) => `${base(companySlug)}/modules/${no}`;
-export const certificateHref = (companySlug: string) => `${base(companySlug)}/certificate`;
+/** Links start from where the course is shown: a company's workspace, or the private preview link (see where.ts). */
+export const labHref = (w: CourseWhere, lab: Pick<Lab, "slug">) => `${courseHome(w)}/labs/${lab.slug}`;
+export const moduleHref = (w: CourseWhere, no: number) => `${courseHome(w)}/modules/${no}`;
+export const certificateHref = (w: CourseWhere) => `${courseHome(w)}/certificate`;
 /** The module video, its thumbnail and its workbook pages, from the private bucket (see the modules/[module]/[file] route). */
-export const videoHref = (companySlug: string, no: number) => `${moduleHref(companySlug, no)}/video`;
-export const posterHref = (companySlug: string, no: number) => `${moduleHref(companySlug, no)}/poster`;
+export const videoHref = (w: CourseWhere, no: number) => `${moduleHref(w, no)}/video`;
+export const posterHref = (w: CourseWhere, no: number) => `${moduleHref(w, no)}/poster`;
 /** A lesson page: "1-3" for 1.3, "summary" for the module summary. */
-export const lessonHref = (companySlug: string, no: number, lessonSlug: string) => `${moduleHref(companySlug, no)}/lessons/${lessonSlug}`;
+export const lessonHref = (w: CourseWhere, no: number, lessonSlug: string) => `${moduleHref(w, no)}/lessons/${lessonSlug}`;
 
 /** What a module needs to be complete: its check, and for Module 1 the assessment too. */
 export const moduleNeeds = (no: number): string[] => (no === 1 ? [`check-${no}`, ASSESSMENT_NO] : [`check-${no}`]);

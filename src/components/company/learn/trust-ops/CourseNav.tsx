@@ -2,11 +2,12 @@ import clsx from "clsx";
 import Link from "next/link";
 import { assessment17A } from "@/data/trust-ops/assessment-1-7";
 import {
-  ASSESSMENT_NO, TRUST_OPS_COURSE, TRUST_OPS_MODULES, certificateHref, labHref, labsOfModule, lessonHref, moduleHref,
+  ASSESSMENT_NO, TRUST_OPS_MODULES, certificateHref, labHref, labsOfModule, lessonHref, moduleHref,
   type CourseStanding,
 } from "@/data/trust-ops/course";
 import { finalAssessment } from "@/data/trust-ops/final";
 import { lessonSlug, readingOrder } from "@/data/trust-ops/lessons";
+import { courseHome, type CourseWhere } from "@/lib/trust-ops/where";
 
 /**
  * The course's own sidebar (user, 17 Dec): every module, and inside each its
@@ -35,12 +36,12 @@ function Item({ href, here, label, mark, tag }: { href: string; here: boolean; l
   );
 }
 
-export function CourseNav({ slug, st, passed, watched, here }: { slug: string; st: CourseStanding | null; passed: (labNo: string) => boolean; watched: (module: number) => boolean; here: NavHere }) {
+export function CourseNav({ at, st, passed, watched, here }: { at: CourseWhere; st: CourseStanding | null; passed: (labNo: string) => boolean; watched: (module: number) => boolean; here: NavHere }) {
   const nextOpen = st?.modules.find((m) => m.open && !m.complete)?.no;
   const mk = (done: boolean): "done" | "todo" | "none" => (st ? (done ? "done" : "todo") : "none");
   return (
     <nav aria-label="Course contents" className="text-sm">
-      <Link href={`/org/${slug}/learning/${TRUST_OPS_COURSE}`} className="mb-2 block rounded-md px-2 py-1.5 font-semibold text-muted hover:bg-slate-100 hover:text-ink">← Course home</Link>
+      <Link href={courseHome(at)} className="mb-2 block rounded-md px-2 py-1.5 font-semibold text-muted hover:bg-slate-100 hover:text-ink">← Course home</Link>
       <ol className="flex flex-col gap-1">
         {TRUST_OPS_MODULES.map((m, i) => {
           const s = st?.modules[i];
@@ -62,13 +63,13 @@ export function CourseNav({ slug, st, passed, watched, here }: { slug: string; s
                   <span aria-hidden="true" className="mt-1 text-muted transition-transform group-open:rotate-180">⌄</span>
                 </summary>
                 <ul className="mb-2 ml-3 mt-0.5 flex flex-col border-l border-line/30 pl-2">
-                  <Item href={moduleHref(slug, m.no)} here={here.module === m.no && here.page === "overview"} label="Overview and video" mark={mk(watched(m.no))} />
+                  <Item href={moduleHref(at, m.no)} here={here.module === m.no && here.page === "overview"} label="Overview and video" mark={mk(watched(m.no))} />
                   {readingOrder(m.no).map((l) => (
-                    <Item key={l.no} href={lessonHref(slug, m.no, lessonSlug(l))} here={here.module === m.no && here.page === "lesson" && here.key === lessonSlug(l)} label={l.no.endsWith(".S") ? l.title : <><span className="mr-1.5 tabular-nums text-muted">{l.no}</span>{l.title}</>} />
+                    <Item key={l.no} href={lessonHref(at, m.no, lessonSlug(l))} here={here.module === m.no && here.page === "lesson" && here.key === lessonSlug(l)} label={l.no.endsWith(".S") ? l.title : <><span className="mr-1.5 tabular-nums text-muted">{l.no}</span>{l.title}</>} />
                   ))}
-                  {m.no === 1 && <Item href={labHref(slug, assessment17A)} here={here.page === "lab" && here.key === ASSESSMENT_NO} label="Module 1 assessment" mark={mk(passed(ASSESSMENT_NO))} tag="Required" />}
-                  <Item href={labHref(slug, m.check)} here={here.page === "lab" && here.key === m.check.no} label={m.check.title} mark={mk(passed(m.check.no))} tag="Required" />
-                  {labs.map((l) => <Item key={l.no} href={labHref(slug, l)} here={here.page === "lab" && here.key === l.no} label={`Lab ${l.no} · ${l.title}`} mark={mk(passed(l.no))} tag="Optional" />)}
+                  {m.no === 1 && <Item href={labHref(at, assessment17A)} here={here.page === "lab" && here.key === ASSESSMENT_NO} label="Module 1 assessment" mark={mk(passed(ASSESSMENT_NO))} tag="Required" />}
+                  <Item href={labHref(at, m.check)} here={here.page === "lab" && here.key === m.check.no} label={m.check.title} mark={mk(passed(m.check.no))} tag="Required" />
+                  {labs.map((l) => <Item key={l.no} href={labHref(at, l)} here={here.page === "lab" && here.key === l.no} label={`Lab ${l.no} · ${l.title}`} mark={mk(passed(l.no))} tag="Optional" />)}
                 </ul>
               </details>
             </li>
@@ -77,8 +78,8 @@ export function CourseNav({ slug, st, passed, watched, here }: { slug: string; s
         <li className="mt-2 border-t border-line/25 pt-2">
           {st && !st.final.open
             ? <p className="flex items-start gap-2 px-2 py-1.5 text-muted"><Mark kind="lock" />Final assessment</p>
-            : <ul><Item href={labHref(slug, finalAssessment)} here={here.page === "final"} label="Final assessment" mark={mk(!!st?.final.passedAt)} tag="Required" /></ul>}
-          {st?.final.passedAt && <ul><Item href={certificateHref(slug)} here={here.page === "certificate"} label="Your certificate" mark="done" /></ul>}
+            : <ul><Item href={labHref(at, finalAssessment)} here={here.page === "final"} label="Final assessment" mark={mk(!!st?.final.passedAt)} tag="Required" /></ul>}
+          {st?.final.passedAt && <ul><Item href={certificateHref(at)} here={here.page === "certificate"} label="Your certificate" mark="done" /></ul>}
         </li>
       </ol>
     </nav>

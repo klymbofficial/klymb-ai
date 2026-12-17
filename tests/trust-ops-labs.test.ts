@@ -329,7 +329,7 @@ const standingsOf = (attempts: Attempt[]) => Object.fromEntries([...new Set(atte
   return [no, { lab: no, tries: mine.length, best: Math.max(...mine.map((x) => x.score)), passedAt: mine.find((x) => x.passed)?.at ?? null, lastAt: mine.at(-1)!.at, attempts: mine }];
 }));
 const video = (module: number) => ({ module, step: "video" as const, at: at(0) });
-const nextFor = (attempts: Attempt[], steps: ReturnType<typeof video>[]) => courseNext("acme", courseStanding(attempts), standingsOf(attempts), steps, (d) => d.slice(0, 10));
+const nextFor = (attempts: Attempt[], steps: ReturnType<typeof video>[]) => courseNext({ company: "acme" }, courseStanding(attempts), standingsOf(attempts), steps, (d) => d.slice(0, 10));
 
 test("next step: video, then reading, then the tests in order, then the next module, then the final", () => {
   let n = nextFor([], []);

@@ -9,6 +9,8 @@ import { viewOf } from "@/lib/company/access";
 import { requireCompany } from "@/lib/company/auth";
 import { myAttempts, myTrustOpsAssignment, recordLabAttempt } from "@/lib/company/trust-ops-data";
 import { percentOf, readAnswers, scoreLab, type LabResult } from "@/lib/trust-ops/scoring";
+import { previewCodeOk } from "@/lib/trust-ops/preview-link";
+import { readWhere, type CourseWhere } from "@/lib/trust-ops/where";
 import { db } from "@/lib/db/client";
 
 export type SubmitLabResult =
@@ -16,6 +18,7 @@ export type SubmitLabResult =
   | { ok: false; message: string };
 
 const BUSY = "Your answers couldn't be checked just now. Try again in a minute.";
+const LINK_OFF = "This preview link has been switched off.";
 
 /**
  * For the assessment and the final the key stays hidden (user, 17 Dec): the
@@ -38,12 +41,21 @@ function withoutKey(r: LabResult): LabResult {
  * Someone who assigns the course may try anything to preview it: scored,
  * never recorded. A learner can only submit what is open to them: a module's
  * work once the module before it is complete, the final once every module is,
- * and the final at most three times (user, 17 Dec).
+ * and the final at most three times (user, 17 Dec). On the private preview
+ * link (no sign-in) it is the same as an admin's preview, once the link's
+ * code checks out.
  */
-export async function submitLab(slug: string, labSlug: string, raw: unknown): Promise<SubmitLabResult> {
-  const member = await requireCompany(slug);
+export async function submitLab(at: CourseWhere, labSlug: string, raw: unknown): Promise<SubmitLabResult> {
+  const where = readWhere(at);
+  if (!where) return { ok: false, message: "That doesn't exist." };
   const listed = trustOpsLab(labSlug);
   if (!listed) return { ok: false, message: "That doesn't exist." };
+  if ("preview" in where) {
+    if (!previewCodeOk(where.preview)) return { ok: false, message: LINK_OFF };
+    const scored = scoreLab(listed, readAnswers(listed, raw));
+    return { ok: true, result: listed.hideKey ? withoutKey(scored) : scored, percent: percentOf(scored), saved: false, preview: true, retry: true };
+  }
+  const member = await requireCompany(where.company);
   const sql = db();
   if (!sql) return { ok: false, message: BUSY };
   const mine = await myTrustOpsAssignment(sql, member);
@@ -83,9 +95,12 @@ export async function submitLab(slug: string, labSlug: string, raw: unknown): Pr
   return { ok: true, result, percent, saved, preview, retry };
 }
 
-/** Who may open Lab 1.6: someone with the course whose Module 1 is open, or an admin previewing. */
-async function mayUseLab16(slug: string): Promise<boolean> {
-  const member = await requireCompany(slug);
+/** Who may open Lab 1.6: someone with the course whose Module 1 is open, an admin previewing, or the preview link. */
+async function mayUseLab16(at: CourseWhere): Promise<boolean> {
+  const where = readWhere(at);
+  if (!where) return false;
+  if ("preview" in where) return previewCodeOk(where.preview);
+  const member = await requireCompany(where.company);
   const sql = db();
   if (!sql) return false;
   const mine = await myTrustOpsAssignment(sql, member);
@@ -101,8 +116,8 @@ async function mayUseLab16(slug: string): Promise<boolean> {
  * that aren't AI, their one file. Worked out here because the pairing gives
  * the method away.
  */
-export async function lab16HuntFiles(slug: string, picks: Record<string, number>): Promise<Record<string, CaseMedia[]> | null> {
-  if (!(await mayUseLab16(slug))) return null;
+export async function lab16HuntFiles(at: CourseWhere, picks: Record<string, number>): Promise<Record<string, CaseMedia[]> | null> {
+  if (!(await mayUseLab16(at))) return null;
   const hunt = lab16.sections[1].tasks.find((t) => t.id === "hunt-method");
   if (!hunt || hunt.kind !== "sort") return null;
   const out: Record<string, CaseMedia[]> = {};
@@ -122,8 +137,8 @@ export async function lab16HuntFiles(slug: string, picks: Record<string, number>
  * right, and why, as soon as it is logged, as lab.html shows it. Only the
  * six sample questions: the hunt's key stays on the server until submitting.
  */
-export async function lab16CheckSample(slug: string, taskId: string, answer: string): Promise<{ ok: boolean; answer: string; why: string } | null> {
-  if (!/^b-s[1-6]$/.test(taskId) || !(await mayUseLab16(slug))) return null;
+export async function lab16CheckSample(at: CourseWhere, taskId: string, answer: string): Promise<{ ok: boolean; answer: string; why: string } | null> {
+  if (!/^b-s[1-6]$/.test(taskId) || !(await mayUseLab16(at))) return null;
   const t = lab16.sections[0].tasks.find((x) => x.id === taskId);
   if (!t || t.kind !== "choice") return null;
   return { ok: answer === t.key, answer: t.options.find((o) => o.id === t.key)?.label ?? t.key, why: t.why };
