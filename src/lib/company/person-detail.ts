@@ -10,7 +10,8 @@
 
 import type { RuleResult } from "@/lib/github/day-rules";
 
-export type UnitWord = "lesson" | "day";
+/** A module (AI Content Integrity) is scored like a lesson: its check's best score, tries, passed or not. */
+export type UnitWord = "lesson" | "day" | "module";
 export const unitWord = (w: UnitWord, n: number) => `${w}${n === 1 ? "" : "s"}`;
 
 /** One push's check of one AI Engineering day: what passed and what didn't, and the commit. */
@@ -245,6 +246,51 @@ export function buildAiEngDetail(input: {
   return { unit: "day", units, events: events.sort(byNewest), activity, final: null, repo: live ? { name: live.repo, url: repoUrl(live.repo), linkedAt: iso(live.linkedAt) } : null };
 }
 
+/**
+ * AI Content Integrity & Trust Operations (user, 15 + 17 Dec): eight
+ * modules, each complete once its check (and for Module 1 the assessment)
+ * passes; practice labs show on the timeline; the final as for System Design.
+ * Scores are percentages of each attempt's points.
+ */
+export function buildModuleDetail(input: {
+  modules: readonly { no: number; title: string }[];
+  /** What each module needs passed, by lab number ("check-3", "1.7"). */
+  needs: (no: number) => string[];
+  /** Lab number → its name on the timeline ("Lab 2.6 · …", "Module 3 check"). */
+  names: (lab: string) => string;
+  attempts: readonly { lab: string; score: number; passed: boolean; at: string }[];
+  /** Video watched and workbook read, per module (0133): on the timeline, and the video as the unit's watchedAt. */
+  steps?: readonly { module: number; step: "video" | "workbook"; at: string }[];
+  finalNo: string;
+  finalMark: number;
+  finalTries: number;
+  assignedAt: string | null;
+}): PersonDetail {
+  const all = input.attempts.map((a) => ({ ...a, at: iso(a.at) })).sort(byNewest);
+  const events: DetailEvent[] = all.map((a) => ({ at: a.at, text: `${input.names(a.lab)}: ${a.passed ? "passed" : "not passed"}`, sub: `${a.score}%`, tone: a.passed ? "good" : "bad" }));
+  const steps = (input.steps ?? []).map((x) => ({ ...x, at: iso(x.at) }));
+  for (const x of steps) events.push({ at: x.at, text: `Module ${x.module}: ${x.step === "video" ? "watched the video" : "read the workbook"}`, tone: "neutral" });
+  const activity = [...all.map((a) => a.at), ...steps.map((x) => x.at)];
+  const units: DetailUnit[] = input.modules.map((m) => {
+    const needs = input.needs(m.no);
+    const mine = all.filter((a) => needs.includes(a.lab));
+    const passes = needs.map((n) => mine.filter((a) => a.lab === n && a.passed).at(-1)?.at ?? null);
+    const doneAt = passes.every(Boolean) ? (passes as string[]).sort().at(-1)! : null;
+    const check = mine.filter((a) => a.lab === needs[0]);
+    return {
+      id: String(m.no), no: m.no, title: m.title, group: "Modules",
+      state: doneAt ? "done" : mine.length ? "tried" : "todo",
+      score: check.length ? Math.max(...check.map((a) => a.score)) : null,
+      tries: check.length,
+      doneAt, lastAt: mine[0]?.at ?? null,
+      watchedAt: steps.find((x) => x.module === m.no && x.step === "video")?.at ?? null, checks: [],
+    };
+  });
+  const finals = all.filter((a) => a.lab === input.finalNo).reverse().map((a, i) => ({ no: i + 1, score: a.score, at: a.at }));
+  pushCommon(events, input.assignedAt, []);
+  return { unit: "module", units, events: events.sort(byNewest), activity, final: { mark: input.finalMark, tries: input.finalTries, attempts: finals }, repo: null };
+}
+
 function pushCommon(events: DetailEvent[], assignedAt: string | null, reminders: readonly Reminder[]) {
   if (assignedAt) events.push({ at: iso(assignedAt), text: "Course assigned", tone: "neutral" });
   for (const r of reminders) events.push({ at: iso(r.at), text: r.outcome === "sent" ? "Reminder emailed" : "Reminder couldn't be sent", sub: `By ${r.by}`, tone: "neutral" });
@@ -282,13 +328,13 @@ export interface CsvPerson { name: string | null; email: string; team: string | 
 export function detailCsvRows(people: readonly CsvPerson[], unit: UnitWord = people[0]?.detail.unit ?? "lesson"): (string | number | null)[][] {
   const head = unit === "day"
     ? ["Name", "Email", "Team", "Requirement", "Due", "Assigned", "Pace", "Day", "Title", "Status", "Checks", "Completed", "Last activity", "Video watched", "Missing in latest check"]
-    : ["Name", "Email", "Team", "Requirement", "Due", "Assigned", "Pace", "Lesson", "Title", "Module", "Status", "Tries", "Best score", "Completed", "Last activity"];
+    : ["Name", "Email", "Team", "Requirement", "Due", "Assigned", "Pace", unit === "module" ? "Module" : "Lesson", "Title", "Module", "Status", "Tries", "Best score", "Completed", "Last activity"];
   const day = (v: string | null) => (v ? istDate(v) : null);
   const status = { done: "Complete", tried: unit === "day" ? "Needs changes" : "Not passed yet", todo: "Not started" } as const;
   const rows = people.flatMap((p) =>
     p.detail.units.map((u) => {
       const who = [p.name, p.email, p.team, p.requirement, p.dueOn, day(p.assignedAt), p.pace.label, u.no, u.title];
-      if (unit === "lesson") return [...who, u.group, status[u.state], u.tries, u.score, day(u.doneAt), day(u.lastAt)];
+      if (unit !== "day") return [...who, u.group, status[u.state], u.tries, u.score, day(u.doneAt), day(u.lastAt)];
       const missing = u.checks[0] && !u.checks[0].passed ? u.checks[0].items.filter((i) => !i.passed).map((i) => i.label).join("; ") : null;
       return [...who, u.state === "tried" && !u.checks.length ? "Video watched" : status[u.state], u.tries, day(u.doneAt), day(u.lastAt), day(u.watchedAt), missing];
     }),

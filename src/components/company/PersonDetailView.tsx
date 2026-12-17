@@ -62,7 +62,7 @@ export function DetailStats({ detail, pace, lastActive, assignedAt }: { detail: 
       {detail.final ? (
         <Stat label="Final assessment" value={best === null ? "—" : `${best}%`} note={best === null ? `Not taken · ${detail.final.mark}% to pass` : `${best >= detail.final.mark ? "Passed" : "Not passed yet"} · ${detail.final.attempts.length} of ${detail.final.tries} tries`} />
       ) : (
-        <Stat label={`Checks to pass a ${detail.unit}`} value={tries === null ? "—" : tries} note={tries === null ? "None passed yet" : "Average pushes until it passed"} />
+        <Stat label={detail.unit === "module" ? "Tries to pass a module check" : `Checks to pass a ${detail.unit}`} value={tries === null ? "—" : tries} note={tries === null ? "None passed yet" : detail.unit === "module" ? "Average attempts until it passed" : "Average pushes until it passed"} />
       )}
     </dl>
   );
@@ -116,7 +116,7 @@ export function LessonList({ detail }: { detail: PersonDetail }) {
   const groups = [...new Set(detail.units.map((u) => u.group ?? ""))];
   return (
     <section aria-labelledby="pd-lessons" className="flex flex-col gap-3">
-      <h3 id="pd-lessons" className={H2}>Lesson by lesson</h3>
+      <h3 id="pd-lessons" className={H2}>{detail.unit === "module" ? "Module by module" : "Lesson by lesson"}</h3>
       {groups.map((g) => {
         const list = detail.units.filter((u) => (u.group ?? "") === g);
         const done = list.filter((u) => u.state === "done").length;
@@ -127,7 +127,7 @@ export function LessonList({ detail }: { detail: PersonDetail }) {
               <span className="text-xs tabular-nums text-muted">{done}/{list.length}</span>
             </div>
             <table className="w-full text-sm">
-              <thead className="sr-only"><tr><th>Lesson</th><th>Best score</th><th>Tries</th><th>Passed</th></tr></thead>
+              <thead className="sr-only"><tr><th>{detail.unit === "module" ? "Module" : "Lesson"}</th><th>Best score</th><th>Tries</th><th>Passed</th></tr></thead>
               <tbody>
                 {list.map((u) => (
                   <tr key={u.id} className="border-t border-line/15">

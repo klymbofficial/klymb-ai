@@ -63,6 +63,8 @@ export const AI_ENGINEERING_COURSE = "ai-engineering-beginners";
 const ASSIGNABLE = [
   { slug: SD_COURSE, title: SYSTEM_DESIGN.title, short: "System Design" },
   { slug: AI_ENGINEERING_COURSE, title: "AI Engineering for Beginners", short: "AI Engineering for Beginners" },
+  // Eight modules, labs, a final and a certificate (user, 15 + 17 Dec; 0131 allows it).
+  { slug: "content-integrity", title: "AI Content Integrity & Trust Operations", short: "AI Content Integrity & Trust Operations" },
 ] as const;
 export type AssignableCourse = (typeof ASSIGNABLE)[number];
 export function assignableCourse(slug?: string | null): AssignableCourse | null {

@@ -36,5 +36,9 @@ function HEALTHCARE_COURSES(): LibraryCourse[] {
   ];
 }
 
-/** Hidden from every company until a Klymb admin shows them to it. */
-export const GRANT_ONLY_COURSES: readonly string[] = HEALTHCARE_COURSES().map((c) => c.slug);
+/**
+ * Hidden from every company until a Klymb admin shows them to it: the
+ * healthcare courses, and AI Content Integrity & Trust Operations
+ * (src/data/trust-ops, user 17 Dec: "only companies given it").
+ */
+export const GRANT_ONLY_COURSES: readonly string[] = [...HEALTHCARE_COURSES().map((c) => c.slug), "content-integrity"];

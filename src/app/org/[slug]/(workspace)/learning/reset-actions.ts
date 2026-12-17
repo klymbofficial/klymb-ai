@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { AI_ENG_DAYS } from "@/data/ai-engineering/course";
+import { TRUST_OPS_COURSE, TRUST_OPS_MODULES } from "@/data/trust-ops/course";
 import { allowCompany, isAdmin } from "@/lib/company/access";
 import { logCompany } from "@/lib/company/audit";
 import { getWorkspaceMember } from "@/lib/company/auth";
@@ -18,6 +19,7 @@ export type ResetResult = { ok: true; message: string } | { ok: false; message: 
 const COURSES: Record<string, ResetCourse> = {
   [SD_COURSE]: { hasFinal: true, unitIds: SYSTEM_DESIGN.lessons.map((l) => l.id) },
   [AI_ENGINEERING_COURSE]: { hasFinal: false, unitIds: AI_ENG_DAYS.map((d) => String(d.day)) },
+  [TRUST_OPS_COURSE]: { hasFinal: true, unitIds: TRUST_OPS_MODULES.map((m) => String(m.no)) },
 };
 const UNAVAILABLE: ResetResult = { ok: false, message: "That didn't work. Nothing was reset. Try again in a minute." };
 
@@ -46,6 +48,6 @@ export async function resetEmployeeProgress(slug: string, course: string, rawEma
   revalidatePath(`/org/${slug}/learning`, "layout");
 
   const who = person.name ?? email;
-  const part = scope.what === "all" ? "all their progress" : scope.what === "final" ? "their final assessment tries" : `${scope.ids.length} ${course === AI_ENGINEERING_COURSE ? (scope.ids.length === 1 ? "day" : "days") : scope.ids.length === 1 ? "lesson" : "lessons"}`;
+  const part = scope.what === "all" ? "all their progress" : scope.what === "final" ? "their final assessment tries" : `${scope.ids.length} ${course === AI_ENGINEERING_COURSE ? "day" : course === TRUST_OPS_COURSE ? "module" : "lesson"}${scope.ids.length === 1 ? "" : "s"}`;
   return { ok: true, message: `Reset ${part} for ${who}.${counts.certificates ? " Their certificate was revoked." : ""}` };
 }

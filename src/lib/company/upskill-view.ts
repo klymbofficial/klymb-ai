@@ -145,7 +145,7 @@ export function biggestDrop(stats: readonly LessonStat[]): { from: number; to: n
 export interface PeopleCourse {
   slug: string;
   title: string;
-  unit: "lesson" | "day";
+  unit: "lesson" | "day" | "module";
   /** Lessons in the course, or days out so far. */
   total: number;
   final: { mark: number; tries: number } | null;

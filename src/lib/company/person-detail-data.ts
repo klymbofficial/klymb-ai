@@ -1,9 +1,12 @@
 import "server-only";
 import { AI_ENG_DAYS } from "@/data/ai-engineering/course";
+import { FINAL_NO, TRUST_OPS_COURSE, TRUST_OPS_MODULES, moduleNeeds, trustOpsLabByNo } from "@/data/trust-ops/course";
+import { FINAL_PASS, FINAL_TRIES } from "@/data/trust-ops/final";
 import type { CompanyMember } from "@/lib/company/access";
 import { loadAiEngPeople, watchedForPeople } from "@/lib/company/ai-eng-data";
 import { loadCourseView } from "@/lib/company/upskill-data";
-import { buildAiEngDetail, buildSdDetail, type PersonDetail, type Reminder } from "@/lib/company/person-detail";
+import { attemptsForPeople, loadTrustOpsPeople, stepsForPeople } from "@/lib/company/trust-ops-data";
+import { buildAiEngDetail, buildModuleDetail, buildSdDetail, type PersonDetail, type Reminder } from "@/lib/company/person-detail";
 import { AI_ENGINEERING_COURSE, SYSTEM_DESIGN } from "@/lib/company/upskill-course";
 import type { Db } from "@/lib/db/client";
 import type { RuleResult } from "@/lib/github/day-rules";
@@ -35,12 +38,30 @@ export async function courseRoster(sql: Db, member: CompanyMember, course: strin
     const people = await loadAiEngPeople(sql, member);
     return people ? people.filter((p) => p.assigned).map((p) => ({ email: p.email, name: p.name, teamName: p.teamName, requirement: p.requirement, dueOn: p.dueOn, assignedAt: p.assignedAt ? new Date(p.assignedAt).toISOString() : null })) : null;
   }
+  if (course === TRUST_OPS_COURSE) {
+    const people = await loadTrustOpsPeople(sql, member);
+    return people ? people.filter((p) => p.assigned).map((p) => ({ email: p.email, name: p.name, teamName: p.teamName, requirement: p.requirement, dueOn: p.dueOn, assignedAt: p.assignedAt })) : null;
+  }
   return undefined;
 }
 
 /** The records for these people on this course. */
 export const loadDetails = (sql: Db, companyId: string, course: string, people: readonly DetailFor[]) =>
-  course === AI_ENGINEERING_COURSE ? loadAiEngDetails(sql, companyId, people) : loadSdDetails(sql, companyId, people);
+  course === AI_ENGINEERING_COURSE ? loadAiEngDetails(sql, companyId, people) : course === TRUST_OPS_COURSE ? loadLabDetails(sql, companyId, people) : loadSdDetails(sql, companyId, people);
+
+/** "Lab 2.6 · Detect and attribute", "Module 3 check", "Module 1 assessment", "Final assessment". */
+const trustName = (no: string) => {
+  const l = trustOpsLabByNo(no);
+  return !l ? no : l.kind === "check" || l.kind === "final" || l.kind === "assessment" ? l.title : `Lab ${l.no} · ${l.title}`;
+};
+
+/** AI Content Integrity: every scored attempt (0131, 0132), and each video watched and workbook read (0133). */
+export async function loadLabDetails(sql: Db, companyId: string, people: readonly DetailFor[]): Promise<Map<string, PersonDetail> | null> {
+  const emails = people.map((p) => p.email);
+  const [attempts, steps] = await Promise.all([attemptsForPeople(sql, companyId, emails), stepsForPeople(sql, companyId, emails)]);
+  if (!attempts || !steps) return null;
+  return new Map(people.map((p) => [p.email, buildModuleDetail({ modules: TRUST_OPS_MODULES, needs: moduleNeeds, names: trustName, attempts: attempts[p.email] ?? [], steps: steps[p.email] ?? [], finalNo: FINAL_NO, finalMark: FINAL_PASS, finalTries: FINAL_TRIES, assignedAt: p.assignedAt })]));
+}
 
 async function remindersFor(sql: Db, companyId: string, course: string, emails: string[]): Promise<Map<string, Reminder[]> | null> {
   const { data, error } = await sql.rows<{ email: string; sent_at: string; sent_by: string; outcome: "sent" | "failed" }>`
