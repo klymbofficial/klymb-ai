@@ -1,17 +1,42 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 const pad = (n: number) => (n < 10 ? `0${n}` : String(n));
 
-/** Days, hours, minutes and seconds to `targetIso`, ticking every second. Dashes until it mounts, so the server and client render alike. */
+/** After zero, the page is asked for again after a random 1–6 s, so a full room doesn't arrive in the same second… */
+const REFRESH_SPREAD_MS = [1000, 6000] as const;
+/** …and again every 15 s, up to 8 times, in case this device's clock runs ahead of the server's and the page came back unchanged. */
+const RETRY_MS = 15_000;
+const RETRIES = 8;
+
+/**
+ * Days, hours, minutes and seconds to `targetIso`, ticking every second. Dashes until it mounts, so the server and client render alike.
+ * When a countdown the visitor watched reaches zero (kickoff, or the deadline), the page is fetched again so the next phase shows
+ * without a reload: the briefs and entry form at kickoff, the closed form at the deadline. The new page brings a new target, or
+ * none, which ends the retries.
+ */
 export function Countdown({ targetIso, label }: { targetIso: string; label: string }) {
+  const router = useRouter();
   const [t, setT] = useState<{ d: number; h: number; m: number; s: number } | null>(null);
   const [live, setLive] = useState("");
 
   useEffect(() => {
     const target = new Date(targetIso).getTime();
+    // Only a countdown seen running refreshes: one already at zero on arrival means the server still says so, and asking again won't help.
+    const watched = target > Date.now();
+    const refreshes: number[] = [];
+    let refreshing = false;
     let lastMinute = -1;
+
+    function ended() {
+      if (!watched || refreshing) return;
+      refreshing = true;
+      const [lo, hi] = REFRESH_SPREAD_MS;
+      const delay = lo + Math.random() * (hi - lo);
+      for (let i = 0; i <= RETRIES; i++) refreshes.push(window.setTimeout(() => router.refresh(), delay + i * RETRY_MS));
+    }
 
     function tick() {
       const ms = Math.max(0, target - Date.now());
@@ -25,6 +50,7 @@ export function Countdown({ targetIso, label }: { targetIso: string; label: stri
         lastMinute = m;
         setLive(ms === 0 ? "The countdown has ended." : `${d} days, ${h} hours and ${m} minutes remaining.`);
       }
+      if (ms === 0) ended();
       return ms;
     }
 
@@ -37,9 +63,10 @@ export function Countdown({ targetIso, label }: { targetIso: string; label: stri
     return () => {
       window.clearTimeout(first);
       window.clearInterval(timer);
+      refreshes.forEach((id) => window.clearTimeout(id));
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [targetIso]);
+  }, [targetIso, router]);
 
   const show = t ? { d: pad(t.d), h: pad(t.h), m: pad(t.m), s: pad(t.s) } : { d: "--", h: "--", m: "--", s: "--" };
   const units = [["d", "Days"], ["h", "Hrs"], ["m", "Min"], ["s", "Sec"]] as const;
