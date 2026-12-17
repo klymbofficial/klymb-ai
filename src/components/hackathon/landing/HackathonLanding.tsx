@@ -181,7 +181,7 @@ export function HackathonLanding({ phase, results, team, hackathon: h, inApp = f
 
       <section className="hk-section" id="hk-judging" aria-labelledby="hk-judging-title">
         <h2 className="hk-h2" id="hk-judging-title">How winners are chosen</h2>
-        <p className="hk-lede">Judges score every entry from 0 to 10 on each of these three, and the highest totals win. {h.resultsLabel}.</p>
+        <p className="hk-lede">{h.scoring} {h.resultsLabel}.</p>
         <ol className="hk-cards md:grid-cols-3">
           {h.criteria.map((c) => (
             <li key={c.key} className="hk-card">

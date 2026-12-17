@@ -69,20 +69,20 @@ export const HACKATHON = {
     { title: "Register", body: "Sign up solo or create a team of up to 3. It takes under two minutes." },
     { title: "Build for 48 hours", body: "From Friday kickoff to Sunday deadline: describe what you want, let AI write the code, ship something real." },
     { title: "Submit before the deadline", body: "Public GitHub repo, live deployed URL, and your AI-usage log. Late submissions don't count." },
-    { title: "Results", body: "Winners announced on this page, judged on product judgment, prompting skill and polish." },
+    { title: "Results", body: "Winners announced on this page, scored on test cases and on product judgment, prompting skill and polish." },
   ],
   /** The public page's timeline: one card per moment, in order. */
   timeline: [
     { title: "Kickoff", when: "Friday, 18 Dec · 8:00 PM IST", body: "The problem statements appear here and the clock starts." },
     { title: "Halfway", when: "Saturday, 19 Dec", body: "Keep your repo pushed and your deploy live as you go, so nothing is left for the last hour." },
     { title: "Deadline", when: "Sunday, 20 Dec · 8:45 PM IST", body: "Repo public, deploy live, PROMPTS.md (or chat exports) in place. Late entries don't count." },
-    { title: "Results", when: "Friday, 25 Dec", body: "Winners announced on this page, judged on product judgment, prompting skill and polish." },
+    { title: "Results", when: "Friday, 25 Dec", body: "Winners announced on this page, scored on test cases and on product judgment, prompting skill and polish." },
   ],
 
   deliverables: [
-    { title: "Public GitHub repo", body: "Your full project source, public and cloneable. Private repos won't be judged." },
+    { title: "Public GitHub repo", body: "Your full project source, public and cloneable. Name the deployed commit, document your inputs and outputs, and disclose anything pre-built. Private repos won't be judged." },
     { title: "Live deployed URL", body: "Something we can open: Vercel, Netlify or any reachable host. A README-only demo doesn't count." },
-    { title: "AI-usage log", body: "A PROMPTS.md in the repo, or exported chat transcripts. This is how we see the build was genuinely vibe-coded." },
+    { title: "AI-usage log", body: "A PROMPTS.md in the repo, or a redacted chat export, showing how you tested and revised the solution. This is how we see the build was genuinely vibe-coded." },
   ],
   /** The entry form's three links, in the order the form asks for them. */
   entryFields: [
@@ -94,8 +94,10 @@ export const HACKATHON = {
     { title: "Solo or teams of up to 3", body: "Enter alone or create a team. One shareable 6-character code joins teammates, three people at most." },
     { title: "Open to students and professionals", body: "College students from first year onwards and working professionals. One entry per person, by email." },
     { title: "Build starts at kickoff", body: "No head starts. Anything pre-built must be disclosed in your submission notes." },
-    { title: "Fair play", body: "Use any AI coding tool. Don't submit someone else's work as yours." },
+    { title: "Fair play", body: "Use any AI coding tool. Don't submit someone else's work as yours. Use fictional data, and keep API keys and personal details out of your repo and demo." },
   ],
+  /** The lede above the three judging criteria. */
+  scoring: "Your live product is run on the qualifying test cases (up to 50 points) and on fresh live cases (up to 20). Judges then award up to 10 points each for the three below. For example, 90% on qualifying cases, 80% live and 26 judge points give 45 + 16 + 26 = 87 out of 100.",
   criteria: [
     { key: "product", title: "Product judgment", body: "Did you pick a sharp problem and ship a coherent answer?" },
     { key: "prompting", title: "Prompting skill", body: "Does the AI-usage log show deliberate steering, not blind copy-paste?" },
@@ -109,7 +111,7 @@ export const HACKATHON = {
     { q: "Can we use AI tools?", a: "Yes, that's the point. Use any AI tool: Claude, ChatGPT, Gemini, Cursor, Windsurf, Bolt, Lovable, Replit, GitHub Copilot and more." },
     { q: "What do we submit?", a: "Three links before the deadline: a public GitHub repo, a live deployed URL, and your AI-usage log (a PROMPTS.md in the repo, or exported chat transcripts)." },
     { q: "Where do we submit?", a: "On this page. Once the build starts, a \"Your entry\" form opens under your team. Any teammate can submit, and you can change it until the deadline." },
-    { q: "How is it judged?", a: "Product judgment: did you pick a sharp problem and ship a coherent answer? Prompting skill: does your AI-usage log show deliberate steering? Polish: does it run live, look intentional and explain itself?" },
+    { q: "How is it judged?", a: "Out of 100. Your live product is run on the qualifying test cases (50 points) and on fresh live cases (20 points); each problem statement says how a single case is scored. Judges then award up to 10 points each for product judgment, prompting skill and polish." },
     { q: "Is it free?", a: "Yes. Registration and entry are free." },
   ],
 
@@ -169,9 +171,9 @@ export const XPECTRUM_HACKATHON = {
     { title: "Results", when: "To be announced", body: "Winners are announced on this page after judging. The strongest workflows are showcased by Klymb and Xpectrum." },
   ],
   deliverables: [
-    { title: "Published Xpectrum workflow", body: "A working workflow built on Xpectrum and shared in a form the judges can run or review." },
-    { title: "Two-minute walkthrough", body: "Show the trigger, the main path, one edge case and the structured result." },
-    { title: "Build journal", body: "A short public README with your workflow map, test inputs, decisions and anything pre-built." },
+    { title: "Published Xpectrum workflow", body: "A working workflow built on Xpectrum that judges can run or inspect, with the trigger, decisions and output logic on the visual canvas." },
+    { title: "Two-minute walkthrough", body: "Show a successful run, a failure or review branch, and the structured output for each." },
+    { title: "Build journal", body: "A public README with your workflow map, sample inputs, expected and actual results, design decisions and anything pre-built." },
   ],
   entryFields: [
     { key: "liveUrl", label: "Published Xpectrum workflow link", short: "Workflow", placeholder: "https://", github: false },
@@ -184,6 +186,7 @@ export const XPECTRUM_HACKATHON = {
     { title: "Design for the messy path", body: "Show what happens when data is missing, confidence is low, an integration fails or a person needs to approve." },
     { title: "Use safe data", body: "Use synthetic or permissioned data only. Never put private customer, patient or student records into a demo." },
   ],
+  scoring: "Your problem statement lists seven checks. Each earns up to 10 points, from the share of the applicable tests your workflow passes: passing four of five earns 8. Judges then award up to 10 points each for the three below, for 100 in all.",
   criteria: [
     { key: "product", title: "Workflow judgment", body: "Does the flow solve a real process with the right boundaries, checks and output?" },
     { key: "prompting", title: "Orchestration quality", body: "Are models, conditions, tools and human approvals used deliberately?" },
@@ -192,7 +195,7 @@ export const XPECTRUM_HACKATHON = {
   faqs: [
     { q: "What is Xpectrum?", a: "Xpectrum is a visual platform for building AI agents and workflows. A Workflow starts from a form, schedule, webhook or app event, runs connected steps and returns structured output." },
     { q: "Do I need to know Xpectrum already?", a: "No. The track is designed for first-time builders. Enrolled teams receive onboarding details before the build window." },
-    { q: "What must I build?", a: "Choose one of the problem statements shared with enrolled teams and build the core solution as a Xpectrum Workflow on the visual canvas." },
+    { q: "What must I build?", a: "Choose one of the three problem statements, which appear on this page at kickoff, and build the core solution as a Xpectrum Workflow on the visual canvas." },
     { q: "Can we write code too?", a: "Yes, when it helps. Custom functions and API calls are welcome, but the workflow logic and orchestration must live in Xpectrum." },
     { q: "What can I win?", a: "A prize pool of up to ₹1,00,000." },
     { q: "Are there Xpectrum credits?", a: "Yes. Every participant gets $20 of Xpectrum credit to build and test their workflow, from a pool of up to $200,000 in Xpectrum credits. How to claim it is emailed to enrolled teams before kickoff." },
@@ -200,7 +203,7 @@ export const XPECTRUM_HACKATHON = {
     { q: "Is enrollment free?", a: "Yes. You can enter solo or with a team of up to three." },
     { q: "When does it start and end?", a: "Fully online, 48 hours: from Friday 18 Dec at 8:00 PM IST to Sunday 20 Dec at 8:00 PM IST. Enrollment closes Friday 18 Dec at 6:00 PM IST. Onboarding details are emailed to enrolled teams before kickoff." },
     { q: "Where do we submit?", a: "On this page. Once the build starts, a \"Your entry\" form opens under your team. Add your workflow link, walkthrough video and build journal. Any teammate can submit, and you can change it until the deadline." },
-    { q: "What will judges look for?", a: "A useful workflow, thoughtful orchestration, safe handling of edge cases, and a clear working demonstration." },
+    { q: "What will judges look for?", a: "Out of 100. Your workflow is run against a test set covering the seven checks on your problem statement (up to 10 points each). Judges then award up to 10 points each for workflow judgment, orchestration quality and demo reliability." },
   ],
   briefs: xpectrumBriefs as HackathonBrief[],
 };
