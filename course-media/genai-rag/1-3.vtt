@@ -1,0 +1,207 @@
+WEBVTT
+
+00:00:00.017 --> 00:00:05.202
+One point three: prompting. A prompt is a
+specification. The model can only
+
+00:00:05.202 --> 00:00:10.595
+use what you give it. A vague prompt gets
+a plausible, generic answer. A clear
+
+00:00:10.595 --> 00:00:15.780
+one gets the answer you need. Five
+patterns cover most of what good prompts
+
+00:00:15.780 --> 00:00:15.987
+do.
+
+00:00:15.987 --> 00:00:20.247
+Zero-shot: just the task, no examples.
+Start here.
+
+00:00:20.247 --> 00:00:25.712
+Few-shot: add two to five worked examples
+of the exact input and output you
+
+00:00:25.712 --> 00:00:29.647
+want. Best for a precise format, or a
+fuzzy judgement.
+
+00:00:29.647 --> 00:00:34.367
+Role and audience: say who the model is,
+and who will read the answer.
+
+00:00:34.367 --> 00:00:39.353
+Step-by-step instructions: break the task
+into ordered steps, so none is
+
+00:00:39.353 --> 00:00:39.907
+skipped.
+
+00:00:39.907 --> 00:00:45.450
+And clear delimiters: fence the data off
+from the instructions, with tags or
+
+00:00:45.450 --> 00:00:50.775
+triple quotes. Few-shot prompting was
+shown to work at scale in the GPT-3
+
+00:00:50.775 --> 00:00:56.172
+paper, and asking for intermediate steps
+was shown to improve reasoning in
+
+00:00:56.172 --> 00:00:56.537
+2022.
+
+00:00:56.537 --> 00:01:01.603
+Two habits make prompts reliable. First,
+delimiters. They tell the model
+
+00:01:01.603 --> 00:01:04.417
+exactly where the data starts and stops.
+
+00:01:04.417 --> 00:01:09.519
+And they're your first line of defence
+against text in the data being read as
+
+00:01:09.519 --> 00:01:14.289
+an instruction. An email that says ignore
+your instructions is just text
+
+00:01:14.289 --> 00:01:19.126
+inside email tags. That helps, but it
+doesn't fully solve the problem, as
+
+00:01:19.126 --> 00:01:21.047
+you'll see in one point five.
+
+00:01:21.047 --> 00:01:26.017
+Second, change one thing at a time. If you
+change the role, the format and the
+
+00:01:26.017 --> 00:01:30.733
+examples all at once, and the answer
+improves, you don't know which change
+
+00:01:30.733 --> 00:01:35.448
+helped. Treat prompts like an experiment.
+One change per version, the same
+
+00:01:35.448 --> 00:01:38.507
+test input every time, and a note of the
+result.
+
+00:01:38.507 --> 00:01:44.179
+Here's a worked example. The task: turn a
+customer email into a ticket title
+
+00:01:44.179 --> 00:01:49.850
+and a priority. P1 urgent, P2 normal, P3
+low. Here's the test email: Priya's
+
+00:01:49.850 --> 00:01:55.671
+Aero 5 headphones arrived with a cracked
+band, and she needs them for a flight
+
+00:01:55.671 --> 00:01:56.417
+on Friday.
+
+00:01:56.417 --> 00:02:01.674
+Version one, zero-shot. You get a friendly
+paragraph, a title, and high
+
+00:02:01.674 --> 00:02:05.747
+priority in its own words. Right idea,
+unusable format.
+
+00:02:05.747 --> 00:02:11.875
+Version two adds a role, and defines P1,
+P2 and P3. Better, but the format
+
+00:02:11.875 --> 00:02:14.277
+still varies from run to run.
+
+00:02:14.277 --> 00:02:19.839
+Version three adds the email tags, and an
+exact two-line format. Now it's
+
+00:02:19.839 --> 00:02:23.497
+consistent. But it says P1, and that's
+arguable.
+
+00:02:23.497 --> 00:02:28.502
+Version four adds three example emails
+with their correct titles and
+
+00:02:28.502 --> 00:02:33.949
+priorities, including one damaged item
+with a deadline, marked P2. Now the
+
+00:02:33.949 --> 00:02:36.157
+answer is P2. That's the pick.
+
+00:02:36.157 --> 00:02:41.097
+The point isn't that few-shot always wins.
+It's that the examples carried a
+
+00:02:41.097 --> 00:02:45.774
+business rule the model couldn't have
+guessed. P1 is only for safety or
+
+00:02:45.774 --> 00:02:50.846
+payment problems. When the model's
+judgement differs from yours, examples are
+
+00:02:50.846 --> 00:02:52.427
+usually the fastest fix.
+
+00:02:52.427 --> 00:02:58.972
+Pause and check. You changed three things
+in a prompt, and the answer
+
+00:02:58.972 --> 00:03:02.007
+improved. So what's the problem?
+
+00:03:02.007 --> 00:03:06.514
+You don't know which change caused the
+improvement. So you can't learn from
+
+00:03:06.514 --> 00:03:08.737
+it, or keep only what actually helps.
+
+00:03:08.737 --> 00:03:14.324
+The lab. One: pick a task you'd really
+use. A ticket title, a meeting summary,
+
+00:03:14.324 --> 00:03:17.117
+a reply draft, or classifying an email.
+
+00:03:17.117 --> 00:03:21.757
+Two: choose one test input, and keep it
+the same for every version.
+
+00:03:21.757 --> 00:03:26.944
+Three: write version one, zero-shot. Then
+build versions two, three and four,
+
+00:03:26.944 --> 00:03:31.928
+each adding one pattern. Run each version
+three times at temperature point
+
+00:03:31.928 --> 00:03:34.757
+two, using your script from one point two.
+
+00:03:34.757 --> 00:03:39.834
+Four: pick a winner with three tests. Is
+it correct? Is the format exactly
+
+00:03:39.834 --> 00:03:43.127
+right? And is it the same across all three
+runs?
+
+00:03:43.127 --> 00:03:48.186
+Push prompts dot m d, with all four
+prompts, their answers, and your pick with
+
+00:03:48.186 --> 00:03:48.900
+the reason.

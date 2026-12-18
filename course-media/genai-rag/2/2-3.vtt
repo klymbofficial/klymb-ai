@@ -1,0 +1,271 @@
+WEBVTT
+
+00:00:00.063 --> 00:00:04.624
+Two point three: cleaning. Why does it
+matter more than it looks? Search
+
+00:00:04.624 --> 00:00:09.565
+compares a question with every chunk.
+Repeated text, like the policy footer on
+
+00:00:09.565 --> 00:00:13.493
+every page, ends up in many chunks, and
+makes them look alike.
+
+00:00:13.493 --> 00:00:18.533
+Broken characters make words unfindable.
+Nobody searches for this.
+
+00:00:18.533 --> 00:00:23.400
+And duplicates take up search slots that
+should go to different, useful
+
+00:00:23.400 --> 00:00:28.677
+passages. Researchers training language
+models found that removing duplicated
+
+00:00:28.677 --> 00:00:33.887
+text gave better models, with less wasted
+computation. The same idea applies
+
+00:00:33.887 --> 00:00:35.463
+to your knowledge base.
+
+00:00:35.463 --> 00:00:40.784
+There are five kinds of noise. Headers,
+footers and page numbers. The fix:
+
+00:00:40.784 --> 00:00:45.673
+drop lines that repeat on more than half
+the pages, ignoring digits.
+
+00:00:45.673 --> 00:00:50.876
+Menus, banners and related links. The
+loader removed most of them. Check
+
+00:00:50.876 --> 00:00:51.743
+what's left.
+
+00:00:51.743 --> 00:00:56.966
+Broken characters. The fix is a library
+called ftfy, then Unicode
+
+00:00:56.966 --> 00:01:00.983
+normalisation, then removing invisible
+characters.
+
+00:01:00.983 --> 00:01:05.033
+Words split across lines with a hyphen.
+Re-join them.
+
+00:01:05.033 --> 00:01:10.695
+And duplicate documents. Exact copies are
+dropped by fingerprint. Near copies
+
+00:01:10.695 --> 00:01:12.533
+are flagged for a person.
+
+00:01:12.533 --> 00:01:18.023
+Here's the cleaner. It reads data slash
+text, and writes to data slash clean.
+
+00:01:18.023 --> 00:01:24.350
+First, fix characters. ftfy repairs
+mojibake, so broken text becomes don't
+
+00:01:24.350 --> 00:01:24.863
+again.
+
+00:01:24.863 --> 00:01:30.515
+Unicode normalisation turns ligatures,
+like this joined f-i, into normal
+
+00:01:30.515 --> 00:01:31.143
+letters.
+
+00:01:31.143 --> 00:01:35.803
+And it removes invisible soft hyphens and
+zero-width spaces.
+
+00:01:35.803 --> 00:01:41.554
+Next, drop repeated lines. It splits the
+text into pages, using the page
+
+00:01:41.554 --> 00:01:42.193
+markers.
+
+00:01:42.193 --> 00:01:47.861
+Here's the clever part. It replaces every
+number with a hash sign. So page 2
+
+00:01:47.861 --> 00:01:51.143
+of 3, and page 3 of 3, become the same
+line.
+
+00:01:51.143 --> 00:01:56.065
+Any line that appears on more than half
+the pages is boilerplate, so it's
+
+00:01:56.065 --> 00:01:58.493
+removed. Page markers are protected.
+
+00:01:58.493 --> 00:02:03.984
+Tidy re-joins words split by a hyphen at
+the end of a line, and trims extra
+
+00:02:03.984 --> 00:02:04.863
+blank lines.
+
+00:02:04.863 --> 00:02:10.152
+And fingerprint makes a hash of the text,
+ignoring case, spacing and page
+
+00:02:10.152 --> 00:02:13.123
+markers. Same hash means exact duplicate.
+
+00:02:13.123 --> 00:02:18.169
+For every file, it runs the three steps in
+order: fix characters, drop
+
+00:02:18.169 --> 00:02:19.683
+repeated lines, tidy.
+
+00:02:19.683 --> 00:02:24.505
+If the fingerprint has been seen before,
+it's an exact duplicate, so it's
+
+00:02:24.505 --> 00:02:25.033
+dropped.
+
+00:02:25.033 --> 00:02:29.973
+Otherwise it saves the clean file, and
+prints the size before and after.
+
+00:02:29.973 --> 00:02:34.608
+Finally, it compares every pair of
+documents. More than ninety percent
+
+00:02:34.608 --> 00:02:39.773
+similar? It doesn't delete anything. It
+flags the pair for a person to decide.
+
+00:02:39.773 --> 00:02:43.023
+Here's the cleaner on Brightline's
+documents.
+
+00:02:43.023 --> 00:02:49.588
+The footer is gone. The returns policy
+shrank from 2,324 to 2,043 characters.
+
+00:02:49.588 --> 00:02:56.153
+About twelve percent of its text was
+header and footer, repeated three times.
+
+00:02:56.153 --> 00:03:01.175
+The exact duplicate was dropped, but the
+wrong one. The script keeps whichever
+
+00:03:01.175 --> 00:03:06.005
+copy it meets first in alphabetical order,
+so it kept the copy, and dropped
+
+00:03:06.005 --> 00:03:10.576
+the original. Your sources file should
+name the one true copy. When the
+
+00:03:10.576 --> 00:03:13.023
+cleaner drops a file, check it agrees.
+
+00:03:13.023 --> 00:03:19.068
+And the old policy was caught. Versions
+3.1 and 3.2 are ninety-three percent
+
+00:03:19.068 --> 00:03:24.635
+similar. Not identical, so nothing was
+dropped automatically. A person
+
+00:03:24.635 --> 00:03:28.373
+decides. Here, the right call is to remove
+3.1.
+
+00:03:28.373 --> 00:03:33.808
+Two rules. One: the cleaner may drop exact
+duplicates, but only a person drops
+
+00:03:33.808 --> 00:03:39.243
+a near-duplicate. Two documents that are
+ninety-three percent alike may differ
+
+00:03:39.243 --> 00:03:41.543
+in exactly the rule that matters.
+
+00:03:41.543 --> 00:03:46.915
+Two: don't over-clean. Aggressive cleaning
+destroys content. Delete every line
+
+00:03:46.915 --> 00:03:52.218
+containing the word page, and you delete:
+see the Warranty Guide page. Remove
+
+00:03:52.218 --> 00:03:54.973
+all numbers, and you remove thirty days.
+
+00:03:54.973 --> 00:03:59.496
+So after every change, read a few cleaned
+files side by side with the
+
+00:03:59.496 --> 00:04:03.363
+originals. Cleaning you haven't looked at
+is just guessing.
+
+00:04:03.363 --> 00:04:10.475
+Pause and check. Why are near-duplicates
+flagged for a person, instead of
+
+00:04:10.475 --> 00:04:13.203
+being dropped automatically?
+
+00:04:13.203 --> 00:04:18.233
+Because they may differ in exactly the
+detail that matters, like twenty-eight
+
+00:04:18.233 --> 00:04:22.413
+versus thirty days. Only a person can tell
+which one is current.
+
+00:04:22.413 --> 00:04:27.680
+The lab. One: create the cleaner and run
+it. Read its output: the drops, and
+
+00:04:27.680 --> 00:04:29.413
+the near-duplicate flags.
+
+00:04:29.413 --> 00:04:34.772
+Two: decide each flag. Remove the losing
+file from data slash raw, update
+
+00:04:34.772 --> 00:04:38.883
+sources dot m d, then re-run the loader
+and the cleaner.
+
+00:04:38.883 --> 00:04:44.386
+Three: open three cleaned files next to
+their originals. Find one example of
+
+00:04:44.386 --> 00:04:49.237
+each: a repeated line removed, characters
+fixed, and a duplicate or
+
+00:04:49.237 --> 00:04:50.323
+near-duplicate.
+
+00:04:50.323 --> 00:04:55.051
+Four: write them up in before-after dot m
+d, with one line on anything the
+
+00:04:55.051 --> 00:04:57.543
+cleaner removed that it shouldn't have.
+
+00:04:57.543 --> 00:05:00.766
+Push the cleaner, and your
+before-and-after note.

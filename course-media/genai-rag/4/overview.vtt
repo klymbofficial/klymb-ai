@@ -1,0 +1,97 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:05.196
+A customer asks: what are Brightline's
+store opening hours? Search finds five
+
+00:00:05.196 --> 00:00:08.840
+chunks, and the model writes a clear,
+specific answer.
+
+00:00:08.840 --> 00:00:12.180
+Is it right? Decide before the countdown
+ends.
+
+00:00:12.180 --> 00:00:13.710
+Three.
+
+00:00:13.710 --> 00:00:15.210
+Two.
+
+00:00:15.210 --> 00:00:16.650
+One.
+
+00:00:16.650 --> 00:00:21.708
+It's invented. No Brightline document
+mentions store hours. The sources were
+
+00:00:21.708 --> 00:00:26.300
+about Plus benefits and return windows,
+and the model filled the gap.
+
+00:00:26.300 --> 00:00:32.030
+So retrieval alone doesn't stop invention.
+This module makes RAG trustworthy.
+
+00:00:32.030 --> 00:00:36.993
+Welcome to module four: building RAG, from
+question to cited answer. You'll
+
+00:00:36.993 --> 00:00:41.956
+connect search to the model, make every
+answer cite its source, and build a
+
+00:00:41.956 --> 00:00:43.610
+small app people can use.
+
+00:00:43.610 --> 00:00:48.832
+Module one gave you a model that writes
+fluent answers. Modules two and three
+
+00:00:48.832 --> 00:00:53.240
+gave you search that finds the right
+passages. Now you join them.
+
+00:00:53.240 --> 00:00:58.148
+Joining them is the easy part. Then you
+make it trustworthy. Every answer
+
+00:00:58.148 --> 00:01:03.392
+comes only from retrieved text. Every fact
+cites its source and page. And when
+
+00:01:03.392 --> 00:01:07.560
+the answer isn't there, the system says:
+not in the documents.
+
+00:01:07.560 --> 00:01:12.284
+Then you make it usable. Follow-up
+questions work. People get a simple app.
+
+00:01:12.284 --> 00:01:16.000
+And you know what each answer costs, and
+how long it takes.
+
+00:01:16.000 --> 00:01:20.090
+Here's the plan. In four point one, RAG
+end to end.
+
+00:01:20.090 --> 00:01:23.570
+In four point two, grounding and
+citations.
+
+00:01:23.570 --> 00:01:26.810
+In four point three, follow-up questions.
+
+00:01:26.810 --> 00:01:29.820
+In four point four, a simple web app.
+
+00:01:29.820 --> 00:01:32.950
+And in four point five, cost and speed.
+
+00:01:32.950 --> 00:01:38.328
+The module passes when all five checks
+pass, and the app answers with sources,
+
+00:01:38.328 --> 00:01:39.500
+or says it can't.

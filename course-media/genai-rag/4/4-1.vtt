@@ -1,0 +1,231 @@
+WEBVTT
+
+00:00:00.010 --> 00:00:04.200
+Four point one: RAG end to end. For every
+question,
+
+00:00:04.200 --> 00:00:09.310
+step one: retrieve the top five chunks,
+with your search from module three.
+
+00:00:09.310 --> 00:00:13.780
+Step two: build the prompt: rules,
+sources, and the question.
+
+00:00:13.780 --> 00:00:17.420
+Step three: generate an answer, with
+citations.
+
+00:00:17.420 --> 00:00:22.603
+That's all RAG is. The model answers from
+passages your search found, not from
+
+00:00:22.603 --> 00:00:26.390
+memory. The quality comes from doing each
+step carefully.
+
+00:00:26.390 --> 00:00:31.041
+How many chunks should you send? Too few,
+and the answer may not be among
+
+00:00:31.041 --> 00:00:35.946
+them. In three point five, the right chunk
+was in the top five for all twenty
+
+00:00:35.946 --> 00:00:38.940
+questions, but ranked first for only
+seventeen.
+
+00:00:38.940 --> 00:00:43.855
+Too many, and you pay for every extra
+token, the model has more irrelevant
+
+00:00:43.855 --> 00:00:47.640
+text to wade through, and long inputs are
+used less well.
+
+00:00:47.640 --> 00:00:52.832
+A good starting point is three to five
+chunks. Then measure, as you will in
+
+00:00:52.832 --> 00:00:53.940
+four point five.
+
+00:00:53.940 --> 00:00:59.169
+Gemini's context window is huge, so will
+it fit is rarely the problem. Cost
+
+00:00:59.169 --> 00:01:04.327
+and focus are. So the code sets two
+limits: K, the number of chunks, and a
+
+00:01:04.327 --> 00:01:09.417
+character budget for all sources together.
+Six thousand characters, about
+
+00:01:09.417 --> 00:01:11.020
+fifteen hundred tokens.
+
+00:01:11.020 --> 00:01:16.130
+Here's the real prompt for one question,
+cut after two of its five sources.
+
+00:01:16.130 --> 00:01:22.896
+Each chunk goes in with a short I D: S1,
+S2, and so on. The I Ds let the model
+
+00:01:22.896 --> 00:01:23.330
+cite.
+
+00:01:23.330 --> 00:01:28.630
+It also carries its title, page and
+section, so you can show exactly where an
+
+00:01:28.630 --> 00:01:29.800
+answer came from.
+
+00:01:29.800 --> 00:01:34.680
+The source tags separate data from
+instructions, as in module one.
+
+00:01:34.680 --> 00:01:39.514
+And the order matters a little. The best
+chunk goes first, where models pay
+
+00:01:39.514 --> 00:01:42.350
+most attention, and the question comes
+last.
+
+00:01:42.350 --> 00:01:46.920
+Here's the RAG script. Every later topic
+reuses its functions.
+
+00:01:46.920 --> 00:01:52.449
+It imports your module three search,
+unchanged: keyword, semantic, hybrid, and
+
+00:01:52.449 --> 00:01:53.370
+the reranker.
+
+00:01:53.370 --> 00:01:58.424
+And your module one setup: the Gemini
+client, reading the key from the
+
+00:01:58.424 --> 00:01:59.290
+environment.
+
+00:01:59.290 --> 00:02:03.470
+K is five chunks, with a
+six-thousand-character budget.
+
+00:02:03.470 --> 00:02:08.159
+And notice the system instruction. It's
+deliberately weak: just, use the
+
+00:02:08.159 --> 00:02:11.350
+sources. You'll see why that matters in a
+moment.
+
+00:02:11.350 --> 00:02:16.500
+Search is the best one from module three:
+hybrid search plus the reranker.
+
+00:02:16.500 --> 00:02:21.670
+Step one: retrieve turns the top chunk I
+Ds into the chunks themselves.
+
+00:02:21.670 --> 00:02:26.981
+Step two: build context wraps each chunk
+in a numbered source tag, with its
+
+00:02:26.981 --> 00:02:28.680
+title, page and section.
+
+00:02:28.680 --> 00:02:33.615
+If the next chunk would break the budget,
+it stops. It returns the context,
+
+00:02:33.615 --> 00:02:36.050
+and the list of chunks actually used.
+
+00:02:36.050 --> 00:02:41.117
+Step three: generate puts the sources
+first and the question last, then calls
+
+00:02:41.117 --> 00:02:43.420
+the model at temperature point two.
+
+00:02:43.420 --> 00:02:48.887
+It returns the answer text, the sources
+used, and the token counts. And answer
+
+00:02:48.887 --> 00:02:51.410
+simply chains retrieve and generate.
+
+00:02:51.410 --> 00:02:56.700
+Here's the script on five questions. It
+works. The return window, the drone
+
+00:02:56.700 --> 00:03:01.920
+fee, E-17, and the Plus price all came
+straight from the retrieved chunks.
+
+00:03:01.920 --> 00:03:06.647
+But the fifth question is about store
+hours, and the documents say nothing
+
+00:03:06.647 --> 00:03:07.350
+about them.
+
+00:03:07.350 --> 00:03:12.160
+Problem one: nothing says which source. A
+reader can't check any of it.
+
+00:03:12.160 --> 00:03:17.321
+And problem two: it still invents. With a
+weak system instruction, the model
+
+00:03:17.321 --> 00:03:22.617
+filled the gap with plausible hours.
+That's module one's problem again, inside
+
+00:03:22.617 --> 00:03:26.080
+a RAG system. And that's why four point
+two exists.
+
+00:03:26.080 --> 00:03:34.830
+Pause and check. Why label each chunk S1,
+S2, and so on, in the prompt?
+
+00:03:34.830 --> 00:03:40.086
+So the model can cite them, and your code
+can map each citation back to a
+
+00:03:40.086 --> 00:03:42.390
+document, a page, and a section.
+
+00:03:42.390 --> 00:03:47.543
+The lab. One: create the RAG script.
+Change the system instruction to name
+
+00:03:47.543 --> 00:03:52.000
+your organisation, and the five questions
+to fit your documents.
+
+00:03:52.000 --> 00:03:56.130
+Two: make the fifth one a question your
+documents don't answer.
+
+00:03:56.130 --> 00:03:59.790
+Three: run it. It writes answers dot m d.
+
+00:03:59.790 --> 00:04:05.278
+Four: for each answer, open the sources it
+read, and mark it right, wrong, or
+
+00:04:05.278 --> 00:04:05.920
+invented.
+
+00:04:05.920 --> 00:04:09.067
+Push the script with your five sample
+answers.

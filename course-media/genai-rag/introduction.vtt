@@ -1,0 +1,153 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:05.270
+A customer asks an AI assistant: can I
+still return my headphones after six
+
+00:00:05.270 --> 00:00:07.730
+weeks? Would you trust this answer?
+
+00:00:07.730 --> 00:00:10.390
+Decide before the countdown ends.
+
+00:00:10.390 --> 00:00:11.910
+Three.
+
+00:00:11.910 --> 00:00:13.420
+Two.
+
+00:00:13.420 --> 00:00:14.860
+One.
+
+00:00:14.860 --> 00:00:18.580
+It's made up. The model never read the
+real policy.
+
+00:00:18.580 --> 00:00:23.268
+Answered from the actual document, with
+the source named, it gets it right.
+
+00:00:23.268 --> 00:00:26.080
+That's what this course teaches you to
+build.
+
+00:00:26.080 --> 00:00:30.998
+Welcome to Generative AI and RAG
+Engineering, from Klymb. You'll build an
+
+00:00:30.998 --> 00:00:35.915
+assistant that answers from your own
+documents, cites its sources, and is
+
+00:00:35.915 --> 00:00:37.330
+tested before launch.
+
+00:00:37.330 --> 00:00:41.990
+RAG means: find the right text first, then
+answer only from it.
+
+00:00:41.990 --> 00:00:44.420
+The course has six modules.
+
+00:00:44.420 --> 00:00:46.180
+Foundations,
+
+00:00:46.180 --> 00:00:48.000
+knowledge base,
+
+00:00:48.000 --> 00:00:49.500
+search,
+
+00:00:49.500 --> 00:00:51.290
+building RAG,
+
+00:00:51.290 --> 00:00:53.090
+types of RAG,
+
+00:00:53.090 --> 00:00:58.594
+and evaluation, safety and launch. Then a
+capstone. Here's what's inside each
+
+00:00:58.594 --> 00:00:58.880
+one.
+
+00:00:58.880 --> 00:01:04.586
+Module one: generative AI foundations. How
+LLMs work, calling a model from
+
+00:01:04.586 --> 00:01:10.370
+code, prompting, structured output, and
+the limits that make RAG necessary.
+
+00:01:10.370 --> 00:01:12.900
+You build: a prompt toolkit.
+
+00:01:12.900 --> 00:01:18.364
+Module two: building a knowledge base.
+Load, parse, clean and chunk real
+
+00:01:18.364 --> 00:01:21.400
+documents, with metadata on every chunk.
+
+00:01:21.400 --> 00:01:23.880
+You build: a knowledge base.
+
+00:01:23.880 --> 00:01:28.987
+Module three: search. Keyword search,
+embeddings, vector stores, hybrid
+
+00:01:28.987 --> 00:01:30.570
+search, and reranking.
+
+00:01:30.570 --> 00:01:33.010
+You build: hybrid search.
+
+00:01:33.010 --> 00:01:38.702
+Module four: building RAG. From question
+to cited answer, follow-up questions,
+
+00:01:38.702 --> 00:01:41.110
+a simple app, and cost and speed.
+
+00:01:41.110 --> 00:01:43.340
+You build: a rag app.
+
+00:01:43.340 --> 00:01:49.465
+Module five: types of RAG. Parent-child
+retrieval, RAG over tables, graph and
+
+00:01:49.465 --> 00:01:52.010
+multimodal RAG, and agentic RAG.
+
+00:01:52.010 --> 00:01:54.580
+You build: three rag variants.
+
+00:01:54.580 --> 00:02:00.045
+Module six: evaluation, safety and launch.
+Test sets and scores, blocking
+
+00:02:00.045 --> 00:02:02.740
+hidden instructions, and going live.
+
+00:02:02.740 --> 00:02:05.670
+You build: a test set and launch plan.
+
+00:02:05.670 --> 00:02:10.661
+In the capstone, you bring it all
+together: your team's documents, cleaned
+and
+
+00:02:10.661 --> 00:02:14.500
+chunked, hybrid search, cited answers, and
+real test scores.
+
+00:02:14.500 --> 00:02:19.350
+You finish with one working RAG project,
+in your own repository.
+
+00:02:19.350 --> 00:02:24.736
+Let's start with how these models really
+work. Up next: module one. See you
+
+00:02:24.736 --> 00:02:25.167
+there.

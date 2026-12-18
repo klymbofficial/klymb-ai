@@ -1,0 +1,160 @@
+WEBVTT
+
+00:00:00.047 --> 00:00:05.388
+Here's what Klymb checks for module three,
+every time you push. One check per
+
+00:00:05.388 --> 00:00:09.827
+topic. And the comparison table must cover
+all twenty questions.
+
+00:00:09.827 --> 00:00:15.207
+Three traps to avoid. One: assuming
+semantic search always wins. Product
+
+00:00:15.207 --> 00:00:20.886
+names, IDs and codes often need keyword
+search. Our semantic search returned
+
+00:00:20.886 --> 00:00:23.277
+the wrong drone for its own SKU.
+
+00:00:23.277 --> 00:00:28.577
+Two: writing easy test questions. If every
+question copies the document's
+
+00:00:28.577 --> 00:00:33.297
+wording, keyword search looks perfect. Ask
+the way real users do.
+
+00:00:33.297 --> 00:00:38.898
+Three: mixing embedding models. If you
+change the model, re-embed every chunk.
+
+00:00:38.898 --> 00:00:41.627
+Old and new vectors can't be compared.
+
+00:00:41.627 --> 00:00:46.639
+Here's the whole module on one page. Five
+methods, what each is good at, where
+
+00:00:46.639 --> 00:00:50.687
+it's weak, and when to use it. Pause here,
+and save this slide.
+
+00:00:50.687 --> 00:00:56.093
+Seven takeaways. One: retrieval decides
+what the model gets to read. If the
+
+00:00:56.093 --> 00:00:59.697
+right chunk isn't found, nothing later can
+fix it.
+
+00:00:59.697 --> 00:01:05.313
+Two: keyword search wins on exact terms,
+semantic search wins on meaning. They
+
+00:01:05.313 --> 00:01:06.897
+fail in opposite ways.
+
+00:01:06.897 --> 00:01:11.777
+Three: embeddings blur near-identical
+codes, and often miss not.
+
+00:01:11.777 --> 00:01:16.857
+Four: use the same embedding model for
+chunks and questions. Always.
+
+00:01:16.857 --> 00:01:22.122
+Five: metadata filters enforce scope and
+access, and can rightly hide the
+
+00:01:22.122 --> 00:01:22.627
+answer.
+
+00:01:22.627 --> 00:01:28.552
+Six: hybrid search with RRF is a strong
+default, but not automatically better
+
+00:01:28.552 --> 00:01:29.937
+on every question.
+
+00:01:29.937 --> 00:01:35.097
+And seven: rerankers trade time for better
+candidates. Decide with your own
+
+00:01:35.097 --> 00:01:36.817
+before-and-after numbers.
+
+00:01:36.817 --> 00:01:42.898
+And six myths to drop. Semantic search
+makes keyword search obsolete. No. Our
+
+00:01:42.898 --> 00:01:48.663
+semantic search ranked the wrong drone
+first for its own SKU. BM25 got it
+
+00:01:48.663 --> 00:01:49.137
+right.
+
+00:01:49.137 --> 00:01:54.087
+A similarity of point eight means eighty
+percent relevant. No. Scores are
+
+00:01:54.087 --> 00:01:56.867
+relative to the model and the collection.
+
+00:01:56.867 --> 00:02:02.340
+Embeddings understand negation. Won't turn
+on scored closer to is turned on
+
+00:02:02.340 --> 00:02:04.237
+than to a true paraphrase.
+
+00:02:04.237 --> 00:02:09.329
+Hybrid is always best. It ranked first
+most often, yet lost a question
+
+00:02:09.329 --> 00:02:11.657
+semantic search alone had right.
+
+00:02:11.657 --> 00:02:16.975
+A reranker always improves results. Ours
+found every answer, but pushed two
+
+00:02:16.975 --> 00:02:20.237
+right answers down. Measure before keeping
+it.
+
+00:02:20.237 --> 00:02:25.002
+And a filter that hides the answer is a
+bug. If the document is internal,
+
+00:02:25.002 --> 00:02:29.963
+hiding it from a customer is correct. The
+assistant should then say it can't
+
+00:02:29.963 --> 00:02:31.007
+find the answer.
+
+00:02:31.007 --> 00:02:35.593
+After module three, you have hybrid search
+over your own knowledge base,
+
+00:02:35.593 --> 00:02:37.567
+measured on your own questions.
+
+00:02:37.567 --> 00:02:42.766
+In module four, you'll connect it to the
+model, and turn the top five chunks
+
+00:02:42.766 --> 00:02:46.597
+into a cited answer. Or an honest: not in
+the documents.
+
+00:02:46.597 --> 00:02:49.407
+All of it builds towards your capstone.
+
+00:02:49.407 --> 00:02:53.234
+Next up: module four, building RAG. See
+you there.

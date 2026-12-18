@@ -1,0 +1,233 @@
+WEBVTT
+
+00:00:00.037 --> 00:00:05.144
+Five point two: parent-child and
+contextual retrieval. In module two, you
+met
+
+00:00:05.144 --> 00:00:09.986
+the chunk-size trade-off. Small chunks
+match precisely, but lose context.
+
+00:00:09.986 --> 00:00:14.960
+Large chunks keep context, but match
+loosely. Parent-child retrieval solves
+
+00:00:14.960 --> 00:00:19.935
+it. Split each section, the parent, into
+small pieces of a sentence or two,
+
+00:00:19.935 --> 00:00:20.797
+the children.
+
+00:00:20.797 --> 00:00:24.327
+Search the children, because they match
+precisely.
+
+00:00:24.327 --> 00:00:29.002
+Then send the model each matching child's
+parent, so it reads the whole
+
+00:00:29.002 --> 00:00:30.187
+section around it.
+
+00:00:30.187 --> 00:00:34.597
+And if several children come from the same
+parent, it counts once.
+
+00:00:34.597 --> 00:00:39.366
+There's a catch. A child on its own often
+doesn't say what it's about. It
+
+00:00:39.366 --> 00:00:44.397
+renews automatically, unless you turn
+renewal off in your account. What does?
+
+00:00:44.397 --> 00:00:49.683
+Contextual retrieval adds a short line of
+context to each piece before it's
+
+00:00:49.683 --> 00:00:50.247
+indexed.
+
+00:00:50.247 --> 00:00:55.300
+Anthropic, who described the technique in
+2024, used an LLM to write a
+
+00:00:55.300 --> 00:01:00.642
+sentence of context for each chunk. They
+reported forty-nine percent fewer
+
+00:01:00.642 --> 00:01:05.767
+failed retrievals, and sixty-seven percent
+fewer with a reranker added.
+
+00:01:05.767 --> 00:01:10.974
+The simplest version, which we use here,
+costs nothing: put the document title
+
+00:01:10.974 --> 00:01:13.377
+and section in front of every child.
+
+00:01:13.377 --> 00:01:18.682
+Here's the parent-child script. It reuses
+pieces from every earlier module:
+
+00:01:18.682 --> 00:01:24.129
+the sentence chunker, the tokenizer, the
+embeddings, RRF, and your four point
+
+00:01:24.129 --> 00:01:24.907
+one search.
+
+00:01:24.907 --> 00:01:29.737
+make children takes each parent chunk and
+drops its heading from the body.
+
+00:01:29.737 --> 00:01:34.882
+Then it cuts the body into sentence-sized
+children, up to a hundred and sixty
+
+00:01:34.882 --> 00:01:35.617
+characters.
+
+00:01:35.617 --> 00:01:40.773
+With context switched on, each child gets
+the title and section in front.
+
+00:01:40.773 --> 00:01:43.457
+That's contextual retrieval, for free.
+
+00:01:43.457 --> 00:01:46.347
+And every child remembers its parent.
+
+00:01:46.347 --> 00:01:52.507
+The child index builds hybrid search over
+the children: BM25 and embeddings.
+
+00:01:52.507 --> 00:01:58.013
+search parents takes the top thirty
+children from each method, and fuses them
+
+00:01:58.013 --> 00:01:58.657
+with RRF.
+
+00:01:58.657 --> 00:02:03.576
+Then it maps each child to its parent, and
+keeps the first five distinct
+
+00:02:03.576 --> 00:02:07.197
+parents. Several children from one parent
+count once.
+
+00:02:07.197 --> 00:02:12.137
+The main block builds two child indexes:
+bare, and with context.
+
+00:02:12.137 --> 00:02:17.112
+Then it runs your twenty questions through
+three searches: your four point one
+
+00:02:17.112 --> 00:02:20.237
+search, bare children, and children with
+context.
+
+00:02:20.237 --> 00:02:25.067
+And writes the comparison table, with
+found-in-top-five and ranked-first
+
+00:02:25.067 --> 00:02:25.537
+totals.
+
+00:02:25.537 --> 00:02:30.490
+Here's the comparison on Brightline's
+twenty questions. Your four point one
+
+00:02:30.490 --> 00:02:34.717
+search, with the reranker: twenty found,
+seventeen ranked first.
+
+00:02:34.717 --> 00:02:39.719
+Bare children lost what makes them
+findable. The product code lives in the
+
+00:02:39.719 --> 00:02:44.585
+section heading, not in the sentence.
+Without it, questions one and four
+
+00:02:44.585 --> 00:02:46.207
+failed. Seventeen found.
+
+00:02:46.207 --> 00:02:50.901
+Adding title and section brought them
+back: nineteen of twenty. That's
+
+00:02:50.901 --> 00:02:53.517
+contextual retrieval working, for free.
+
+00:02:53.517 --> 00:02:58.695
+So, the verdict. Neither beat the four
+point one search. Brightline's sections
+
+00:02:58.695 --> 00:03:03.806
+are already short, about forty tokens on
+average, so there was little context
+
+00:03:03.806 --> 00:03:08.918
+to lose. And the four point one search
+also has the reranker, which the child
+
+00:03:08.918 --> 00:03:09.847
+indexes don't.
+
+00:03:09.847 --> 00:03:15.150
+Parent-child pays off when sections are
+long, such as contracts, manuals, or
+
+00:03:15.150 --> 00:03:18.987
+reports, and questions target one sentence
+inside them.
+
+00:03:18.987 --> 00:03:22.987
+And keep the free context prefix in mind
+for any index.
+
+00:03:22.987 --> 00:03:31.097
+Pause and check. Why did bare children
+fail on product-code questions?
+
+00:03:31.097 --> 00:03:35.352
+Because the product code was in the
+section heading, not in the child
+
+00:03:35.352 --> 00:03:38.127
+sentences. So the children didn't contain
+it.
+
+00:03:38.127 --> 00:03:43.725
+The lab. One: create the parent-child
+script and run it. It writes comparison
+
+00:03:43.725 --> 00:03:46.197
+dot m d for your twenty questions.
+
+00:03:46.197 --> 00:03:51.401
+Two: pick ten questions. Answer them with
+your four point one RAG, and with
+
+00:03:51.401 --> 00:03:56.743
+parent-child retrieval, using the parents
+it returns as the sources. Add both
+
+00:03:56.743 --> 00:03:58.547
+answers to the comparison.
+
+00:03:58.547 --> 00:04:03.846
+Three: write a three-sentence verdict.
+Keep, drop, or keep only the context
+
+00:04:03.846 --> 00:04:04.977
+prefix, and why.
+
+00:04:04.977 --> 00:04:07.700
+Push the script and your comparison.

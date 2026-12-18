@@ -58,8 +58,8 @@ export function q(id: string, prompt: string, options: string[], right: number, 
 export const CHECK_PASS = 75;
 
 /** A module check as a lab: one section of questions, scored on submit. */
-export function moduleCheck(no: number, moduleTitle: string, tasks: ChoiceTask[]): Lab {
-  const need = Math.ceil((CHECK_PASS / 100) * tasks.length);
+export function moduleCheck(no: number, moduleTitle: string, tasks: ChoiceTask[], passMark = CHECK_PASS): Lab {
+  const need = Math.ceil((passMark / 100) * tasks.length);
   return {
     no: `check-${no}`,
     slug: `check-${no}`,
@@ -71,6 +71,6 @@ export function moduleCheck(no: number, moduleTitle: string, tasks: ChoiceTask[]
     summary: `${tasks.length} questions on this module. ${need} right to pass; retakes allowed.`,
     setup: "Answer every question, then submit. You'll see your score with the right answer and the reason for each question. Passing completes the module.",
     sections: [{ title: "Questions", brief: "Pick the best answer for each.", tasks }],
-    pass: [{ group: "*", label: `${need} of ${tasks.length} right`, need: CHECK_PASS }],
+    pass: [{ group: "*", label: `${need} of ${tasks.length} right`, need: passMark }],
   };
 }

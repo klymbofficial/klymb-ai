@@ -1,0 +1,252 @@
+WEBVTT
+
+00:00:00.057 --> 00:00:04.959
+Three point five: reranking. The embedding
+model from three point two is a
+
+00:00:04.959 --> 00:00:10.059
+bi-encoder. It reads the question and each
+chunk separately, so chunk vectors
+
+00:00:10.059 --> 00:00:14.961
+can be computed once, in advance. That's
+what makes it fast. And also what
+
+00:00:14.961 --> 00:00:19.267
+limits it: it never sees the question and
+the chunk side by side.
+
+00:00:19.267 --> 00:00:24.085
+A cross-encoder reads the question and one
+chunk together, and outputs a
+
+00:00:24.085 --> 00:00:29.305
+single relevance score. It can notice that
+Plus members get forty-five days is
+
+00:00:29.305 --> 00:00:34.457
+about return windows, not membership
+benefits. But it must run once per pair,
+
+00:00:34.457 --> 00:00:37.937
+at question time. Far too slow to score
+every chunk.
+
+00:00:37.937 --> 00:00:39.827
+So you use both.
+
+00:00:39.827 --> 00:00:43.207
+Cheap, broad search finds twenty
+candidates.
+
+00:00:43.207 --> 00:00:48.457
+And the cross-encoder reranks them, to
+pick the best five. Our reranker was
+
+00:00:48.457 --> 00:00:53.077
+trained on MS MARCO, a large set of real
+web-search questions with
+
+00:00:53.077 --> 00:00:54.547
+human-judged answers.
+
+00:00:54.547 --> 00:00:59.915
+Here's the reranker. It builds on
+everything so far: keyword, semantic, and
+
+00:00:59.915 --> 00:01:00.917
+hybrid search.
+
+00:01:00.917 --> 00:01:06.864
+The model is a small cross-encoder,
+ms-marco MiniLM L6 v2. It reads the
+
+00:01:06.864 --> 00:01:09.377
+question and a chunk together.
+
+00:01:09.377 --> 00:01:14.187
+Step one: cheap and broad. Hybrid search
+finds twenty candidates.
+
+00:01:14.187 --> 00:01:19.147
+Step two: careful. The cross-encoder
+scores each question-chunk pair.
+
+00:01:19.147 --> 00:01:22.807
+Then it sorts by that score, and keeps the
+best five.
+
+00:01:22.807 --> 00:01:28.336
+For every question, it records the hybrid
+rank before reranking, and the rank
+
+00:01:28.336 --> 00:01:28.767
+after.
+
+00:01:28.767 --> 00:01:33.883
+And it marks each change with an arrow: up
+if the right chunk moved up, down
+
+00:01:33.883 --> 00:01:35.027
+if it moved down.
+
+00:01:35.027 --> 00:01:40.497
+Then it writes the before-and-after table,
+with totals, to rerank dot m d.
+
+00:01:40.497 --> 00:01:45.604
+Did reranking help? It found every answer:
+twenty of twenty in the top five,
+
+00:01:45.604 --> 00:01:50.307
+up from nineteen. But ranked first didn't
+change: seventeen of twenty.
+
+00:01:50.307 --> 00:01:55.186
+It lifted the laptop question from fourth
+to first. And it rescued question
+
+00:01:55.186 --> 00:01:57.267
+thirteen, from nowhere to fifth.
+
+00:01:57.267 --> 00:02:01.989
+But it pushed two right answers down. For
+what do Plus members get, it
+
+00:02:01.989 --> 00:02:07.048
+preferred chunks that literally say Plus
+members get forty-five days. True,
+
+00:02:07.048 --> 00:02:08.397
+but partial answers.
+
+00:02:08.397 --> 00:02:13.644
+And it costs time: about point four
+seconds per question, on a laptop CPU. The
+
+00:02:13.644 --> 00:02:18.689
+verdict for Brightline: worth it for
+recall. The model in module four reads
+
+00:02:18.689 --> 00:02:23.935
+all five chunks, so getting the answer
+into the top five matters more than its
+
+00:02:23.935 --> 00:02:27.097
+exact position. Your numbers may say
+otherwise.
+
+00:02:27.097 --> 00:02:31.920
+Real questions are often vague, chatty, or
+depend on earlier messages. Two
+
+00:02:31.920 --> 00:02:36.939
+techniques use the LLM to improve the
+query before searching. Query rewriting
+
+00:02:36.939 --> 00:02:41.567
+asks the model to turn the question into a
+clear search query. It keeps
+
+00:02:41.567 --> 00:02:46.585
+sliding about when I fly it, becomes:
+drone drifting, will not hold position.
+
+00:02:46.585 --> 00:02:50.887
+Research on RAG pipelines found that
+rewriting improves retrieval.
+
+00:02:50.887 --> 00:02:56.040
+Multi-query asks for three different
+versions of the question, searches with
+
+00:02:56.040 --> 00:03:00.922
+each, and fuses the results with RRF.
+Different wordings catch different
+
+00:03:00.922 --> 00:03:01.397
+chunks.
+
+00:03:01.397 --> 00:03:06.317
+But each technique adds one LLM call, with
+its cost and delay, to every
+
+00:03:06.317 --> 00:03:10.197
+question. So measure whether it helps
+before keeping it.
+
+00:03:10.197 --> 00:03:15.913
+Here's the code for both. It uses the
+Gemini client from module one, and rrf
+
+00:03:15.913 --> 00:03:17.567
+from three point four.
+
+00:03:17.567 --> 00:03:22.498
+The rewrite prompt asks for one short
+search query, using the words a help
+
+00:03:22.498 --> 00:03:23.697
+article would use.
+
+00:03:23.697 --> 00:03:29.027
+rewrite calls the model at temperature
+zero. You want one consistent query.
+
+00:03:29.027 --> 00:03:34.386
+multi query asks for three variants at
+temperature point seven. Here, some
+
+00:03:34.386 --> 00:03:35.907
+variety is the point.
+
+00:03:35.907 --> 00:03:41.226
+Then it searches with the original plus
+three variants, and fuses all four
+
+00:03:41.226 --> 00:03:42.807
+result lists with RRF.
+
+00:03:42.807 --> 00:03:49.341
+Pause and check. In the worked example,
+reranking found twenty of twenty, but
+
+00:03:49.341 --> 00:03:54.857
+didn't improve ranked first. Why might it
+still be worth keeping?
+
+00:03:54.857 --> 00:03:59.970
+Because the model in module four reads all
+five chunks. So getting the answer
+
+00:03:59.970 --> 00:04:03.357
+into the top five matters more than its
+exact rank.
+
+00:04:03.357 --> 00:04:09.107
+The lab. One: create the reranker and run
+it. It writes rerank dot m d.
+
+00:04:09.107 --> 00:04:14.574
+Two: pick two questions whose rank
+changed, one up and one down. Print their
+
+00:04:14.574 --> 00:04:18.747
+top five before and after, and add both to
+rerank dot m d.
+
+00:04:18.747 --> 00:04:23.257
+Three: time it. Import time, and measure
+one reranked search.
+
+00:04:23.257 --> 00:04:28.402
+Four: write a three-sentence verdict. Keep
+the reranker or not, and why. And
+
+00:04:28.402 --> 00:04:32.057
+optionally, try rewrite on your three
+worst questions.
+
+00:04:32.057 --> 00:04:35.600
+Push the reranker, and your
+before-and-after table.

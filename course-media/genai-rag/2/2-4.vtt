@@ -1,0 +1,252 @@
+WEBVTT
+
+00:00:00.097 --> 00:00:05.145
+Two point four: chunking. Search doesn't
+hand the model whole documents. It
+
+00:00:05.145 --> 00:00:10.394
+hands over the few passages, called
+chunks, that best match the question. Why?
+
+00:00:10.394 --> 00:00:15.644
+First, precision. A question about drone
+fees should match the paragraph about
+
+00:00:15.644 --> 00:00:19.817
+drone fees, not a forty-page manual that
+mentions drones once.
+
+00:00:19.817 --> 00:00:25.224
+Second, cost and focus. Every token sent
+to the model is paid for, and, as
+
+00:00:25.224 --> 00:00:28.877
+module one showed, long inputs are used
+less well.
+
+00:00:28.877 --> 00:00:34.113
+And third, citations. A chunk knows its
+page and section, so the answer can
+
+00:00:34.113 --> 00:00:36.627
+point to exactly where it came from.
+
+00:00:36.627 --> 00:00:41.753
+There are three ways to cut. Fixed size:
+cut every so many characters, with an
+
+00:00:41.753 --> 00:00:46.682
+overlap, so a sentence cut at the edge
+appears in both chunks. It's simple,
+
+00:00:46.682 --> 00:00:51.677
+and works on any text. But it cuts through
+words, sentences, and table rows.
+
+00:00:51.677 --> 00:00:56.877
+Sentence: split into sentences, then pack
+whole sentences up to a size limit.
+
+00:00:56.877 --> 00:01:02.076
+It never cuts mid-sentence. But it ignores
+structure, so a chunk can start in
+
+00:01:02.076 --> 00:01:04.237
+one section and end in the next.
+
+00:01:04.237 --> 00:01:09.188
+Heading: one chunk per section, from
+heading to heading. Long sections fall
+
+00:01:09.188 --> 00:01:14.271
+back to sentence packing. It keeps a topic
+and its rule together, and gives a
+
+00:01:14.271 --> 00:01:19.355
+natural section name for citations. But it
+needs documents with headings, and
+
+00:01:19.355 --> 00:01:20.477
+sizes vary a lot.
+
+00:01:20.477 --> 00:01:25.330
+Chunk size is a trade-off. Small chunks
+match precisely, but may lose the
+
+00:01:25.330 --> 00:01:30.051
+context that makes them make sense. This
+does not apply to drones. What
+
+00:01:30.051 --> 00:01:35.037
+doesn't? Large chunks keep context, but
+one matching sentence is diluted by
+
+00:01:35.037 --> 00:01:38.627
+everything around it, and each one costs
+more to send.
+
+00:01:38.627 --> 00:01:43.566
+Common starting points are a few hundred
+tokens, with an overlap of ten to
+
+00:01:43.566 --> 00:01:44.567
+twenty percent.
+
+00:01:44.567 --> 00:01:49.236
+Treat that as a starting point, not an
+answer. In module three, you'll measure
+
+00:01:49.236 --> 00:01:53.666
+what works on your own questions. And in
+module five, you'll meet a way to
+
+00:01:53.666 --> 00:01:57.677
+have both: search small chunks, but answer
+from the larger section.
+
+00:01:57.677 --> 00:02:02.617
+Here's the chunker. It runs all three
+methods over your clean documents, and
+
+00:02:02.617 --> 00:02:03.527
+compares them.
+
+00:02:03.527 --> 00:02:09.223
+A heading is a line starting with a hash,
+or a numbered title like: 4. Faulty
+
+00:02:09.223 --> 00:02:09.667
+items.
+
+00:02:09.667 --> 00:02:15.092
+Fixed size steps forward by size minus
+overlap. So each chunk repeats the last
+
+00:02:15.092 --> 00:02:17.527
+fifty characters of the one before.
+
+00:02:17.527 --> 00:02:22.445
+Sentence packing splits the text after a
+full stop, question mark, or
+
+00:02:22.445 --> 00:02:23.657
+exclamation mark.
+
+00:02:23.657 --> 00:02:28.411
+Then it adds whole sentences to the
+current chunk, and starts a new chunk when
+
+00:02:28.411 --> 00:02:30.117
+the next sentence won't fit.
+
+00:02:30.117 --> 00:02:34.877
+Heading chunking starts a new section
+every time it meets a heading line.
+
+00:02:34.877 --> 00:02:38.667
+A section that's too long falls back to
+sentence packing.
+
+00:02:38.667 --> 00:02:43.798
+The main block runs all three methods, and
+prints a table: number of chunks,
+
+00:02:43.798 --> 00:02:47.917
+average size, shortest, longest, and
+roughly how many tokens.
+
+00:02:47.917 --> 00:02:52.940
+And it prints the chunk that contains the
+word drones under each method. The
+
+00:02:52.940 --> 00:02:54.857
+same passage, cut three ways.
+
+00:02:54.857 --> 00:02:59.906
+Here's the chunker on Brightline's three
+cleaned documents. Fixed size and
+
+00:02:59.906 --> 00:03:05.161
+sentence both made nine chunks. Heading
+made nineteen smaller ones, averaging
+
+00:03:05.161 --> 00:03:06.457
+about forty tokens.
+
+00:03:06.457 --> 00:03:11.054
+Now the chunk about drones. Fixed size cut
+the last word, and started
+
+00:03:11.054 --> 00:03:16.118
+mid-sentence. The drone rule is there, but
+squeezed in with the hygiene-seal
+
+00:03:16.118 --> 00:03:18.117
+rule from a different section.
+
+00:03:18.117 --> 00:03:23.325
+Sentence never cut a sentence, but it
+joined three sections into one chunk,
+
+00:03:23.325 --> 00:03:28.602
+and left 4 dot dangling at the end. The
+splitter read 4 dot as a sentence of
+
+00:03:28.602 --> 00:03:29.157
+its own.
+
+00:03:29.157 --> 00:03:34.059
+Heading produced one clean chunk, about
+exactly one topic, with its heading.
+
+00:03:34.059 --> 00:03:39.025
+But its chunks are small, which may be too
+small for some questions. That's a
+
+00:03:39.025 --> 00:03:41.347
+trade-off to measure, not a verdict.
+
+00:03:41.347 --> 00:03:48.597
+Pause and check. What is overlap for, in
+fixed-size chunking?
+
+00:03:48.597 --> 00:03:53.587
+So that a sentence cut at the edge of one
+chunk also appears whole, or nearly
+
+00:03:53.587 --> 00:03:55.077
+whole, in the next one.
+
+00:03:55.077 --> 00:04:00.367
+The lab. One: create the chunker, and
+change drones to a word that appears
+
+00:04:00.367 --> 00:04:02.297
+once in your own documents.
+
+00:04:02.297 --> 00:04:07.796
+Two: run it, and save the output to
+chunking dot m d. That gives you the table
+
+00:04:07.796 --> 00:04:09.347
+and the three samples.
+
+00:04:09.347 --> 00:04:14.641
+Three: run fixed size again with a size of
+one thousand and an overlap of a
+
+00:04:14.641 --> 00:04:17.677
+hundred. Add that row to the table by
+hand.
+
+00:04:17.677 --> 00:04:22.458
+Four: write three to five sentences. Which
+method suits your documents, what
+
+00:04:22.458 --> 00:04:26.987
+went wrong in each sample, and what size
+you'll start module three with.
+
+00:04:26.987 --> 00:04:31.000
+Push chunking dot m d, comparing all three
+methods.

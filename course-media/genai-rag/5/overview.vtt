@@ -1,0 +1,95 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:06.136
+Brightline's finance team asks: what was
+total revenue in January 2026? Your
+
+00:00:06.136 --> 00:00:10.980
+best RAG search, hybrid plus reranker,
+returns these chunks.
+
+00:00:10.980 --> 00:00:15.080
+Can any of them answer it? Decide before
+the countdown ends.
+
+00:00:15.080 --> 00:00:16.610
+Three.
+
+00:00:16.610 --> 00:00:18.110
+Two.
+
+00:00:18.110 --> 00:00:19.550
+One.
+
+00:00:19.550 --> 00:00:24.303
+No. The answer isn't written anywhere. It
+has to be calculated from two
+
+00:00:24.303 --> 00:00:27.650
+hundred and forty order rows. No passage
+holds it.
+
+00:00:27.650 --> 00:00:32.820
+Not every question suits one design. And
+that's what this module is about.
+
+00:00:32.820 --> 00:00:37.881
+Welcome to module five: types of RAG, and
+when to use each. You'll learn the
+
+00:00:37.881 --> 00:00:42.010
+main RAG designs, build three of them, and
+choose by evidence.
+
+00:00:42.010 --> 00:00:47.245
+And the most important lesson comes first
+and last: measure simple hybrid RAG
+
+00:00:47.245 --> 00:00:49.760
+before reaching for anything fancier.
+
+00:00:49.760 --> 00:00:55.159
+The RAG you built in module four answers
+one kind of question well: find the
+
+00:00:55.159 --> 00:00:56.580
+passage that says X.
+
+00:00:56.580 --> 00:01:01.256
+But people ask other kinds. Questions
+about numbers. Questions about
+
+00:01:01.256 --> 00:01:06.207
+connections. Questions whose answer is
+spread across a long section. And
+
+00:01:06.207 --> 00:01:09.920
+questions that need no search at all, or
+two searches.
+
+00:01:09.920 --> 00:01:14.970
+Here's the plan. In five point one, the
+RAG family, and how to choose.
+
+00:01:14.970 --> 00:01:19.310
+In five point two, parent-child and
+contextual retrieval.
+
+00:01:19.310 --> 00:01:23.330
+In five point three, RAG over tables, with
+SQL.
+
+00:01:23.330 --> 00:01:27.160
+In five point four, graph and multimodal
+RAG.
+
+00:01:27.160 --> 00:01:32.540
+And in five point five, agentic RAG, where
+the model chooses how to search.
+
+00:01:32.540 --> 00:01:37.902
+The module passes when all five checks
+pass, and each variant is compared with
+
+00:01:37.902 --> 00:01:38.933
+your basic RAG.

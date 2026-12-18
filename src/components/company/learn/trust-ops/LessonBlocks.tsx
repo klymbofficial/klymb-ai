@@ -43,8 +43,9 @@ function Block({ b, first }: { b: LessonBlock; first: boolean }) {
     case "kc":
       return <KnowledgeCheck no={b.no} questions={b.questions} />;
     case "details":
+      // The browser can toggle the native open attribute before React hydrates.
       return (
-        <details className="group rounded-md border border-line/30 bg-white">
+        <details suppressHydrationWarning className="group rounded-md border border-line/30 bg-white">
           <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 font-semibold">
             {b.title}
             <span aria-hidden="true" className="text-muted transition-transform group-open:rotate-180">⌄</span>

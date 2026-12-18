@@ -1,0 +1,58 @@
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { submitGenai } from "@/app/org/[slug]/(workspace)/learning/[course]/genai-actions";
+import { afterModule, home as previewHome, modules, sectionHref } from "@/app/course-preview/genai-rag/course";
+import { GENAI, GENAI_FINAL, GENAI_TITLE, genaiHome } from "@/data/genai-rag/catalog";
+import type { Progress } from "@/data/genai-rag/progress";
+import { activity } from "@/data/genai-rag/questions";
+import { publicLab } from "@/lib/trust-ops/scoring";
+import { QuizRunner } from "../trust-ops/QuizRunner";
+import { BTN_PRIMARY, OrgPageHead, PANEL } from "../../HiringParts";
+
+export function Activity({ slug, company, progress }: { slug: string; company?: string; progress?: Progress | null }) {
+  const lab = activity(slug);
+  if (!lab) notFound();
+  const home = company ? genaiHome(company) : previewHome;
+  const unit = modules[lab.module - 1];
+  const final = lab.kind === "final";
+  if (lab.kind === "lab") redirect(sectionHref(unit.id, lab.slug, home) + "#lab");
+  const status = progress?.result(lab.no);
+  if (progress && !progress.canAttempt(lab.module, lab.no)) {
+    if (final && progress.certified) redirect(home + "/certificate");
+    if (!final && progress.open(lab.module)) redirect(sectionHref(unit.id, "summary", home) + "#assignment");
+    redirect(home);
+  }
+  const from = sectionHref(unit.id, "summary", home);
+  const courseHome = { href: home, label: "Course home" };
+  const destination = final
+    ? progress ? { href: home + "/certificate", label: "View certificate" } : courseHome
+    : afterModule(lab.module, home, progress) ?? courseHome;
+  const intro = [final ? "70% to pass · 21 of 30" : "70% to pass · 7 of 10"];
+  if (status) intro.push(`${status.tries} attempts${status.best === null ? "" : " · Best " + status.best + "%"}`);
+  if (progress && final) intro.push(`${GENAI_FINAL.tries - progress.final.tries} attempts remaining`);
+  return (
+    <>
+      <OrgPageHead title={lab.title} crumbs={[{ href: home, label: GENAI_TITLE }, { label: lab.title }]}
+        meta={final ? "All six modules" : unit.title} />
+      <QuizRunner key={lab.slug} at={company ? { company } : { preview: GENAI }} lab={publicLab(lab)}
+        preview={!progress} intro={intro} submitAction={submitGenai}
+        nextHref={destination.href} nextLabel={destination.label}
+        homeHref={final ? home : from} homeLabel={final ? "Course home" : "Review module"} />
+    </>
+  );
+}
+
+export function ActivityLink({ href, title, note, score }: {
+  href: string; title: string; note: string; score?: ReturnType<Progress["result"]>;
+}) {
+  return (
+    <div className={`${PANEL} mt-5 flex flex-wrap items-center justify-between gap-4 p-5`}>
+      <div>
+        <h2 className="font-bold">{title}</h2>
+        <p className="mt-1 text-sm text-muted">{note}</p>
+        {score && score.tries > 0 && <p className="mt-2 text-sm">{score.passedAt ? "✓ Passed" : "Try again"} · Best {score.best}% · Attempts {score.tries}</p>}
+      </div>
+      <Link className={BTN_PRIMARY} href={href}>{score?.tries ? "Retry" : "Start"} {title} →</Link>
+    </div>
+  );
+}

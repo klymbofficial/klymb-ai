@@ -1,0 +1,221 @@
+WEBVTT
+
+00:00:00.070 --> 00:00:05.212
+Three point three: vector stores. In three
+point two, a small array and one
+
+00:00:05.212 --> 00:00:10.422
+multiplication did the job. That works for
+thousands of chunks. But a vector
+
+00:00:10.422 --> 00:00:15.769
+store adds what a real system needs. It
+saves vectors to disk, with their text
+
+00:00:15.769 --> 00:00:16.660
+and metadata.
+
+00:00:16.660 --> 00:00:19.290
+It updates and deletes by I D.
+
+00:00:19.290 --> 00:00:21.690
+It filters by metadata.
+
+00:00:21.690 --> 00:00:24.670
+And it stays fast at millions of vectors.
+
+00:00:24.670 --> 00:00:30.078
+We'll use Chroma. It runs inside your
+Python process and saves to a folder, so
+
+00:00:30.078 --> 00:00:32.020
+there's no server to set up.
+
+00:00:32.020 --> 00:00:37.291
+Comparing a question with every vector
+gets slow at scale. So vector stores
+
+00:00:37.291 --> 00:00:42.702
+use an approximate nearest-neighbour
+index. Chroma uses H N S W. Every vector
+
+00:00:42.702 --> 00:00:47.410
+is linked to a few close neighbours, in
+layers from coarse to fine.
+
+00:00:47.410 --> 00:00:52.282
+A search hops through the graph towards
+the question, like finding a street by
+
+00:00:52.282 --> 00:00:56.780
+zooming in on a map. It checks only a
+small fraction of all the vectors.
+
+00:00:56.780 --> 00:01:01.227
+The price is that it's approximate. Very
+occasionally, a true nearest
+
+00:01:01.227 --> 00:01:05.610
+neighbour is skipped. For RAG, that trade
+is almost always worth it.
+
+00:01:05.610 --> 00:01:10.493
+Every chunk you add carries its metadata
+from module two. A where filter
+
+00:01:10.493 --> 00:01:15.783
+limits search to chunks that match, before
+ranking. Filter by document I D for
+
+00:01:15.783 --> 00:01:17.750
+questions about one document.
+
+00:01:17.750 --> 00:01:23.161
+Filter by access level for a
+customer-facing assistant that must never
+see
+
+00:01:23.161 --> 00:01:24.550
+internal documents.
+
+00:01:24.550 --> 00:01:30.269
+Or filter by date for recent documents
+only. Dates stored as year, month, day
+
+00:01:30.269 --> 00:01:32.200
+compare correctly as text.
+
+00:01:32.200 --> 00:01:35.190
+That's the pay-off for labelling every
+chunk.
+
+00:01:35.190 --> 00:01:39.870
+Here's the vector search script. It reuses
+the chunks from three point one,
+
+00:01:39.870 --> 00:01:42.990
+and the same embedding model from three
+point two.
+
+00:01:42.990 --> 00:01:48.457
+A persistent client saves the collection
+to data slash chroma, so it survives
+
+00:01:48.457 --> 00:01:49.380
+between runs.
+
+00:01:49.380 --> 00:01:52.420
+The collection ranks by cosine distance.
+
+00:01:52.420 --> 00:01:57.855
+And upsert adds each chunk: its I D, its
+vector, its text, and its metadata.
+
+00:01:57.855 --> 00:02:01.860
+Upsert means running it twice doesn't
+create duplicates.
+
+00:02:01.860 --> 00:02:07.016
+search embeds the question, and asks
+Chroma for the top k, with an optional
+
+00:02:07.016 --> 00:02:07.910
+where filter.
+
+00:02:07.910 --> 00:02:12.870
+Chroma returns a distance, so similarity
+is one minus the distance.
+
+00:02:12.870 --> 00:02:18.068
+delete document removes every chunk of a
+document. That's the re-index step
+
+00:02:18.068 --> 00:02:21.950
+from two point five: delete, then upsert
+the new chunks.
+
+00:02:21.950 --> 00:02:27.484
+And the main block runs one question three
+ways: no filter, only the returns
+
+00:02:27.484 --> 00:02:29.960
+policy, and only public documents.
+
+00:02:29.960 --> 00:02:35.520
+Here's one question, three filters. With
+no filter, the right chunk, the drone
+
+00:02:35.520 --> 00:02:40.510
+restocking fee in the returns policy, wins
+clearly at point seven six.
+
+00:02:40.510 --> 00:02:45.720
+With the returns policy only: the same
+winner, and the runners-up are now all
+
+00:02:45.720 --> 00:02:46.870
+from that policy.
+
+00:02:46.870 --> 00:02:52.187
+With public documents only: the right
+answer disappears. Search returns the
+
+00:02:52.187 --> 00:02:55.590
+best of what's left: product pages about
+drones.
+
+00:02:55.590 --> 00:03:00.189
+That isn't a search bug. The returns
+policy is marked internal, so a
+
+00:03:00.189 --> 00:03:05.261
+customer-facing assistant can't see it.
+It's the access rule doing its job.
+
+00:03:05.261 --> 00:03:10.468
+And it shows why the not-in-the-documents
+answer in module four matters. With
+
+00:03:10.468 --> 00:03:14.120
+the filter on, the honest reply is: I
+can't find that.
+
+00:03:14.120 --> 00:03:21.490
+Pause and check. A document changed. Which
+method in the code do you call
+
+00:03:21.490 --> 00:03:23.610
+first, and then what?
+
+00:03:23.610 --> 00:03:29.450
+Delete document, with its document I D.
+Then upsert the document's new chunks.
+
+00:03:29.450 --> 00:03:34.557
+The lab. One: create the vector search
+script. Change the question and the
+
+00:03:34.557 --> 00:03:37.180
+document filter to fit your documents.
+
+00:03:37.180 --> 00:03:42.883
+Two: run it twice, and check the count
+stays the same the second time. Upsert,
+
+00:03:42.883 --> 00:03:43.980
+not duplicates.
+
+00:03:43.980 --> 00:03:49.497
+Three: add one more query with a filter of
+your own: by access, by source, or
+
+00:03:49.497 --> 00:03:50.070
+by date.
+
+00:03:50.070 --> 00:03:54.430
+Four: write down what each filter changed,
+and whether that's right.
+
+00:03:54.430 --> 00:03:57.867
+Push the script, with at least one
+filtered query.

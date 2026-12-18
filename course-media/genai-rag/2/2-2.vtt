@@ -1,0 +1,264 @@
+WEBVTT
+
+00:00:00.043 --> 00:00:05.185
+Two point two: loading and parsing. Every
+format hides its text differently. A
+
+00:00:05.185 --> 00:00:10.327
+PDF records where to draw each character,
+not what's a heading or a paragraph.
+
+00:00:10.327 --> 00:00:15.205
+Columns can interleave, tables flatten
+into loose numbers, and headers and
+
+00:00:15.205 --> 00:00:20.281
+footers repeat on every page. A scanned
+PDF has no text at all. So the loader
+
+00:00:20.281 --> 00:00:25.423
+reads it page by page, marks each page,
+and warns when a page is nearly empty.
+
+00:00:25.423 --> 00:00:30.599
+A web page carries menus, cookie banners,
+scripts and footers, often more text
+
+00:00:30.599 --> 00:00:35.510
+than the article itself. So the loader
+deletes those first, takes the main
+
+00:00:35.510 --> 00:00:37.633
+content, and marks the headings.
+
+00:00:37.633 --> 00:00:42.646
+Word is the easiest, because headings are
+real styles. But tables are stored
+
+00:00:42.646 --> 00:00:47.395
+separately from paragraphs. So the loader
+walks paragraphs and tables in
+
+00:00:47.395 --> 00:00:50.363
+order, and writes each table row as one
+line.
+
+00:00:50.363 --> 00:00:55.884
+Keep the page numbers. The loader writes a
+marker line, like page 2 in double
+
+00:00:55.884 --> 00:00:58.823
+brackets, at the start of every PDF page.
+
+00:00:58.823 --> 00:01:01.693
+Those markers flow into every chunk,
+
+00:01:01.693 --> 00:01:06.537
+so in module four, every answer can cite
+its source, and its page. If you
+
+00:01:06.537 --> 00:01:10.783
+throw the page boundaries away now, you
+can never get them back.
+
+00:01:10.783 --> 00:01:16.459
+Web pages and Word files count as one
+page. Their headings do the locating
+
+00:01:16.459 --> 00:01:17.073
+instead.
+
+00:01:17.073 --> 00:01:22.451
+Two traps. Tables first. A table row is a
+fact: laptops, twenty-four months.
+
+00:01:22.451 --> 00:01:27.687
+If the two cells end up in different
+chunks, search finds the word laptops
+
+00:01:27.687 --> 00:01:30.163
+with no warranty length next to it.
+
+00:01:30.163 --> 00:01:35.930
+So the loader writes each row as one line,
+with a separator between the cells.
+
+00:01:35.930 --> 00:01:41.624
+For complex PDF tables, a dedicated tool
+like pdfplumber does better. Note it
+
+00:01:41.624 --> 00:01:42.733
+as a known gap.
+
+00:01:42.733 --> 00:01:48.074
+Second, scanned pages. If a page returns
+almost no text, it's probably a
+
+00:01:48.074 --> 00:01:50.893
+picture of text. The loader warns you.
+
+00:01:50.893 --> 00:01:56.244
+Optical character recognition, OCR, can
+read it. The open-source Tesseract
+
+00:01:56.244 --> 00:02:01.885
+engine is a common choice. But OCR makes
+mistakes with tables, small print and
+
+00:02:01.885 --> 00:02:07.380
+handwriting, so check its output by eye.
+And if you send scans to a cloud AI
+
+00:02:07.380 --> 00:02:12.153
+model instead, the confidential-data rule
+from module one applies.
+
+00:02:12.153 --> 00:02:17.577
+Here's the loader. It reads everything in
+data slash raw, and writes one text
+
+00:02:17.577 --> 00:02:20.183
+file per document to data slash text.
+
+00:02:20.183 --> 00:02:26.207
+It uses three libraries: BeautifulSoup for
+web pages, python-docx for Word
+
+00:02:26.207 --> 00:02:28.323
+files, and pypdf for PDFs.
+
+00:02:28.323 --> 00:02:33.663
+For a PDF, it reads the text page by page,
+numbering each page.
+
+00:02:33.663 --> 00:02:38.688
+If a page has fewer than twenty
+characters, it's probably a scanned image,
+so
+
+00:02:38.688 --> 00:02:39.993
+it prints a warning.
+
+00:02:39.993 --> 00:02:44.847
+And every page starts with its page
+marker. That's what keeps citations
+
+00:02:44.847 --> 00:02:45.873
+possible later.
+
+00:02:45.873 --> 00:02:47.953
+Web pages first.
+
+00:02:47.953 --> 00:02:53.184
+Before taking any text, it deletes
+scripts, styles, menus, headers, footers,
+
+00:02:53.184 --> 00:02:54.423
+forms and buttons.
+
+00:02:54.423 --> 00:02:59.397
+Then it takes the main content, and marks
+every heading with a hash sign. The
+
+00:02:59.397 --> 00:03:02.433
+chunker in two point four will use those
+marks.
+
+00:03:02.433 --> 00:03:07.073
+For Word files, it walks paragraphs and
+tables in their real order.
+
+00:03:07.073 --> 00:03:12.780
+Each table row becomes one line, with the
+cells joined by a bar. So a row
+
+00:03:12.780 --> 00:03:13.953
+stays one fact.
+
+00:03:13.953 --> 00:03:17.593
+And headings are marked, just like on web
+pages.
+
+00:03:17.593 --> 00:03:21.593
+A dictionary maps each file extension to
+its loader.
+
+00:03:21.593 --> 00:03:26.578
+For every file in data slash raw, it picks
+the right loader. No loader for
+
+00:03:26.578 --> 00:03:29.003
+that type? It says so, and skips it.
+
+00:03:29.003 --> 00:03:33.343
+Then it writes the text file, and prints
+how many characters came out.
+
+00:03:33.343 --> 00:03:36.663
+Here's the loader run on five Brightline
+files.
+
+00:03:36.663 --> 00:03:41.433
+The Word file came out cleanly, with the
+warranty table rows in place.
+
+00:03:41.433 --> 00:03:46.541
+The PDF did not. At the bottom of every
+page, the loader picked up the printed
+
+00:03:46.541 --> 00:03:51.648
+header and footer as if they were policy
+text. That's normal. Loading gets the
+
+00:03:51.648 --> 00:03:55.053
+text out. Cleaning it is the job of two
+point three.
+
+00:03:55.053 --> 00:04:02.718
+Pause and check. A PDF page returns just
+six characters of text. What's the
+
+00:04:02.718 --> 00:04:06.193
+likely cause, and what can you do?
+
+00:04:06.193 --> 00:04:11.506
+It's probably a scanned image, with no
+text layer. Run OCR, for example
+
+00:04:11.506 --> 00:04:16.670
+Tesseract, and check the result by eye. Or
+find a text version of the
+
+00:04:16.670 --> 00:04:17.343
+document.
+
+00:04:17.343 --> 00:04:20.763
+The lab. One: create the loader and run
+it.
+
+00:04:20.763 --> 00:04:26.235
+Two: open three output files from
+different formats next to their originals.
+
+00:04:26.235 --> 00:04:30.843
+Note any problems: menus, footers, broken
+tables, missing pages.
+
+00:04:30.843 --> 00:04:36.459
+Three: if you have a format the script
+skips, like dot t x t or dot m d, add a
+
+00:04:36.459 --> 00:04:41.283
+loader for it. One short function, added
+to the loaders dictionary.
+
+00:04:41.283 --> 00:04:46.793
+Four: copy three output files into the
+samples folder, one per format if you
+
+00:04:46.793 --> 00:04:47.083
+can.
+
+00:04:47.083 --> 00:04:50.400
+Push the loader, and your sample output
+files.

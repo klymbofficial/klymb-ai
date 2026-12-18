@@ -85,8 +85,9 @@ function Answer({ on, label, n, onClick, disabled }: { on: boolean; label: strin
   );
 }
 
-export function QuizRunner({ at: place, lab: latest, preview, intro, nextHref, nextLabel = "Next", homeHref, homeLabel = "Back to the course", completes = null }: {
+export function QuizRunner({ at: place, lab: latest, preview, intro, nextHref, nextLabel = "Next", homeHref, homeLabel = "Back to the course", submitAction = submitLab, completes = null }: {
   at: CourseWhere;
+  submitAction?: typeof submitLab;
   lab: PublicLab;
   preview: boolean;
   /** Lines for the start screen: pass mark, tries, best so far. */
@@ -141,13 +142,13 @@ export function QuizRunner({ at: place, lab: latest, preview, intro, nextHref, n
   const submit = useCallback(() => {
     setError(null);
     start(async () => {
-      const out = await submitLab(place, lab.slug, answersRef.current);
+      const out = await submitAction(place, lab.slug, answersRef.current);
       if (!out.ok) { setError(out.message); return; }
       setDone(out);
       setReview(false);
       requestAnimationFrame(() => top.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
     });
-  }, [place, lab.slug]);
+  }, [place, lab.slug, submitAction]);
   const timeUp = useCallback(() => { if (!done) submit(); }, [done, submit]);
   const again = () => { setLab(latest); setAnswers({}); setDone(null); setError(null); setStarted(null); setAt(0); setReview(false); window.scrollTo({ top: 0 }); };
 
@@ -216,7 +217,7 @@ export function QuizRunner({ at: place, lab: latest, preview, intro, nextHref, n
   if (started === null && !done) {
     return (
       <section className={clsx(PANEL, "mx-auto max-w-2xl p-6 sm:p-8")}>
-        <p className="text-xs font-bold uppercase tracking-wide text-red-strong">{lab.kind === "final" ? "Final assessment" : lab.kind === "assessment" ? "Required assessment" : "Required check"}</p>
+        <p className="text-xs font-bold uppercase tracking-wide text-red-strong">{lab.kind === "final" ? "Final assessment" : lab.kind === "assessment" ? "Required assessment" : lab.kind === "lab" ? "Practice lab" : "Required check"}</p>
         <h2 className="mt-1 text-2xl font-bold">{lab.title}</h2>
         <p className="mt-3 text-sm"><Inline text={lab.summary} /></p>
         <ul className="mt-5 flex flex-col divide-y divide-line/20 rounded-md border border-line/30 text-sm">
@@ -273,7 +274,7 @@ export function QuizRunner({ at: place, lab: latest, preview, intro, nextHref, n
               {done.retry && done.result.passed && !lab.hideKey && <button type="button" onClick={again} className={BTN_GHOST}>Try again</button>}
               {!(done.result.passed && nextHref === homeHref) && <Link href={homeHref} className={BTN_GHOST}>{homeLabel}</Link>}
             </div>
-            {!done.result.passed && done.retry && <p className="mt-4 rounded-md bg-[#fdf8f2] p-3 text-sm text-[#6b3300]"><strong>What next:</strong> look at the questions marked ✗ below{lab.hideKey ? "" : " and read why"}, then press Try again. {lab.hideKey ? "Each retake has a different set of questions." : "You can try as often as you need."}</p>}
+            {!done.result.passed && done.retry && <p className="mt-4 rounded-md bg-[#fdf8f2] p-3 text-sm text-[#6b3300]"><strong>What next:</strong> look at the questions marked ✗ below{lab.hideKey ? "" : " and read why"}, then press Try again. {lab.hideKey ? "Review the topics you missed before retrying." : "You can try as often as you need."}</p>}
             <p className="mt-3 text-xs text-muted">{lab.hideKey ? "Each question below shows whether you got it right. The answers stay hidden, so the assessment stays fair for everyone." : "Each question below shows the right answer and why."}</p>
           </section>
           <ol className="flex flex-col gap-3">

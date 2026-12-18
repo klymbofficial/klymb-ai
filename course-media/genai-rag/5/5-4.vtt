@@ -1,0 +1,330 @@
+WEBVTT
+
+00:00:00.113 --> 00:00:06.527
+Five point four: graph and multimodal RAG.
+How is the Skylark Mini related to
+
+00:00:06.527 --> 00:00:09.443
+error E-17? No single passage says.
+
+00:00:09.443 --> 00:00:13.573
+The catalogue says the Skylark Mini is a
+Skylark drone.
+
+00:00:13.573 --> 00:00:19.165
+And the troubleshooting guide says E-17
+appears on Skylark drones. The answer
+
+00:00:19.165 --> 00:00:21.053
+is the chain between them.
+
+00:00:21.053 --> 00:00:26.045
+Chunk search finds each link separately,
+if you're lucky. A graph is built to
+
+00:00:26.045 --> 00:00:26.823
+follow them.
+
+00:00:26.823 --> 00:00:32.284
+From text to a graph, in four steps. One:
+extract facts from each chunk as
+
+00:00:32.284 --> 00:00:37.893
+triples: subject, relation, object. Like:
+Skylark Mini, is a, Skylark drone.
+
+00:00:37.893 --> 00:00:43.280
+An LLM with structured output does this,
+and each triple keeps its source
+
+00:00:43.280 --> 00:00:43.723
+chunk.
+
+00:00:43.723 --> 00:00:47.833
+Two: build the graph. Entities are nodes,
+triples are links.
+
+00:00:47.833 --> 00:00:52.144
+Three: find the path between the two
+things the question names, with
+
+00:00:52.144 --> 00:00:55.313
+breadth-first search: the shortest chain
+of links.
+
+00:00:55.313 --> 00:01:00.223
+Four: explain the path with the LLM,
+citing each link's source chunk.
+
+00:01:00.223 --> 00:01:05.119
+Microsoft's GraphRAG takes this much
+further. It groups the graph into
+
+00:01:05.119 --> 00:01:10.504
+communities, and summarises each one, to
+answer big-picture questions about a
+
+00:01:10.504 --> 00:01:11.693
+whole collection.
+
+00:01:11.693 --> 00:01:16.978
+Here's the graph script. It works on ten
+related chunks: drones, faults, and
+
+00:01:16.978 --> 00:01:17.743
+membership.
+
+00:01:17.743 --> 00:01:23.560
+A triple is a subject, a relation, and an
+object. It's structured output, just
+
+00:01:23.560 --> 00:01:24.753
+like module one.
+
+00:01:24.753 --> 00:01:30.283
+The extract prompt asks for consistent
+names. Skylark drone for any Skylark
+
+00:01:30.283 --> 00:01:32.863
+drone. That matters, as you'll see.
+
+00:01:32.863 --> 00:01:38.477
+The explain prompt answers only from the
+facts on the path, citing each chunk.
+
+00:01:38.477 --> 00:01:39.773
+Or: no link found.
+
+00:01:39.773 --> 00:01:44.512
+extract calls the model with the Triples
+schema, validates the answer, and
+
+00:01:44.512 --> 00:01:47.073
+tags every triple with its source chunk.
+
+00:01:47.073 --> 00:01:52.373
+build graph stores each link in both
+directions, so a path can go either way.
+
+00:01:52.373 --> 00:01:57.466
+find path is a breadth-first search. It
+explores one hop at a time, so the
+
+00:01:57.466 --> 00:01:59.943
+first path it finds is the shortest.
+
+00:01:59.943 --> 00:02:03.403
+It stops at four hops, so it can't wander
+forever.
+
+00:02:03.403 --> 00:02:08.739
+And explain turns the path into cited
+facts, and asks the model to explain
+
+00:02:08.739 --> 00:02:14.219
+them. The main block runs three
+how-related questions and writes graph dot
+m
+
+00:02:14.219 --> 00:02:14.363
+d.
+
+00:02:14.363 --> 00:02:19.276
+Here's the graph built from ten Brightline
+chunks: twenty-four links between
+
+00:02:19.276 --> 00:02:23.543
+twenty-eight entities. Skylark drone is
+the hub, with eight links.
+
+00:02:23.543 --> 00:02:29.545
+How are the Skylark Mini and error E-17
+related? The path goes Skylark Mini,
+
+00:02:29.545 --> 00:02:35.547
+Skylark drone, error E-17. Exactly the
+link no single chunk states, and each
+
+00:02:35.547 --> 00:02:36.653
+step is cited.
+
+00:02:36.653 --> 00:02:42.103
+And the Skylark Pro and wind above
+thirty-eight kilometres an hour: Skylark
+
+00:02:42.103 --> 00:02:47.263
+Pro, Skylark drone, wind. Again a chain,
+with a citation for each link.
+
+00:02:47.263 --> 00:02:53.224
+What does it tell you? It works for
+chains. Skylark Mini, Skylark drone, E-17
+
+00:02:53.224 --> 00:02:56.553
+is exactly the link no single chunk
+states.
+
+00:02:56.553 --> 00:03:01.375
+But names must match. Return postage and
+free return postage became two
+
+00:03:01.375 --> 00:03:06.536
+separate nodes. And twelve months is a
+node shared by unrelated facts. Graph
+
+00:03:06.536 --> 00:03:11.561
+quality depends on entity resolution:
+merging different names for the same
+
+00:03:11.561 --> 00:03:16.043
+thing. That's why the extraction prompt
+asks for consistent names.
+
+00:03:16.043 --> 00:03:21.051
+Islands appear. Faulty item isn't linked
+to Skylark drone, so the graph can't
+
+00:03:21.051 --> 00:03:25.993
+connect drone faults to the twelve-month
+refund rule, though a person would.
+
+00:03:25.993 --> 00:03:30.945
+And it's expensive. One LLM call per chunk
+to build, and again whenever
+
+00:03:30.945 --> 00:03:36.247
+documents change. For forty-eight chunks
+that's trivial. For half a million,
+
+00:03:36.247 --> 00:03:37.293
+it's a project.
+
+00:03:37.293 --> 00:03:42.165
+Here's a real case. Researchers at
+LinkedIn built a knowledge graph from past
+
+00:03:42.165 --> 00:03:47.101
+customer-service tickets. Each ticket was
+parsed into a tree of its parts, and
+
+00:03:47.101 --> 00:03:51.783
+related tickets were linked to one
+another. New questions were answered by
+
+00:03:51.783 --> 00:03:55.263
+retrieving connected sub-graphs, not loose
+text chunks.
+
+00:03:55.263 --> 00:04:01.107
+In their 2024 paper, they report a
+seventy-seven point six percent
+improvement
+
+00:04:01.107 --> 00:04:04.703
+in retrieval ranking over a text-chunk
+baseline.
+
+00:04:04.703 --> 00:04:09.742
+And after about six months of use by
+LinkedIn's support team, a twenty-eight
+
+00:04:09.742 --> 00:04:13.853
+point six percent drop in the median time
+to resolve an issue.
+
+00:04:13.853 --> 00:04:18.720
+Why did it work there? Tickets have
+natural structure and natural links: the
+
+00:04:18.720 --> 00:04:23.524
+same product, the same error, the same
+fix. The lesson: graphs pay off when
+
+00:04:23.524 --> 00:04:28.199
+your content is about connected things,
+and the links are what people ask
+
+00:04:28.199 --> 00:04:28.583
+about.
+
+00:04:28.583 --> 00:04:34.501
+And multimodal RAG: tables and images
+inside documents. Tables in PDFs:
+
+00:04:34.501 --> 00:04:40.753
+extract them as tables, then index each
+row as text, or load them into SQL.
+
+00:04:40.753 --> 00:04:46.104
+Charts and diagrams: ask a vision-capable
+model, such as Gemini, to describe
+
+00:04:46.104 --> 00:04:51.173
+each image in words, and index the
+description with a link to the image.
+
+00:04:51.173 --> 00:04:56.113
+Scanned pages: OCR, or send the page image
+to a vision model.
+
+00:04:56.113 --> 00:05:01.516
+Photos people send: image-and-text
+embeddings put pictures and words in one
+
+00:05:01.516 --> 00:05:02.453
+vector space.
+
+00:05:02.453 --> 00:05:08.083
+And remember: the confidential-data rule
+applies to images too. Sending a page
+
+00:05:08.083 --> 00:05:11.403
+image to a cloud model sends everything on
+it.
+
+00:05:11.403 --> 00:05:19.635
+Pause and check. Why did return postage
+and free return postage cause a
+
+00:05:19.635 --> 00:05:20.563
+problem?
+
+00:05:20.563 --> 00:05:25.257
+They're the same thing under two names. So
+they became two nodes, and links to
+
+00:05:25.257 --> 00:05:27.183
+one didn't connect to the other.
+
+00:05:27.183 --> 00:05:31.965
+The lab. One: choose ten related chunks
+from your knowledge base, about
+
+00:05:31.965 --> 00:05:36.612
+connected things: products and faults,
+people and teams, policies and
+
+00:05:36.612 --> 00:05:37.353
+exceptions.
+
+00:05:37.353 --> 00:05:42.457
+Two: change the naming hints in the
+extract prompt to fit your subject, and
+
+00:05:42.457 --> 00:05:42.933
+run it.
+
+00:05:42.933 --> 00:05:47.903
+Three: read the entity table. Find one
+pair of nodes that should be one
+
+00:05:47.903 --> 00:05:49.513
+entity, and one island.
+
+00:05:49.513 --> 00:05:54.303
+Four: write three how-are-these-related
+questions of your own, and run them.
+
+00:05:54.303 --> 00:05:59.300
+Push graph dot m d, with the entity table,
+three answers, and your notes.
