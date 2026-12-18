@@ -62,6 +62,45 @@ export function HackathonMine({ phase, results, team, email, interested, default
   const canEditRoster = rosterOpen(undefined, h.rosterLockUtc) && (phase === "registration" || phase === "closed");
   const placed = results.find((r) => r.teamId === team.id);
 
+  // While the build is live the entry is what people come for, so it goes first.
+  const teamCard = (
+    <div className="hk-card">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h3 className="text-xl font-extrabold text-ink">{team.name || (team.members.length > 1 ? "Your team" : "You're entered solo")}</h3>
+          <p className="mt-1 text-sm text-muted">{team.members.length} of {h.maxTeamSize} · {canEditRoster ? (h.rosterLockUtc ? "The roster can change until it locks." : "The roster can change until kickoff.") : "The roster is locked."}</p>
+        </div>
+        {team.members.length < h.maxTeamSize && phase === "registration" && (
+          <div className="rounded-lg bg-surface px-4 py-3 text-center">
+            <p className="text-xs font-bold uppercase tracking-wider text-muted">Team code</p>
+            <p className="display mt-1 text-2xl tracking-[0.2em] text-ink">{team.code}</p>
+            <p className="mt-1 text-xs text-muted">Teammates join with this</p>
+          </div>
+        )}
+      </div>
+      <div className="mt-5">
+        <TeamRoster canEdit={canEditRoster} iLead={team.me.isLeader} hackathonSlug={h.slug} members={team.members.map((m) => ({ id: m.id, name: m.name, isLeader: m.isLeader, isMe: m.email === email }))} />
+      </div>
+    </div>
+  );
+  const entryCard = (
+    <div id="your-entry" className="hk-card">
+      <h3 className="text-xl font-extrabold text-ink">Your entry</h3>
+      {phase === "live" ? (
+        <div className="mt-5"><EntryForm briefs={h.briefs.map((b) => ({ id: b.id, title: b.title }))} entry={team.entry} deadlineLabel={h.deadlineLabel} hackathonSlug={h.slug} fields={h.entryFields} /></div>
+      ) : team.entry ? (
+        <dl className="mt-4 space-y-2 text-sm">
+          <div><dt className="inline font-bold">Problem: </dt><dd className="inline">{h.briefs.find((b) => b.id === team.entry!.briefId)?.title}</dd></div>
+          {h.entryFields.map((f) => [f.short, team.entry![f.key]] as const).map(([l, u]) => (
+            <div key={l}><dt className="inline font-bold">{l}: </dt><dd className="inline"><a href={u} target="_blank" rel="noopener noreferrer" className="break-all underline underline-offset-2">{u}</a></dd></div>
+          ))}
+        </dl>
+      ) : (
+        <p className="mt-2 text-sm text-muted">{phase === "registration" || phase === "closed" || phase === "coming-soon" ? `You'll submit here. The form opens at kickoff${h.kickoffLabel ? `, ${h.kickoffLabel}` : ""}, and stays open until ${h.deadlineLabel || "the deadline"}.` : "No entry was submitted."}</p>
+      )}
+    </div>
+  );
+
   return (
     <section id="your-team" aria-labelledby="team-title" className="hk-section hk-mine">
       {placed && (
@@ -81,42 +120,9 @@ export function HackathonMine({ phase, results, team, email, interested, default
           </a>
         </div>
       )}
-      <h2 id="team-title" className="hk-h2">Your team</h2>
+      <h2 id="team-title" className="hk-h2">{phase === "live" ? "Your entry and team" : "Your team"}</h2>
       <div className="hk-cards lg:grid-cols-2">
-        <div className="hk-card">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <h3 className="text-xl font-extrabold text-ink">{team.name || (team.members.length > 1 ? "Your team" : "You're entered solo")}</h3>
-              <p className="mt-1 text-sm text-muted">{team.members.length} of {h.maxTeamSize} · {canEditRoster ? (h.rosterLockUtc ? "The roster can change until it locks." : "The roster can change until kickoff.") : "The roster is locked."}</p>
-            </div>
-            {team.members.length < h.maxTeamSize && phase === "registration" && (
-              <div className="rounded-lg bg-surface px-4 py-3 text-center">
-                <p className="text-xs font-bold uppercase tracking-wider text-muted">Team code</p>
-                <p className="display mt-1 text-2xl tracking-[0.2em] text-ink">{team.code}</p>
-                <p className="mt-1 text-xs text-muted">Teammates join with this</p>
-              </div>
-            )}
-          </div>
-          <div className="mt-5">
-            <TeamRoster canEdit={canEditRoster} iLead={team.me.isLeader} hackathonSlug={h.slug} members={team.members.map((m) => ({ id: m.id, name: m.name, isLeader: m.isLeader, isMe: m.email === email }))} />
-          </div>
-        </div>
-
-        <div id="your-entry" className="hk-card">
-          <h3 className="text-xl font-extrabold text-ink">Your entry</h3>
-          {phase === "live" ? (
-            <div className="mt-5"><EntryForm briefs={h.briefs.map((b) => ({ id: b.id, title: b.title }))} entry={team.entry} deadlineLabel={h.deadlineLabel} hackathonSlug={h.slug} fields={h.entryFields} /></div>
-          ) : team.entry ? (
-            <dl className="mt-4 space-y-2 text-sm">
-              <div><dt className="inline font-bold">Problem: </dt><dd className="inline">{h.briefs.find((b) => b.id === team.entry!.briefId)?.title}</dd></div>
-              {h.entryFields.map((f) => [f.short, team.entry![f.key]] as const).map(([l, u]) => (
-                <div key={l}><dt className="inline font-bold">{l}: </dt><dd className="inline"><a href={u} target="_blank" rel="noopener noreferrer" className="break-all underline underline-offset-2">{u}</a></dd></div>
-              ))}
-            </dl>
-          ) : (
-            <p className="mt-2 text-sm text-muted">{phase === "registration" || phase === "closed" || phase === "coming-soon" ? `You'll submit here. The form opens at kickoff${h.kickoffLabel ? `, ${h.kickoffLabel}` : ""}, and stays open until ${h.deadlineLabel || "the deadline"}.` : "No entry was submitted."}</p>
-          )}
-        </div>
+        {phase === "live" ? <>{entryCard}{teamCard}</> : <>{teamCard}{entryCard}</>}
       </div>
     </section>
   );

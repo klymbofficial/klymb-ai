@@ -75,7 +75,12 @@ export function HackathonHub({ items }: { items: HubItem[] }) {
                 <p>{xpectrum ? "How it works" : "What you’ll do"}</p>
                 <ul>
                   {xpectrum
-                    ? hackathon.steps.map((step) => <li key={step.title}>{step.title}</li>)
+                    ? <>
+                        <li>Enroll</li>
+                        <li>Choose a workflow</li>
+                        <li>Build on Xpectrum</li>
+                        <li>Share the run</li>
+                      </>
                     : <>
                         <li>Pick a problem at kickoff</li>
                         <li>Build with the AI tools you choose</li>
