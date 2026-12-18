@@ -70,7 +70,7 @@ export async function GenaiMyCard({ member }: { member: CompanyMember }) {
     extra: <div className="mt-3 flex flex-col gap-2 border-t border-line/20 pt-3 text-sm">
       <p>{due(assignment)} · {p.done} of {total} modules</p>
       <progress aria-label="Modules completed" value={p.done} max={total} className="h-2 w-full accent-green-700" />
-      <p>{next ? `Module ${next} · ${genaiModules[next - 1].title}` : p.certified ? "Certified" : "Capstone and final assessment"}</p>
+      <p>{next ? `Module ${next} · ${genaiModules[next - 1].title}` : p.certified ? "Certified" : "Final assessment"}</p>
       <Link href={home} className="relative z-10 self-start font-semibold text-[#1f4fd1] hover:underline">Course details</Link>
     </div>,
   }} /></li>;

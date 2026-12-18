@@ -2,7 +2,8 @@ import { strict as assert } from "node:assert";
 import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { mediaSlug, modules, sectionHref } from "../src/app/course-preview/genai-rag/course";
+import { afterModule, home, mediaSlug, modules, sectionHref } from "../src/app/course-preview/genai-rag/course";
+import { serveCourseFile } from "../src/lib/company/genai-rag-media";
 
 import { activities, activity } from "../src/data/genai-rag/questions";
 import { genaiLabs, genaiModules } from "../src/data/genai-rag/catalog";
@@ -14,7 +15,7 @@ import { assignableCourse } from "../src/lib/company/upskill-course";
 const media = join(process.cwd(), "course-media", "genai-rag");
 
 test("Gen AI course follows the workbook order with independent practice sheets", () => {
-  assert.deepEqual(modules.map(unit => unit.id), ["1", "2", "3", "4", "5", "6", "capstone"]);
+  assert.deepEqual(modules.map(unit => unit.id), ["1", "2", "3", "4", "5", "6"]);
   const hrefs = new Set<string>();
   for (const { id, sections } of modules) {
     assert.equal(sections[0].slug, "overview");
@@ -25,20 +26,23 @@ test("Gen AI course follows the workbook order with independent practice sheets"
       assert.ok(!hrefs.has(href) && section.blocks.length > 0, href);
       hrefs.add(href);
       if (index === 0 || index === sections.length - 1) continue;
-      const no: string = `${id === "capstone" ? "C" : id}.${index}`;
+      const no: string = `${id}.${index}`;
       assert.equal(section.slug, no.toLowerCase().replace(".", "-"));
       const { lab } = section;
       assert.ok(lab && lab.no === no && lab.review && lab.worksheet.length > 0, no);
       assert.ok(lab.worksheet.every(prompt => prompt.trim()), no);
       assert.equal(new Set(lab.worksheet).size, lab.worksheet.length, no);
-      if (id !== "capstone") {
-        assert.ok(lab.blocks.length && lab.questions?.length === 4, no);
-        assert.ok(lab.questions.every(({ q, a }) => q.trim() && a.trim()), no);
-      }
+      assert.ok(lab.blocks.length && lab.questions?.length === 4, no);
+      assert.ok(lab.questions.every(({ q, a }) => q.trim() && a.trim()), no);
     }
   }
-  const practice = modules.at(-1)?.sections.at(-1)?.blocks.find(block => block.type === "kc");
-  assert.ok(practice?.questions.length === 12 && practice.questions.every(item => item.a), "capstone practice");
+});
+
+test("The capstone PDF is unavailable and Module 6 leads directly to the final", async () => {
+  const request = new Request("http://localhost" + home + "/media/capstone/workbook.pdf");
+  assert.equal((await serveCourseFile(request, ["capstone", "workbook.pdf"])).status, 404);
+  assert.equal(afterModule(5, home)?.href, home + "/modules/6");
+  assert.equal(afterModule(6, home)?.href, home + "/labs/final");
 });
 
 test("Each recorded section has its own video, poster and ordered captions", () => {
@@ -47,7 +51,7 @@ test("Each recorded section has its own video, poster and ordered captions", () 
     assert.ok(statSync(join(media, mediaSlug(id, "workbook.pdf"))).size > 0);
     for (const section of sections) {
       const file = mediaSlug(id, section.slug);
-      assert.equal(Boolean(section.duration), id !== "6" && id !== "capstone", file);
+      assert.equal(Boolean(section.duration), id !== "6", file);
       if (!section.duration) continue;
       assert.ok(!videos.has(file), file);
       videos.add(file);
@@ -125,14 +129,18 @@ test("Gen AI assignments lock until all required labs, then unlock the next modu
     attempts.push({ lab: check, score: 70, passed: true, at });
   }
   assert.equal(progressOf(attempts, steps).done, 6);
+  const base = "/org/example/learning/genai-rag";
+  assert.equal(afterModule(6, base, progressOf(attempts, steps))?.href, base + "/labs/final");
   const fail = { lab: "final", score: 60, passed: false, at };
   for (let n = 0; n < 3; n++) {
     assert.ok(progressOf(attempts, steps).canAttempt(6, "final"));
     attempts.push(fail);
   }
   assert.ok(!progressOf(attempts, steps).canAttempt(6, "final"));
+  assert.equal(afterModule(6, base, progressOf(attempts, steps)), null);
   attempts.pop();
   attempts.push({ ...fail, score: 70, passed: true });
   const p = progressOf(attempts, steps);
   assert.ok(p.certified && !p.canAttempt(6, "final"));
+  assert.equal(afterModule(6, base, p)?.href, base + "/certificate");
 });

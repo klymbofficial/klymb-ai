@@ -14,7 +14,7 @@ const mime = {
 // with a single byte range without downloading an entire lesson.
 export async function serveCourseFile(request: Request, segments: string[]) {
   const file = segments.join("/");
-  const workbook = /^(?:(?:[2-6]|capstone)\/)?workbook\.pdf$/;
+  const workbook = /^(?:[2-6]\/)?workbook\.pdf$/;
   const video = /^(?:introduction|overview|1-[1-5]|summary|([2-5])\/(?:overview|\1-[1-5]|summary))\.(?:mp4|jpg|vtt)$/;
   if (!(workbook.test(file) || video.test(file))) {
     return new Response(null, { status: 404 });
