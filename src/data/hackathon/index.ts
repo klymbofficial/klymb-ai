@@ -53,7 +53,7 @@ export const HACKATHON = {
   kickoffLabel: "Friday, 18 Dec · 8:00 PM IST",
   deadlineLabel: "Sunday, 20 Dec · 8:45 PM IST",
   registrationClosesLabel: "Registration closes Friday, 18 Dec · 6:00 PM IST",
-  resultsLabel: "Winners announced Friday, 25 Dec",
+  resultsLabel: "Winners announced Sunday, 27 Dec",
   /** Shown on the page and in the FAQ. Empty hides it. */
   prizePool: "₹1,00,000",
   /** The hackathon WhatsApp group, offered to people once they have registered. Empty hides it. */
@@ -65,18 +65,12 @@ export const HACKATHON = {
   /** Empty shows "Prizes announced soon". */
   prizes: [] as { place: string; reward: string }[],
 
-  steps: [
-    { title: "Register", body: "Sign up solo or create a team of up to 3. It takes under two minutes." },
-    { title: "Build for 48 hours", body: "From Friday kickoff to Sunday deadline: describe what you want, let AI write the code, ship something real." },
-    { title: "Submit before the deadline", body: "Public GitHub repo, live deployed URL, and your AI-usage log. Late submissions don't count." },
-    { title: "Results", body: "Winners announced on this page, scored on test cases and on product judgment, prompting skill and polish." },
-  ],
   /** The public page's timeline: one card per moment, in order. */
   timeline: [
     { title: "Kickoff", when: "Friday, 18 Dec · 8:00 PM IST", body: "The problem statements appear here and the clock starts." },
     { title: "Halfway", when: "Saturday, 19 Dec", body: "Keep your repo pushed and your deploy live as you go, so nothing is left for the last hour." },
     { title: "Deadline", when: "Sunday, 20 Dec · 8:45 PM IST", body: "Repo public, deploy live, PROMPTS.md (or chat exports) in place. Late entries don't count." },
-    { title: "Results", when: "Friday, 25 Dec", body: "Winners announced on this page, scored on test cases and on product judgment, prompting skill and polish." },
+    { title: "Results", when: "Sunday, 27 Dec", body: "Winners announced on this page, scored on test cases and on product judgment, prompting skill and polish." },
   ],
 
   deliverables: [
@@ -105,13 +99,8 @@ export const HACKATHON = {
   ] as const,
 
   faqs: [
-    { q: "Who can take part?", a: "College students from any branch and working professionals. Enter solo or as a team of up to three." },
     { q: "Is it online or offline?", a: "Fully online. 48 hours, from Friday 18 Dec at 8:00 PM IST to Sunday 20 Dec at 8:45 PM IST. Build from anywhere." },
-    { q: "What can I win?", a: "A prize pool of up to ₹1,00,000. Winners are announced on this page on Friday, 25 Dec." },
     { q: "Can we use AI tools?", a: "Yes, that's the point. Use any AI tool: Claude, ChatGPT, Gemini, Cursor, Windsurf, Bolt, Lovable, Replit, GitHub Copilot and more." },
-    { q: "What do we submit?", a: "Three links before the deadline: a public GitHub repo, a live deployed URL, and your AI-usage log (a PROMPTS.md in the repo, or exported chat transcripts)." },
-    { q: "Where do we submit?", a: "On this page. Once the build starts, a \"Your entry\" form opens under your team. Any teammate can submit, and you can change it until the deadline." },
-    { q: "How is it judged?", a: "Out of 100. Your live product is run on the qualifying test cases (50 points) and on fresh live cases (20 points); each problem statement says how a single case is scored. Judges then award up to 10 points each for product judgment, prompting skill and polish." },
     { q: "Is it free?", a: "Yes. Registration and entry are free." },
   ],
 
@@ -158,12 +147,6 @@ export const XPECTRUM_HACKATHON = {
   creditsEach: "$20",
   prizes: [] as { place: string; reward: string }[],
 
-  steps: [
-    { title: "Enroll", body: "Join solo or form a team of up to three. Enrollment is free and takes under two minutes." },
-    { title: "Choose a workflow", body: "Pick one problem statement and map the trigger, decisions, human checks and final output." },
-    { title: "Build on Xpectrum", body: "Create and test the workflow on Xpectrum's visual canvas using real branches, structured data and failure paths, with your own $20 of Xpectrum credit." },
-    { title: "Share the run", body: "Submit the published workflow, a short walkthrough and evidence that your happy path and edge cases work." },
-  ],
   timeline: [
     { title: "Kickoff", when: "Friday, 18 Dec · 8:00 PM IST", body: "The problem statements appear on this page and the 48-hour build starts. Enrollment closes at 6:00 PM that day." },
     { title: "Build window", when: "Saturday, 19 Dec", body: "Build, test and publish one production-minded workflow on Xpectrum. Save your entry early and update it as you go." },
@@ -195,15 +178,10 @@ export const XPECTRUM_HACKATHON = {
   faqs: [
     { q: "What is Xpectrum?", a: "Xpectrum is a visual platform for building AI agents and workflows. A Workflow starts from a form, schedule, webhook or app event, runs connected steps and returns structured output." },
     { q: "Do I need to know Xpectrum already?", a: "No. The track is designed for first-time builders. Enrolled teams receive onboarding details before the build window." },
-    { q: "What must I build?", a: "Choose one of the three problem statements, which appear on this page at kickoff, and build the core solution as a Xpectrum Workflow on the visual canvas." },
     { q: "Can we write code too?", a: "Yes, when it helps. Custom functions and API calls are welcome, but the workflow logic and orchestration must live in Xpectrum." },
-    { q: "What can I win?", a: "A prize pool of up to ₹1,00,000." },
     { q: "Are there Xpectrum credits?", a: "Yes. Every participant gets $20 of Xpectrum credit to build and test their workflow, from a pool of up to $200,000 in Xpectrum credits. How to claim it is emailed to enrolled teams before kickoff." },
-    { q: "When are results announced?", a: "On this page, after judging. The results date will be announced soon." },
     { q: "Is enrollment free?", a: "Yes. You can enter solo or with a team of up to three." },
     { q: "When does it start and end?", a: "Fully online, 48 hours: from Friday 18 Dec at 8:00 PM IST to Sunday 20 Dec at 8:00 PM IST. Enrollment closes Friday 18 Dec at 6:00 PM IST. Onboarding details are emailed to enrolled teams before kickoff." },
-    { q: "Where do we submit?", a: "On this page. Once the build starts, a \"Your entry\" form opens under your team. Add your workflow link, walkthrough video and build journal. Any teammate can submit, and you can change it until the deadline." },
-    { q: "What will judges look for?", a: "Out of 100. Your workflow is run against a test set covering the seven checks on your problem statement (up to 10 points each). Judges then award up to 10 points each for workflow judgment, orchestration quality and demo reliability." },
   ],
   briefs: xpectrumBriefs as HackathonBrief[],
 };

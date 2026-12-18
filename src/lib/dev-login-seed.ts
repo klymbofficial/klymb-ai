@@ -1,7 +1,7 @@
 import "server-only";
 import { db } from "@/lib/db/client";
 import { CODE_ITEMS } from "@/data/business-catalog";
-import { devLoginEnabled, type DevUser } from "@/lib/dev-login";
+import { DEV_USERS, devLoginEnabled, type DevUser } from "@/lib/dev-login";
 
 /**
  * Gives a dev person what their role needs, on the database this environment
@@ -147,4 +147,36 @@ export async function ensureDevUser(user: DevUser): Promise<void> {
     default:
       return;
   }
+}
+
+/**
+ * Takes every dev person off both hackathons, so registration can be tested
+ * again: their team places and "notify me" rows go, and a team left with
+ * nobody on it goes too (its entry and any result with it, by cascade). A
+ * team that still has someone else on it keeps its entry. Only the fixed dev
+ * addresses, and only while devLoginEnabled(). Returns how many places were
+ * cleared, or null if the database said no.
+ */
+export async function resetDevHackathons(): Promise<number | null> {
+  if (!devLoginEnabled()) return null;
+  const sql = db();
+  if (!sql) return null;
+  const emails = DEV_USERS.map((u) => u.email);
+
+  const { data: left, error } = await sql.rows<{ team_id: string }>`
+    delete from course.hackathon_members where email = any(${emails}::text[]) returning team_id
+  `;
+  if (error) return null;
+  const teams = [...new Set((left ?? []).map((r) => r.team_id))];
+  if (teams.length) {
+    const { error: teamsError } = await sql.run`
+      delete from course.hackathon_teams t
+       where t.id = any(${teams}::uuid[])
+         and not exists (select 1 from course.hackathon_members m where m.team_id = t.id)
+    `;
+    if (teamsError) return null;
+  }
+  const { error: interestError } = await sql.run`delete from course.hackathon_interest where email = any(${emails}::text[])`;
+  if (interestError) return null;
+  return left?.length ?? 0;
 }

@@ -9,8 +9,8 @@ import { ContinueCard, Faq, FirstCourseCard, LibraryRows, MILESTONE_ICONS, Miles
 import { StagePanel, StageProvider, StageRail, StageSwitch, type Stage } from "@/components/dashboard/StageTabs";
 import { LearnerTopBar } from "@/components/learner/LearnerTopBar";
 import { contact } from "@/data/config";
-import { HACKATHON, HACKATHONS, hackathonPhase } from "@/data/hackathon";
-import { myTeam, publishedResults } from "@/lib/hackathon";
+import { HACKATHON, HACKATHONS } from "@/data/hackathon";
+import { currentPhase, myTeam, publishedResults } from "@/lib/hackathon";
 import { loadDashboard, myLibraryCourses } from "@/lib/learner/dashboard";
 import { getLearnerState, getLearnerTracks } from "@/lib/learner/data";
 import { readProfile } from "@/lib/profile";
@@ -60,7 +60,7 @@ export default async function DashboardPage() {
   const { featured, courses, quiz } = dash;
   const others = courses.filter((c) => c !== featured);
   const earned = dash.badges.filter((b) => b.earned).length;
-  const phase = hackathonPhase(results.length > 0);
+  const phase = await currentPhase(HACKATHON, results.length > 0);
   const { minute, today } = dash;
 
   // Streak for the greeting: consecutive India-time days with progress, up to today or yesterday.

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { auth, verifiedEmailFrom } from "@/auth";
 import { HackathonHub } from "@/components/hackathon/landing/HackathonHub";
-import { HACKATHONS, hackathonPhase } from "@/data/hackathon";
-import { myTeam, publishedResults } from "@/lib/hackathon";
+import { HACKATHONS } from "@/data/hackathon";
+import { currentPhase, myTeam, publishedResults } from "@/lib/hackathon";
 
 export const metadata: Metadata = {
   title: "Hackathons",
@@ -23,7 +23,7 @@ export default async function HackathonsPage() {
     ]);
     return {
       hackathon,
-      phase: hackathonPhase(results.length > 0, undefined, hackathon),
+      phase: await currentPhase(hackathon, results.length > 0),
       enrolled: Boolean(team),
     };
   }));

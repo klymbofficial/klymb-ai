@@ -1,8 +1,9 @@
 import "server-only";
 import { headers } from "next/headers";
 import { auth, verifiedEmailFrom } from "@/auth";
-import { HACKATHON, hackathonPhase, type HackathonConfig } from "@/data/hackathon";
-import { hasInterest, myTeam, publishedResults } from "@/lib/hackathon";
+import { HACKATHON, type HackathonConfig } from "@/data/hackathon";
+import { currentPhase, hasInterest, myTeam, previewStage, publishedResults } from "@/lib/hackathon";
+import { previewStageAllowed } from "@/lib/hackathon-preview";
 import { readProfile } from "@/lib/profile";
 import { inAppBrowser } from "@/lib/sd-offer";
 
@@ -16,7 +17,9 @@ export async function loadHackathonPage(signin?: string, hackathon: HackathonCon
   const session = await auth();
   const email = verifiedEmailFrom(session);
   const results = await publishedResults(hackathon);
-  const phase = hackathonPhase(results.length > 0, undefined, hackathon);
+  const phase = await currentPhase(hackathon, results.length > 0);
+  /** The preview stage switch: drawn on previews and `next dev` only. */
+  const preview = previewStageAllowed() ? { stage: await previewStage() } : null;
   const [team, interested, profile] = email
     ? await Promise.all([myTeam(email, hackathon), hasInterest(email, hackathon), readProfile(email, session?.user?.name).then((r) => r.profile)])
     : [null, false, null];
@@ -25,7 +28,7 @@ export async function loadHackathonPage(signin?: string, hackathon: HackathonCon
     session,
     email,
     name,
-    landing: { phase, results, team, hackathon },
+    landing: { phase, results, team, hackathon, preview },
     mine: {
       phase,
       results,

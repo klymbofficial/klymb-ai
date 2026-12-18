@@ -97,6 +97,16 @@
 
 .hk .hk-h2 { font-size: clamp(1.35rem, 2.6cqw, 2.5rem); font-weight: 800; letter-spacing: -.015em; color: var(--hk-ink); }
 .hk .hk-section { margin-inline: var(--hk-gutter); margin-top: clamp(40px, 5cqw, 82px); }
+/* Sections the hero's buttons jump to stop clear of the site's top bar. */
+.hk :where(.hk-section[id]) { scroll-margin-top: calc(var(--hk-nav-h) + 16px); }
+
+/* The preview stage switch (previews and `next dev` only): a plain strip above the hero. */
+.hk .hk-preview-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 12px var(--hk-gutter) 0; padding: 10px 14px; border: 1px dashed #b45309; border-radius: 12px; background: #fffbeb; color: #78350f; font-size: .85rem; }
+.hk .hk-preview-bar__label b { font-weight: 800; }
+.hk .hk-preview-bar__options { display: flex; flex-wrap: wrap; gap: 6px; }
+.hk .hk-preview-bar__btn { padding: 4px 12px; border: 1px solid #d6a35c; border-radius: 999px; background: #fff; color: #78350f; font-weight: 700; cursor: pointer; }
+.hk .hk-preview-bar__btn:hover { background: #fef3c7; }
+.hk .hk-preview-bar__btn.is-on { border-color: #78350f; background: #78350f; color: #fff; }
 
 /* --- buttons --------------------------------------------------------------- */
 .hk .hk-btn {
@@ -346,28 +356,6 @@
 .hk .hk-hero.is-msg-open .hk-lock-msg { opacity: 1; visibility: visible; transform: none; pointer-events: auto; }
 
 /* ==========================================================================
-   How it works
-   ========================================================================== */
-.hk .hk-how { margin-inline: var(--hk-gutter); margin-top: clamp(10px, 1.4cqw, 22px); scroll-margin-top: calc(var(--hk-nav-h) + 16px); }
-.hk .hk-how__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 1.68cqw, 27px); margin-top: clamp(16px, 2.4cqw, 38px); }
-.hk .hiw { position: relative; display: flex; min-height: clamp(180px, 14.6cqw, 236px); border: 1px solid var(--hk-tint-line); border-radius: var(--hk-r-lg); background: var(--hk-surface-2); overflow: hidden; }
-.hk .hiw__tab {
-  position: absolute; top: 0; left: 0;
-  display: grid; place-items: center;
-  width: clamp(48px, 4.35cqw, 71px); height: clamp(42px, 3.85cqw, 63px);
-  padding-right: .18em;
-  border-radius: var(--hk-r-lg) 0 60% 0;
-  background: linear-gradient(140deg, #fbeeee 0%, #f3d6d5 55%, #e8b4b7 100%);
-  box-shadow: 3px 5px 9px -4px rgba(131, 5, 11, .3);
-  color: var(--hk-red);
-  font-family: var(--hk-font-heading);
-  font-size: clamp(1.1rem, 1.55cqw, 1.6rem); font-weight: 700; line-height: 1;
-}
-.hk .hiw__body { display: flex; flex-direction: column; align-items: flex-start; gap: clamp(6px, .55cqw, 10px); width: 100%; padding: clamp(58px, 5cqw, 82px) clamp(16px, 1.7cqw, 28px) clamp(16px, 1.5cqw, 24px); }
-.hk .hiw__title { font-size: clamp(.95rem, 1.479cqw, 1.5rem); font-weight: 800; letter-spacing: -.01em; color: var(--hk-ink); }
-.hk .hiw__text { font-size: clamp(.85rem, 1cqw, 1rem); line-height: 1.5; color: var(--hk-ink-2); }
-
-/* ==========================================================================
    Winners and problem statements: plain cards in the same palette
    ========================================================================== */
 .hk .hk-cards { display: grid; gap: clamp(12px, 1.68cqw, 27px); margin-top: clamp(16px, 2.4cqw, 38px); }
@@ -472,7 +460,6 @@
   .hk .hk-hero__scene { width: 200%; margin-left: -50%; }
 }
 @container hk (max-width: 1023px) {
-  .hk .hk-how__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hk .hk-faq { grid-template-columns: minmax(0, 1fr); gap: clamp(20px, 3cqw, 34px); }
   .hk .hk-faq__intro { padding-left: 0; }
 }
@@ -516,8 +503,6 @@
 }
 
 @media (max-width: 640px) {
-  .hk .hk-how__grid { grid-template-columns: minmax(0, 1fr); }
-  .hk .hiw { min-height: 0; }
   /* On a phone the circuit is decoration; the padlock gets its own centred stage and its message opens below it. */
   .hk .hk-hero__stage { flex: none; min-height: 260px; margin-top: 18px; overflow: visible; }
   .hk .hk-hero__scene { position: absolute; inset: 0 auto auto 50%; width: 200%; height: 100%; margin-left: 0; aspect-ratio: auto; transform: translateX(-50%); pointer-events: none; }
@@ -562,7 +547,6 @@
 .hk.hk--xpectrum .hover\:bg-red-press:hover { background-color: #0b625c; }
 .hk.hk--xpectrum .hover\:border-red-press:hover { border-color: #0b625c; }
 .hk.hk--xpectrum .text-red-deep, .hk.hk--xpectrum .hover\:text-red-deep:hover { color: #0f766e; }
-.hk.hk--xpectrum .hiw__tab { background: linear-gradient(140deg, #eef7f5 0%, #cfe6e1 55%, #9fcfc6 100%); box-shadow: 3px 5px 9px -4px rgba(15, 118, 110, .3); }
 .hk.hk--xpectrum .hk-prize { box-shadow: 0 0 0 1px rgba(91, 184, 175, .35), 0 6px 18px -8px rgba(15, 118, 110, .6); }
 .hk.hk--xpectrum .hk-lock-msg { --msg-face: #0f766e; }
 

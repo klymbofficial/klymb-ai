@@ -13,6 +13,8 @@ type Props = {
   credits?: string;
   countdown: { targetIso: string; label: string } | null;
   cta: { href: string; label: string } | null;
+  /** The quieter second button: the timeline before kickoff, the problems once they are out. */
+  more: { href: string; label: string } | null;
   /** Opens the padlock: the visitor has a team. */
   registered: boolean;
   /** What the padlock says on hover, focus or tap. */
@@ -48,7 +50,7 @@ const SPARKS = [
  * The padlock opens once the visitor is registered, and explains itself on
  * hover, focus or tap.
  */
-export function Hero({ name, headline, sub, prizePool, credits, countdown, cta, registered, message, partner }: Props) {
+export function Hero({ name, headline, sub, prizePool, credits, countdown, cta, more, registered, message, partner }: Props) {
   const heroRef = useRef<HTMLElement | null>(null);
   const bgRef = useRef<HTMLDivElement | null>(null);
   const lockRef = useRef<HTMLButtonElement | null>(null);
@@ -119,9 +121,7 @@ export function Hero({ name, headline, sub, prizePool, credits, countdown, cta, 
 
         <div className="hk-cta">
           {cta && <Link className="hk-btn hk-btn--primary" href={cta.href}>{cta.label}</Link>}
-          <a className="hk-btn hk-btn--ghost" href="#hk-how">
-            Learn more
-          </a>
+          {more && <a className="hk-btn hk-btn--ghost" href={more.href}>{more.label}</a>}
         </div>
       </div>
 
