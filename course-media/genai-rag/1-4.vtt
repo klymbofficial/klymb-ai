@@ -1,0 +1,268 @@
+WEBVTT
+
+00:00:00.037 --> 00:00:05.371
+One point four: structured output. A
+person can read a sentence like this. A
+
+00:00:05.371 --> 00:00:07.757
+program can't do anything with it.
+
+00:00:07.757 --> 00:00:12.866
+When a model's answer feeds into code, a
+database, or the next step in your
+
+00:00:12.866 --> 00:00:17.634
+system, you need fields with fixed names
+and types. Names as a list of
+
+00:00:17.634 --> 00:00:22.880
+strings. Dates as year, month, day.
+Amounts as numbers, with a currency code.
+
+00:00:22.880 --> 00:00:23.697
+That's JSON.
+
+00:00:23.697 --> 00:00:29.203
+There are three layers of reliability.
+Layer one: ask for JSON in the prompt.
+
+00:00:29.203 --> 00:00:34.710
+That usually works. But sometimes the
+model adds a sentence, a code fence, or
+
+00:00:34.710 --> 00:00:35.997
+a missing bracket.
+
+00:00:35.997 --> 00:00:41.431
+Layer two: give the API a schema. Gemini's
+response schema makes the output
+
+00:00:41.431 --> 00:00:46.864
+follow your field names and types. But it
+controls shape, not truth. A date
+
+00:00:46.864 --> 00:00:49.617
+can be valid JSON, and still be wrong.
+
+00:00:49.617 --> 00:00:54.570
+Layer three: validate, then retry.
+Pydantic checks every field against your
+
+00:00:54.570 --> 00:00:59.458
+rules, and your code retries with the
+error message if it fails. Even this
+
+00:00:59.458 --> 00:01:04.477
+can't spot a plausible but wrong value. So
+you still check a sample by hand.
+
+00:01:04.477 --> 00:01:08.627
+Remember this line. A schema guarantees
+shape, not truth.
+
+00:01:08.627 --> 00:01:13.737
+Pydantic lets you describe the shape you
+want as a Python class. You pass the
+
+00:01:13.737 --> 00:01:18.647
+same class to Gemini as the schema, and
+you use it to validate the answer.
+
+00:01:18.647 --> 00:01:25.034
+An Amount has a value, which is a number
+only, and a currency, as an ISO code
+
+00:01:25.034 --> 00:01:27.357
+like G B P, U S D, or I N R.
+
+00:01:27.357 --> 00:01:32.588
+Email facts has three lists. Names: full
+names of people, not companies.
+
+00:01:32.588 --> 00:01:38.110
+Dates: as year, month, day. And amounts: a
+list of those Amount objects. The
+
+00:01:38.110 --> 00:01:40.217
+descriptions guide the model.
+
+00:01:40.217 --> 00:01:45.497
+And the validator is the strict part. It
+tries to read every date as an ISO
+
+00:01:45.497 --> 00:01:50.847
+date. Something like fifteen slash oh
+four, or next Monday, raises an error.
+
+00:01:50.847 --> 00:01:56.008
+Why is dates a string, not a Python date?
+A plain string keeps the schema
+
+00:01:56.008 --> 00:02:01.168
+simple for the API. The validator then
+enforces the exact format, on your
+
+00:02:01.168 --> 00:02:03.077
+side, where you control it.
+
+00:02:03.077 --> 00:02:08.151
+Here's the rest of extract dot p y. On the
+left, the setup you already know
+
+00:02:08.151 --> 00:02:12.887
+from one point two: load the key, create
+the client, choose the model.
+
+00:02:12.887 --> 00:02:18.035
+On the right, the prompt. Notice the email
+tags. The data is fenced off from
+
+00:02:18.035 --> 00:02:19.187
+the instructions.
+
+00:02:19.187 --> 00:02:24.550
+Each field gets a clear rule. Names: every
+person, including whoever signs,
+
+00:02:24.550 --> 00:02:25.837
+but not companies.
+
+00:02:25.837 --> 00:02:30.794
+Dates: only from the body, not the sent
+line. And use the sent date to work
+
+00:02:30.794 --> 00:02:33.437
+out words like tomorrow, or next Monday.
+
+00:02:33.437 --> 00:02:38.735
+And the most important rule: if something
+is not in the email, return an empty
+
+00:02:38.735 --> 00:02:39.957
+list. Never guess.
+
+00:02:39.957 --> 00:02:44.537
+Now the heart of it: the extract function,
+with up to three tries.
+
+00:02:44.537 --> 00:02:49.811
+Each try calls Gemini at temperature zero.
+You want the single most likely
+
+00:02:49.811 --> 00:02:51.237
+reading, every time.
+
+00:02:51.237 --> 00:02:56.794
+It asks for J-SON, and passes your Email
+facts class as the response schema.
+
+00:02:56.794 --> 00:02:58.037
+That's layer two.
+
+00:02:58.037 --> 00:03:03.034
+Then layer three. Pydantic validates the
+answer. If it's valid, return it,
+
+00:03:03.034 --> 00:03:05.667
+along with the number of tries it took.
+
+00:03:05.667 --> 00:03:10.987
+If it's invalid, the code reads the
+validation error, prints it, and adds it
+
+00:03:10.987 --> 00:03:16.447
+to the prompt: your last answer was
+invalid, here's why, return corrected JSON
+
+00:03:16.447 --> 00:03:19.737
+only. That tells the model exactly what to
+fix.
+
+00:03:19.737 --> 00:03:25.218
+And after three failed tries, it stops
+with a clear error, instead of saving
+
+00:03:25.218 --> 00:03:25.867
+bad data.
+
+00:03:25.867 --> 00:03:31.204
+Finally, the main block. It reads every
+text file in the emails folder, in
+
+00:03:31.204 --> 00:03:31.637
+order.
+
+00:03:31.637 --> 00:03:35.867
+It extracts the facts, and prints how many
+tries each one needed.
+
+00:03:35.867 --> 00:03:41.027
+Then it saves everything to results dot
+JSON, one entry per email.
+
+00:03:41.027 --> 00:03:47.895
+Pause and check. Email E05 just asks: do
+you price-match other shops? It has
+
+00:03:47.895 --> 00:03:54.401
+no dates and no amounts. What should the
+output be? And what would a bad
+
+00:03:54.401 --> 00:03:55.937
+output look like?
+
+00:03:55.937 --> 00:04:01.104
+Empty lists for dates and amounts, and
+Sarah O'Connor in names. A bad output
+
+00:04:01.104 --> 00:04:03.347
+would invent a date or an amount.
+
+00:04:03.347 --> 00:04:08.506
+The lab. Save the ten sample emails from
+your workbook as their own text
+
+00:04:08.506 --> 00:04:14.024
+files, run extract dot p y, and compare
+results dot JSON with the answer key.
+
+00:04:14.024 --> 00:04:18.467
+Mark each email right or wrong, and note
+which needed a retry.
+
+00:04:18.467 --> 00:04:24.614
+Each email tests something. E02 says
+tomorrow, so the date comes from the sent
+
+00:04:24.614 --> 00:04:30.682
+line. E03 has two amounts, and a company
+that isn't a person. E04 uses Indian
+
+00:04:30.682 --> 00:04:36.434
+digit grouping, and a day-first date. And
+E05 should come back with empty
+
+00:04:36.434 --> 00:04:36.907
+lists.
+
+00:04:36.907 --> 00:04:44.123
+E06 repeats an amount. E07 uses a US
+month-first date. E08 writes the amount
+
+00:04:44.123 --> 00:04:51.433
+in words. E09 says next Monday from a
+Friday. And in E10, five to ten working
+
+00:04:51.433 --> 00:04:53.237
+days is not a date.
+
+00:04:53.237 --> 00:04:58.985
+Push extract dot p y and results dot JSON,
+with one result for each of the ten
+
+00:04:58.985 --> 00:05:04.513
+emails. And don't hand-edit the results.
+If one is wrong, fix the prompt or
+
+00:05:04.513 --> 00:05:06.134
+the schema, and rerun.

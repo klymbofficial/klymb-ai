@@ -1,0 +1,243 @@
+WEBVTT
+
+00:00:00.133 --> 00:00:05.338
+Five point five: agentic RAG. Until now,
+your code decided: every question
+
+00:00:05.338 --> 00:00:10.755
+gets the same search. In agentic RAG, the
+model decides. Whether to search at
+
+00:00:10.755 --> 00:00:16.031
+all. Not for thanks, or for fifteen
+percent of three hundred and forty-nine
+
+00:00:16.031 --> 00:00:16.523
+pounds.
+
+00:00:16.523 --> 00:00:21.843
+Which tool to use. Keyword search for
+codes, vector search for descriptions.
+
+00:00:21.843 --> 00:00:26.989
+And when to search again. When the first
+results don't answer, or the question
+
+00:00:26.989 --> 00:00:27.913
+has two parts.
+
+00:00:27.913 --> 00:00:32.889
+This loop of reasoning, acting with a
+tool, reading the result, and deciding
+
+00:00:32.889 --> 00:00:37.538
+again, is the ReAct pattern. And Self-RAG
+trained models to decide when
+
+00:00:37.538 --> 00:00:40.943
+retrieval is needed, and to critique what
+they find.
+
+00:00:40.943 --> 00:00:46.110
+How does it work? You give Gemini your
+Python functions as tools. The library
+
+00:00:46.110 --> 00:00:51.142
+reads each function's name, docstring, and
+arguments, and describes them to
+
+00:00:51.142 --> 00:00:51.813
+the model.
+
+00:00:51.813 --> 00:00:57.663
+When the model wants a tool, it returns a
+request: call keyword search with
+
+00:00:57.663 --> 00:00:58.053
+E-17.
+
+00:00:58.053 --> 00:01:02.173
+The library runs your function, and sends
+the result back.
+
+00:01:02.173 --> 00:01:06.773
+And the model continues: it answers, or
+asks for another tool.
+
+00:01:06.773 --> 00:01:12.294
+Maximum remote calls caps how many rounds
+one question may take, so a confused
+
+00:01:12.294 --> 00:01:14.063
+model can't loop forever.
+
+00:01:14.063 --> 00:01:19.039
+And here's the key: the docstrings are the
+instructions. Search for exact
+
+00:01:19.039 --> 00:01:24.288
+words: product codes, error codes, names,
+prices. That's what the model reads
+
+00:01:24.288 --> 00:01:27.833
+when choosing. Vague docstrings mean
+random choices.
+
+00:01:27.833 --> 00:01:33.152
+Here's the agentic script. LOG records
+every tool call. That's how you'll see
+
+00:01:33.152 --> 00:01:34.603
+what the model chose.
+
+00:01:34.603 --> 00:01:39.693
+format turns chunk I Ds into text the
+model can read and cite.
+
+00:01:39.693 --> 00:01:45.230
+keyword search. Its docstring says: exact
+words, product codes, error codes,
+
+00:01:45.230 --> 00:01:48.873
+names, prices. The model reads that when
+choosing.
+
+00:01:48.873 --> 00:01:54.625
+vector search. Its docstring says: by
+meaning, problems described in everyday
+
+00:01:54.625 --> 00:01:55.073
+words.
+
+00:01:55.073 --> 00:02:00.218
+Both run your module three search, take
+the top three, and log the question,
+
+00:02:00.218 --> 00:02:01.843
+tool, query and results.
+
+00:02:01.843 --> 00:02:05.933
+The system instruction tells the model
+when to use each tool,
+
+00:02:05.933 --> 00:02:09.423
+when not to search at all, and when to
+search again.
+
+00:02:09.423 --> 00:02:15.195
+And it keeps the module four rules: answer
+only from results, cite, or say not
+
+00:02:15.195 --> 00:02:16.453
+in the documents.
+
+00:02:16.453 --> 00:02:21.848
+agent answer hands the model both
+functions as tools. The library calls them
+
+00:02:21.848 --> 00:02:24.333
+automatically, at most four rounds.
+
+00:02:24.333 --> 00:02:29.691
+And if the model searched nothing, it logs
+tool: none. The main block runs ten
+
+00:02:29.691 --> 00:02:32.233
+questions, and writes the choice log.
+
+00:02:32.233 --> 00:02:37.071
+Here's the choice log for ten questions.
+Codes went to keyword search, and
+
+00:02:37.071 --> 00:02:40.993
+descriptions to vector search, just as the
+docstrings asked.
+
+00:02:40.993 --> 00:02:46.441
+Two questions needed no search at all: the
+sum, and the thank-you. That saves
+
+00:02:46.441 --> 00:02:47.573
+time and tokens.
+
+00:02:47.573 --> 00:02:52.526
+Two-part questions searched twice. In
+question ten, two keyword searches found
+
+00:02:52.526 --> 00:02:57.478
+that both products cost eight hundred and
+ninety-nine pounds, which one search
+
+00:02:57.478 --> 00:03:02.431
+couldn't show. And student discounts tried
+both tools, found nothing relevant,
+
+00:03:02.431 --> 00:03:04.653
+and answered: not in the documents.
+
+00:03:04.653 --> 00:03:09.870
+But autonomy has a price. More model
+calls: each tool round is another call,
+
+00:03:09.870 --> 00:03:14.263
+so two searches means at least three model
+calls for one answer.
+
+00:03:14.263 --> 00:03:17.923
+Slower answers: every round adds a round
+trip.
+
+00:03:17.923 --> 00:03:22.765
+Less predictable: the same question can
+take different paths on different
+
+00:03:22.765 --> 00:03:27.873
+days. Your test set in module six must
+check the paths, not just the answers.
+
+00:03:27.873 --> 00:03:33.128
+And harder to debug. Without the choice
+log, you can't tell why an answer went
+
+00:03:33.128 --> 00:03:34.543
+wrong. So always log.
+
+00:03:34.543 --> 00:03:41.813
+Pause and check. Why do the tool
+docstrings matter so much?
+
+00:03:41.813 --> 00:03:46.971
+Because the model reads them to decide
+which tool fits each question. Vague
+
+00:03:46.971 --> 00:03:49.103
+docstrings mean random choices.
+
+00:03:49.103 --> 00:03:54.645
+The lab. One: write ten questions for your
+documents: codes, descriptions, a
+
+00:03:54.645 --> 00:03:59.093
+greeting, a sum, a two-part question, and
+one with no answer.
+
+00:03:59.093 --> 00:04:02.693
+Two: run it. It writes choice log dot m d.
+
+00:04:02.693 --> 00:04:08.052
+Three: mark each choice right or wrong.
+Improve one docstring where the model
+
+00:04:08.052 --> 00:04:09.653
+chose badly, and rerun.
+
+00:04:09.653 --> 00:04:14.447
+Four: compare with basic RAG. Run the same
+ten through four point two's
+
+00:04:14.447 --> 00:04:19.443
+grounded answer. Which answered more
+correctly, and at what cost in calls?
+
+00:04:19.443 --> 00:04:21.933
+Push the script and its choice log.

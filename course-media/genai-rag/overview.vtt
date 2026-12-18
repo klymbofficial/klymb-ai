@@ -1,0 +1,165 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:05.330
+A Brightline customer asks the assistant:
+can I return an opened drone? The
+
+00:00:05.330 --> 00:00:09.310
+answer is clear, polite, and sounds
+completely official.
+
+00:00:09.310 --> 00:00:13.100
+True or false? Decide before the countdown
+ends.
+
+00:00:13.100 --> 00:00:14.620
+Three.
+
+00:00:14.620 --> 00:00:16.130
+Two.
+
+00:00:16.130 --> 00:00:17.570
+One.
+
+00:00:17.570 --> 00:00:22.955
+It's invented. Brightline's policy says
+opened drones can be returned, with a
+
+00:00:22.955 --> 00:00:27.780
+fifteen percent restocking fee. The model
+has never seen that policy.
+
+00:00:27.780 --> 00:00:32.791
+So here's the rule for this whole course.
+Fluent is not the same as correct.
+
+00:00:32.791 --> 00:00:37.340
+In this module, you'll see exactly why
+that happens, from the inside.
+
+00:00:37.340 --> 00:00:42.757
+Welcome to module one: generative AI
+foundations. In five topics, you'll learn
+
+00:00:42.757 --> 00:00:47.827
+how large language models work, how to
+call one from code, and how to get
+
+00:00:47.827 --> 00:00:49.980
+answers your program can trust.
+
+00:00:49.980 --> 00:00:55.251
+The big idea: a model predicts likely
+words. It doesn't look facts up. By the
+
+00:00:55.251 --> 00:00:59.700
+end of this module, you'll know exactly
+which problem RAG solves.
+
+00:00:59.700 --> 00:01:04.517
+All through this course, you'll work with
+Brightline, an online electronics
+
+00:01:04.517 --> 00:01:08.370
+shop that sells headphones, laptops, and
+smart-home gadgets.
+
+00:01:08.370 --> 00:01:13.290
+You'll handle its support emails, its
+tickets, and its returns policy.
+
+00:01:13.290 --> 00:01:18.305
+And here's why it's useful: Brightline is
+invented. So no model has ever seen
+
+00:01:18.305 --> 00:01:23.385
+its documents. That makes it perfect for
+catching a model that's making things
+
+00:01:23.385 --> 00:01:23.580
+up.
+
+00:01:23.580 --> 00:01:28.270
+Every person, email and policy you'll see
+is made up for training.
+
+00:01:28.270 --> 00:01:33.350
+Here's the module. One point one: how
+large language models work.
+
+00:01:33.350 --> 00:01:37.530
+One point two: calling a model from your
+own Python code.
+
+00:01:37.530 --> 00:01:41.480
+One point three: prompting patterns that
+actually work.
+
+00:01:41.480 --> 00:01:47.100
+One point four: structured output. Answers
+in a shape your program can trust.
+
+00:01:47.100 --> 00:01:52.382
+And one point five: the limits and risks,
+and why they all point to the same
+
+00:01:52.382 --> 00:01:52.660
+fix.
+
+00:01:52.660 --> 00:01:57.915
+Each topic ends with one file that Klymb
+checks when you push. The module
+
+00:01:57.915 --> 00:02:03.530
+passes when all five checks pass, with no
+API key anywhere in your repository.
+
+00:02:03.530 --> 00:02:08.693
+Before you start, you set up once. First,
+create your course repository on
+
+00:02:08.693 --> 00:02:12.390
+GitHub, linked to Klymb, and clone it to
+your laptop.
+
+00:02:12.390 --> 00:02:17.892
+Second, create a virtual environment and
+install three libraries: google-genai
+
+00:02:17.892 --> 00:02:23.042
+to call Gemini, python-dotenv to load your
+key, and pydantic to check the
+
+00:02:23.042 --> 00:02:24.100
+model's output.
+
+00:02:24.100 --> 00:02:28.440
+Third, get a free API key in Google AI
+Studio.
+
+00:02:28.440 --> 00:02:34.149
+Fourth, put that key in a file called
+.env, along with the model name. Check
+
+00:02:34.149 --> 00:02:39.859
+AI Studio for the current Flash model. At
+the time of writing, it was gemini
+
+00:02:39.859 --> 00:02:40.610
+2.5 flash.
+
+00:02:40.610 --> 00:02:46.139
+Fifth, and this is critical: create a
+.gitignore file listing .env, and commit
+
+00:02:46.139 --> 00:02:51.030
+it before anything else. That stops Git
+from ever uploading your key.
+
+00:02:51.030 --> 00:02:56.539
+Also commit a .env.example file with the
+same names but no values. It tells
+
+00:02:56.539 --> 00:03:01.533
+anyone cloning your repo what to set,
+without telling them your key.

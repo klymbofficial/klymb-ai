@@ -1,0 +1,207 @@
+WEBVTT
+
+00:00:00.110 --> 00:00:05.437
+Four point five: cost and speed. Where do
+they go? Search and reranking: free
+
+00:00:05.437 --> 00:00:10.210
+with local models. Just your computer's
+time, a fraction of a second.
+
+00:00:10.210 --> 00:00:15.000
+The follow-up rewrite: one small model
+call, on follow-ups only.
+
+00:00:15.000 --> 00:00:20.095
+And generating the answer: input tokens,
+which are instructions, sources and
+
+00:00:20.095 --> 00:00:25.256
+the question, plus output tokens. It's
+usually the slowest step, and it grows
+
+00:00:25.256 --> 00:00:26.530
+with answer length.
+
+00:00:26.530 --> 00:00:32.186
+With retrieval, most input tokens are
+sources. Every extra chunk you send is
+
+00:00:32.186 --> 00:00:34.270
+paid for, on every question.
+
+00:00:34.270 --> 00:00:39.296
+Four levers cut cost and time. Fewer
+chunks: send two or three instead of
+
+00:00:39.296 --> 00:00:42.600
+five. But the right chunk may not be among
+them.
+
+00:00:42.600 --> 00:00:48.130
+Shorter answers. Output tokens cost most.
+But don't cut off needed detail.
+
+00:00:48.130 --> 00:00:53.904
+Caching. Save answers to repeated
+questions, as in four point four. And
+Gemini
+
+00:00:53.904 --> 00:00:59.678
+2.5 models also cache repeated prompt
+beginnings automatically, at a discount.
+
+00:00:59.678 --> 00:01:04.120
+But clear your cache when you re-index, or
+answers go stale.
+
+00:01:04.120 --> 00:01:08.898
+And a smaller model, like Flash-Lite. But
+smaller models are weaker at
+
+00:01:08.898 --> 00:01:13.540
+following rules like citing and not found,
+so retest four point two.
+
+00:01:13.540 --> 00:01:18.436
+One more tip: keep fixed instructions
+first, and the question last, so the
+
+00:01:18.436 --> 00:01:23.201
+beginning of the prompt repeats from call
+to call, and automatic caching
+
+00:01:23.201 --> 00:01:23.730
+applies.
+
+00:01:23.730 --> 00:01:28.917
+Here's the cost script. Set today's prices
+from Google's pricing page, as
+
+00:01:28.917 --> 00:01:30.480
+environment variables.
+
+00:01:30.480 --> 00:01:35.700
+Two settings: five chunks, and two chunks.
+And your twenty test questions from
+
+00:01:35.700 --> 00:01:36.570
+module three.
+
+00:01:36.570 --> 00:01:40.460
+For every question, it times the whole
+grounded answer.
+
+00:01:40.460 --> 00:01:45.890
+It adds up the real token counts from the
+model: input, output, and thinking
+
+00:01:45.890 --> 00:01:48.390
+tokens, which are billed as output.
+
+00:01:48.390 --> 00:01:53.226
+And it checks quality at the same time:
+was the right chunk among the sources
+
+00:01:53.226 --> 00:01:53.540
+sent?
+
+00:01:53.540 --> 00:01:58.632
+Then it works out the cost per thousand
+answers. The main block writes both
+
+00:01:58.632 --> 00:02:00.330
+settings to cost dot m d.
+
+00:02:00.330 --> 00:02:05.279
+Here's the worked example. With five
+chunks: about five hundred and seventeen
+
+00:02:05.279 --> 00:02:10.229
+input tokens per answer, twenty-two cents
+per thousand answers, and the right
+
+00:02:10.229 --> 00:02:12.800
+chunk was sent for all twenty questions.
+
+00:02:12.800 --> 00:02:18.186
+With two chunks: input tokens down about
+forty-three percent, and cost down to
+
+00:02:18.186 --> 00:02:20.050
+sixteen cents per thousand.
+
+00:02:20.050 --> 00:02:24.853
+But the right chunk was missing for two of
+twenty questions. Those two would
+
+00:02:24.853 --> 00:02:29.530
+get not in the documents. Or worse, an
+answer built from the wrong chunks.
+
+00:02:29.530 --> 00:02:34.470
+And the money is small either way: about
+six cents per thousand answers. At
+
+00:02:34.470 --> 00:02:39.608
+Brightline's scale, quality wins: keep
+five chunks. At a larger scale the sums
+
+00:02:39.608 --> 00:02:44.746
+change, with long chunks, a bigger model,
+or millions of questions. So measure
+
+00:02:44.746 --> 00:02:45.800
+it. Don't guess.
+
+00:02:45.800 --> 00:02:50.875
+So here's the rule for this module. Never
+cut cost without measuring quality
+
+00:02:50.875 --> 00:02:52.010
+at the same time.
+
+00:02:52.010 --> 00:02:56.140
+A cheaper answer that's wrong is the most
+expensive kind.
+
+00:02:56.140 --> 00:03:04.320
+Pause and check. Why put fixed
+instructions first, and the question last?
+
+00:03:04.320 --> 00:03:09.500
+So the beginning of the prompt repeats
+from call to call, which lets automatic
+
+00:03:09.500 --> 00:03:10.430
+caching apply.
+
+00:03:10.430 --> 00:03:15.887
+The lab. One: set the prices to today's
+prices for your model, with the date
+
+00:03:15.887 --> 00:03:16.820
+in a comment.
+
+00:03:16.820 --> 00:03:22.269
+Two: run it. It writes cost dot m d. The
+free tier limits requests per minute.
+
+00:03:22.269 --> 00:03:26.600
+If you hit the limit, add a four-second
+sleep inside the loop.
+
+00:03:26.600 --> 00:03:31.723
+Three, optional: add a third setting with
+a smaller model, and rerun four
+
+00:03:31.723 --> 00:03:34.250
+point two's ten questions on it too.
+
+00:03:34.250 --> 00:03:39.080
+Four: below the table, write your choice
+and why, in three sentences.
+
+00:03:39.080 --> 00:03:43.633
+Your push check: cost dot m d has a table
+for both settings.

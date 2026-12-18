@@ -1,0 +1,245 @@
+WEBVTT
+
+00:00:00.097 --> 00:00:05.045
+Five point three: RAG over tables. What
+was total revenue in January? No
+
+00:00:05.045 --> 00:00:10.405
+passage contains its answer. It must be
+calculated from hundreds of rows. Text
+
+00:00:10.405 --> 00:00:14.597
+search returned the warranty guide, and
+the membership terms.
+
+00:00:14.597 --> 00:00:19.426
+And even if you pasted all two hundred and
+forty rows into the prompt, a
+
+00:00:19.426 --> 00:00:24.389
+language model adding up two hundred and
+forty numbers, token by token, is
+
+00:00:24.389 --> 00:00:25.127
+unreliable.
+
+00:00:25.127 --> 00:00:30.168
+Databases are built for this. So let the
+model write the query, and let the
+
+00:00:30.168 --> 00:00:31.647
+database do the maths.
+
+00:00:31.647 --> 00:00:38.470
+Text-to-SQL works in four steps. One: load
+the CSV into SQLite once, with real
+
+00:00:38.470 --> 00:00:39.607
+column types.
+
+00:00:39.607 --> 00:00:44.870
+Two: send the model the table's schema,
+with a comment on each column, plus
+
+00:00:44.870 --> 00:00:47.817
+the question. It returns one SELECT query.
+
+00:00:47.817 --> 00:00:50.427
+Three: run the query, safely.
+
+00:00:50.427 --> 00:00:55.813
+Four: send the question, the SQL, and the
+result rows back to the model to
+
+00:00:55.813 --> 00:01:00.617
+phrase one sentence. And show the SQL too,
+so anyone can check it.
+
+00:01:00.617 --> 00:01:05.534
+The column comments matter more than they
+look. Returned is yes or no, and
+
+00:01:05.534 --> 00:01:10.584
+revenue equals quantity times unit price.
+They stop the most common mistakes
+
+00:01:10.584 --> 00:01:11.847
+before they happen.
+
+00:01:11.847 --> 00:01:17.411
+Never run SQL from a model on a connection
+that can change data. The code uses
+
+00:01:17.411 --> 00:01:22.690
+two locks: a read-only connection, and an
+authorizer that refuses anything
+
+00:01:22.690 --> 00:01:27.756
+except reading. It also refuses more than
+one statement. Here are three
+
+00:01:27.756 --> 00:01:29.967
+dangerous queries. All refused.
+
+00:01:29.967 --> 00:01:35.035
+But the bigger danger isn't malicious SQL.
+It's plausible SQL with a small
+
+00:01:35.035 --> 00:01:40.239
+mistake. Ask for the share of drone orders
+returned, and a query that checks
+
+00:01:40.239 --> 00:01:45.307
+for Yes with a capital Y runs without
+error, and returns zero percent. The
+
+00:01:45.307 --> 00:01:50.512
+correct query, with lowercase yes, returns
+fifteen percent. Nothing crashes,
+
+00:01:50.512 --> 00:01:52.977
+and the answer is confidently wrong.
+
+00:01:52.977 --> 00:01:58.212
+The defences: column comments with exact
+values, showing the SQL with every
+
+00:01:58.212 --> 00:02:03.167
+answer, and testing ten questions whose
+answers you've checked by hand.
+
+00:02:03.167 --> 00:02:08.654
+Here's the SQL script. It imports the
+model from four point one, and reads
+
+00:02:08.654 --> 00:02:11.027
+your CSV from data slash tables.
+
+00:02:11.027 --> 00:02:16.777
+The schema has a comment on every column:
+units, formats, and exact values.
+
+00:02:16.777 --> 00:02:22.255
+Look at these two: revenue equals quantity
+times unit price, and returned is
+
+00:02:22.255 --> 00:02:23.697
+lowercase yes or no.
+
+00:02:23.697 --> 00:02:28.617
+The write SQL prompt asks for one SELECT
+query, and nothing else.
+
+00:02:28.617 --> 00:02:33.727
+And the answer prompt phrases one
+sentence, using only the query result.
+
+00:02:33.727 --> 00:02:39.658
+load CSV rebuilds the database from the
+CSV, with real types: whole numbers
+
+00:02:39.658 --> 00:02:42.267
+for quantity, decimals for price.
+
+00:02:42.267 --> 00:02:47.479
+only reads is the authorizer. It allows
+reading and functions, and refuses
+
+00:02:47.479 --> 00:02:50.297
+everything else. That's the second lock.
+
+00:02:50.297 --> 00:02:55.467
+run SQL strips code fences, and refuses
+more than one statement.
+
+00:02:55.467 --> 00:03:01.090
+Then it opens a read-only connection, the
+first lock, sets the authorizer, and
+
+00:03:01.090 --> 00:03:03.037
+returns at most fifty rows.
+
+00:03:03.037 --> 00:03:08.612
+And ask chains it all: the model writes
+SQL at temperature zero, the database
+
+00:03:08.612 --> 00:03:14.187
+runs it, and the model phrases the answer.
+The main block runs ten questions,
+
+00:03:14.187 --> 00:03:17.807
+and writes answers dot m d, with the SQL
+for each.
+
+00:03:17.807 --> 00:03:22.771
+Here's the script on Brightline's two
+hundred and forty orders. How many
+
+00:03:22.771 --> 00:03:28.010
+orders in February? Seventy. Total revenue
+in January? Thirty-four thousand,
+
+00:03:28.010 --> 00:03:33.387
+one hundred and fifty-nine pounds. Highest
+revenue region? London. Each answer
+
+00:03:33.387 --> 00:03:34.697
+comes with its SQL.
+
+00:03:34.697 --> 00:03:40.115
+The share of drone orders returned?
+Fifteen percent, with lowercase yes. The
+
+00:03:40.115 --> 00:03:45.105
+most common return reason: changed mind.
+And the top three products by
+
+00:03:45.105 --> 00:03:50.167
+revenue. Every result row came from
+running that SQL on the real table.
+
+00:03:50.167 --> 00:03:58.577
+Pause and check. Why is wrong-but-runs a
+bigger risk than malicious SQL?
+
+00:03:58.577 --> 00:04:03.806
+Because it produces a confident wrong
+answer, with no error, so nobody
+
+00:04:03.806 --> 00:04:09.483
+notices. The locks stop malicious SQL.
+Only checking answers by hand catches
+
+00:04:09.483 --> 00:04:09.857
+this.
+
+00:04:09.857 --> 00:04:15.917
+The lab. One: choose a public,
+non-confidential CSV related to your
+documents,
+
+00:04:15.917 --> 00:04:20.657
+or use Brightline's orders file. Put it in
+data slash tables.
+
+00:04:20.657 --> 00:04:25.977
+Two: rewrite the schema for your columns,
+with a comment on each, giving units
+
+00:04:25.977 --> 00:04:27.137
+and exact values.
+
+00:04:27.137 --> 00:04:31.710
+Three: write ten questions: counts, sums,
+averages, rankings, and a
+
+00:04:31.710 --> 00:04:36.487
+percentage. Work out three answers
+yourself first, with a spreadsheet.
+
+00:04:36.487 --> 00:04:40.407
+Four: run it, and compare the three
+answers you checked.
+
+00:04:40.407 --> 00:04:43.034
+Push the script and its ten answers.

@@ -1,0 +1,248 @@
+WEBVTT
+
+00:00:00.003 --> 00:00:04.712
+A definition you can use. A knowledge base
+is the set of documents your
+
+00:00:04.712 --> 00:00:08.293
+assistant is allowed to answer from, and
+nothing else.
+
+00:00:08.293 --> 00:00:11.053
+So every chunk you add is a promise.
+
+00:00:11.053 --> 00:00:12.843
+This is true,
+
+00:00:12.843 --> 00:00:14.553
+it's current,
+
+00:00:14.553 --> 00:00:19.186
+and it's fine for this user to see. That's
+why building one starts with a
+
+00:00:19.186 --> 00:00:20.963
+reading list, not with code.
+
+00:00:20.963 --> 00:00:25.929
+Don't begin with: index the shared drive.
+That gives you hundreds of files,
+
+00:00:25.929 --> 00:00:27.783
+full of conflicts and noise.
+
+00:00:27.783 --> 00:00:31.723
+Begin with the twenty questions people ask
+most often.
+
+00:00:31.723 --> 00:00:36.912
+Then find the document that answers each
+one. That gives you a short, useful
+
+00:00:36.912 --> 00:00:37.253
+list.
+
+00:00:37.253 --> 00:00:42.494
+And it shows you where the gaps are. A
+question with no answering document is
+
+00:00:42.494 --> 00:00:46.033
+a finding in itself. No retrieval system
+can fix it.
+
+00:00:46.033 --> 00:00:51.285
+For every source, record five things.
+Source: where the document lives, so
+
+00:00:51.285 --> 00:00:54.833
+anyone can find the original and check a
+citation.
+
+00:00:54.833 --> 00:00:59.990
+Owner: the team that keeps it right. No
+owner means nobody updates it, and it
+
+00:00:59.990 --> 00:01:01.263
+quietly goes stale.
+
+00:01:01.263 --> 00:01:05.917
+Date: when it was last changed. It tells
+you whether it's current, and which
+
+00:01:05.917 --> 00:01:06.713
+version wins.
+
+00:01:06.713 --> 00:01:11.543
+Access: public, internal, or restricted.
+You'll filter on this later.
+
+00:01:11.543 --> 00:01:16.619
+And why it's in: the questions it answers.
+If you can't name one, leave it
+
+00:01:16.619 --> 00:01:16.893
+out.
+
+00:01:16.893 --> 00:01:21.663
+The rule for this module: if you can't
+fill in the owner, the date and the
+
+00:01:21.663 --> 00:01:24.563
+access level, the document doesn't go in
+yet.
+
+00:01:24.563 --> 00:01:29.922
+And what should you leave out? Superseded
+versions. If versions 3.1 and 3.2
+
+00:01:29.922 --> 00:01:35.496
+are both in, search can return either, and
+the model answers from whichever it
+
+00:01:35.496 --> 00:01:35.853
+gets.
+
+00:01:35.853 --> 00:01:40.981
+Drafts and duplicates. They repeat or
+contradict the real thing, and crowd it
+
+00:01:40.981 --> 00:01:42.713
+out of the search results.
+
+00:01:42.713 --> 00:01:47.463
+Documents with no owner. They'll go stale,
+and nobody will notice.
+
+00:01:47.463 --> 00:01:53.084
+Personal and confidential data. Customer
+records, HR files, salaries. Once
+
+00:01:53.084 --> 00:01:57.413
+indexed, anyone who asks the right
+question may see them.
+
+00:01:57.413 --> 00:02:02.842
+And text with no answers in it. Marketing
+pages and cover sheets compete for
+
+00:02:02.842 --> 00:02:06.343
+the same few search slots as the useful
+passages.
+
+00:02:06.343 --> 00:02:11.331
+Here's a case study, a composite of a
+failure that's common in RAG pilots.
+
+00:02:11.331 --> 00:02:16.118
+Brightline's support team built a pilot
+assistant by indexing the whole
+
+00:02:16.118 --> 00:02:19.623
+Customer Care folder. Four hundred and
+twelve files.
+
+00:02:19.623 --> 00:02:25.078
+Both versions of the returns policy were
+in it. Version 3.1, which gave
+
+00:02:25.078 --> 00:02:28.613
+twenty-eight days, and 3.2, which gave
+thirty.
+
+00:02:28.613 --> 00:02:33.622
+A customer asked how long they had to
+return headphones. Search returned the
+
+00:02:33.622 --> 00:02:38.302
+3.1 chunk, because it happened to match
+the question's wording slightly
+
+00:02:38.302 --> 00:02:38.763
+better.
+
+00:02:38.763 --> 00:02:43.888
+The assistant answered twenty-eight days.
+And it cited its source: a real
+
+00:02:43.888 --> 00:02:45.783
+Brightline policy document.
+
+00:02:45.783 --> 00:02:50.509
+Why was it hard to catch? The answer was
+grounded. Checks that ask, is this
+
+00:02:50.509 --> 00:02:55.423
+answer in the source, all passed. The
+documents were wrong, not the model. The
+
+00:02:55.423 --> 00:02:59.771
+fix: the team rebuilt the knowledge base
+from the top thirty customer
+
+00:02:59.771 --> 00:03:04.497
+questions. Thirty-eight documents, each
+with an owner, a date and an access
+
+00:03:04.497 --> 00:03:06.513
+level, and old versions removed.
+
+00:03:06.513 --> 00:03:14.590
+Pause and check. In the case study, the
+answer was grounded and cited, yet it
+
+00:03:14.590 --> 00:03:16.163
+was wrong. How?
+
+00:03:16.163 --> 00:03:21.193
+Search returned a chunk from the retired
+version 3.1, which was still in the
+
+00:03:21.193 --> 00:03:26.356
+knowledge base. The answer matched its
+source. But the source was out of date.
+
+00:03:26.356 --> 00:03:28.673
+Grounded isn't the same as current.
+
+00:03:28.673 --> 00:03:33.932
+The lab. Step one: write the questions
+first. Fifteen to twenty questions your
+
+00:03:33.932 --> 00:03:39.123
+knowledge base should answer. Using public
+documents? Imagine you're the help
+
+00:03:39.123 --> 00:03:40.943
+desk for that organisation.
+
+00:03:40.943 --> 00:03:46.559
+Step two: save twenty to fifty documents
+to data slash raw. Mix the formats:
+
+00:03:46.559 --> 00:03:51.952
+at least one PDF, one web page, and one
+Word file. And include one or two
+
+00:03:51.952 --> 00:03:55.573
+awkward ones on purpose, like a PDF with a
+table.
+
+00:03:55.573 --> 00:04:01.099
+Step three: fill in sources dot m d, using
+exactly these columns, because the
+
+00:04:01.099 --> 00:04:06.625
+script in two point five reads this table.
+Then add a short list headed: left
+
+00:04:06.625 --> 00:04:10.213
+out. At least two documents you rejected,
+and why.
+
+00:04:10.213 --> 00:04:15.275
+Your push check: at least twenty
+documents, each with a source, an owner
+and a
+
+00:04:15.275 --> 00:04:15.600
+date.

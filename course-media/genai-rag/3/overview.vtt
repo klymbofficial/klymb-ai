@@ -1,0 +1,135 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:05.219
+A customer types: my laptop is completely
+dead, and won't switch on. Keyword
+
+00:00:05.219 --> 00:00:09.820
+search returns its best match: headphones
+won't pair with my phone.
+
+00:00:09.820 --> 00:00:14.827
+Is the right answer anywhere in the top
+five? Decide before the countdown
+
+00:00:14.827 --> 00:00:15.170
+ends.
+
+00:00:15.170 --> 00:00:16.690
+Three.
+
+00:00:16.690 --> 00:00:18.200
+Two.
+
+00:00:18.200 --> 00:00:19.640
+One.
+
+00:00:19.640 --> 00:00:24.961
+No. The right chunk is called: laptop does
+not start. It shares no words with
+
+00:00:24.961 --> 00:00:28.070
+the question, so keyword search never saw
+it.
+
+00:00:28.070 --> 00:00:32.917
+And if search doesn't find it, the best
+model in the world can't answer it.
+
+00:00:32.917 --> 00:00:35.890
+Retrieval decides what the model gets to
+read.
+
+00:00:35.890 --> 00:00:40.671
+Welcome to module three: search. You'll
+build keyword search and semantic
+
+00:00:40.671 --> 00:00:43.290
+search, compare them, then combine them.
+
+00:00:43.290 --> 00:00:47.840
+By the end, you'll choose a search method
+on evidence, not on fashion.
+
+00:00:47.840 --> 00:00:52.681
+There are two families of search, and they
+fail in opposite ways. Keyword
+
+00:00:52.681 --> 00:00:57.787
+search matches the words you typed. It's
+excellent on names, codes, and exact
+
+00:00:57.787 --> 00:00:59.710
+terms, and blind to synonyms.
+
+00:00:59.710 --> 00:01:05.049
+Semantic search matches meaning. It finds
+laptop won't switch on under laptop
+
+00:01:05.049 --> 00:01:10.110
+does not start. But it can stumble on
+product codes, and on the word not.
+
+00:01:10.110 --> 00:01:14.628
+So in this module, you'll build both,
+measure both on your own questions,
+
+00:01:14.628 --> 00:01:16.670
+combine them, and add a reranker.
+
+00:01:16.670 --> 00:01:22.100
+Here's the plan. In three point one,
+keyword search with BM25.
+
+00:01:22.100 --> 00:01:26.590
+In three point two, embeddings: meaning,
+turned into numbers.
+
+00:01:26.590 --> 00:01:30.760
+In three point three, a vector store, with
+metadata filters.
+
+00:01:30.760 --> 00:01:35.968
+In three point four, keyword versus
+semantic, and then hybrid search, which
+
+00:01:35.968 --> 00:01:36.940
+combines both.
+
+00:01:36.940 --> 00:01:41.660
+And in three point five, a reranker, to
+pick the best five results.
+
+00:01:41.660 --> 00:01:46.984
+The module passes when all five checks
+pass, and your comparison table covers
+
+00:01:46.984 --> 00:01:48.160
+twenty questions.
+
+00:01:48.160 --> 00:01:52.955
+Search can only be judged against
+questions whose right answer you already
+
+00:01:52.955 --> 00:01:57.816
+know. So in three point one, you'll write
+twenty questions in questions dot
+
+00:01:57.816 --> 00:02:02.546
+JSON, each with the I D of the chunk that
+answers it. You'll use them all
+
+00:02:02.546 --> 00:02:03.000
+module.
+
+00:02:03.000 --> 00:02:08.320
+Mix three kinds. Exact terms: codes,
+product names, error numbers.
+
+00:02:08.320 --> 00:02:13.730
+Paraphrases: the way a real person asks,
+with none of the document's words.
+
+00:02:13.730 --> 00:02:17.900
+And ordinary questions that share some
+words with the answer.

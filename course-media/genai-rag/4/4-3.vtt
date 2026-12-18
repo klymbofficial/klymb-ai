@@ -1,0 +1,199 @@
+WEBVTT
+
+00:00:00.023 --> 00:00:05.223
+Four point three: follow-up questions.
+People don't repeat themselves. After,
+
+00:00:05.223 --> 00:00:10.423
+how long do I have to return headphones,
+they ask: what if I'm a Plus member?
+
+00:00:10.423 --> 00:00:15.353
+A person knows that means the return
+window. Search doesn't. It only sees
+
+00:00:15.353 --> 00:00:16.433
+those six words.
+
+00:00:16.433 --> 00:00:20.623
+Searched as typed, it put cancelling
+first, and the answer third.
+
+00:00:20.623 --> 00:00:25.207
+Rewritten as a full question, how long do
+Plus members have to return
+
+00:00:25.207 --> 00:00:28.463
+headphones, the return windows chunk comes
+first.
+
+00:00:28.463 --> 00:00:30.823
+So before searching, rewrite.
+
+00:00:30.823 --> 00:00:35.833
+Ask the model to turn the latest question
+into one that stands on its own,
+
+00:00:35.833 --> 00:00:41.113
+using the recent chat. Replace it, them,
+and that one with what they refer to.
+
+00:00:41.113 --> 00:00:43.483
+Leave complete questions unchanged.
+
+00:00:43.483 --> 00:00:47.593
+Then run the normal grounded RAG on the
+rewritten question.
+
+00:00:47.593 --> 00:00:52.377
+And show the rewrite to the user: searched
+for, and the question. So they can
+
+00:00:52.377 --> 00:00:54.303
+see what the system understood.
+
+00:00:54.303 --> 00:00:59.209
+How much history? The rewriter needs only
+recent turns. Follow-ups almost
+
+00:00:59.209 --> 00:01:04.385
+always refer to the last two or three
+exchanges. And the answer step needs no
+
+00:01:04.385 --> 00:01:09.560
+history at all. It gets the rewritten
+question and fresh sources, which keeps
+
+00:01:09.560 --> 00:01:12.383
+the prompt short, and the citations clean.
+
+00:01:12.383 --> 00:01:17.288
+Every turn of history costs tokens on
+every call, so keeping all of it makes
+
+00:01:17.288 --> 00:01:22.063
+long chats slower and dearer. And skip the
+rewrite for the first question.
+
+00:01:22.063 --> 00:01:24.193
+There's nothing to refer back to.
+
+00:01:24.193 --> 00:01:29.478
+Here's the chat script. It reuses the
+model from four point one, and grounded
+
+00:01:29.478 --> 00:01:32.773
+answer from four point two. Keep turns is
+three.
+
+00:01:32.773 --> 00:01:37.742
+The rewrite prompt: replace it, them, and
+that one. If it's already complete,
+
+00:01:37.742 --> 00:01:39.033
+return it unchanged.
+
+00:01:39.033 --> 00:01:44.661
+standalone returns the first question as
+it is. Nothing to refer back to, so
+
+00:01:44.661 --> 00:01:45.253
+no call.
+
+00:01:45.253 --> 00:01:48.593
+Otherwise it formats only the last three
+turns,
+
+00:01:48.593 --> 00:01:53.403
+and asks the model at temperature zero for
+one standalone question.
+
+00:01:53.403 --> 00:01:58.663
+The chat loop reads a question, typed or
+scripted. Quit or exit ends it.
+
+00:01:58.663 --> 00:02:03.753
+It rewrites the question, then runs
+grounded RAG on the rewritten version.
+
+00:02:03.753 --> 00:02:08.813
+If the rewrite changed anything, it shows:
+searched for. Then the answer, and
+
+00:02:08.813 --> 00:02:09.733
+its citations.
+
+00:02:09.733 --> 00:02:12.373
+And it adds the turn to the history.
+
+00:02:12.373 --> 00:02:17.673
+Run it with dash dash demo for three
+scripted turns, or without it to chat.
+
+00:02:17.673 --> 00:02:23.251
+Here's the demo: three turns. The first
+question needs no rewrite, and gets a
+
+00:02:23.251 --> 00:02:24.193
+cited answer.
+
+00:02:24.193 --> 00:02:29.388
+Then: what if I'm a Plus member? It
+searched for: how long do Brightline Plus
+
+00:02:29.388 --> 00:02:34.516
+members have to return headphones. And the
+answer: forty-five days, with its
+
+00:02:34.516 --> 00:02:35.123
+citation.
+
+00:02:35.123 --> 00:02:40.027
+Then: and is return postage free for them?
+Them became Brightline Plus
+
+00:02:40.027 --> 00:02:45.141
+members. Yes, it's free for Plus members
+and faulty items. Otherwise four
+
+00:02:45.141 --> 00:02:47.593
+ninety-five, taken from the refund.
+
+00:02:47.593 --> 00:02:54.993
+Pause and check. Why does the answer step
+get no chat history?
+
+00:02:54.993 --> 00:03:00.170
+Because it gets a standalone question and
+fresh sources. That keeps the prompt
+
+00:03:00.170 --> 00:03:03.223
+short, the cost down, and the citations
+clean.
+
+00:03:03.223 --> 00:03:08.609
+The lab. One: change the three demo turns
+to a realistic conversation about
+
+00:03:08.609 --> 00:03:13.133
+your documents, with two follow-ups that
+use it, them, or that.
+
+00:03:13.133 --> 00:03:18.003
+Two: run the demo, and save the output to
+example dot m d.
+
+00:03:18.003 --> 00:03:22.003
+Three: check each searched-for line. Is it
+what the user meant?
+
+00:03:22.003 --> 00:03:27.526
+Four: try one follow-up that changes topic
+completely. Does the rewriter leave
+
+00:03:27.526 --> 00:03:28.163
+it alone?
+
+00:03:28.163 --> 00:03:31.533
+Push the chat script and your three-turn
+example.

@@ -1,0 +1,155 @@
+WEBVTT
+
+00:00:00.117 --> 00:00:05.193
+Here's what Klymb checks for module two,
+every time you push. One check per
+
+00:00:05.193 --> 00:00:10.472
+topic. And the last one is the one that
+matters most: every chunk has a source
+
+00:00:10.472 --> 00:00:11.217
+and a page.
+
+00:00:11.217 --> 00:00:16.505
+Three traps to avoid. One: indexing
+everything, to be safe. More documents
+
+00:00:16.505 --> 00:00:22.008
+means more conflicts and more noise, not
+more answers. Every document needs a
+
+00:00:22.008 --> 00:00:23.437
+question it answers.
+
+00:00:23.437 --> 00:00:28.178
+Two: trusting the loader without looking.
+Text can come out of a PDF
+
+00:00:28.178 --> 00:00:33.337
+scrambled, out of order, or empty, and no
+error is raised. Open the files.
+
+00:00:33.337 --> 00:00:38.672
+Three: losing the page numbers. If the
+page markers disappear anywhere in the
+
+00:00:38.672 --> 00:00:44.008
+pipeline, citations become impossible
+later. Check that a few chunks point to
+
+00:00:44.008 --> 00:00:45.047
+the right page.
+
+00:00:45.047 --> 00:00:50.215
+Here's the whole module on one page. Five
+stages, what to do at each one, and
+
+00:00:50.215 --> 00:00:53.437
+what not to do. Pause here, and save this
+slide.
+
+00:00:53.437 --> 00:00:59.397
+Seven takeaways. One: most RAG failures
+start in the documents, not the model.
+
+00:00:59.397 --> 00:01:04.727
+Two: start from the questions people ask,
+and collect only what answers them.
+
+00:01:04.727 --> 00:01:10.146
+Three: every document needs an owner, a
+date and an access level, or it stays
+
+00:01:10.146 --> 00:01:10.427
+out.
+
+00:01:10.427 --> 00:01:15.857
+Four: keep page numbers from the very
+first step. Citations depend on them.
+
+00:01:15.857 --> 00:01:21.499
+Five: clean carefully. Drop repeated lines
+and exact duplicates, and let a
+
+00:01:21.499 --> 00:01:23.787
+person decide near-duplicates.
+
+00:01:23.787 --> 00:01:29.368
+Six: chunking is a trade-off between
+precision and context. Compare methods on
+
+00:01:29.368 --> 00:01:30.727
+your own documents.
+
+00:01:30.727 --> 00:01:36.527
+And seven: when a document changes,
+replace all its chunks. Old and new side
+
+00:01:36.527 --> 00:01:40.037
+by side is how assistants quote retired
+rules.
+
+00:01:40.037 --> 00:01:45.349
+And six myths to drop. More documents
+means better answers. No. Extra
+
+00:01:45.349 --> 00:01:47.967
+documents add conflicts and noise.
+
+00:01:47.967 --> 00:01:53.912
+If the answer is cited, it's right. A
+citation to a retired policy is still a
+
+00:01:53.912 --> 00:01:54.607
+citation.
+
+00:01:54.607 --> 00:02:00.345
+PDF text extraction just works. It can
+silently scramble columns, flatten
+
+00:02:00.345 --> 00:02:03.647
+tables, repeat footers, or return nothing.
+
+00:02:03.647 --> 00:02:08.938
+Cleaning is cosmetic. In our example,
+twelve percent of a policy's text was
+
+00:02:08.938 --> 00:02:11.337
+footer, repeated into every chunk.
+
+00:02:11.337 --> 00:02:16.290
+There's one best chunk size. It depends on
+your documents and questions.
+
+00:02:16.290 --> 00:02:17.047
+Measure it.
+
+00:02:17.047 --> 00:02:22.518
+And metadata can be added later. Page
+numbers lost at loading can never be
+
+00:02:22.518 --> 00:02:23.257
+recovered.
+
+00:02:23.257 --> 00:02:28.462
+After module two, you have a clean,
+labelled knowledge base, with a source and
+
+00:02:28.462 --> 00:02:29.797
+page on every chunk.
+
+00:02:29.797 --> 00:02:34.476
+In module three, you'll search it: keyword
+search, semantic search, and the
+
+00:02:34.476 --> 00:02:38.967
+two combined. And you'll measure which
+works best on your own documents.
+
+00:02:38.967 --> 00:02:41.767
+All of it builds towards your capstone.
+
+00:02:41.767 --> 00:02:45.000
+Next up: module three, search. See you
+there.

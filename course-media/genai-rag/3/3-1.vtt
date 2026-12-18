@@ -1,0 +1,216 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:05.245
+Three point one: keyword search. BM25 is
+the standard keyword ranking formula,
+
+00:00:05.245 --> 00:00:10.490
+used for decades by search engines like
+Elasticsearch, OpenSearch, and Lucene.
+
+00:00:10.490 --> 00:00:15.533
+It scores each chunk using three ideas.
+First, term frequency. A chunk that
+
+00:00:15.533 --> 00:00:20.442
+mentions drone three times is more about
+drones than one that mentions it
+
+00:00:20.442 --> 00:00:24.880
+once. But with diminishing returns: the
+tenth mention adds little.
+
+00:00:24.880 --> 00:00:30.605
+Second, rarity. Rare words count for more.
+E-17 appears in one chunk. The word
+
+00:00:30.605 --> 00:00:35.450
+the appears in all of them. So codes and
+names dominate the score.
+
+00:00:35.450 --> 00:00:40.400
+Third, length normalisation. A long chunk
+mentions everything a bit. It
+
+00:00:40.400 --> 00:00:42.700
+shouldn't win just by being long.
+
+00:00:42.700 --> 00:00:48.650
+Where does it win? On exact terms: SKUs,
+error codes, policy names, people,
+
+00:00:48.650 --> 00:00:54.759
+acronyms. If the user types the same rare
+word the document uses, BM25 almost
+
+00:00:54.759 --> 00:00:55.790
+never misses.
+
+00:00:55.790 --> 00:01:00.776
+Where does it fail? On synonyms. Earphones
+won't match headphones. Quit the
+
+00:01:00.776 --> 00:01:05.630
+membership won't match cancelling. No
+shared words means a score of zero.
+
+00:01:05.630 --> 00:01:10.421
+And it gets distracted by common words.
+How much, in a question about a
+
+00:01:10.421 --> 00:01:14.200
+product price, can pull in: how much does
+delivery cost?
+
+00:01:14.200 --> 00:01:20.442
+Tokenising matters. BM25 compares tokens,
+so how you split the text decides
+
+00:01:20.442 --> 00:01:21.690
+what can match.
+
+00:01:21.690 --> 00:01:30.115
+A naive splitter turns BL-DR-0207 into
+three tokens: B L, D R, and 0207. And
+
+00:01:30.115 --> 00:01:33.440
+every product code shares B L.
+
+00:01:33.440 --> 00:01:40.427
+The tokenizer we'll use keeps hyphenated
+codes whole. So BL-DR-0207 is one
+
+00:01:40.427 --> 00:01:42.410
+rare, decisive token.
+
+00:01:42.410 --> 00:01:47.182
+Here's keyword search. Later topics import
+three things from this file, so
+
+00:01:47.182 --> 00:01:48.730
+it's worth knowing well.
+
+00:01:48.730 --> 00:01:54.460
+load chunks reads every chunk you built in
+module two, from chunks dot JSONL.
+
+00:01:54.460 --> 00:01:59.527
+searchable decides what gets indexed: the
+title and section, as well as the
+
+00:01:59.527 --> 00:02:02.770
+text. That helps match questions that name
+them.
+
+00:02:02.770 --> 00:02:11.062
+tokenize lower-cases the text, and keeps
+codes like BL-DR-0207 and E-17 as one
+
+00:02:11.062 --> 00:02:11.700
+token.
+
+00:02:11.700 --> 00:02:16.530
+The keyword index builds a BM25 model over
+every chunk.
+
+00:02:16.530 --> 00:02:21.505
+And search scores every chunk for the
+query, sorts them, and returns the top
+
+00:02:21.505 --> 00:02:23.010
+five with their scores.
+
+00:02:23.010 --> 00:02:26.470
+The main block takes your first ten test
+questions.
+
+00:02:26.470 --> 00:02:31.639
+For each one, it searches, and checks
+where the expected chunk landed: rank
+
+00:02:31.639 --> 00:02:34.120
+one to five, or not in the top five.
+
+00:02:34.120 --> 00:02:37.140
+And it prints one table row per question.
+
+00:02:37.140 --> 00:02:42.765
+Here's BM25 on Brightline's first ten
+questions. The number shows where the
+
+00:02:42.765 --> 00:02:44.190
+right chunk landed.
+
+00:02:44.190 --> 00:02:53.556
+Codes and names: perfect. BL-DR-0207,
+E-17, BL-SH-0221, and Volta Electronics
+
+00:02:53.556 --> 00:02:55.380
+all came first.
+
+00:02:55.380 --> 00:03:00.434
+Question three slipped to rank two. How
+much matched the delivery-cost heading
+
+00:03:00.434 --> 00:03:03.090
+word for word, and outscored the product.
+
+00:03:03.090 --> 00:03:08.282
+And questions six, eight and nine failed
+completely. Dead and won't switch on.
+
+00:03:08.282 --> 00:03:13.407
+Quit the membership. Money reaches my
+bank. None of those words appear in the
+
+00:03:13.407 --> 00:03:13.940
+answers.
+
+00:03:13.940 --> 00:03:21.695
+Pause and check. A user asks: can I cancel
+Plus? And the document says:
+
+00:03:21.695 --> 00:03:26.610
+cancelling. Will BM25 match? Why, or why
+not?
+
+00:03:26.610 --> 00:03:32.534
+No. Cancel and cancelling are different
+tokens to our tokenizer, and BM25 only
+
+00:03:32.534 --> 00:03:38.230
+scores shared tokens. Stemming, which cuts
+words down to a root, would help
+
+00:03:38.230 --> 00:03:38.610
+here.
+
+00:03:38.610 --> 00:03:43.929
+The lab. One: write questions dot JSON.
+Twenty questions about your own
+
+00:03:43.929 --> 00:03:49.548
+documents, mixing the three kinds. For
+each, open chunks dot JSONL and copy
+
+00:03:49.548 --> 00:03:52.320
+the I D of the chunk that answers it.
+
+00:03:52.320 --> 00:03:57.904
+Two: create the keyword search script, run
+it, and save the output to results
+
+00:03:57.904 --> 00:04:00.950
+dot m d. It tests the first ten questions.
+
+00:04:00.950 --> 00:04:06.341
+Three: for every question that failed,
+write one line on why. No shared words,
+
+00:04:06.341 --> 00:04:09.520
+common words, a split code, or something
+else.
+
+00:04:09.520 --> 00:04:13.200
+Push the script, its results, and your
+questions file.

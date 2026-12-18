@@ -1,0 +1,279 @@
+WEBVTT
+
+00:00:00.040 --> 00:00:05.280
+One point two. Now you call a model from
+code. So, what actually happens?
+
+00:00:05.280 --> 00:00:10.558
+Your script sends a request over the
+internet to Google's servers. It carries
+
+00:00:10.558 --> 00:00:15.836
+three things. Your API key, which says who
+is paying. The model name. And the
+
+00:00:15.836 --> 00:00:18.920
+content: your instructions and your
+question.
+
+00:00:18.920 --> 00:00:22.770
+Gemini runs that loop of next-token
+predictions,
+
+00:00:22.770 --> 00:00:27.825
+and the response comes back with the
+answer text, plus a count of the tokens
+
+00:00:27.825 --> 00:00:29.820
+used. That count is your bill.
+
+00:00:29.820 --> 00:00:35.084
+An API key works like a password and a
+credit card in one. Anyone who has it
+
+00:00:35.084 --> 00:00:40.140
+can make calls billed to you, or use up
+your free quota. So, three rules.
+
+00:00:40.140 --> 00:00:45.265
+Never type the key into a dot p y file, a
+notebook, or a README. Code gets
+
+00:00:45.265 --> 00:00:48.590
+shared, pasted into chats, and pushed to
+GitHub.
+
+00:00:48.590 --> 00:00:54.195
+Read it from an environment variable
+instead. Your .env file sets GEMINI
+
+00:00:54.195 --> 00:01:00.033
+underscore API underscore KEY.
+Python-dotenv loads it, and the
+google-genai
+
+00:01:00.033 --> 00:01:02.680
+library picks it up automatically.
+
+00:01:02.680 --> 00:01:07.759
+And if a key leaks, revoke it. Delete it
+in AI Studio, and make a new one.
+
+00:01:07.759 --> 00:01:12.701
+Deleting the file or the commit is not
+enough. The key stays in your Git
+
+00:01:12.701 --> 00:01:17.917
+history, and automated scanners look for
+keys on public repositories all the
+
+00:01:17.917 --> 00:01:18.260
+time.
+
+00:01:18.260 --> 00:01:23.486
+Klymb's check scans every file and every
+commit in your repository for
+
+00:01:23.486 --> 00:01:29.011
+anything shaped like a Google API key.
+They start with A, I, z, a. One hit
+
+00:01:29.011 --> 00:01:32.520
+fails the module, even if you deleted it
+later.
+
+00:01:32.520 --> 00:01:37.490
+A conversation with a model is a list of
+messages, and each has a role. The
+
+00:01:37.490 --> 00:01:42.459
+system instruction holds the standing
+rules for the whole conversation: who
+
+00:01:42.459 --> 00:01:46.700
+the model is, the tone, the format, the
+limits. You set it once.
+
+00:01:46.700 --> 00:01:50.950
+The user message is what the person, or
+your program, asks.
+
+00:01:50.950 --> 00:01:55.698
+And the model message is what it answered
+earlier. Gemini calls this role
+
+00:01:55.698 --> 00:01:58.690
+model. Some other providers call it
+assistant.
+
+00:01:58.690 --> 00:02:03.148
+Here's the catch. The model keeps no
+memory between calls. To hold a
+
+00:02:03.148 --> 00:02:08.262
+conversation, your code sends the whole
+message list again each time, and pays
+
+00:02:08.262 --> 00:02:13.310
+for those tokens again each time. You'll
+handle this properly in module four.
+
+00:02:13.310 --> 00:02:18.934
+Here's the whole script. Save it as call
+underscore l l m dot p y. Let's walk
+
+00:02:18.934 --> 00:02:21.490
+through it, one decision at a time.
+
+00:02:21.490 --> 00:02:26.759
+At the top, load dot env copies the values
+from your .env file into the
+
+00:02:26.759 --> 00:02:27.650
+environment.
+
+00:02:27.650 --> 00:02:32.448
+Then a safety check. If the key isn't set,
+the script stops with a clear
+
+00:02:32.448 --> 00:02:35.380
+message, instead of a confusing error
+later.
+
+00:02:35.380 --> 00:02:41.054
+The client reads the key from the
+environment by itself. And the model name
+
+00:02:41.054 --> 00:02:46.653
+comes from .env too, with gemini 2.5 flash
+as the default. Notice: the key
+
+00:02:46.653 --> 00:02:48.620
+never appears in the code.
+
+00:02:48.620 --> 00:02:53.721
+The system instruction sets the standing
+rules: Brightline support, accurate
+
+00:02:53.721 --> 00:02:56.070
+and brief, at most three sentences.
+
+00:02:56.070 --> 00:03:01.309
+The ask function sends one request: the
+model, the question as content, and a
+
+00:03:01.309 --> 00:03:06.480
+config with the system instruction and the
+temperature. The default is a low
+
+00:03:06.480 --> 00:03:07.160
+point two.
+
+00:03:07.160 --> 00:03:12.015
+Then it reads the usage metadata, and
+prints the input, output, and thinking
+
+00:03:12.015 --> 00:03:14.890
+token counts. That's your bill for this
+call.
+
+00:03:14.890 --> 00:03:17.270
+It returns the answer text.
+
+00:03:17.270 --> 00:03:22.318
+And at the bottom, you can pass a question
+on the command line. If you don't,
+
+00:03:22.318 --> 00:03:25.530
+it asks a default question about context
+windows.
+
+00:03:25.530 --> 00:03:30.467
+Run it from your repository folder, with a
+question in quotes. You'll see the
+
+00:03:30.467 --> 00:03:32.390
+token counts, then the answer.
+
+00:03:32.390 --> 00:03:37.940
+And when it goes wrong, the error usually
+tells you why. Key is not set means
+
+00:03:37.940 --> 00:03:43.274
+you ran it from another folder, so .env
+wasn't found, or the file is named
+
+00:03:43.274 --> 00:03:44.860
+env, or env dot t x t.
+
+00:03:44.860 --> 00:03:50.340
+An invalid API key means it was copied
+with a space or quote marks, or it's
+
+00:03:50.340 --> 00:03:51.290
+been deleted.
+
+00:03:51.290 --> 00:03:56.684
+Model not found means the name is
+misspelled, or the model has been retired.
+
+00:03:56.684 --> 00:03:59.310
+Check AI Studio for the current name.
+
+00:03:59.310 --> 00:04:04.717
+And four twenty-nine, resource exhausted,
+means you hit the free tier's limit.
+
+00:04:04.717 --> 00:04:08.530
+Wait, then retry. And never run a loop
+without a pause.
+
+00:04:08.530 --> 00:04:15.845
+Pause and check. You pushed your API key
+to GitHub, then deleted the commit an
+
+00:04:15.845 --> 00:04:19.690
+hour later. Are you safe? What do you do?
+
+00:04:19.690 --> 00:04:24.754
+No, you're not safe. Revoke the key in AI
+Studio, and create a new one. The
+
+00:04:24.754 --> 00:04:28.940
+key stays in Git history, and it may
+already have been copied.
+
+00:04:28.940 --> 00:04:34.086
+The lab. One: create the script and run it
+with three questions of your own.
+
+00:04:34.086 --> 00:04:36.930
+Note the input and output tokens for each.
+
+00:04:36.930 --> 00:04:41.742
+Two: change the system instruction to
+answer like a pirate, and run one
+
+00:04:41.742 --> 00:04:46.690
+question again. Notice how much the system
+instruction steers the answer.
+
+00:04:46.690 --> 00:04:51.965
+Three: run the same question at
+temperature zero, and at one point five,
+and
+
+00:04:51.965 --> 00:04:52.520
+compare.
+
+00:04:52.520 --> 00:04:58.510
+Four: run git status, and confirm .env is
+not listed. Then commit and push.
+
+00:04:58.510 --> 00:05:03.440
+Your push check: the script reads the key
+from the environment, never the
+
+00:05:03.440 --> 00:05:08.033
+code. And no key appears anywhere in the
+repository, or its history.

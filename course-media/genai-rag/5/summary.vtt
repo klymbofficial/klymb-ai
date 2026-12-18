@@ -1,0 +1,158 @@
+WEBVTT
+
+00:00:00.100 --> 00:00:05.296
+Here's what Klymb checks for module five,
+every time you push. One check per
+
+00:00:05.296 --> 00:00:08.920
+topic, and each variant compared with your
+basic RAG.
+
+00:00:08.920 --> 00:00:14.243
+Three traps to avoid. One: reaching for
+graph or agentic RAG before simple
+
+00:00:14.243 --> 00:00:19.782
+hybrid search has been measured.
+Brightline's parent-child test lost to
+plain
+
+00:00:19.782 --> 00:00:21.940
+hybrid search with a reranker.
+
+00:00:21.940 --> 00:00:27.796
+Two: trusting SQL because it ran. Yes with
+a capital Y runs fine, and gives
+
+00:00:27.796 --> 00:00:32.090
+zero percent instead of fifteen. Check
+answers by hand.
+
+00:00:32.090 --> 00:00:37.051
+Three: agents without logs. If you can't
+see which tool was called with what,
+
+00:00:37.051 --> 00:00:38.920
+you can't fix a wrong answer.
+
+00:00:38.920 --> 00:00:43.771
+Here's the whole module on one page. Six
+types, what each is best for, its
+
+00:00:43.771 --> 00:00:48.360
+main risk, and what you must measure.
+Pause here, and save this slide.
+
+00:00:48.360 --> 00:00:53.770
+Seven takeaways. One: choose the RAG type
+from the shape of the questions, not
+
+00:00:53.770 --> 00:00:54.880
+from what's new.
+
+00:00:54.880 --> 00:01:00.052
+Two: your module four build is advanced
+RAG. It's the baseline every other
+
+00:01:00.052 --> 00:01:01.100
+type must beat.
+
+00:01:01.100 --> 00:01:06.437
+Three: parent-child helps with long
+sections. And a free title-and-section
+
+00:01:06.437 --> 00:01:08.600
+prefix helps almost any index.
+
+00:01:08.600 --> 00:01:14.000
+Four: numbers need SQL, run read-only,
+with the query shown, and answers
+
+00:01:14.000 --> 00:01:15.200
+checked by hand.
+
+00:01:15.200 --> 00:01:20.483
+Five: graphs follow chains no single
+passage states, if entity names are
+
+00:01:20.483 --> 00:01:21.290
+consistent.
+
+00:01:21.290 --> 00:01:26.817
+Six: agentic RAG chooses whether, how, and
+how often to search, at the price
+
+00:01:26.817 --> 00:01:29.580
+of more calls. Always log its choices.
+
+00:01:29.580 --> 00:01:34.876
+And seven: measure simple hybrid RAG
+first. Fancier is only better if your
+
+00:01:34.876 --> 00:01:35.950
+numbers say so.
+
+00:01:35.950 --> 00:01:40.883
+And five myths to drop. Advanced
+techniques always beat basic RAG. On
+
+00:01:40.883 --> 00:01:45.887
+Brightline, parent-child found nineteen of
+twenty. Plain hybrid with a
+
+00:01:45.887 --> 00:01:47.460
+reranker found twenty.
+
+00:01:47.460 --> 00:01:52.747
+Paste the spreadsheet into the prompt and
+ask. Models are unreliable at adding
+
+00:01:52.747 --> 00:01:56.000
+hundreds of numbers. Let the database
+calculate.
+
+00:01:56.000 --> 00:02:01.775
+If the SQL runs, the answer is right. A
+capital Y turned fifteen percent into
+
+00:02:01.775 --> 00:02:03.500
+zero, without an error.
+
+00:02:03.500 --> 00:02:08.325
+A knowledge graph understands your
+documents. It holds only the links
+
+00:02:08.325 --> 00:02:13.710
+extracted, under the names extracted.
+Islands and duplicate names are common.
+
+00:02:13.710 --> 00:02:18.959
+And agents are smarter, so use them
+everywhere. They cost more calls and time,
+
+00:02:18.959 --> 00:02:23.400
+and vary from run to run. Use them when
+questions are truly mixed.
+
+00:02:23.400 --> 00:02:28.163
+After module five, you can choose the
+right RAG design for the questions
+
+00:02:28.163 --> 00:02:31.140
+people ask, and prove it beats your
+baseline.
+
+00:02:31.140 --> 00:02:35.725
+In module six, you'll test your assistant
+with real numbers, protect it
+
+00:02:35.725 --> 00:02:38.890
+against hidden instructions, and plan its
+launch.
+
+00:02:38.890 --> 00:02:41.100
+Then comes your capstone.
+
+00:02:41.100 --> 00:02:46.133
+Next up: module six, evaluation, safety,
+and launch. See you there.

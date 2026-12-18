@@ -1,0 +1,125 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.701
+Brightline's assistant gets a question:
+how long do I have to return my
+
+00:00:04.701 --> 00:00:09.534
+headphones? The answer comes from a real
+Brightline document, and it even
+
+00:00:09.534 --> 00:00:10.660
+cites the source.
+
+00:00:10.660 --> 00:00:14.400
+So, is it right? Decide before the
+countdown ends.
+
+00:00:14.400 --> 00:00:15.930
+Three.
+
+00:00:15.930 --> 00:00:17.430
+Two.
+
+00:00:17.430 --> 00:00:18.870
+One.
+
+00:00:18.870 --> 00:00:24.580
+It's wrong. Version 3.1 of the policy was
+retired. The current version, 3.2,
+
+00:00:24.580 --> 00:00:30.289
+says thirty days. Both were in the
+knowledge base, and search picked the old
+
+00:00:30.289 --> 00:00:30.590
+one.
+
+00:00:30.590 --> 00:00:35.831
+The model did its job. The documents were
+wrong. And that's why this module
+
+00:00:35.831 --> 00:00:36.320
+exists.
+
+00:00:36.320 --> 00:00:41.628
+Welcome to module two: building a
+knowledge base. You'll collect, parse,
+clean
+
+00:00:41.628 --> 00:00:46.460
+and chunk real documents into a knowledge
+base a search engine can use.
+
+00:00:46.460 --> 00:00:51.497
+Because most RAG failures start in the
+documents, long before any model is
+
+00:00:51.497 --> 00:00:52.110
+involved.
+
+00:00:52.110 --> 00:00:56.946
+In module one, you pasted Brightline's
+returns policy into a prompt, and the
+
+00:00:56.946 --> 00:01:01.908
+invented answers became correct. That's
+RAG in miniature. But a real assistant
+
+00:01:01.908 --> 00:01:06.871
+can't paste in every document every time.
+It has to find the few passages that
+
+00:01:06.871 --> 00:01:11.643
+answer each question. And it can only find
+what's in its knowledge base, in
+
+00:01:11.643 --> 00:01:13.170
+the shape it was stored.
+
+00:01:13.170 --> 00:01:18.077
+That's why failures start in the
+documents. The right document was never
+
+00:01:18.077 --> 00:01:23.256
+collected. An old version sits next to the
+new one. The text came out of the
+
+00:01:23.256 --> 00:01:24.210
+PDF scrambled.
+
+00:01:24.210 --> 00:01:29.838
+A menu or footer drowns the answer. A
+chunk was cut mid-sentence. Or nobody
+
+00:01:29.838 --> 00:01:32.840
+can tell which page a passage came from.
+
+00:01:32.840 --> 00:01:37.796
+Here's the pipeline you'll build, one
+stage at a time. In two point one, you
+
+00:01:37.796 --> 00:01:39.100
+choose your sources.
+
+00:01:39.100 --> 00:01:43.550
+In two point two, you load every document
+into plain text.
+
+00:01:43.550 --> 00:01:46.510
+In two point three, you clean that text.
+
+00:01:46.510 --> 00:01:50.850
+In two point four, you cut it into chunks,
+three different ways.
+
+00:01:50.850 --> 00:01:56.090
+And in two point five, you attach metadata
+to every chunk, and save them all.
+
+00:01:56.090 --> 00:02:01.148
+The module passes when all five checks
+pass, and every single chunk carries
+
+00:02:01.148 --> 00:02:02.767
+its source and its page.

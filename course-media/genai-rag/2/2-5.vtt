@@ -1,0 +1,267 @@
+WEBVTT
+
+00:00:00.097 --> 00:00:05.053
+Two point five: metadata. Text alone can't
+tell you where it came from,
+
+00:00:05.053 --> 00:00:10.008
+whether it's current, or who may read it.
+A chunk without metadata is a
+
+00:00:10.008 --> 00:00:10.497
+rumour.
+
+00:00:10.497 --> 00:00:15.927
+Metadata is the label on every chunk. Its
+source and page let you cite it.
+
+00:00:15.927 --> 00:00:20.007
+Its date and owner tell you whether it's
+current, and who to ask.
+
+00:00:20.007 --> 00:00:22.947
+And its access level says who may see it.
+
+00:00:22.947 --> 00:00:27.965
+Without metadata, you can't cite, filter,
+update, or restrict access. And
+
+00:00:27.965 --> 00:00:33.257
+those are exactly the things that separate
+a demo from a system people trust.
+
+00:00:33.257 --> 00:00:38.705
+Here are the fields. The I D is a stable
+name: document, page, chunk number.
+
+00:00:38.705 --> 00:00:44.154
+The document I D, title and file group
+chunks by document. The source is the
+
+00:00:44.154 --> 00:00:49.530
+citation people can follow. And page and
+section point to exactly where the
+
+00:00:49.530 --> 00:00:50.247
+answer is.
+
+00:00:50.247 --> 00:00:54.931
+Owner and date are for freshness checks,
+and knowing who to ask. Access
+
+00:00:54.931 --> 00:00:59.813
+filters what each user may see, in modules
+three and six. And the document
+
+00:00:59.813 --> 00:01:04.167
+hash notices when a document has changed,
+so it can be re-indexed.
+
+00:01:04.167 --> 00:01:09.445
+The chunks are saved as JSON Lines: plain
+J-SON, one object per line. It's
+
+00:01:09.445 --> 00:01:14.865
+easy to append to, easy to read a line at
+a time, and every vector store and
+
+00:01:14.865 --> 00:01:17.647
+evaluation tool you'll use can load it.
+
+00:01:17.647 --> 00:01:22.615
+Here's a real chunk from Brightline's
+knowledge base. Every field is there,
+
+00:01:22.615 --> 00:01:25.927
+and the text. In the file, each chunk is
+one line.
+
+00:01:25.927 --> 00:01:31.056
+Documents change. When one does, its old
+chunks must go, and new ones must
+
+00:01:31.056 --> 00:01:36.393
+come in. Otherwise search returns both.
+Step one: fingerprint every document,
+
+00:01:36.393 --> 00:01:38.957
+and store a hash of its cleaned text.
+
+00:01:38.957 --> 00:01:43.932
+Step two: compare on every build. A new
+hash means the document is new. A
+
+00:01:43.932 --> 00:01:48.567
+different hash means it changed. A missing
+one means it was removed.
+
+00:01:48.567 --> 00:01:54.229
+Step three: replace by document, not by
+chunk. When a document changes, delete
+
+00:01:54.229 --> 00:01:58.367
+every chunk with its document I D, then
+add the new ones.
+
+00:01:58.367 --> 00:02:03.589
+Why not patch single chunks? Because chunk
+boundaries move when text changes,
+
+00:02:03.589 --> 00:02:08.676
+so patching leaves orphans behind. And old
+and new side by side is the case
+
+00:02:08.676 --> 00:02:11.457
+study from two point one, all over again.
+
+00:02:11.457 --> 00:02:17.104
+Here's the builder. It chunks every
+cleaned document, attaches metadata, and
+
+00:02:17.104 --> 00:02:18.887
+writes chunks dot JSONL.
+
+00:02:18.887 --> 00:02:24.127
+It reuses the heading chunker from two
+point four. No need to write it twice.
+
+00:02:24.127 --> 00:02:29.463
+It reads your sources table from two point
+one, the Markdown table with owner,
+
+00:02:29.463 --> 00:02:30.557
+date and access.
+
+00:02:30.557 --> 00:02:35.601
+And it turns every row into a dictionary
+of metadata, keyed by file name.
+
+00:02:35.601 --> 00:02:38.227
+That's how each chunk gets its labels.
+
+00:02:38.227 --> 00:02:43.279
+chunk document splits the text at every
+page marker, so it always knows the
+
+00:02:43.279 --> 00:02:44.087
+page number.
+
+00:02:44.087 --> 00:02:49.038
+Within each page, it cuts at headings,
+just like two point four, and remembers
+
+00:02:49.038 --> 00:02:50.307
+the current section.
+
+00:02:50.307 --> 00:02:55.480
+And for every chunk, it hands back three
+things: the page, the section, and
+
+00:02:55.480 --> 00:03:00.790
+the text. A chunk never crosses a page, so
+it has exactly one page number for
+
+00:03:00.790 --> 00:03:01.687
+its citation.
+
+00:03:01.687 --> 00:03:06.437
+The main block loads the old manifest, the
+hashes from the last build.
+
+00:03:06.437 --> 00:03:11.316
+A cleaned file that isn't in your sources
+table gets a warning, and is
+
+00:03:11.316 --> 00:03:13.267
+skipped. No label, no entry.
+
+00:03:13.267 --> 00:03:19.038
+It hashes each document, and compares with
+the old manifest: new, changed, or
+
+00:03:19.038 --> 00:03:19.787
+unchanged.
+
+00:03:19.787 --> 00:03:25.434
+Every chunk gets its full set of labels: a
+stable I D, source, page, section,
+
+00:03:25.434 --> 00:03:27.927
+owner, date, access, and the hash.
+
+00:03:27.927 --> 00:03:33.471
+Documents that disappeared are reported as
+removed. Then it writes chunks dot
+
+00:03:33.471 --> 00:03:35.487
+JSONL, and the new manifest.
+
+00:03:35.487 --> 00:03:40.514
+On Brightline's documents, the first run
+marked all three documents as new,
+
+00:03:40.514 --> 00:03:42.257
+and wrote nineteen chunks.
+
+00:03:42.257 --> 00:03:47.477
+Run it again with nothing changed, and
+every document shows as unchanged.
+
+00:03:47.477 --> 00:03:52.383
+For now, the script rebuilds the whole
+file and reports what changed. From
+
+00:03:52.383 --> 00:03:57.157
+module three, the same report tells your
+vector store which documents to
+
+00:03:57.157 --> 00:03:57.687
+replace.
+
+00:03:57.687 --> 00:04:04.672
+Pause and check. A document's hash has
+changed. What happens to its chunks?
+
+00:04:04.672 --> 00:04:08.397
+And why not just patch the changed ones?
+
+00:04:08.397 --> 00:04:13.198
+Every chunk with that document's I D is
+deleted and rebuilt. When text
+
+00:04:13.198 --> 00:04:17.931
+changes, chunk boundaries shift, so
+patching single chunks leaves old
+
+00:04:17.931 --> 00:04:19.097
+fragments behind.
+
+00:04:19.097 --> 00:04:24.757
+The lab. One: create the builder and run
+it. Fix any not-in-sources warnings.
+
+00:04:24.757 --> 00:04:30.464
+Two: open chunks dot JSONL. Pick three
+chunks at random, and check their page
+
+00:04:30.464 --> 00:04:33.577
+and section against the original document.
+
+00:04:33.577 --> 00:04:38.631
+Three: edit one sentence in one cleaned
+file, and run the builder again.
+
+00:04:38.631 --> 00:04:43.756
+Confirm that document, and only that one,
+shows as changed. Then undo the
+
+00:04:43.756 --> 00:04:44.107
+edit.
+
+00:04:44.107 --> 00:04:48.747
+Four: push the builder, chunks dot JSONL,
+and the manifest.
+
+00:04:48.747 --> 00:04:52.400
+Your push check: every chunk has a source
+and a page.

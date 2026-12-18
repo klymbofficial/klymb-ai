@@ -1,0 +1,224 @@
+WEBVTT
+
+00:00:00.073 --> 00:00:05.391
+Three point four: keyword versus semantic,
+then hybrid. When does each win?
+
+00:00:05.391 --> 00:00:10.780
+Codes, SKUs, error numbers, and names:
+keyword. Rare exact tokens decide the
+
+00:00:10.780 --> 00:00:14.183
+score, and embeddings blur near-identical
+codes.
+
+00:00:14.183 --> 00:00:19.741
+Everyday words, symptoms, feelings:
+semantic. The user's words rarely match
+
+00:00:19.741 --> 00:00:20.853
+the document's.
+
+00:00:20.853 --> 00:00:26.328
+Short, generic questions: either. Both can
+be distracted, and hybrid steadies
+
+00:00:26.328 --> 00:00:26.683
+them.
+
+00:00:26.683 --> 00:00:31.966
+And yes-no questions, or questions with
+not: neither, reliably. Retrieval
+
+00:00:31.966 --> 00:00:36.743
+finds the topic. The model must read the
+rule. That's module four.
+
+00:00:36.743 --> 00:00:41.971
+So how do you combine them? Keyword and
+semantic scores are on different
+
+00:00:41.971 --> 00:00:47.489
+scales. A BM25 score of ten point eight
+and a cosine of point five two can't
+
+00:00:47.489 --> 00:00:48.143
+be added.
+
+00:00:48.143 --> 00:00:53.232
+Reciprocal rank fusion ignores the scores,
+and uses only the ranks. Each
+
+00:00:53.232 --> 00:00:58.675
+method gives every chunk it found one
+divided by sixty plus its rank, and the
+
+00:00:58.675 --> 00:01:04.188
+totals decide the final order. A chunk
+ranked well by both rises. A chunk only
+
+00:01:04.188 --> 00:01:06.803
+one method found still gets a chance.
+
+00:01:06.803 --> 00:01:11.910
+A worked number. Ranked first by keyword
+and fourth by semantic: point zero
+
+00:01:11.910 --> 00:01:17.086
+three two zero. Ranked second by both:
+point zero three two three. Agreement
+
+00:01:17.086 --> 00:01:21.921
+wins, narrowly, over one strong vote. The
+constant sixty comes from the
+
+00:01:21.921 --> 00:01:25.053
+original paper, and works well without
+tuning.
+
+00:01:25.053 --> 00:01:29.853
+Here's the comparison script. It imports
+keyword search from three point one,
+
+00:01:29.853 --> 00:01:32.533
+and semantic search from three point
+three.
+
+00:01:32.533 --> 00:01:38.569
+rrf is the whole fusion idea in five
+lines. For every list, every I D gets one
+
+00:01:38.569 --> 00:01:42.593
+over sixty plus its rank, and the totals
+are sorted.
+
+00:01:42.593 --> 00:01:47.823
+The hybrid index takes the top twenty from
+each method, fuses them, and keeps
+
+00:01:47.823 --> 00:01:48.163
+five.
+
+00:01:48.163 --> 00:01:53.293
+And rank of reports where the expected
+chunk landed, or a dash if it wasn't
+
+00:01:53.293 --> 00:01:53.703
+found.
+
+00:01:53.703 --> 00:01:58.582
+The main block loads all three methods.
+Chroma is already filled from three
+
+00:01:58.582 --> 00:01:59.363
+point three.
+
+00:01:59.363 --> 00:02:04.433
+For every question, it records the rank of
+the right chunk under each method.
+
+00:02:04.433 --> 00:02:09.490
+It counts how often each method found the
+chunk in the top five. That's recall
+
+00:02:09.490 --> 00:02:12.213
+at five. And how often it ranked it first.
+
+00:02:12.213 --> 00:02:17.193
+And it writes everything to compare dot m
+d, with the totals at the bottom.
+
+00:02:17.193 --> 00:02:22.063
+Here are all twenty Brightline questions,
+through all three methods. Each
+
+00:02:22.063 --> 00:02:27.066
+square shows where the right chunk landed.
+Keyword found sixteen of twenty.
+
+00:02:27.066 --> 00:02:32.003
+Perfect on codes, and blind to
+paraphrases: questions six, eight, nine
+and
+
+00:02:32.003 --> 00:02:32.603
+thirteen.
+
+00:02:32.603 --> 00:02:37.789
+Semantic found nineteen of twenty. But it
+missed one code entirely, question
+
+00:02:37.789 --> 00:02:39.973
+four, and ranked another fourth.
+
+00:02:39.973 --> 00:02:45.228
+Hybrid also found nineteen of twenty, and
+ranked the right chunk first most
+
+00:02:45.228 --> 00:02:50.273
+often: seventeen times. It rescued the
+codes, and kept most paraphrases.
+
+00:02:50.273 --> 00:02:55.128
+But hybrid isn't free. It lost question
+thirteen: the flying camera keeps
+
+00:02:55.128 --> 00:03:00.248
+sliding sideways. Semantic search alone
+ranked it first. Keyword search found
+
+00:03:00.248 --> 00:03:05.103
+nothing useful, and its noise pushed the
+right chunk out of the top five.
+
+00:03:05.103 --> 00:03:08.293
+Fusion averages strengths, and weaknesses.
+
+00:03:08.293 --> 00:03:13.380
+So here's the rule for this module. Choose
+the search method by measuring it
+
+00:03:13.380 --> 00:03:18.333
+on your own questions. Our table is one
+knowledge base. Yours will differ.
+
+00:03:18.333 --> 00:03:25.992
+Pause and check. A chunk is ranked third
+by keyword search, and not found by
+
+00:03:25.992 --> 00:03:29.923
+semantic search. What is its RRF score?
+
+00:03:29.923 --> 00:03:34.753
+One divided by sixty-three. About point
+zero one five nine.
+
+00:03:34.753 --> 00:03:40.021
+The lab. One: make sure Chroma is loaded,
+by running three point three once.
+
+00:03:40.021 --> 00:03:42.933
+Then create and run the comparison script.
+
+00:03:42.933 --> 00:03:48.497
+Two: read compare dot m d. For each
+method, count the questions it found, and
+
+00:03:48.497 --> 00:03:50.303
+the ones it ranked first.
+
+00:03:50.303 --> 00:03:54.969
+Three: below the table, write which method
+you'd choose for your documents,
+
+00:03:54.969 --> 00:03:59.199
+the questions each method failed, and one
+change you might try. More
+
+00:03:59.199 --> 00:04:02.683
+questions, a different chunk size, or a
+different model.
+
+00:04:02.683 --> 00:04:07.766
+Your push check: compare dot m d has a
+table for all twenty questions.

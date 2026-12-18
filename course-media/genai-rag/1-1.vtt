@@ -1,0 +1,376 @@
+WEBVTT
+
+00:00:00.047 --> 00:00:05.397
+Let's start with how a large language
+model, an LLM, actually works. Here's
+
+00:00:05.397 --> 00:00:08.607
+the one-sentence version. It takes your
+text,
+
+00:00:08.607 --> 00:00:11.757
+splits it into small pieces called tokens,
+
+00:00:11.757 --> 00:00:14.537
+predicts the most likely next token,
+
+00:00:14.537 --> 00:00:16.477
+adds it to the end,
+
+00:00:16.477 --> 00:00:21.813
+and repeats. One token at a time, over and
+over, until the answer is finished.
+
+00:00:21.813 --> 00:00:25.507
+Everything else in this lesson is detail
+on that loop.
+
+00:00:25.507 --> 00:00:29.847
+Models don't read letters or whole words.
+Take this sentence.
+
+00:00:29.847 --> 00:00:35.416
+A tokenizer splits it into pieces it has a
+number for. Common words become one
+
+00:00:35.416 --> 00:00:40.771
+token. Rarer words are split into several.
+And spaces and punctuation count
+
+00:00:40.771 --> 00:00:41.057
+too.
+
+00:00:41.057 --> 00:00:46.996
+Here, forty-one characters become nine
+tokens. The exact split depends on each
+
+00:00:46.996 --> 00:00:48.367
+model's tokenizer.
+
+00:00:48.367 --> 00:00:53.827
+For Gemini, Google's rule of thumb is that
+one token is about four characters
+
+00:00:53.827 --> 00:00:54.607
+of English,
+
+00:00:54.607 --> 00:00:59.037
+and a hundred tokens are roughly sixty to
+eighty English words.
+
+00:00:59.037 --> 00:01:04.266
+Tokens matter for three practical reasons.
+First, you pay per token. Every
+
+00:01:04.266 --> 00:01:09.636
+call is billed on the tokens you send, and
+the tokens the model writes back.
+
+00:01:09.636 --> 00:01:12.887
+Output tokens usually cost several times
+more.
+
+00:01:12.887 --> 00:01:18.118
+Second, limits are in tokens. How much the
+model can read at once, and how
+
+00:01:18.118 --> 00:01:23.137
+long its answer can be, are both counted
+in tokens, not words or pages.
+
+00:01:23.137 --> 00:01:28.427
+Third, not all text is equal. The same
+sentence in Hindi, Tamil, or Arabic
+
+00:01:28.427 --> 00:01:33.645
+script often takes far more tokens than
+English. And so does code full of
+
+00:01:33.645 --> 00:01:34.217
+symbols.
+
+00:01:34.217 --> 00:01:39.126
+Researchers found differences of several
+times between languages, for the same
+
+00:01:39.126 --> 00:01:43.658
+meaning. More tokens means more cost, and
+less room. You'll see this for
+
+00:01:43.658 --> 00:01:44.917
+yourself in the lab.
+
+00:01:44.917 --> 00:01:50.491
+Now the loop itself. The prompt so far is:
+your parcel will arrive on... What
+
+00:01:50.491 --> 00:01:51.287
+comes next?
+
+00:01:51.287 --> 00:01:55.716
+The model scores every token it knows, and
+turns those scores into
+
+00:01:55.716 --> 00:02:00.950
+probabilities. Monday, thirty-seven
+percent. Tuesday, twenty-seven. And so on.
+
+00:02:00.950 --> 00:02:05.915
+It learned these by reading an enormous
+amount of text, and practising one
+
+00:02:05.915 --> 00:02:07.727
+task: guess the next token.
+
+00:02:07.727 --> 00:02:11.297
+Monday wins, because it's the most likely
+word here.
+
+00:02:11.297 --> 00:02:15.973
+Not because it's true. The model never
+looked up your parcel. Keep that
+
+00:02:15.973 --> 00:02:20.057
+picture in mind. It explains almost
+everything in this module.
+
+00:02:20.057 --> 00:02:25.001
+The context window is the maximum number
+of tokens the model can take in for
+
+00:02:25.001 --> 00:02:29.815
+one call. That includes your instructions,
+any documents you paste in, the
+
+00:02:29.815 --> 00:02:32.287
+chat so far, and the answer it writes.
+
+00:02:32.287 --> 00:02:37.511
+Current Gemini Flash models accept around
+a million input tokens. That's
+
+00:02:37.511 --> 00:02:39.107
+several novels' worth.
+
+00:02:39.107 --> 00:02:43.970
+But big is not the same as good.
+Researchers at Stanford and partners found
+
+00:02:43.970 --> 00:02:48.898
+that models use information at the start
+and end of a long input better than
+
+00:02:48.898 --> 00:02:53.307
+information buried in the middle. They
+called it lost in the middle.
+
+00:02:53.307 --> 00:02:58.369
+And every token you send is paid for. In
+module four, you'll see that sending
+
+00:02:58.369 --> 00:03:02.577
+fewer, better-chosen chunks usually beats
+pasting in everything.
+
+00:03:02.577 --> 00:03:07.617
+Temperature controls how the model picks
+from those probabilities. Same five
+
+00:03:07.617 --> 00:03:09.407
+candidates, three settings.
+
+00:03:09.407 --> 00:03:14.584
+At a low temperature, like point two, the
+probabilities get sharper. Monday
+
+00:03:14.584 --> 00:03:19.277
+jumps to eighty-three percent, so the top
+choice almost always wins.
+
+00:03:19.277 --> 00:03:23.837
+At one point oh, you get the probabilities
+as the model learned them.
+
+00:03:23.837 --> 00:03:29.092
+At two, they flatten out. Less likely
+tokens get a real chance, so answers
+
+00:03:29.092 --> 00:03:30.157
+vary much more.
+
+00:03:30.157 --> 00:03:35.517
+So use a low temperature, zero to point
+three, for extraction, classification,
+
+00:03:35.517 --> 00:03:40.327
+and answers from documents, where you want
+the same answer every time.
+
+00:03:40.327 --> 00:03:45.572
+Use a higher temperature for
+brainstorming, names and taglines, where
+variety
+
+00:03:45.572 --> 00:03:46.457
+is the point.
+
+00:03:46.457 --> 00:03:51.663
+And remember, temperature zero is not a
+guarantee. It makes answers far more
+
+00:03:51.663 --> 00:03:56.047
+repeatable, but small differences can
+still appear between runs.
+
+00:03:56.047 --> 00:04:01.094
+So why can a model sound so sure and still
+be wrong? Look again at that loop.
+
+00:04:01.094 --> 00:04:06.009
+Nothing in it checks a fact. The model
+writes the most likely continuation,
+
+00:04:06.009 --> 00:04:10.401
+and a confident, well-formed sentence is
+very often the most likely
+
+00:04:10.401 --> 00:04:12.957
+continuation, whether or not it's true.
+
+00:04:12.957 --> 00:04:18.963
+And a 2025 paper from OpenAI researchers
+argues that training and testing also
+
+00:04:18.963 --> 00:04:24.660
+reward guessing. A model that says I don't
+know scores zero, while a lucky
+
+00:04:24.660 --> 00:04:27.047
+guess sometimes scores a point.
+
+00:04:27.047 --> 00:04:31.917
+Put those together, and you get answers
+that are fluent, specific, and wrong.
+
+00:04:31.917 --> 00:04:36.471
+So here's the rule for this course. Fluent
+is not the same as correct. The
+
+00:04:36.471 --> 00:04:40.287
+model's confidence tells you nothing about
+whether it's right.
+
+00:04:40.287 --> 00:04:45.331
+Let's work out what a call costs.
+Brightline is planning a support
+assistant.
+
+00:04:45.331 --> 00:04:50.441
+It expects two thousand questions a day.
+Each call sends about fifteen hundred
+
+00:04:50.441 --> 00:04:55.158
+input tokens, and gets back about three
+hundred output tokens. We'll use
+
+00:04:55.158 --> 00:05:00.071
+illustrative prices: thirty cents per
+million input tokens, and two dollars
+
+00:05:00.071 --> 00:05:02.167
+fifty per million output tokens.
+
+00:05:02.167 --> 00:05:07.285
+Input: two thousand times fifteen hundred
+is three million tokens a day.
+
+00:05:07.285 --> 00:05:08.707
+That's ninety cents.
+
+00:05:08.707 --> 00:05:13.007
+Output: six hundred thousand tokens.
+That's a dollar fifty.
+
+00:05:13.007 --> 00:05:15.917
+So the total is two dollars forty a day.
+
+00:05:15.917 --> 00:05:21.336
+Now add five document chunks of four
+hundred tokens to every question, the way
+
+00:05:21.336 --> 00:05:26.686
+a RAG system would. Input rises to seven
+million tokens a day, or two dollars
+
+00:05:26.686 --> 00:05:31.827
+ten. The day's total becomes three sixty.
+A fifty percent rise, from input
+
+00:05:31.827 --> 00:05:35.787
+alone. You'll come back to this trade-off
+in module four.
+
+00:05:35.787 --> 00:05:40.566
+One more thing. Model prices change often.
+Always take them from Google's
+
+00:05:40.566 --> 00:05:45.672
+pricing page when you do the lab, and
+write the date next to them. Some models
+
+00:05:45.672 --> 00:05:50.647
+also think before answering, and those
+thinking tokens are billed as output.
+
+00:05:50.647 --> 00:05:58.061
+Pause and check. You're extracting invoice
+totals. Should you use a low or a
+
+00:05:58.061 --> 00:06:00.597
+high temperature? And why?
+
+00:06:00.597 --> 00:06:06.117
+Low. Zero to point three. You want the
+single most likely, repeatable answer,
+
+00:06:06.117 --> 00:06:06.977
+not variety.
+
+00:06:06.977 --> 00:06:11.871
+Time for the lab. No code yet, you'll use
+Google AI Studio in your browser.
+
+00:06:11.871 --> 00:06:16.699
+Step one: paste five texts into a new
+prompt, and read the token count for
+
+00:06:16.699 --> 00:06:21.528
+each. A short question, a paragraph, the
+same question in Hindi, a line of
+
+00:06:21.528 --> 00:06:26.552
+code, and a bit of JSON. Work out
+characters per token, and the input cost
+at
+
+00:06:26.552 --> 00:06:27.727
+the current price.
+
+00:06:27.727 --> 00:06:33.136
+Step two: run one tagline prompt at
+temperature zero, one, and two. Run each
+
+00:06:33.136 --> 00:06:35.057
+setting twice, and compare.
+
+00:06:35.057 --> 00:06:39.779
+Then write notes dot m d, with your token
+table, all the answers, the prices
+
+00:06:39.779 --> 00:06:44.563
+with the date, what surprised you about
+the Hindi text, and which temperature
+
+00:06:44.563 --> 00:06:48.167
+you'd use for a support assistant. That's
+your push check.

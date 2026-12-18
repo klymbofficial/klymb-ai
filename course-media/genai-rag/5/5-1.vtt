@@ -1,0 +1,182 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:05.618
+Five point one: the RAG family. A widely
+cited survey of RAG research sorts
+
+00:00:05.618 --> 00:00:11.385
+designs into three families. Naive RAG:
+index, retrieve, generate. One search
+
+00:00:11.385 --> 00:00:17.152
+method, top-k chunks, one prompt. That's
+four point one, with semantic search
+
+00:00:17.152 --> 00:00:17.527
+only.
+
+00:00:17.527 --> 00:00:22.240
+Advanced RAG: the same pipeline, with
+improvements before retrieval, like
+
+00:00:22.240 --> 00:00:27.275
+cleaner chunks and query rewriting, and
+after it, like reranking and grounding
+
+00:00:27.275 --> 00:00:30.697
+checks. That's what you built in modules
+two to four.
+
+00:00:30.697 --> 00:00:35.200
+And modular RAG: swappable parts arranged
+for the question. Several
+
+00:00:35.200 --> 00:00:40.240
+retrievers, routing between them,
+searching again when the first try fails.
+
+00:00:40.240 --> 00:00:45.347
+That's the rest of this module. Treat them
+as a useful map, not rigid boxes.
+
+00:00:45.347 --> 00:00:50.235
+So how do you choose? From the questions,
+not from the technology. Collect
+
+00:00:50.235 --> 00:00:55.388
+thirty real questions people ask, sort
+them by shape, and pick the design that
+
+00:00:55.388 --> 00:00:56.577
+fits most of them.
+
+00:00:56.577 --> 00:01:01.749
+What does the policy say about X? The
+answer is in a passage. Advanced RAG:
+
+00:01:01.749 --> 00:01:03.197
+find it, and cite it.
+
+00:01:03.197 --> 00:01:08.006
+The answer runs across a long section?
+Parent-child retrieval: find the
+
+00:01:08.006 --> 00:01:11.257
+precise sentence, answer from its whole
+section.
+
+00:01:11.257 --> 00:01:16.474
+How many, how much, which is highest? SQL
+over tables. Numbers must be
+
+00:01:16.474 --> 00:01:19.157
+calculated, not read from a passage.
+
+00:01:19.157 --> 00:01:24.426
+How is A connected to B, across many
+documents? Graph RAG. The answer is a
+
+00:01:24.426 --> 00:01:27.487
+chain of links. No single passage holds
+it.
+
+00:01:27.487 --> 00:01:32.769
+A mix of chat, codes, descriptions and
+follow-ups? Agentic RAG. The model
+
+00:01:32.769 --> 00:01:35.157
+picks the tool for each question.
+
+00:01:35.157 --> 00:01:40.839
+And answers in charts, photos or scanned
+pages? Multimodal RAG. Text search
+
+00:01:40.839 --> 00:01:42.657
+can't see inside images.
+
+00:01:42.657 --> 00:01:47.538
+Here's the rule for this module. Every
+fancier design is compared with your
+
+00:01:47.538 --> 00:01:52.614
+basic hybrid RAG on the same questions. If
+it isn't measurably better for your
+
+00:01:52.614 --> 00:01:55.087
+questions, it's just more to maintain.
+
+00:01:55.087 --> 00:01:59.957
+A worked example. Brightline's warehouse
+team asks things like: how many
+
+00:01:59.957 --> 00:02:05.097
+Skylark Pros did we ship to Scotland last
+month? Which products are returned
+
+00:02:05.097 --> 00:02:09.967
+most for arrived damaged? All day. The
+data is a daily export of orders.
+
+00:02:09.967 --> 00:02:15.579
+The decision: SQL over tables. Every
+question is a count, a sum, or a ranking
+
+00:02:15.579 --> 00:02:21.190
+over rows. Text search would find rows
+that mention Skylark Pro, but it can't
+
+00:02:21.190 --> 00:02:25.417
+add them up. Compare: run ten such
+questions through both.
+
+00:02:25.417 --> 00:02:32.959
+Pause and check. A finance team asks: what
+was our average refund per region
+
+00:02:32.959 --> 00:02:37.027
+last quarter? Which design fits, and why?
+
+00:02:37.027 --> 00:02:42.950
+SQL over tables. The answer is an average,
+calculated over many rows. It isn't
+
+00:02:42.950 --> 00:02:44.697
+written in any passage.
+
+00:02:44.697 --> 00:02:49.881
+The lab. Here are five use cases. An HR
+assistant over two hundred policy
+
+00:02:49.881 --> 00:02:54.852
+PDFs, asked in everyday words. Sales
+managers asking about revenue and
+
+00:02:54.852 --> 00:03:00.107
+pipeline from CRM exports. A support
+assistant over five thousand manuals,
+
+00:03:00.107 --> 00:03:05.007
+full of model numbers and error codes. A
+compliance team asking which
+
+00:03:05.007 --> 00:03:10.191
+suppliers are owned, through other
+companies, by a company on a sanctions
+
+00:03:10.191 --> 00:03:15.730
+list. And an IT helpdesk bot that gets
+greetings, how-to questions, and ticket
+
+00:03:15.730 --> 00:03:16.937
+status questions.
+
+00:03:16.937 --> 00:03:21.825
+For each one, choose the type you'd start
+with, give your reason in a sentence
+
+00:03:21.825 --> 00:03:26.587
+or two, and name one question you'd use to
+compare it with basic hybrid RAG.
+
+00:03:26.587 --> 00:03:30.300
+Push rag types dot m d, covering all five.

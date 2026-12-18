@@ -1,0 +1,249 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.962
+Three point two: embeddings. An embedding
+model turns a piece of text into a
+
+00:00:04.962 --> 00:00:09.794
+list of numbers, called a vector. The
+model we use gives three hundred and
+
+00:00:09.794 --> 00:00:14.430
+eighty-four numbers for any text, whether
+it's one word or a paragraph.
+
+00:00:14.430 --> 00:00:19.506
+It was trained so that texts with similar
+meaning get similar vectors, even
+
+00:00:19.506 --> 00:00:24.380
+when they share no words. My laptop won't
+switch on, and laptop does not
+
+00:00:24.380 --> 00:00:29.050
+start, end up close together. Do gift
+cards expire? ends up far away.
+
+00:00:29.050 --> 00:00:32.090
+That's the whole trick behind semantic
+search.
+
+00:00:32.090 --> 00:00:37.485
+How close are two meanings? Picture each
+vector as an arrow. Cosine similarity
+
+00:00:37.485 --> 00:00:42.811
+measures the angle between two arrows. One
+means they point the same way: the
+
+00:00:42.811 --> 00:00:43.710
+same meaning.
+
+00:00:43.710 --> 00:00:46.070
+Zero means unrelated.
+
+00:00:46.070 --> 00:00:51.232
+If every vector is scaled to length one
+first, which normalize embeddings
+
+00:00:51.232 --> 00:00:56.747
+does, then cosine similarity is simply the
+dot product. One multiplication per
+
+00:00:56.747 --> 00:00:58.020
+number. Very fast.
+
+00:00:58.020 --> 00:01:03.349
+And one warning: scores are relative, not
+absolute. Point five can be the best
+
+00:01:03.349 --> 00:01:08.610
+match in one collection, and poor in
+another. Never read them as percentages.
+
+00:01:08.610 --> 00:01:13.538
+Choosing an embedding model: five things
+to check. Language. Our model is
+
+00:01:13.538 --> 00:01:18.802
+trained on English. For other languages,
+use a multilingual model, and test it
+
+00:01:18.802 --> 00:01:19.950
+on your own text.
+
+00:01:19.950 --> 00:01:24.811
+Input length. Every model has a limit.
+Ours reads up to two hundred and
+
+00:01:24.811 --> 00:01:29.945
+fifty-six word-pieces, and silently
+ignores the rest. So keep chunks within
+
+00:01:29.945 --> 00:01:30.630
+the limit.
+
+00:01:30.630 --> 00:01:35.850
+Quality. The public MTEB leaderboard ranks
+models on many tasks. Use it to
+
+00:01:35.850 --> 00:01:39.730
+shortlist, then test the top few on your
+own questions.
+
+00:01:39.730 --> 00:01:45.314
+Size and speed. Bigger models are often
+better, and slower to embed thousands
+
+00:01:45.314 --> 00:01:46.910
+of chunks on a laptop.
+
+00:01:46.910 --> 00:01:52.190
+And where it runs. Local models are free,
+and keep text on your machine.
+
+00:01:52.190 --> 00:01:57.030
+Embedding APIs cost per token, and send
+your text to the provider.
+
+00:01:57.030 --> 00:02:01.541
+And one rule: embed your chunks and your
+questions with the same model.
+
+00:02:01.541 --> 00:02:06.306
+Vectors from different models aren't
+comparable, even if they have the same
+
+00:02:06.306 --> 00:02:07.640
+number of dimensions.
+
+00:02:07.640 --> 00:02:12.668
+Here's the embedding script. It reuses
+load chunks and searchable from three
+
+00:02:12.668 --> 00:02:13.330
+point one.
+
+00:02:13.330 --> 00:02:19.261
+The model is all MiniLM L6 v2. Small,
+fast, English, and three hundred and
+
+00:02:19.261 --> 00:02:23.990
+eighty-four numbers per text. It runs
+free, on your laptop.
+
+00:02:23.990 --> 00:02:29.907
+embed turns texts into vectors, normalised
+to length one. So a dot product is
+
+00:02:29.907 --> 00:02:31.290
+cosine similarity.
+
+00:02:31.290 --> 00:02:36.377
+nearest multiplies the whole matrix by the
+question vector in one go, and
+
+00:02:36.377 --> 00:02:37.980
+returns the top scores.
+
+00:02:37.980 --> 00:02:42.730
+The main block embeds every chunk, and
+saves the matrix to a file.
+
+00:02:42.730 --> 00:02:47.240
+Then, for three test sentences, it prints
+the three nearest chunks.
+
+00:02:47.240 --> 00:02:52.076
+And it compares three sentence pairs: a
+paraphrase, an opposite, and an
+
+00:02:52.076 --> 00:02:53.370
+unrelated sentence.
+
+00:02:53.370 --> 00:02:58.858
+Here's what came out. Completely dead and
+won't switch on found laptop does
+
+00:02:58.858 --> 00:03:04.272
+not start, at point five two. Meaning,
+without shared words. BM25 couldn't
+
+00:03:04.272 --> 00:03:05.370
+find it at all.
+
+00:03:05.370 --> 00:03:11.156
+But codes are a weak spot. What is
+BL-DR-0207 returned the other drone,
+
+00:03:11.156 --> 00:03:17.431
+BL-DR-0310, first. To an embedding, two
+drone codes look almost the same. The
+
+00:03:17.431 --> 00:03:21.750
+digits that make them different carry
+little meaning.
+
+00:03:21.750 --> 00:03:26.881
+And negation is a weak spot. The laptop
+won't turn on scored point seven three
+
+00:03:26.881 --> 00:03:31.816
+against its opposite, the laptop is turned
+on. That's higher than against a
+
+00:03:31.816 --> 00:03:36.684
+true paraphrase. Embeddings capture what a
+sentence is about more strongly
+
+00:03:36.684 --> 00:03:41.618
+than whether it says yes or no. Research
+on models like BERT found the same
+
+00:03:41.618 --> 00:03:42.210
+weakness.
+
+00:03:42.210 --> 00:03:50.367
+Pause and check. Your documents are in
+Hindi and English. What do you check
+
+00:03:50.367 --> 00:03:53.630
+before using all MiniLM L6 v2?
+
+00:03:53.630 --> 00:03:58.941
+Whether the model supports Hindi. It's
+English-only, so test a multilingual
+
+00:03:58.941 --> 00:04:00.570
+model on your own text.
+
+00:04:00.570 --> 00:04:05.387
+The lab. One: create the embedding script,
+and replace the three sentences
+
+00:04:05.387 --> 00:04:10.333
+with three of your own questions: a
+paraphrase, one with a code or name, and
+
+00:04:10.333 --> 00:04:11.570
+one of your choice.
+
+00:04:11.570 --> 00:04:16.675
+Two: replace the three pairs with a
+paraphrase pair, a negation pair, and an
+
+00:04:16.675 --> 00:04:19.160
+unrelated pair from your own subject.
+
+00:04:19.160 --> 00:04:24.251
+Three: run it, save the output to
+neighbours dot m d, then add two
+sentences:
+
+00:04:24.251 --> 00:04:27.490
+where embeddings did well, and where they
+didn't.
+
+00:04:27.490 --> 00:04:30.500
+Push the script and your neighbours
+example.

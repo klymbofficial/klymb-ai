@@ -1,0 +1,165 @@
+WEBVTT
+
+00:00:00.067 --> 00:00:05.396
+Here's what Klymb checks for module four,
+every time you push. One check per
+
+00:00:05.396 --> 00:00:05.817
+topic.
+
+00:00:05.817 --> 00:00:10.517
+And across the whole repository: still no
+API key anywhere.
+
+00:00:10.517 --> 00:00:16.080
+Three traps to avoid. One: sending more
+and more chunks. Extra context costs
+
+00:00:16.080 --> 00:00:20.837
+money, and often makes answers worse.
+Measure before you raise K.
+
+00:00:20.837 --> 00:00:26.194
+Two: trusting a citation you haven't
+checked. Open the cited page for a few
+
+00:00:26.194 --> 00:00:29.337
+answers. A citation is a claim, not a
+proof.
+
+00:00:29.337 --> 00:00:34.561
+Three: hand-editing answers dot m d. If an
+answer is wrong, fix the prompt,
+
+00:00:34.561 --> 00:00:37.347
+the search, or the documents, and rerun.
+
+00:00:37.347 --> 00:00:42.499
+Here's the whole module on one page. Seven
+parts, the key idea for each, and
+
+00:00:42.499 --> 00:00:46.567
+where it lives in the code. Pause here,
+and save this slide.
+
+00:00:46.567 --> 00:00:51.559
+Seven takeaways. One: RAG is three steps:
+retrieve, build the prompt,
+
+00:00:51.559 --> 00:00:55.177
+generate. Quality comes from doing each
+carefully.
+
+00:00:55.177 --> 00:01:00.639
+Two: retrieval alone doesn't stop
+invention. The instruction must say: only
+
+00:01:00.639 --> 00:01:03.697
+from the sources, or not in the documents.
+
+00:01:03.697 --> 00:01:09.367
+Three: cite every fact, and check every
+citation in code. Withhold what fails.
+
+00:01:09.367 --> 00:01:14.386
+Four: reranker scores can't tell
+answerable from unanswerable questions.
+The
+
+00:01:14.386 --> 00:01:16.697
+model reading the text does better.
+
+00:01:16.697 --> 00:01:22.158
+Five: rewrite follow-ups into standalone
+questions before searching, and keep
+
+00:01:22.158 --> 00:01:23.577
+only recent history.
+
+00:01:23.577 --> 00:01:28.849
+Six: an app needs a sources list and a
+helpful couldn't-find-it message, as
+
+00:01:28.849 --> 00:01:30.607
+much as it needs answers.
+
+00:01:30.607 --> 00:01:36.143
+And seven: cut cost only while measuring
+quality. More chunks cost more, and
+
+00:01:36.143 --> 00:01:37.527
+often answer worse.
+
+00:01:37.527 --> 00:01:42.620
+And six myths to drop. With RAG, the model
+can't make things up. Our four
+
+00:01:42.620 --> 00:01:47.993
+point one script invented store hours from
+unrelated sources. Grounding needs
+
+00:01:47.993 --> 00:01:49.807
+explicit rules and checks.
+
+00:01:49.807 --> 00:01:55.461
+A citation proves the answer. In Mata
+versus Avianca, perfectly formatted
+
+00:01:55.461 --> 00:01:58.947
+citations pointed to cases that didn't
+exist.
+
+00:01:58.947 --> 00:02:04.007
+Low retrieval scores mean the answer isn't
+there. Instalments scored minus
+
+00:02:04.007 --> 00:02:09.273
+nine point eight eight and was answerable.
+Store hours scored minus point six
+
+00:02:09.273 --> 00:02:10.367
+six, and wasn't.
+
+00:02:10.367 --> 00:02:15.309
+Send the whole chat history for
+follow-ups. No. Rewrite with the last few
+
+00:02:15.309 --> 00:02:18.017
+turns. The answer step needs none of it.
+
+00:02:18.017 --> 00:02:23.375
+More chunks give better answers. More
+chunks cost more, and add noise. Measure
+
+00:02:23.375 --> 00:02:24.337
+the trade-off.
+
+00:02:24.337 --> 00:02:28.896
+And cheaper settings are free wins. Two
+chunks were cheaper, and lost the
+
+00:02:28.896 --> 00:02:31.457
+right source for two of twenty questions.
+
+00:02:31.457 --> 00:02:36.524
+After module four, you have a working RAG
+app. Grounded, cited, honest when it
+
+00:02:36.524 --> 00:02:39.447
+can't find the answer, and measured for
+cost.
+
+00:02:39.447 --> 00:02:44.192
+In module five, you'll meet the types of
+RAG, and learn to pick the right
+
+00:02:44.192 --> 00:02:47.117
+design for the questions people actually
+ask.
+
+00:02:47.117 --> 00:02:49.917
+All of it builds towards your capstone.
+
+00:02:49.917 --> 00:02:53.700
+Next up: module five, types of RAG. See
+you there.
