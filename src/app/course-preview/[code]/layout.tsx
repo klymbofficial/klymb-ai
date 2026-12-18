@@ -6,6 +6,16 @@ import { contact } from "@/data/config";
 import { previewLink } from "@/lib/trust-ops/preview-links";
 import { PreviewTracker } from "@/components/company/learn/trust-ops/PreviewTracker";
 import { courseHome } from "@/lib/trust-ops/where";
+import { TRUST_OPS_TITLE } from "@/data/trust-ops/course";
+
+/**
+ * The text under the card when the link is shared (user, 18 Dec). Set here
+ * because the site's own share text says "Become Job-Ready in 30 Days",
+ * which is for learners, not a client reviewing a course. The card itself
+ * is opengraph-image.tsx beside this file.
+ */
+const shareTitle = `${TRUST_OPS_TITLE} · Course preview`;
+const shareDescription = "Your private preview of the full course on Klymb.ai. No sign-in needed.";
 
 /**
  * The private preview link's frame (user, 17 Dec): Klymb's name, a line
@@ -17,6 +27,9 @@ import { courseHome } from "@/lib/trust-ops/where";
  */
 export const metadata: Metadata = {
   title: { default: "Course preview", template: "%s · AI Content Integrity & Trust Operations" },
+  description: shareDescription,
+  openGraph: { type: "website", siteName: "Klymb.ai", locale: "en_IN", title: shareTitle, description: shareDescription },
+  twitter: { card: "summary_large_image", site: "@KlymbAI", title: shareTitle, description: shareDescription },
   robots: { index: false, follow: false, nocache: true, googleBot: { index: false, follow: false } },
   referrer: "no-referrer",
 };
