@@ -1,6 +1,8 @@
 import "server-only";
-import { HACKATHON, HACKATHONS, type HackathonConfig } from "@/data/hackathon";
+import { cookies } from "next/headers";
+import { HACKATHON, HACKATHONS, hackathonPhase, type HackathonConfig, type HackathonPhase } from "@/data/hackathon";
 import { db } from "@/lib/db/client";
+import { PREVIEW_STAGE_COOKIE, previewStageFrom, type PreviewStage } from "@/lib/hackathon-preview";
 import { makeTeamCode, type EntryDetails, type MemberDetails } from "@/lib/hackathon-validate";
 
 /** Postgres: no such table. Code can go live before its migration. */
@@ -185,4 +187,20 @@ export async function publishedResults(hackathon: HackathonConfig = HACKATHON): 
   `;
   warn("results read", error);
   return (data ?? []).map((r) => ({ place: r.place, teamId: r.team_id, title: r.title, team: r.name || r.members[0] || r.code, members: r.members, liveUrl: r.live_url, repoUrl: r.repo_url }));
+}
+
+/** The stage this browser forced with the preview switch, or null (always null on production). */
+export async function previewStage(): Promise<PreviewStage | null> {
+  return previewStageFrom((await cookies()).get(PREVIEW_STAGE_COOKIE)?.value);
+}
+
+/**
+ * The event's stage for this request: from the dates, unless the preview
+ * switch forced one (lib/hackathon-preview). Published winners always win.
+ * Every page and action that acts on the stage asks here.
+ */
+export async function currentPhase(hackathon: HackathonConfig, published: boolean): Promise<HackathonPhase> {
+  const real = hackathonPhase(published, Date.now(), hackathon);
+  if (published) return real;
+  return (await previewStage()) ?? real;
 }

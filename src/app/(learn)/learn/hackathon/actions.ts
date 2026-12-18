@@ -3,9 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { currentEmail } from "@/auth";
-import { HACKATHON, hackathonBySlug, hackathonPhase, rosterOpen, type HackathonConfig } from "@/data/hackathon";
+import { HACKATHON, HACKATHONS, hackathonBySlug, rosterOpen, type HackathonConfig } from "@/data/hackathon";
 import { LINK_COOKIE, linkFromCookie } from "@/lib/hackathon-links";
-import { addInterest, createTeam, joinTeam, publishedResults, removeMember, saveEntry } from "@/lib/hackathon";
+import { addInterest, createTeam, currentPhase, joinTeam, publishedResults, removeMember, saveEntry } from "@/lib/hackathon";
+import { PREVIEW_STAGE_COOKIE, previewStageAllowed, previewStageFrom } from "@/lib/hackathon-preview";
 import { normaliseTeamCode, parseEntry, parseMemberDetails, type DetailErrors, type EntryErrors } from "@/lib/hackathon-validate";
 import { checkRateLimit } from "@/lib/rate-limit";
 
@@ -21,7 +22,7 @@ function hackathonFrom(value: FormDataEntryValue | string | null): HackathonConf
 }
 
 async function phase(hackathon: HackathonConfig) {
-  return hackathonPhase((await publishedResults(hackathon)).length > 0, Date.now(), hackathon);
+  return currentPhase(hackathon, (await publishedResults(hackathon)).length > 0);
 }
 
 function refresh(hackathon: HackathonConfig) {
@@ -94,3 +95,17 @@ export async function notifyMeAboutHackathon(hackathonSlug = HACKATHON.slug): Pr
   if (ok) refresh(hackathon);
   return { ok };
 }
+
+/**
+ * The preview stage switch (lib/hackathon-preview): forces the stage in this
+ * browser, or with "real" goes back to the dates. Does nothing on production.
+ */
+export async function setHackathonPreviewStage(form: FormData): Promise<void> {
+  if (!previewStageAllowed()) return;
+  const store = await cookies();
+  const stage = previewStageFrom(String(form.get("stage") ?? ""));
+  if (stage) store.set(PREVIEW_STAGE_COOKIE, stage, { path: "/", httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: 60 * 60 * 24 * 7 });
+  else store.delete(PREVIEW_STAGE_COOKIE);
+  for (const h of HACKATHONS) refresh(h);
+}
+

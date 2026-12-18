@@ -2,6 +2,7 @@ import { strict as assert } from "node:assert";
 import { test } from "node:test";
 import { HACKATHON, HACKATHONS, XPECTRUM_HACKATHON, hackathonBySlug, hackathonPhase, rosterOpen } from "../src/data/hackathon";
 import { makeTeamCode, normaliseLinkSlug, normaliseTeamCode, parseEntry, parseMark, parseMemberDetails } from "../src/lib/hackathon-validate";
+import { previewStageAllowed, previewStageFrom } from "../src/lib/hackathon-preview";
 
 const form = (o: Record<string, string>) => { const f = new FormData(); for (const [k, v] of Object.entries(o)) f.set(k, v); return f; };
 const dates = { registrationClosesUtc: "2026-12-04T12:30:00Z", kickoffUtc: "2026-12-04T14:30:00Z", deadlineUtc: "2026-12-06T15:15:00Z" };
@@ -112,4 +113,22 @@ test("only the Klymb company account manages college links", async () => {
   assert.equal(canManageCollegeLinks("judge@xpectrum.dev"), false);
   assert.equal(canManageCollegeLinks("dev-admin@klymb.test"), false);
   assert.equal(canManageCollegeLinks(null), false);
+});
+
+test("the preview stage switch never runs on production", () => {
+  const prod = { VERCEL_ENV: "production", NODE_ENV: "production" };
+  const preview = { VERCEL_ENV: "preview", NODE_ENV: "production" };
+  const local = { NODE_ENV: "development" };
+  const bareStart = { NODE_ENV: "production" };
+  assert.equal(previewStageAllowed(prod), false);
+  assert.equal(previewStageAllowed({ ...prod, NODE_ENV: "development" }), false);
+  assert.equal(previewStageAllowed(bareStart), false);
+  assert.equal(previewStageAllowed(preview), true);
+  assert.equal(previewStageAllowed(local), true);
+  assert.equal(previewStageFrom("live", prod), null);
+  assert.equal(previewStageFrom("live", preview), "live");
+  assert.equal(previewStageFrom("judging", local), "judging");
+  assert.equal(previewStageFrom("results", preview), null);
+  assert.equal(previewStageFrom("anything", preview), null);
+  assert.equal(previewStageFrom(undefined, preview), null);
 });

@@ -100,6 +100,14 @@
 /* Sections the hero's buttons jump to stop clear of the site's top bar. */
 .hk :where(.hk-section[id]) { scroll-margin-top: calc(var(--hk-nav-h) + 16px); }
 
+/* The preview stage switch (previews and `next dev` only): a plain strip above the hero. */
+.hk .hk-preview-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 12px var(--hk-gutter) 0; padding: 10px 14px; border: 1px dashed #b45309; border-radius: 12px; background: #fffbeb; color: #78350f; font-size: .85rem; }
+.hk .hk-preview-bar__label b { font-weight: 800; }
+.hk .hk-preview-bar__options { display: flex; flex-wrap: wrap; gap: 6px; }
+.hk .hk-preview-bar__btn { padding: 4px 12px; border: 1px solid #d6a35c; border-radius: 999px; background: #fff; color: #78350f; font-weight: 700; cursor: pointer; }
+.hk .hk-preview-bar__btn:hover { background: #fef3c7; }
+.hk .hk-preview-bar__btn.is-on { border-color: #78350f; background: #78350f; color: #fff; }
+
 /* --- buttons --------------------------------------------------------------- */
 .hk .hk-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;

@@ -3,8 +3,10 @@ import type { CSSProperties, ReactNode } from "react";
 import { Briefs } from "@/components/hackathon/Briefs";
 import { type HackathonConfig, type HackathonPhase } from "@/data/hackathon";
 import type { myTeam, publishedResults } from "@/lib/hackathon";
+import type { PreviewStage } from "@/lib/hackathon-preview";
 import { FaqAccordion } from "./FaqAccordion";
 import { Hero } from "./Hero";
+import { PreviewStageBar } from "./PreviewStageBar";
 import "./hackathon.css";
 
 /** Each timeline card's line drawing, sized as a share of the card's width. */
@@ -27,6 +29,8 @@ type Props = {
   /** The person's own part (HackathonMine): registration, or their team. The hero's buttons jump to it. */
   middle: ReactNode;
   hackathon: HackathonConfig;
+  /** The preview stage switch, on previews and `next dev` only; null hides it. */
+  preview?: { stage: PreviewStage | null } | null;
 };
 
 /**
@@ -37,7 +41,7 @@ type Props = {
  * entry; from then on the page drops what only mattered before it (the
  * timeline, the credit pool), and after the deadline what to submit and the rules.
  */
-export function HackathonLanding({ phase, results, team, hackathon: h, inApp = false, middle }: Props) {
+export function HackathonLanding({ phase, results, team, hackathon: h, inApp = false, middle, preview = null }: Props) {
   const showBriefs = h.briefsVisibleDuringRegistration || phase === "live" || phase === "judging" || phase === "results";
   /** Before the build starts: the timeline and the credit pool still help people decide. */
   const beforeKickoff = phase === "coming-soon" || phase === "registration" || phase === "closed";
@@ -79,6 +83,7 @@ export function HackathonLanding({ phase, results, team, hackathon: h, inApp = f
 
   return (
     <div className={`hk hk--${h.brand}${inApp ? " hk--app" : ""}`}>
+      {preview && <PreviewStageBar stage={preview.stage} />}
       <Hero
         name={h.name}
         headline={headline}
