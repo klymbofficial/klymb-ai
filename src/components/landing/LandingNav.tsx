@@ -61,7 +61,7 @@ export function LandingNav({ site = false }: { site?: boolean }) {
             <a key={l.href} href={base + l.href} className="kl-navlink">{l.label}</a>
           ))}
           <Link href="/counseling" className="kl-navlink">Free counseling</Link>
-          <a href={`${base}#teams`} className="kl-navlink kl-navlink--teams">For Teams</a>
+          <Link href="/teams" className="kl-navlink kl-navlink--teams" aria-current={pathname === "/teams" ? "page" : undefined}>For Teams</Link>
         </div>
         {site && <AccountLink className="kl-btn kl-btn-secondary kl-navlogin" />}
         {!free && (
@@ -130,7 +130,7 @@ function PhoneMenu({ base }: { base: string }) {
             <Link href="/counseling" onClick={() => setOpen(false)}>Free counseling</Link>
           </li>
           <li>
-            <a href={`${base}#teams`} className="kl-menu-teams" onClick={() => setOpen(false)}>For Teams</a>
+            <Link href="/teams" className="kl-menu-teams" onClick={() => setOpen(false)}>For Teams</Link>
           </li>
         </ul>
         <AccountLink className="kl-btn kl-btn-secondary kl-menu-login" />

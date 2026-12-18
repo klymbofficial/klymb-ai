@@ -46,8 +46,8 @@ export function Landing() {
         <span className="kl-footer-copy">
           © {new Date().getFullYear()} <Brand />
         </span>
-        <Link href="/organizations">
-          <Brand /> for Business
+        <Link href="/teams">
+          <Brand /> for Teams
         </Link>
         <a href="#faq">FAQ</a>
         <Link href="/contact">Contact</Link>
