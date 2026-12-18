@@ -1,0 +1,263 @@
+/*
+ * The For Teams page (/teams). It wears the homepage's design (landing.css,
+ * loaded by the (site) layout): its tokens, headings, buttons, the dark
+ * "Why" band, the FAQ's sliding panels and the red closing banner. Only what
+ * the homepage doesn't have lives here, all under .tm.
+ */
+
+.tm { padding-bottom: 24px; }
+.tm em { font-style: italic; color: var(--kl-red); padding-right: 0.06em; }
+.tm .kl-close em { color: var(--kl-red-400); }
+.tm .tm-num { font-weight: 800; font-size: 15px; color: var(--kl-red); }
+
+/* Hero pieces rise in on load, one after another. */
+.tm-rise { animation: tm-rise .9s var(--kl-ease) backwards; animation-delay: var(--rise, 0ms); }
+@keyframes tm-rise { from { opacity: 0; transform: translateY(28px); } }
+
+/* ── Hero ────────────────────────────────────────────────────────────── */
+
+.tm-hero {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 48px clamp(32px, 5vw, 88px); align-items: center;
+  padding-top: clamp(40px, 8vh, 96px); padding-bottom: clamp(48px, 9vh, 112px);
+}
+.tm-hero-text { display: grid; gap: clamp(18px, 3vh, 28px); justify-items: start; }
+.tm-eyebrow {
+  margin: 0; display: inline-flex; gap: 6px; align-items: center; padding: 8px 16px; border-radius: 999px;
+  border: 1px solid var(--kl-divider); background: var(--kl-bg); font-size: 14px; letter-spacing: 0.02em;
+}
+.tm-h1 { margin: 0 0 0 -0.04em; font-weight: 800; font-size: clamp(44px, 6.4vw, 96px); line-height: 0.98; letter-spacing: -0.045em; text-wrap: balance; }
+.tm-lede { margin: 0; max-width: 46ch; font-size: clamp(17px, 1.5vw, 21px); line-height: 1.45; color: color-mix(in srgb, var(--kl-ink) 78%, transparent); }
+.tm-cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
+.tm .tm-cta { min-width: 240px; padding: 18px 22px; font-size: 18px; justify-content: space-between; gap: 16px; border-radius: 14px; }
+.tm .tm-cta:hover .kl-hero-arrow { animation-duration: 1s; }
+.tm .tm-cta-2 { padding: 18px 24px; font-size: 18px; border-radius: 14px; background: var(--kl-bg); gap: 10px; }
+@media (max-width: 520px) {
+  .tm-cta-row { width: 100%; }
+  .tm .tm-cta, .tm .tm-cta-2 { flex: 1 1 100%; min-width: 0; justify-content: space-between; }
+  .tm-board-rows li { grid-template-columns: 32px 64px 1fr auto; gap: 10px; }
+}
+.tm-signin { margin: 0; font-size: 14px; color: color-mix(in srgb, var(--kl-ink) 72%, transparent); }
+.tm .tm-signin a { font-weight: 800; color: var(--kl-ink); text-decoration: underline; text-underline-offset: 4px; }
+.tm .tm-signin a:hover { color: var(--kl-red); }
+
+/* The board: a dark card like the homepage's placement card, with bars that climb. */
+.tm-board {
+  position: relative; margin: 0; padding: clamp(22px, 2.6vw, 32px); border-radius: 32px;
+  background: var(--kl-ink); color: var(--kl-bg); box-shadow: var(--kl-shadow-lg); overflow: hidden;
+}
+.tm-board::before {
+  content: ""; position: absolute; right: -25%; top: -45%; width: 80%; aspect-ratio: 1; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, color-mix(in srgb, var(--kl-red) 55%, transparent) 0%, transparent 70%);
+}
+.tm-board-head { position: relative; display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; font-weight: 800; font-size: 16px; }
+.tm-board-course {
+  margin-left: auto; padding: 5px 10px; border-radius: 999px; font-weight: 400; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase;
+  background: color-mix(in srgb, var(--kl-bg) 12%, transparent); color: color-mix(in srgb, var(--kl-bg) 85%, transparent);
+}
+.tm-live { width: 9px; height: 9px; border-radius: 50%; background: var(--kl-live); box-shadow: 0 0 0 0 color-mix(in srgb, var(--kl-live) 60%, transparent); animation: tm-live 1.8s ease-out infinite; }
+@keyframes tm-live { to { box-shadow: 0 0 0 8px color-mix(in srgb, var(--kl-live) 0%, transparent); } }
+.tm-board-rows { position: relative; margin: 24px 0 0; padding: 0; list-style: none; display: grid; gap: 14px; }
+.tm-board-rows li { display: grid; grid-template-columns: 36px minmax(64px, 88px) 1fr auto; gap: 12px; align-items: center; font-size: 14px; }
+.tm-avatar {
+  display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; font-weight: 800; font-size: 12px;
+  background: color-mix(in srgb, var(--kl-bg) 14%, transparent);
+}
+.tm-board-rows li:first-child .tm-avatar { background: var(--kl-red); }
+.tm-board-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tm-board-track { height: 8px; border-radius: 8px; overflow: hidden; background: color-mix(in srgb, var(--kl-bg) 14%, transparent); }
+.tm-board-fill {
+  display: block; height: 100%; width: var(--w); border-radius: 8px; background: var(--kl-red-400); transform-origin: left;
+  animation: tm-fill 1.4s var(--kl-ease) backwards; animation-delay: calc(.5s + var(--d));
+}
+.tm-board-rows li:first-child .tm-board-fill { background: var(--kl-bg); }
+@keyframes tm-fill { from { transform: scaleX(0); } }
+.tm-board-count { min-width: 52px; text-align: right; font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--kl-bg) 75%, transparent); }
+.tm-board-pass {
+  display: inline-flex; gap: 4px; align-items: center; padding: 3px 8px; border-radius: 999px;
+  background: var(--kl-bg); color: var(--kl-red-800); font-weight: 800; font-size: 12px;
+}
+/* Three toasts take turns in the same spot under the bars. */
+.tm-toasts { position: relative; height: 44px; margin-top: 22px; }
+.tm-toast {
+  position: absolute; inset: 0 auto auto 0; margin: 0; display: flex; gap: 10px; align-items: center;
+  padding: 10px 14px 10px 10px; border-radius: 14px; background: var(--kl-bg); color: var(--kl-ink); font-weight: 600; font-size: 14px;
+  opacity: 0; animation: tm-toast 9s var(--kl-ease) infinite; animation-delay: calc(1.6s + var(--t));
+}
+.tm-toast-tick { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--kl-red); color: var(--kl-bg); }
+@keyframes tm-toast {
+  0% { opacity: 0; transform: translateY(14px) scale(.96); }
+  5%, 28% { opacity: 1; transform: none; }
+  33%, 100% { opacity: 0; transform: translateY(-10px); }
+}
+
+/* ── Courses ─────────────────────────────────────────────────────────── */
+
+.tm-courses { padding-top: clamp(72px, 9vw, 120px); padding-bottom: clamp(56px, 7vw, 96px); display: grid; gap: 28px; }
+.tm-courses .kl-section-head { margin-bottom: 20px; }
+.tm-courses-title { display: grid; gap: 12px; }
+.tm-courses-note { margin: 0; max-width: 32ch; font-size: 17px; line-height: 1.45; color: color-mix(in srgb, var(--kl-ink) 72%, transparent); }
+
+.tm-course {
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 8px; padding: 8px;
+  border-radius: 32px; background: var(--kl-card); border: 1px solid var(--kl-divider);
+}
+.tm-course-side {
+  position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 20px;
+  padding: clamp(24px, 3vw, 40px); border-radius: 26px; color: var(--kl-bg); background: var(--kl-ink);
+}
+.tm-course-side::after {
+  content: ""; position: absolute; right: -30%; bottom: -40%; width: 80%; aspect-ratio: 1; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, color-mix(in srgb, var(--kl-red) 45%, transparent) 0%, transparent 70%);
+}
+.tm-course-side > * { position: relative; z-index: 1; }
+.tm-course-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.tm-course-no { font-weight: 800; font-size: 15px; letter-spacing: 0.08em; }
+.tm-course-for {
+  padding: 6px 12px; border-radius: 999px; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase;
+  border: 1px solid color-mix(in srgb, var(--kl-bg) 40%, transparent);
+}
+.tm-course-title { margin: 0; font-weight: 800; font-size: clamp(30px, 3.2vw, 46px); line-height: 0.98; letter-spacing: -0.04em; text-wrap: balance; }
+.tm-course-summary { margin: 0; font-size: 16px; line-height: 1.5; color: color-mix(in srgb, var(--kl-bg) 86%, transparent); }
+.tm-facts {
+  margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid color-mix(in srgb, var(--kl-bg) 30%, transparent);
+}
+.tm-facts > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 4px; padding: 14px 12px 0 0; }
+.tm-facts > div + div { padding-left: 12px; border-left: 1px solid color-mix(in srgb, var(--kl-bg) 30%, transparent); }
+.tm-facts dd { margin: 0; font-weight: 800; font-size: clamp(28px, 2.6vw, 40px); line-height: 0.9; letter-spacing: -0.04em; }
+.tm-facts dt { font-size: 13px; line-height: 1.3; color: color-mix(in srgb, var(--kl-bg) 78%, transparent); }
+.tm-format { margin: auto 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+.tm-format li {
+  display: inline-flex; gap: 6px; align-items: center; padding: 7px 12px; border-radius: 999px; font-size: 13px;
+  background: color-mix(in srgb, var(--kl-bg) 12%, transparent);
+}
+.tm-format svg { color: var(--kl-red-400); flex: none; }
+
+/*
+ * The outline as a climb (CourseOutline): a staircase of steps rising to the
+ * right, a red dot standing on the chosen one, and one panel under it. The
+ * panels share one grid cell, so the panel is always the height of the
+ * longest and the card never grows as steps are picked.
+ */
+.tm-course-outline { padding: clamp(18px, 2.4vw, 32px) clamp(16px, 2.4vw, 36px); min-width: 0; }
+.tm-climb { display: flex; flex-direction: column; gap: 18px; height: 100%; }
+.tm-climb-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.tm-outline-head { margin: 0; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--kl-red-700); }
+.tm-outline-head span { color: color-mix(in srgb, var(--kl-ink) 55%, transparent); }
+.tm-climb-nav { display: flex; align-items: center; gap: 6px; }
+.tm-climb-count { min-width: 76px; text-align: center; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; }
+.tm-climb-arrow {
+  display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border-radius: 50%; cursor: pointer;
+  border: 1px solid var(--kl-divider); background: var(--kl-bg); color: var(--kl-ink); transition: background .2s, color .2s, border-color .2s;
+}
+.tm-climb-arrow:hover { background: var(--kl-red); border-color: var(--kl-red); color: var(--kl-bg); }
+
+/* The staircase: one column per step, each a little taller than the last. Room on top for the dot's hop. */
+.tm-steps2 {
+  position: relative; height: clamp(120px, 13vw, 150px); margin-top: 22px;
+  display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 6px; align-items: end;
+  border-bottom: 2px solid var(--kl-ink);
+}
+.tm-step2 {
+  position: relative; height: var(--h); min-width: 0; padding: 8px 0 0; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  border: 1px solid var(--kl-divider); border-bottom: 0; border-radius: 12px 12px 0 0;
+  background: color-mix(in srgb, var(--kl-ink) 6%, var(--kl-card)); color: var(--kl-ink);
+  font-family: var(--kl-font); transition: background .3s ease, color .3s ease, border-color .3s ease;
+}
+.tm-step2:hover { background: var(--kl-red-100); border-color: var(--kl-red-300); }
+.tm-step2.is-past { background: color-mix(in srgb, var(--kl-red) 14%, var(--kl-card)); border-color: transparent; }
+.tm-step2.is-on { background: var(--kl-red); border-color: var(--kl-red); color: var(--kl-bg); }
+.tm-step2.is-locked:not(.is-on) { background: transparent; border-style: dashed; color: color-mix(in srgb, var(--kl-ink) 55%, transparent); }
+.tm-step2-no { font-weight: 800; font-size: clamp(12px, 1.1vw, 15px); font-variant-numeric: tabular-nums; }
+.tm-step2 .tm-lock { width: 12px; height: 12px; opacity: .7; }
+.tm-step2:focus-visible { outline: 2px solid var(--kl-red); outline-offset: 2px; }
+
+/* The dot stands on top of the chosen step and slides over; its inner part does the hop (CourseOutline). */
+.tm-dot-track {
+  position: absolute; width: 0; height: 0; pointer-events: none;
+  transition: left .52s var(--kl-ease), bottom .52s var(--kl-ease);
+}
+.tm-dot2 {
+  position: absolute; left: -8px; bottom: 5px; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--kl-red); box-shadow: 0 0 0 4px var(--kl-card), var(--kl-shadow-md); transform-origin: 50% 100%;
+}
+
+/* One panel at a time, all in the same cell. */
+.tm-panels { display: grid; flex: 1; }
+.tm-panel2 {
+  grid-area: 1 / 1; display: flex; flex-direction: column; gap: 10px; align-content: start;
+  opacity: 0; visibility: hidden; transform: translateY(10px);
+  transition: opacity .2s ease, transform .3s var(--kl-ease), visibility 0s linear .3s;
+}
+.tm-panel2.is-on { opacity: 1; visibility: visible; transform: none; transition: opacity .35s ease .08s, transform .45s var(--kl-ease) .05s, visibility 0s; }
+.tm-panel2-top { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.tm-unit-label { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--kl-red-700); font-weight: 600; }
+.tm-unit-meta { font-size: 13px; white-space: nowrap; color: color-mix(in srgb, var(--kl-ink) 66%, transparent); }
+.tm-panel2-title { margin: 0; font-weight: 800; font-size: clamp(22px, 2vw, 30px); line-height: 1.08; letter-spacing: -0.03em; text-wrap: balance; }
+.tm-unit-blurb { margin: 0; font-size: 15px; line-height: 1.5; color: color-mix(in srgb, var(--kl-ink) 78%, transparent); }
+.tm-panel2-locked {
+  margin: 4px 0 0; display: inline-flex; align-self: flex-start; gap: 8px; align-items: center; padding: 8px 14px; border-radius: 999px;
+  border: 1px dashed color-mix(in srgb, var(--kl-ink) 35%, transparent); font-size: 14px; color: color-mix(in srgb, var(--kl-ink) 72%, transparent);
+}
+.tm-items { margin: 4px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); column-gap: 24px; }
+.tm-items li {
+  display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 10px; align-items: baseline;
+  padding: 8px 0; font-size: 15px; line-height: 1.4; border-top: 1px dashed color-mix(in srgb, var(--kl-ink) 16%, transparent);
+}
+.tm-item-no { font-weight: 800; font-size: 12px; color: var(--kl-red); font-variant-numeric: tabular-nums; }
+.tm-item-meta { font-size: 13px; color: color-mix(in srgb, var(--kl-ink) 60%, transparent); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tm-lock { flex: none; }
+
+/* "Want to see the whole course?" under each outline. */
+.tm-whole {
+  padding: 18px 18px 18px 22px; border-radius: 20px; display: flex; flex-wrap: wrap; gap: 14px 20px;
+  align-items: center; justify-content: space-between; background: var(--kl-red-100);
+}
+.tm-whole p { margin: 0; display: grid; gap: 2px; }
+.tm-whole strong { font-size: 18px; letter-spacing: -0.01em; color: var(--kl-red-800); }
+.tm-whole span { font-size: 14px; color: color-mix(in srgb, var(--kl-ink) 72%, transparent); }
+.tm .tm-whole-btn { padding: 14px 20px; font-size: 15px; border-radius: 999px; gap: 10px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tm-dot-track, .tm-panel2, .tm-panel2.is-on, .tm-step2 { transition: none; }
+}
+
+@media (max-width: 960px) {
+  .tm-course { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .tm-steps2 { gap: 4px; }
+  .tm-step2 { border-radius: 8px 8px 0 0; padding-top: 6px; }
+  .tm-step2 .tm-lock { display: none; }
+  .tm .tm-whole-btn { flex: 1 1 100%; justify-content: space-between; }
+  .tm-facts dd { font-size: 26px; }
+  .tm-facts dt { font-size: 12px; }
+}
+
+/* The homepage's teams band, in ink rather than red, so it doesn't run into the red banner below. */
+.tm .tm-custom { margin-top: 12px; background: var(--kl-ink); }
+.tm .tm-custom .kl-teams-btn { background: var(--kl-red); color: var(--kl-bg); }
+.tm .tm-custom .kl-teams-btn:hover { background: var(--kl-red-600); color: var(--kl-bg); }
+
+/* ── Talk to us: the homepage's red closing banner, with the call-back form ── */
+
+.tm-talk { scroll-margin-top: calc(var(--kl-nav-h, 77px) + 12px); }
+.tm-talk-inner { grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); align-items: center; gap: clamp(36px, 5vw, 80px); padding-top: clamp(56px, 8vw, 104px); padding-bottom: clamp(56px, 8vw, 104px); }
+.tm-talk-text { display: grid; gap: clamp(24px, 3vw, 36px); align-content: center; }
+.kl-close .tm-talk-h2 { display: block; margin: 0 0 0 -0.04em; font-weight: 800; font-size: clamp(48px, 7vw, 112px); line-height: 0.92; letter-spacing: -0.05em; }
+.tm-talk-h2 .kl-climb-arrow { display: inline-block; vertical-align: -0.05em; margin-left: 0.1em; }
+.tm-talk-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; font-size: 17px; }
+.tm-talk-list li { display: flex; gap: 10px; align-items: center; }
+.tm-talk-list svg { flex: none; padding: 3px; width: 24px; height: 24px; border-radius: 50%; background: var(--kl-bg); color: var(--kl-red); }
+.tm-talk-card { padding: clamp(24px, 3vw, 36px); border-radius: 28px; background: #fff; color: var(--kl-ink); box-shadow: var(--kl-shadow-lg); }
+.tm .tm-talk-card :focus-visible { outline-color: var(--kl-red); }
+/* The banner's big heading style is for its own headline, not the form's "Let's talk." */
+.kl-close .tm-talk-card h2 { display: block; margin: 0 0 8px; font-size: 32px; line-height: 1.1; letter-spacing: -0.03em; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tm-rise, .tm-board-fill, .tm-live { animation: none; }
+  .tm-toast { animation: none; }
+  .tm-toast:first-child { opacity: 1; }
+}

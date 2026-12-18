@@ -38,6 +38,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page("/register", 0.9, "weekly"),
     page("/why-klymb", 0.7, "monthly"),
     page("/about", 0.6, "monthly"),
+    page("/teams", 0.8, "monthly"),
     page("/organizations", 0.7, "monthly"),
     page("/counseling", 0.7, "monthly"),
     page("/contact", 0.4, "yearly"),

@@ -162,7 +162,7 @@ export function WhoPanels() {
         <p>
           <strong>Training a team?</strong> <Brand /> for Business assesses your workforce&apos;s AI skills and builds custom upskilling programs.
         </p>
-        <Link href="/organizations" className="kl-btn kl-teams-btn">Talk to our team</Link>
+        <Link href="/teams" className="kl-btn kl-teams-btn">See team courses</Link>
       </div>
     </section>
   );
