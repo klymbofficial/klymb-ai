@@ -7,15 +7,13 @@ import { sections as module6 } from "@/data/genai-rag/module-6";
 import { sections as module7 } from "@/data/genai-rag/capstone";
 
 export const home = "/course-preview/genai-rag";
-export const courseTitle = "Generative AI and RAG Engineering";
+export { GENAI_TITLE as courseTitle } from "@/data/genai-rag/catalog";
+import { genaiModules } from "@/data/genai-rag/catalog";
 
 export const modules = [
-  { id: "1", sections: module1, title: "Generative AI Foundations", summary: "Call a model from Python, refine a prompt, extract data and catch invented answers." },
-  { id: "2", sections: module2, title: "Building a Knowledge Base", summary: "Parse and clean documents, then split them into chunks with metadata." },
-  { id: "3", sections: module3, title: "Search: Keyword, Semantic and Hybrid", summary: "Combine keywords and embeddings, then rerank the results." },
-  { id: "4", sections: module4, title: "Building RAG: From Question to Cited Answer", summary: "Connect search to a model, cite sources and handle follow-up questions." },
-  { id: "5", sections: module5, title: "Types of RAG and When to Use Each", summary: "Compare parent-child retrieval, tables, graphs, multimodal and agentic RAG." },
-  { id: "6", sections: module6, title: "Evaluation, Safety and Launch", summary: "Build a test set, measure quality and defend against hidden instructions." },
+  ...genaiModules.map(({ no, ...info }, index) => ({
+    id: String(no), ...info, sections: [module1, module2, module3, module4, module5, module6][index],
+  })),
   { id: "capstone", sections: module7, title: "Build and test a document assistant", summary: "Bring together your knowledge base, hybrid search, citations and evaluation results in one repository." },
 ];
 
@@ -25,8 +23,8 @@ export function moduleLabel(id: string) {
   return id === "capstone" ? "Capstone project" : `Module ${id}`;
 }
 
-export function sectionHref(id: string, slug = "overview") {
-  const path = `${home}/modules/${id}`;
+export function sectionHref(id: string, slug = "overview", base = home) {
+  const path = `${base}/modules/${id}`;
   return slug === "overview" ? path : `${path}/lessons/${slug}`;
 }
 

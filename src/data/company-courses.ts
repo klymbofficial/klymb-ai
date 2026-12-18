@@ -41,4 +41,4 @@ function HEALTHCARE_COURSES(): LibraryCourse[] {
  * healthcare courses, and AI Content Integrity & Trust Operations
  * (src/data/trust-ops, user 17 Dec: "only companies given it").
  */
-export const GRANT_ONLY_COURSES: readonly string[] = [...HEALTHCARE_COURSES().map((c) => c.slug), "content-integrity"];
+export const GRANT_ONLY_COURSES: readonly string[] = [...HEALTHCARE_COURSES().map((c) => c.slug), "content-integrity", "genai-rag"];

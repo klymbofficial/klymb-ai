@@ -268,7 +268,7 @@ export const sections: Section[] = [
     duration: "3:14",
     blocks: [
       heading("Module 1 checks"),
-      paragraph("Review the five deliverables in your practice repository. Open each one and check it against the workbook criteria. In this local preview you assess your own work."),
+      paragraph("Review the five deliverables in your practice repository. Open each one and check it against the workbook criteria. Submit all five ungraded lab answers in each lesson to unlock the module assignment."),
       table(["File", "Check"], deliverables),
       tip("Check the whole repository and its history for API keys. Keep .env in .gitignore, regenerate incorrect results from code and verify each policy claim against its source."),
       heading("Quick reference"),

@@ -1,4 +1,5 @@
 import "server-only";
+import { GENAI, genaiLabs, genaiNeeds } from "@/data/genai-rag/catalog";
 import { resetsFinal, revokesCertificate, type ResetScope } from "@/lib/company/progress-reset-rules";
 import { AI_ENGINEERING_COURSE } from "@/lib/company/upskill-course";
 import { FINAL_NO, TRUST_OPS_COURSE, labsOfModule, moduleNeeds } from "@/data/trust-ops/course";
@@ -52,18 +53,18 @@ export async function resetProgress(sql: Db, companyId: string, course: string, 
     `;
     return error || !data ? null : { lessons: 0, finals: 0, certificates: 0, ...data };
   }
-  if (course === TRUST_OPS_COURSE) {
+  if (course === TRUST_OPS_COURSE || course === GENAI) {
     // A module's records: its check (and 1.7 for Module 1), its practice labs, and the video and workbook ticks (0133). The final's tries
     // are the certificate, which is worked out from them, so deleting them takes it back.
-    const labs = [...units.flatMap((n) => [...moduleNeeds(Number(n)), ...labsOfModule(Number(n)).map((l) => l.no)]), ...(resetsFinal(s) ? [FINAL_NO] : [])];
+    const labs = [...units.flatMap((n) => course === GENAI ? [...genaiNeeds(Number(n)), ...genaiLabs(Number(n))] : [...moduleNeeds(Number(n)), ...labsOfModule(Number(n)).map((l) => l.no)]), ...(resetsFinal(s) ? [FINAL_NO] : [])];
     const { data, error } = await sql.row<{ labs: number; certificates: number }>`
       with a as (
         delete from course.lab_attempts
-         where company_id = ${companyId}::uuid and email = ${email} and course = ${TRUST_OPS_COURSE} and (${all} or lab = any(${labs}::text[]))
+         where company_id = ${companyId}::uuid and email = ${email} and course = ${course} and (${all} or lab = any(${labs}::text[]))
         returning lab, passed
       ), st as (
         delete from course.module_steps
-         where company_id = ${companyId}::uuid and email = ${email} and course = ${TRUST_OPS_COURSE} and (${all} or module = any(${units.map(Number)}::int[]))
+         where company_id = ${companyId}::uuid and email = ${email} and course = ${course} and (${all} or module = any(${units.map(Number)}::int[]))
         returning 1
       )
       select ((select count(*) from a) + (select count(*) from st))::int as labs, least(1, (select count(*) from a where lab = ${FINAL_NO} and passed))::int as certificates

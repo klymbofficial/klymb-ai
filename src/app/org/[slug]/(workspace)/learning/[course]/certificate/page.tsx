@@ -1,3 +1,5 @@
+import { GENAI } from "@/data/genai-rag/catalog";
+import { GenaiCertificate } from "@/components/company/learn/genai-rag/Dashboard";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -24,6 +26,7 @@ export const metadata: Metadata = { title: "Certificate", robots: { index: false
 export default async function CertificatePage({ params }: { params: Promise<{ slug: string; course: string }> }) {
   const { slug, course: courseSlug } = await params;
   const member = await requireCompany(slug);
+  if (courseSlug === GENAI) return <GenaiCertificate member={member} />;
   if (courseSlug === TRUST_OPS_COURSE) return <TrustOpsCertificate member={member} />;
   const course = trackedCourse(courseSlug);
   if (!course) notFound();

@@ -1,4 +1,6 @@
 import "server-only";
+import type { GENAI } from "@/data/genai-rag/catalog";
+type ModuleCourse = typeof GENAI | "content-integrity";
 import { ASSESSMENT_NO, FINAL_NO, TRUST_OPS_COURSE, TRUST_OPS_LABS, TRUST_OPS_MODULES, type Attempt } from "@/data/trust-ops/course";
 import { scopeFor, type CompanyMember } from "@/lib/company/access";
 import type { Db } from "@/lib/db/client";
@@ -20,7 +22,7 @@ export interface TrustOpsPerson {
   assignedAt: string | null;
 }
 
-export async function loadTrustOpsPeople(sql: Db, member: CompanyMember): Promise<TrustOpsPerson[] | null> {
+export async function loadTrustOpsPeople(sql: Db, member: CompanyMember, course: ModuleCourse = TRUST_OPS_COURSE): Promise<TrustOpsPerson[] | null> {
   const scope = scopeFor(member);
   const { data, error } = await sql.rows<{ email: string; name: string | null; team_name: string | null; requirement: "required" | "recommended" | null; due_on: string | null; added_at: string | null }>`
     select m.email, m.name, t.name as team_name, a.requirement, a.due_on, a.added_at
@@ -30,7 +32,7 @@ export async function loadTrustOpsPeople(sql: Db, member: CompanyMember): Promis
         select n.requirement, n.due_on::text as due_on, r.added_at
           from course.company_assignment_recipients r
           join course.company_assignments n on n.id = r.assignment_id
-         where r.company_id = m.company_id and r.email = m.email and r.course = ${TRUST_OPS_COURSE} and r.revoked_at is null
+         where r.company_id = m.company_id and r.email = m.email and r.course = ${course} and r.revoked_at is null
          limit 1
       ) a on true
      where m.company_id = ${scope.companyId}::uuid
@@ -48,13 +50,13 @@ export async function loadTrustOpsPeople(sql: Db, member: CompanyMember): Promis
 }
 
 /** This member's own assignment, or null when the company hasn't given them the course. Undefined when it can't be read. */
-export async function myTrustOpsAssignment(sql: Db, member: CompanyMember): Promise<TrustOpsPerson | null | undefined> {
+export async function myTrustOpsAssignment(sql: Db, member: CompanyMember, course: ModuleCourse = TRUST_OPS_COURSE): Promise<TrustOpsPerson | null | undefined> {
   const { data, error } = await sql.rows<{ requirement: "required" | "recommended"; due_on: string | null; added_at: string }>`
     select n.requirement, n.due_on::text as due_on, r.added_at
       from course.company_assignment_recipients r
       join course.company_assignments n on n.id = r.assignment_id
      where r.company_id = ${member.companyId}::uuid and r.email = ${member.email}
-       and r.course = ${TRUST_OPS_COURSE} and r.revoked_at is null
+       and r.course = ${course} and r.revoked_at is null
      limit 1
   `;
   if (error || !data) return undefined;
@@ -94,14 +96,14 @@ export function standings(attempts: readonly LabAttempt[]): Record<string, LabSt
 }
 
 /** Email → lab attempts, for these people. Null when it can't be read. */
-export async function attemptsForPeople(sql: Db, companyId: string, emails: readonly string[]): Promise<Record<string, LabAttempt[]> | null> {
+export async function attemptsForPeople(sql: Db, companyId: string, emails: readonly string[], course: ModuleCourse = TRUST_OPS_COURSE): Promise<Record<string, LabAttempt[]> | null> {
   const out: Record<string, LabAttempt[]> = Object.fromEntries(emails.map((e) => [e, []]));
   if (!emails.length) return out;
   // Percent of the lab's points, so labs of any size compare; the raw score stays in the row.
   const { data, error } = await sql.rows<{ email: string; lab: string; pct: number; passed: boolean; submitted_at: string }>`
     select email, lab, round(100.0 * score / max_score)::int as pct, passed, submitted_at
       from course.lab_attempts
-     where company_id = ${companyId}::uuid and course = ${TRUST_OPS_COURSE} and email = any(${emails as string[]}::text[])
+     where company_id = ${companyId}::uuid and course = ${course} and email = any(${emails as string[]}::text[])
      order by submitted_at desc
   `;
   if (error) return error.code === NO_TABLE ? out : null;

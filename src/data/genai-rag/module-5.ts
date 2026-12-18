@@ -1621,7 +1621,7 @@ if __name__ == "__main__":
       },
       {
         type: "p",
-        text: "Use these criteria to review your own work. This preview does not connect to a repository or grade submissions."
+        text: "Use these criteria to review the files in your practice repository. Submit all five ungraded lab answers in each lesson to unlock the module assignment."
       },
       {
         type: "table",

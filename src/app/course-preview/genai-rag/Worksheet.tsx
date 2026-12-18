@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { BTN_SECONDARY } from "@/components/company/HiringParts";
 
 // Keep practice work in this browser tab. The preview has no learner account.
-export function Worksheet({ lesson, prompts, file }: { lesson: string; prompts: string[]; file: string }) {
-  const key = `klymb.genai-rag.worksheet.${lesson}`;
+export function Worksheet({ lesson, prompts, file, scope }: { scope: string; lesson: string; prompts: string[]; file: string }) {
+  const key = `klymb.genai-rag.worksheet.${scope}.${lesson}`;
   const form = useRef<HTMLFormElement>(null);
   const [storageAvailable, setStorageAvailable] = useState(true);
 
@@ -55,9 +55,9 @@ export function Worksheet({ lesson, prompts, file }: { lesson: string; prompts: 
             {prompt}
             <textarea
               name={prompt}
-              rows={2}
+              rows={prompts.length === 1 ? 5 : 2}
               className="mt-1 block w-full rounded-md border border-line/60 bg-white p-3 text-base font-normal focus:outline-2 focus:outline-red-strong"
-              placeholder={lesson === "1.5" ? "Model answer and mark" : undefined}
+              placeholder={prompts.length === 1 ? "Record your work, results and observations here" : undefined}
             />
           </label>
         ))}
