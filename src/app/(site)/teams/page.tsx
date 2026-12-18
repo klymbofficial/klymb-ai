@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { Brand, IconArrowDown, IconArrowRight, IconArrowUpRight, IconCheck } from "@/components/landing/parts";
 import { OrgEnquiryForm } from "@/components/org/OrgEnquiryForm";
+import { CourseCard } from "@/components/teams/CourseCard";
 import { CourseOutline } from "@/components/teams/CourseOutline";
 import { TeamsMotion } from "@/components/teams/TeamsMotion";
 import { PREVIEW_UNITS, TEAM_COURSES } from "@/data/team-courses";
@@ -101,32 +102,43 @@ export default function TeamsPage() {
         </div>
 
         {TEAM_COURSES.map((c, n) => (
-          <article key={c.slug} className="tm-course" aria-labelledby={`tm-c-${c.slug}`} data-reveal="">
-            <div className="tm-course-side">
-              <div className="tm-course-top">
-                <span className="tm-course-no">0{n + 1}</span>
-                <span className="tm-course-for">{c.audience}</span>
-              </div>
-              <h3 id={`tm-c-${c.slug}`} className="tm-course-title">{c.title}</h3>
-              <p className="tm-course-summary">{c.summary}</p>
-              <dl className="tm-facts">
-                {c.facts.map((f) => (
-                  <div key={f.label}>
-                    <dt>{f.label}</dt>
-                    <dd>{f.value}</dd>
-                  </div>
-                ))}
-              </dl>
-              <ul className="tm-format">
-                {c.format.map((f) => (
-                  <li key={f}><IconCheck size={14} />{f}</li>
-                ))}
-              </ul>
-            </div>
-            <div className="tm-course-outline">
-              <CourseOutline units={c.units} preview={PREVIEW_UNITS} unitName={c.unitName} />
-            </div>
-          </article>
+          <CourseCard
+            key={c.slug}
+            titleId={`tm-c-${c.slug}`}
+            overview={
+              <>
+                <div className="tm-course-top">
+                  <span className="tm-course-no">0{n + 1}</span>
+                  <span className="tm-course-for">{c.audience}</span>
+                </div>
+                <h3 id={`tm-c-${c.slug}`} className="tm-course-title">{c.title}</h3>
+                <p className="tm-course-summary">{c.summary}</p>
+                <dl className="tm-facts">
+                  {c.facts.map((f) => (
+                    <div key={f.label}>
+                      <dt>{f.label}</dt>
+                      <dd>{f.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+                {/* Phones and tablets only: the whole route at a glance, filling the face beside the taller outline. */}
+                <ol className="tm-route" aria-label={`${c.units.length} ${c.unitName}`}>
+                  {c.units.map((u, i) => (
+                    <li key={u.label}>
+                      <span>{String(i + 1).padStart(2, "0")}</span>
+                      {u.title}
+                    </li>
+                  ))}
+                </ol>
+                <ul className="tm-format">
+                  {c.format.map((f) => (
+                    <li key={f}><IconCheck size={14} />{f}</li>
+                  ))}
+                </ul>
+              </>
+            }
+            outline={<CourseOutline units={c.units} preview={PREVIEW_UNITS} unitName={c.unitName} />}
+          />
         ))}
 
         <div className="kl-teams tm-custom" data-reveal="">
