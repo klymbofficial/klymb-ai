@@ -98,10 +98,10 @@
 .tm-courses-title { display: grid; gap: 12px; }
 .tm-courses-note { margin: 0; max-width: 32ch; font-size: 17px; line-height: 1.45; color: color-mix(in srgb, var(--kl-ink) 72%, transparent); }
 
-.tm-course {
-  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 8px; padding: 8px;
-  border-radius: 32px; background: var(--kl-card); border: 1px solid var(--kl-divider);
-}
+.tm-course { padding: 8px; border-radius: 32px; background: var(--kl-card); border: 1px solid var(--kl-divider); }
+.tm-track { position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 8px; }
+/* The phone-only pieces (below 960px): the Overview | Outline switch and the overview's "See the outline". */
+.tm-switch, .tm .tm-to-outline, .tm-route { display: none; }
 .tm-course-side {
   position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 20px;
   padding: clamp(24px, 3vw, 40px); border-radius: 26px; color: var(--kl-bg); background: var(--kl-ink);
@@ -221,14 +221,67 @@
 .tm .tm-whole-btn { padding: 14px 20px; font-size: 15px; border-radius: 999px; gap: 10px; }
 
 @media (prefers-reduced-motion: reduce) {
+  .tm-switch-pill, .tm-switch button { transition: none; }
+  .tm-to-outline svg { animation: none; }
   .tm-dot-track, .tm-panel2, .tm-panel2.is-on, .tm-step2 { transition: none; }
 }
 
+/*
+ * Tablets and phones: the overview and the outline become two faces of one
+ * card, side by side in a row that snaps from one to the other (swipe, or
+ * the switch on top). Both faces share the row, so the card is only as tall
+ * as the taller face rather than both stacked.
+ */
 @media (max-width: 960px) {
-  .tm-course { grid-template-columns: 1fr; }
+  .tm-track {
+    grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 100%; gap: 8px;
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+  }
+  .tm-track::-webkit-scrollbar { display: none; }
+  .tm-track > * { scroll-snap-align: start; scroll-snap-stop: always; }
+
+  .tm-switch {
+    position: relative; display: grid; grid-template-columns: 1fr 1fr; margin: 0 0 8px; padding: 4px;
+    border-radius: 999px; background: color-mix(in srgb, var(--kl-ink) 7%, transparent);
+  }
+  .tm-switch button {
+    position: relative; z-index: 1; padding: 10px 0; border: 0; border-radius: 999px; background: none; cursor: pointer;
+    font-family: var(--kl-font); font-weight: 800; font-size: 14px; color: color-mix(in srgb, var(--kl-ink) 62%, transparent);
+    transition: color .3s ease;
+  }
+  .tm-switch button[aria-pressed="true"] { color: var(--kl-bg); }
+  .tm-switch-pill {
+    position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 999px;
+    background: var(--kl-ink); box-shadow: var(--kl-shadow-md); transition: transform .45s var(--kl-ease);
+  }
+  .tm-switch[data-face="1"] .tm-switch-pill { transform: translateX(100%); background: var(--kl-red); }
+
+  .tm .tm-to-outline {
+    display: flex; justify-content: space-between; align-items: center; width: 100%; margin-top: auto; padding: 14px 18px; border: 0; border-radius: 999px;
+    cursor: pointer; font-family: var(--kl-font); font-weight: 800; font-size: 15px; background: var(--kl-bg); color: var(--kl-ink);
+  }
+  .tm .tm-to-outline:hover { background: var(--kl-red-100); }
+  .tm-to-outline svg { animation: kl-nudge 2s cubic-bezier(.4, 0, .2, 1) infinite; }
+  .tm-route { display: grid; margin: 0; padding: 0; list-style: none; counter-reset: none; }
+  .tm-route li {
+    display: block; padding: 7px 0; font-size: 14px; line-height: 1.3;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    border-bottom: 1px solid color-mix(in srgb, var(--kl-bg) 16%, transparent); color: color-mix(in srgb, var(--kl-bg) 86%, transparent);
+  }
+  .tm-route li span { display: inline-block; width: 28px; font-weight: 800; font-size: 12px; color: var(--kl-red-400); font-variant-numeric: tabular-nums; }
+  .tm-format { display: none; }
 }
 @media (max-width: 600px) {
-  .tm-steps2 { gap: 4px; }
+  .tm-course-side { gap: 16px; }
+  .tm-course-summary { font-size: 15px; }
+  .tm-climb { gap: 14px; }
+  .tm-steps2 { gap: 4px; height: 104px; margin-top: 18px; }
+  .tm-panel2 { gap: 8px; }
+  .tm-panel2-title { font-size: 22px; }
+  .tm-unit-blurb { font-size: 14px; }
+  .tm-items li { padding: 6px 0; font-size: 14px; gap: 8px; grid-template-columns: 22px minmax(0, 1fr) auto; }
+  .tm-whole { padding: 14px; gap: 10px; }
+  .tm-whole strong { font-size: 16px; }
   .tm-step2 { border-radius: 8px 8px 0 0; padding-top: 6px; }
   .tm-step2 .tm-lock { display: none; }
   .tm .tm-whole-btn { flex: 1 1 100%; justify-content: space-between; }
