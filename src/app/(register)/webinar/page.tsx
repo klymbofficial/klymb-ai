@@ -2,12 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Check, Plus, X } from "lucide-react";
 import { CookieBanner } from "@/components/legal/CookieBanner";
-import { Clipping } from "@/components/workshop/Clipping";
 import { StickyBar, TopStrip, WorkshopProvider } from "@/components/workshop/WorkshopClock";
 import { WorkshopRegister } from "@/components/workshop/WorkshopRegister";
 import { site } from "@/data/config";
 import {
-  AUDIENCES, FAQ, HIRING_HEADLINES, HIRING_STATS, LAYOFF_HEADLINES, LAYOFF_STATS, NOT_FOR, PAGE, SKILL_STATEMENT, type Stat,
+  AUDIENCES, FAQ, NOT_FOR, PAGE,
 } from "@/data/workshop";
 import { WEBINAR, webinarClock, webinarFee } from "@/lib/webinar";
 
@@ -32,7 +31,7 @@ const FACTS = [
   ["Fee", webinarFee()],
 ] as const;
 
-const NAV = [["#news", "The news"], ["#for-you", "Is it for you?"], ["#faq", "FAQ"]] as const;
+const NAV = [["#news", "Live exercise"], ["#for-you", "Is it for you?"], ["#faq", "FAQ"]] as const;
 
 const eyebrow = "text-[13px] font-semibold uppercase tracking-[0.14em]";
 const h2 = "display text-[clamp(2rem,4.4vw,3.75rem)] leading-none tracking-[-0.04em]";
@@ -88,29 +87,16 @@ export default function WebinarPage() {
             <WorkshopRegister />
           </section>
 
-          {/* 01: the layoffs. */}
-          <section id="news" className={`${section} grid gap-10`}>
-            <div className="grid max-w-[820px] gap-3.5">
-              <span className={`${eyebrow} text-red-strong`}>01 · You&apos;ve seen the headlines</span>
-              <h2 className={h2}>Every week, another company cuts jobs and names AI.</h2>
-            </div>
-            <div className="grid items-start gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {LAYOFF_HEADLINES.map((h, i) => <Clipping key={h.href} item={h} index={i} />)}
-            </div>
-            <StatRow stats={LAYOFF_STATS} />
+          <section id="news" className={section}>
+            <span className={eyebrow}>01 · Live exercise</span>
+            <h2 className={h2}>Pune or Bengaluru?</h2>
+            <p className="mt-5 max-w-2xl text-lg">Riya coordinated 12 volunteers and built an Excel tracker. A Pune operations role asks for spreadsheets and coordination. A Bengaluru analyst role requires SQL and a year of paid reporting. If you had time for one application, which would you choose?</p>
           </section>
-
-          {/* 02: the other half. */}
-          <section className="grid gap-10 rounded-card bg-ink p-[clamp(2rem,5vw,4rem)] text-paper">
-            <div className="grid max-w-[820px] gap-3.5">
-              <span className={`${eyebrow} text-red-soft`}>02 · Now read the other half of the paper</span>
-              <h2 className={h2}>The jobs aren&apos;t disappearing. They&apos;re moving to a different skill.</h2>
-            </div>
-            <div className="grid items-start gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {HIRING_HEADLINES.map((h, i) => <Clipping key={h.href} item={h} index={i + 1} />)}
-            </div>
-            <StatRow stats={HIRING_STATS} onDark />
-            <p className="display display-soft max-w-[900px] text-[clamp(1.25rem,2.2vw,1.875rem)] leading-tight tracking-[-0.02em]">{SKILL_STATEMENT}</p>
+          <section className="grid gap-6 rounded-card bg-ink p-8 text-paper">
+            <span className={eyebrow}>02 · Inside the Claude Masterclass</span>
+            <h2 className={h2}>What we’ll build together</h2>
+            <div className="grid gap-6 sm:grid-cols-2">{WEBINAR.agenda.map(([title, detail]) =>
+              <div key={title}><h3 className="mb-1 text-xl font-bold">{title}</h3><p>{detail}</p></div>)}</div>
           </section>
 
           {/* 03: who it's for. */}
@@ -171,7 +157,6 @@ export default function WebinarPage() {
           </section>
 
           <footer className="grid gap-2.5 pt-8 text-[13px] text-ink/70">
-            <p>Headlines link to their original sources. Figures are as reported by each publication; projections are not guarantees.</p>
             <p className="flex flex-wrap justify-between gap-3">
               <span>{PAGE.footer}</span>
               <span>© 2026 Klymb.ai · <Link href="/privacy" className="underline underline-offset-2">Privacy</Link> · <Link href="/terms" className="underline underline-offset-2">Terms</Link></span>
@@ -184,21 +169,6 @@ export default function WebinarPage() {
       <CookieBanner />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(eventJsonLd()).replace(/</g, "\\u003c") }} />
     </WorkshopProvider>
-  );
-}
-
-/** A row of big figures, each with what it counts and where it came from. */
-function StatRow({ stats, onDark }: { stats: Stat[]; onDark?: boolean }) {
-  return (
-    <ul className={`grid sm:grid-cols-3 ${onDark ? "border-t-2 border-paper/25" : "border-y-2 border-ink"}`}>
-      {stats.map((s) => (
-        <li key={s.value} className={`grid content-start gap-1.5 pr-5 ${onDark ? "pt-5" : "py-6"}`}>
-          <strong className={`display text-[clamp(2.75rem,4.6vw,4rem)] leading-none tracking-[-0.04em] ${s.faded ? "opacity-55" : s.accent ? "text-red-soft" : ""}`}>{s.value}</strong>
-          <span className={onDark ? "text-[15px]" : "font-semibold"}>{s.label}</span>
-          {s.source && <span className="text-[13px] opacity-65">{s.source}</span>}
-        </li>
-      ))}
-    </ul>
   );
 }
 

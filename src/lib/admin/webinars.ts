@@ -3,6 +3,13 @@ import { getAdmin } from "@/lib/admin/auth";
 import { db } from "@/lib/db/client";
 
 export interface WebinarRegistration {
+  state: string;
+  source: string;
+  campaign: string;
+  checked: boolean;
+  clicked: boolean;
+  converted: boolean;
+  review: string | null;
   id: string;
   created_at: string;
   name: string;
@@ -25,8 +32,14 @@ export async function getWebinarRegistrations(webinar: string): Promise<WebinarR
   const sql = db();
   if (!sql) return [];
   const { data, error } = await sql.rows<WebinarRegistration>`
-    select id, created_at, name, email, phone, role, org, question, confirmation_sent_at, paid_at, amount
-      from course.webinar_registrations
+    select r.id, r.created_at, r.name, r.email, r.phone, r.role, r.org, r.question, r.confirmation_sent_at, r.paid_at, r.amount,
+       coalesce(s.state,'confirmed') as state, coalesce(s.source,'unknown') as source, coalesce(s.campaign,'') as campaign,
+       s.checked_at is not null as checked, s.offer_clicked_at is not null as clicked,
+       exists(select 1 from course.payments p where p.email=r.email and p.status='paid' and p.track='subscription'
+        and p.updated_at >= r.created_at and p.updated_at < r.created_at + interval '30 days') as converted,
+       (select string_agg(d.step || ' ' || d.status, ', ') from course.webinar_dispatch d where d.registration_id=r.id
+         and (d.status in ('failed','review','suppressed') or (d.status='running' and d.touched_at<now()-interval '5 minutes'))) as review
+      from course.webinar_registrations r left join course.webinar_seats s on r.id=s.registration_id
      where webinar = ${webinar}
      order by created_at desc
      limit 5000

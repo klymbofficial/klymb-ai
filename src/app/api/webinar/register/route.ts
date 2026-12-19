@@ -3,6 +3,7 @@ import { db } from "@/lib/db/client";
 import { createOrder, razorpayKeys } from "@/lib/razorpay";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { WEBINAR, webinarOpen, webinarRegistrationOf } from "@/lib/webinar";
+import { deliver, enabled, reserve, tick } from "@/lib/webinar-flow";
 import { sendWebinarConfirmation } from "@/lib/webinar-seat";
 
 const busy = "We couldn't save that right now. Please try again in a minute.";
@@ -11,7 +12,7 @@ const busy = "We couldn't save that right now. Please try again in a minute.";
  * A sign-up for the live webinar. Saved first, so even someone who doesn't
  * finish paying is on the list as a lead.
  *
- * A free webinar confirms the seat here and sends the confirmation email.
+ * Send only the registering address its ticket. The event scheduler handles catch-up.
  * A paid one hands back a Razorpay order instead: the seat is confirmed, and
  * the email sent, by /api/webinar/verify or Razorpay's webhook once it's paid.
  * The amount comes from the server, so it can't be edited on the way.
@@ -37,6 +38,19 @@ export async function POST(req: Request) {
   if (price && !keys) return NextResponse.json({ error: "Payments are not available right now. Please try again later." }, { status: 500 });
 
   const r = parsed.row;
+  if (!price) {
+    const result = await reserve(sql, r, body ?? {});
+    if (result.error || !result.data) return NextResponse.json({ error: busy }, { status: 503 });
+    if (result.data === "closed") return NextResponse.json({error:"Registration and the waitlist are full. The free practice lab is still available."}, {status:409});
+    let delayed=false;
+    if (result.data!=="cancelled" && enabled("ticket")) {
+      try {
+        const pass=await tick(sql, Date.now(), deliver, enabled, r.email);
+        delayed=!!(pass.failed || pass.review || pass.blocked || pass.suppressed);
+      } catch { delayed=true; }
+    } else delayed=true;
+    return NextResponse.json({ok:true,state:result.data,delayed});
+  }
   const { data: saved, error } = await sql.row<{ id: string; emailed: boolean; paid: boolean }>`
     insert into course.webinar_registrations (webinar, email, name, phone, role, org, question, amount, currency)
     values (${WEBINAR.slug}, ${r.email}, ${r.name}, ${r.phone}, ${r.role}, ${r.org}, ${r.question}, ${price?.amount ?? null}, ${price?.currency ?? null})

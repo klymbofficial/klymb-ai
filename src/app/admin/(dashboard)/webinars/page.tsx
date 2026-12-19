@@ -1,3 +1,4 @@
+import { enabled } from "@/lib/webinar-flow";
 import clsx from "clsx";
 import Link from "next/link";
 import { EmptyState } from "@/components/admin/EmptyState";
@@ -35,11 +36,12 @@ export default async function AdminWebinarsPage({ searchParams }: { searchParams
   // A paid webinar's seat is only theirs once paid; the rest started checkout and stopped, which still makes them a lead.
   // A past webinar's price is no longer in lib/webinar.ts, so its rows say whether it charged.
   const paid = isCurrent ? !!WEBINAR.price : all.some((r) => r.amount != null);
-  const list = paid ? all.filter((r) => r.paid_at) : all;
+  const list = paid ? all.filter((r) => r.paid_at) : all.filter(r => r.state === "confirmed");
   const unpaid = paid ? all.filter((r) => !r.paid_at) : [];
   const students = list.filter((r) => r.role === "student").length;
   const emailed = list.filter((r) => r.confirmation_sent_at).length;
   const csv = all.map((r) => ({
+    seat: r.state, source: r.source, campaign: r.campaign, checked_in: r.checked, offer_clicked: r.clicked, subscription_within_30_days: r.converted, review: r.review ?? "",
     registered_at: iso(r.created_at), name: r.name, email: r.email, phone: r.phone,
     role: r.role === "working" ? "Working professional" : "Student", college_or_company: r.org ?? "", question: r.question ?? "",
     confirmation_emailed: r.confirmation_sent_at ? "yes" : "no",
@@ -65,8 +67,16 @@ export default async function AdminWebinarsPage({ searchParams }: { searchParams
           <noscript><button type="submit" className="rounded-lg border border-line/50 px-3 py-2 text-xs font-bold">Open</button></noscript>
         </form>
       )}
+      {isCurrent && !paid && <section className="mb-6 grid gap-2 rounded-xl border p-5">
+        <h2 className="text-xl font-bold">Live workshop operations</h2>
+        <p>{list.length} of {WEBINAR.capacity} seats · {all.filter(r => r.state==="waiting").length} waiting · {list.filter(r => r.checked).length} voluntary check-ins</p>
+        <p>{list.filter(r => r.clicked).length} offer visits · {list.filter(r => r.converted).length} matching All-Access purchases within 30 days of registration</p>
+        <p>Permission to send · Email {enabled("ticket") ? "on" : "off"} · WhatsApp {enabled("whatsapp") ? "on" : "off"} · Offer {enabled("offer") ? "on" : "off"}</p>
+        {list.length > WEBINAR.capacity && <strong>Existing bookings exceed the room limit. Arrange another session before sending.</strong>}
+        {all.some(r=>r.review) && <strong role="alert">{all.filter(r=>r.review).length} registrations need review. See the review column in the export.</strong>}
+      </section>}
       {rows === null ? (
-        <EmptyState title="Can't read registrations" body="The webinar_registrations table isn't there yet. Run db/migrations/0042_webinar_registrations.sql, then 0049_webinar_payments.sql, in the Neon SQL editor." />
+        <EmptyState title="Can't read registrations" body="Check database access and webinar migrations 0042, 0049 and 0136." />
       ) : all.length === 0 ? (
         <EmptyState title="Nothing here yet" body="Registrations from /webinar land here instantly, newest first." />
       ) : (
@@ -74,7 +84,7 @@ export default async function AdminWebinarsPage({ searchParams }: { searchParams
           {/* Only until the webinar ends: after that the Meet room is dead. */}
           {isCurrent && webinarOpen() && WEBINAR.meetUrl && <WebinarMeetSend meetUrl={WEBINAR.meetUrl} total={list.length} />}
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <StatTile label={paid ? "Paid" : "Registered"} value={list.length} hint={paid && unpaid.length ? `${unpaid.length} started checkout, didn't pay` : undefined} />
+            <StatTile label={paid ? "Paid" : "Confirmed"} value={list.length} hint={paid && unpaid.length ? `${unpaid.length} started checkout, didn't pay` : undefined} />
             <StatTile label="Students" value={students} />
             <StatTile label="Working" value={list.length - students} />
             <StatTile label="Confirmation sent" value={emailed} hint={emailed < list.length ? `${list.length - emailed} not emailed` : "Everyone"} tone={emailed < list.length ? "red" : "ink"} />

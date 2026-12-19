@@ -44,7 +44,7 @@ export default function WorkshopPage() {
             <Link href="/" className="display text-lg text-white no-underline">KLYMB<span className="text-red-soft">.AI</span></Link>
             <p className="mt-8 text-xs font-extrabold uppercase tracking-[0.16em] text-white/60 lg:mt-12">{WEBINAR.price ? `Live webinar · ${webinarFee()}` : "Free live webinar"} · 1 hour</p>
             <h1 className="display display-soft mt-2 text-[clamp(1.9rem,6vw,3rem)] leading-[1.05]">
-              {WEBINAR.title}: <span className="text-red-soft">{WEBINAR.tagline}</span>
+              {WEBINAR.title} <span className="text-red-soft">{WEBINAR.tagline}</span>
             </h1>
             <ul className="mt-5 flex flex-wrap gap-2" aria-label="When and where">
               {FACTS.map(({ Icon, text }) => (
@@ -77,7 +77,7 @@ export default function WorkshopPage() {
           <div className="mx-auto w-full max-w-lg">
             <WebinarForm open={open} />
             <p className="mt-6 text-xs leading-relaxed text-muted">
-              We only use your details to message you about this webinar and Klymb.ai&apos;s courses ·{" "}
+              We email your ticket, reminders and practice material. Optional updates require your permission ·{" "}
               <Link href="/privacy" className="underline underline-offset-2">Privacy</Link>
             </p>
           </div>

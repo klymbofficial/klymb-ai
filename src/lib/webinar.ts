@@ -8,9 +8,9 @@ import { INDIA_DIAL, phoneOf, phoneProblem, type SdRole } from "@/lib/sd-offer";
  */
 export const WEBINAR = {
   slug: "claude-global-2026-12-26",
-  title: "Claude Masterclass, live",
+  title: "Find jobs that fit your CV",
   /** The second half of the page heading. */
-  tagline: "free, for anyone who uses AI.",
+  tagline: "with Claude Free.",
   startsAt: "2026-12-26T20:30:00+05:30",
   endsAt: "2026-12-26T21:30:00+05:30",
   /** The time zone the labels are in, for "Today" and "Tomorrow". */
@@ -33,18 +33,18 @@ export const WEBINAR = {
   price: null as WebinarPrice | null,
   /** The country code the WhatsApp field starts on. */
   defaultDial: "91",
+  capacity: 95,
   speaker: "Klymb.ai team",
-  whatsappGroup: "https://chat.whatsapp.com/FDCM4Q6KcAK9bHqs5eOM2g?s=cl&p=a&iam=2",
+  whatsappGroup: "",
   /** The Google Meet room, emailed on the day from /admin/webinars. Empty until it's made; the send box waits for it. */
   meetUrl: "" as string,
   agenda: [
-    ["Prompting that works", "Role, context, examples and a clear output: how to get a useful answer the first time, not the fifth."],
-    ["Claude connectors", "Connect Claude to the tools you already use, so it works with your real documents and data."],
-    ["Custom skills", "Teach Claude a task you repeat, once, in your own style, and reuse it any time."],
-    ["MCP, explained simply", "What the Model Context Protocol is, why AI tools are adopting it, and a live demo of Claude using one."],
-    ["The free Claude AI Engineer Bootcamp", "How the 60-day bootcamp takes you from using Claude to building with it, and how to join."],
-    ["Live Q&A", "Bring your questions about Claude, AI at work and careers."],
-    ["A surprise at the end", "Stay till the last minute. Everyone who does leaves with something free."],
+    ["Write a stronger prompt", "Use RCTF (Role, Context, Task, Format) to turn a project into two job search phrases."],
+    ["Find Indian job openings", "Learn how Indeed connects through MCP. Try a Pune search where available or use two supplied job descriptions."],
+    ["Compare two roles", "Separate mandatory skills from preferences, identify gaps and tailor one CV bullet without inventing achievements."],
+    ["Make your own Claude Skill", "Turn a useful prompt into a reusable Job Fit Skill. Customise its rules and download your ZIP."],
+    ["Practise an interview", "Use Interview Coach to challenge a claim and improve your 45-second answer."],
+    ["Live Q&A and free bootcamp", "Get tomorrow’s practice plan and a closing gift in the live session."],
   ],
 } as const;
 
@@ -63,7 +63,7 @@ export function webinarIstStart() {
 export const webinarStart = () => new Date(WEBINAR.startsAt).getTime();
 export const webinarEnd = () => new Date(WEBINAR.endsAt).getTime();
 
-/** Registration stays open until the webinar ends; latecomers can still join the group. */
+/** Registration stays open until the webinar ends; latecomers can still join the room. */
 export const webinarOpen = (now: number = Date.now()) => now < webinarEnd();
 
 /** The time now and whether sign-up is open, read once so the page and its countdown agree. */
@@ -104,7 +104,7 @@ export function googleCalendarLink() {
     action: "TEMPLATE",
     text: `Klymb.ai live webinar: ${WEBINAR.title}`,
     dates: `${calendarTime(WEBINAR.startsAt)}/${calendarTime(WEBINAR.endsAt)}`,
-    details: `${WEBINAR.price ? "A" : "A free"} 1-hour live webinar. The Google Meet link is shared on WhatsApp and by email on the day. WhatsApp group: ${WEBINAR.whatsappGroup}`,
+    details: "Bring a free Claude account. Open the personal link in your Klymb confirmation email to join.",
   });
   return `https://calendar.google.com/calendar/render?${p}`;
 }

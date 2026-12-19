@@ -34,7 +34,9 @@ export function WebinarForm({ open }: { open: boolean }) {
   const [started, setStarted] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [done, setDone] = useState<{ group: string; emailed: boolean } | null>(null);
+  const wa = false; // No paid reminders in the December release.
+  const [offer, setOffer] = useState(false);
+  const [done, setDone] = useState<{ group: string; emailed: boolean; delayed?: boolean; state?: string } | null>(null);
 
   const missing = webinarProblems({ name, email, dial, phone, role });
   const wrong = (what: string) => tried && missing.includes(what);
@@ -53,16 +55,11 @@ export function WebinarForm({ open }: { open: boolean }) {
     return (
       <div className="py-6 text-center" role="status">
         <div aria-hidden="true" className="mx-auto grid size-16 place-items-center rounded-full bg-emerald-50 text-3xl ring-1 ring-emerald-200">✓</div>
-        <h2 className="display mt-5 text-3xl">You&apos;re registered!</h2>
-        <p className="mx-auto mt-3 max-w-sm text-[15px] leading-relaxed text-muted">
-          Join the WhatsApp group now: the Google Meet link is shared there, and by email, on the day.{done.emailed && " We've also emailed you a confirmation."}
-        </p>
-        <a href={done.group} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#1f7a43] px-5 py-4 text-base font-bold text-white no-underline transition-[background-color,transform] duration-150 hover:bg-[#186537] active:scale-[0.98]">
-          Join the WhatsApp group <span aria-hidden="true">→</span>
-        </a>
-        <a href={googleCalendarLink()} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-line/50 bg-white px-5 py-3.5 text-[15px] font-bold text-ink no-underline hover:border-ink/40">
+        <strong className="display text-3xl">{done.state === "waiting" ? "You’re on the waitlist" : done.state === "cancelled" ? "Registration cancelled" : "Your seat is saved"}</strong>
+          <p className="mt-3 text-base leading-relaxed">{done.state === "waiting" ? "If a seat opens up, we’ll email your ticket. Please wait for confirmation before joining." : done.state === "cancelled" ? "This registration was cancelled. Contact Klymb for help." : done.delayed ? "Your seat is saved, but we could not confirm email delivery. Contact Klymb if your ticket does not arrive." : "Check your email for your personal ticket. Use it to join on 26 December. Please keep the link private."}</p>
+          {(!done.state || done.state === "confirmed") && <a href={googleCalendarLink()} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-line/50 bg-white px-5 py-3.5 text-[15px] font-bold text-ink no-underline hover:border-ink/40">
           <CalendarPlus size={18} aria-hidden="true" />Add to Google Calendar
-        </a>
+        </a>}
       </div>
     );
   }
@@ -79,7 +76,7 @@ export function WebinarForm({ open }: { open: boolean }) {
     const res = await fetch("/api/webinar/register", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, email, dial, phone, role, org, question, website }),
+      body: JSON.stringify({ name, email, dial, phone, role, org, question, website, wa, offer, source: new URLSearchParams(location.search).get("utm_source"), campaign: new URLSearchParams(location.search).get("utm_campaign") }),
     }).catch(() => null);
     const out = await res?.json().catch(() => null);
     if (res?.ok && out?.ok && out.pay) {
@@ -88,7 +85,7 @@ export function WebinarForm({ open }: { open: boolean }) {
       return seat.ok ? setDone({ group: seat.group, emailed: seat.emailed }) : setError(seat.error);
     }
     setBusy(false);
-    if (res?.ok && out?.ok) return setDone({ group: out.group ?? WEBINAR.whatsappGroup, emailed: out.emailed === true });
+    if (res?.ok && out?.ok) return setDone({ state: out.state, delayed: out.delayed, group: out.group ?? WEBINAR.whatsappGroup, emailed: out.emailed === true });
     setError(out?.error ?? "Something went wrong. Check your connection and try again.");
   }
 
@@ -113,7 +110,7 @@ export function WebinarForm({ open }: { open: boolean }) {
       </div>
 
       <div>
-        <label htmlFor="w-phone" className="text-[13px] font-bold">WhatsApp number</label>
+        <label htmlFor="w-phone" className="text-[13px] font-bold">Phone number</label>
         <div className="flex gap-2">
           {/* The list names each country; the closed box shows just the flag and code, so it stays narrow. */}
           <div className="relative w-[104px] flex-none">
@@ -164,7 +161,11 @@ export function WebinarForm({ open }: { open: boolean }) {
       {tried && missing.length > 0 && <p role="alert" className="rounded-xl bg-error-tint px-4 py-3 text-sm font-medium text-error">Add {missing.join(", ")}.</p>}
       {error && <p role="alert" className="rounded-xl bg-error-tint px-4 py-3 text-sm font-medium text-error">{error}</p>}
 
-      <button
+      <fieldset className="grid gap-2 text-sm leading-relaxed">
+            <legend className="mb-2 font-semibold">Optional updates</legend>
+            <label><input type="checkbox" checked={offer} onChange={e => setOffer(e.target.checked)} /> Email me one Klymb.ai All-Access offer after the class.</label>
+          </fieldset>
+          <button
         type="submit"
         disabled={busy}
         className="mt-1 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-red-strong px-5 py-4 text-base font-bold text-white transition-[background-color,transform] duration-150 hover:bg-red-press active:scale-[0.98] disabled:opacity-60"

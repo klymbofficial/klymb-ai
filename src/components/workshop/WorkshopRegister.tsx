@@ -40,7 +40,9 @@ export function WorkshopRegister() {
   const [started, setStarted] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [done, setDone] = useState<{ group: string; emailed: boolean } | null>(null);
+  const wa = false; // No paid reminders in the December release.
+  const [offer, setOffer] = useState(false);
+  const [done, setDone] = useState<{ group: string; emailed: boolean; delayed?: boolean; state?: string } | null>(null);
 
   const missing = webinarProblems({ name, email, dial, phone, role });
   const wrong = (what: string) => tried && missing.includes(what);
@@ -58,7 +60,7 @@ export function WorkshopRegister() {
     const res = await fetch("/api/webinar/register", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, email, dial, phone, role, website }),
+      body: JSON.stringify({ name, email, dial, phone, role, website, wa, offer, source: new URLSearchParams(location.search).get("utm_source"), campaign: new URLSearchParams(location.search).get("utm_campaign") }),
     }).catch(() => null);
     const out = await res?.json().catch(() => null);
     if (res?.ok && out?.ok && out.pay) {
@@ -71,8 +73,8 @@ export function WorkshopRegister() {
     }
     setBusy(false);
     if (res?.ok && out?.ok) {
-      setDone({ group: out.group ?? WEBINAR.whatsappGroup, emailed: out.emailed === true });
-      setRegistered(true);
+      setDone({ state: out.state, delayed: out.delayed, group: out.group ?? WEBINAR.whatsappGroup, emailed: out.emailed === true });
+      setRegistered(out.state === "confirmed");
       return;
     }
     setError(out?.error ?? "Something went wrong. Check your connection and try again.");
@@ -99,17 +101,11 @@ export function WorkshopRegister() {
       {done ? (
         <div className="grid justify-items-start gap-4 px-6 py-7" role="status">
           <span className="grid size-12 place-items-center rounded-full bg-red-strong text-white"><Check size={24} strokeWidth={3} aria-hidden="true" /></span>
-          <strong className="display text-[32px] leading-[1.05]">You&apos;re in, {name.trim().split(/\s+/)[0] || "friend"}.</strong>
-          <p className="text-base leading-relaxed">
-            The joining link is on its way to {email.trim()}. Join the WhatsApp group now: the Google Meet link is shared there on the day.
-            {done.emailed && " We've also emailed you a confirmation."} Block the hour so nothing lands on top of it.
-          </p>
-          <a href={done.group} target="_blank" rel="noopener noreferrer" className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#1f7a43] px-5 py-4 text-base font-bold text-white no-underline transition-[background-color,transform] duration-150 hover:bg-[#186537] active:scale-[0.98]">
-            Join the WhatsApp group <ArrowRight size={18} aria-hidden="true" />
-          </a>
-          <a href={googleCalendarLink()} target="_blank" rel="noopener noreferrer" className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-line/50 bg-white px-5 py-3.5 text-[15px] font-bold text-ink no-underline hover:border-ink/40">
+          <strong className="display text-3xl">{done.state === "waiting" ? "You’re on the waitlist" : done.state === "cancelled" ? "Registration cancelled" : "Your seat is saved"}</strong>
+          <p className="mt-3 text-base leading-relaxed">{done.state === "waiting" ? "If a seat opens up, we’ll email your ticket. Please wait for confirmation before joining." : done.state === "cancelled" ? "This registration was cancelled. Contact Klymb for help." : done.delayed ? "Your seat is saved, but we could not confirm email delivery. Contact Klymb if your ticket does not arrive." : "Check your email for your personal ticket. Use it to join on 26 December. Please keep the link private."}</p>
+          {(!done.state || done.state === "confirmed") && <a href={googleCalendarLink()} target="_blank" rel="noopener noreferrer" className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-line/50 bg-white px-5 py-3.5 text-[15px] font-bold text-ink no-underline hover:border-ink/40">
             <CalendarPlus size={18} aria-hidden="true" />Add to Google Calendar
-          </a>
+          </a>}
         </div>
       ) : !open ? (
         <div className="px-6 py-8" role="status">
@@ -143,7 +139,7 @@ export function WorkshopRegister() {
           </div>
 
           <div>
-            <label htmlFor="ws-phone" className="text-sm font-semibold">WhatsApp number <span className="font-normal text-muted">for the joining link</span></label>
+            <label htmlFor="ws-phone" className="text-sm font-semibold">Phone number </label>
             <div className="flex gap-2">
               {/* The list names each country; the closed box shows just the flag and code, so it stays narrow. */}
               <div className="relative w-[104px] flex-none">
@@ -182,12 +178,16 @@ export function WorkshopRegister() {
           {tried && missing.length > 0 && <p role="alert" className="rounded-xl bg-error-tint px-4 py-3 text-sm font-medium text-error">Add {missing.join(", ")}.</p>}
           {error && <p role="alert" className="rounded-xl bg-error-tint px-4 py-3 text-sm font-medium text-error">{error}</p>}
 
+          <fieldset className="grid gap-2 text-sm leading-relaxed">
+            <legend className="mb-2 font-semibold">Optional updates</legend>
+            <label><input type="checkbox" checked={offer} onChange={e => setOffer(e.target.checked)} /> Email me one Klymb.ai All-Access offer after the class.</label>
+          </fieldset>
           <button type="submit" disabled={busy} className="flex w-full items-center justify-between rounded-xl bg-red-strong px-5 py-[18px] text-lg font-bold text-white transition-[background-color,transform] duration-150 hover:bg-red-press active:scale-[0.99] disabled:opacity-60">
             {busy ? (WEBINAR.price ? "Opening payment…" : "Saving your seat…") : WEBINAR.price ? `Pay ${WEBINAR.price.label} & save my seat` : "Save my free seat"}
             {!busy && <ArrowRight size={20} aria-hidden="true" />}
           </button>
           <p className="text-[13px] leading-relaxed text-muted">
-            {WEBINAR.price ? `${WEBINAR.price.label} (${WEBINAR.price.currency}), paid securely with Razorpay. Your seat is saved once it's paid.` : "No payment, no card."} The joining link comes to your email and WhatsApp before we start. We only use your details for this webinar and Klymb.ai&apos;s courses ·{" "}
+            {WEBINAR.price ? `${WEBINAR.price.label} (${WEBINAR.price.currency}), paid securely with Razorpay. Your seat is saved once it's paid.` : "No payment, no card."} We email your ticket, reminders and practice material. Optional messages are up to you. ·{" "}
             <Link href="/privacy" className="underline underline-offset-2">Privacy</Link>
           </p>
         </form>

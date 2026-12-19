@@ -94,33 +94,30 @@ export const SKILL_STATEMENT =
 
 /** The hero, the closing panel and the page's title in search and on shares. */
 export const PAGE = {
-  heroLine: "Don't just chat with Claude.",
-  heroAccent: "Make it work for you.",
-  heroLede: "Prompting, connectors, custom skills and MCP, shown live in one hour. And a surprise for everyone who stays till the end.",
-  closeLine: "Stop just chatting with AI.",
-  closeAccent: "Make it work for you.",
-  metaTitle: "Claude Masterclass, live",
-  metaPitch: "Learn prompting, Claude connectors, custom skills and MCP live, with a surprise at the end.",
-  footer: "klymb.ai · Claude AI Engineer Bootcamp, free for 60 days",
+  heroLine: "Find jobs that fit your CV",
+  heroAccent: "with Claude Free.",
+  heroLede: "Two jobs. One CV. Which would you apply for? Learn RCTF prompting, build a custom Claude Skill and practise the interview for your top pick. We provide the sample CV and job descriptions.",
+  closeLine: "Pick your next role",
+  closeAccent: "and make your case.",
+  metaTitle: "Claude Masterclass | Find jobs that fit your CV with Claude Free",
+  metaPitch: "Practise job discovery, compare requirements, tailor a CV bullet and build a reusable Skill. Includes an optional Indeed exercise.",
+  footer: "klymb.ai · Free Claude AI Engineer Bootcamp",
 } as const;
 
-/** "If you nod at any of these". */
 export const AUDIENCES: [who: string, why: string][] = [
-  ["Using ChatGPT or Claude every day", "You use AI to chat and want it to actually do the work: with your files, your tools, your style."],
-  ["Working professional", "Reports, emails, research and follow-ups eat your week. See what Claude can take off your plate."],
-  ["Developer, any level", "You've heard of MCP and skills and want to see how they really work, in plain words."],
-  ["Student or fresher", "Being good with AI tools is now a hiring signal. Leave knowing more than most of your batch."],
-  ["Worried about the next layoff list", "You read the headlines above and want to be the person on your team who knows AI best."],
-  ["Switching careers", "No code needed. If you can use a browser, you'll keep up."],
+  ["Student or fresher", "Turn a college project into evidence for a role you want."],
+  ["Changing careers", "Match what you have done to a new role and identify a gap to work on."],
+  ["Working professional", "Decide which requirements your experience supports before tailoring your CV."],
 ];
 
 export const NOT_FOR =
   "you already build your own MCP servers and Claude skills. You'd be bored, and we'd rather you send this to someone who isn't.";
 
 export const FAQ: [q: string, a: string][] = [
-  ["Is it really free?", "Yes. Register with your name, email and WhatsApp number and your seat is saved. No card needed."],
+  ["Is it really free?", "Yes. Register with your name, email and phone number for one of 95 live seats. A limited waitlist opens when those seats fill. No card needed."],
   ["Do I need to know how to code?", "No. Prompting, connectors and skills need no code. For MCP we show what happens under the hood, and you can follow without writing any."],
-  ["Do I need a paid Claude plan?", "No. Prompting, connectors, custom skills and MCP all work on Claude's free plan, and so does everything we share. The free plan has usage limits, so we'll show you how to make the most of them."],
+  ["Do I need a paid Claude plan?", "No. Bring a Claude Free account. Usage limits vary. Every exercise has a worked example or a plain-text option."],
+  ["Do I need an Indeed account?", "Only for the optional connector. If sign-in or search fails, use the two example roles. You can finish without a personal CV or an application."],
   ["What's the surprise at the end?", "If we told you, it wouldn't be a surprise. It's free, it's useful, and it's only for people who stay till the last minute."],
-  ["What do I need on the day?", "A laptop with a free Claude account, or a phone to watch along, and a steady connection. Join five minutes early."],
+  ["What do I need on the day?", "A laptop with a free Claude account, or a phone to watch along, and a steady connection. Open the check-in page five minutes early."],
 ];
