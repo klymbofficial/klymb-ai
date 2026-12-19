@@ -2,14 +2,19 @@ import "server-only";
 import type { Db } from "@/lib/db/client";
 import { googleCalendarLink, WEBINAR, webinarEnd, webinarStart } from "@/lib/webinar";
 import { abtMailerReady, sendViaAbtMailer } from "@/lib/abt-mailer";
+import { funnelCopy, funnelDue, isFunnelStep, type FunnelStep } from "@/lib/webinar-funnel";
 
 type Person = { name: string; email: string; phone: string; role: string; org: string | null; question: string | null };
 const clean = (v: unknown) => typeof v === "string" && /^[a-z0-9_-]{1,64}$/i.test(v) ? v.toLowerCase() : "";
 
+/** The follow-up funnel (warmup, offers, next course) runs only for the event named here. */
+export const funnelOn = () => process.env.WEBINAR_FUNNEL === WEBINAR.slug;
+
 // Count even cancelled addresses because they may have already received mail.
+// Each person can get 6 emails, or 8 with the funnel (warmup and up to three follow-ups).
 export function rosterLimit() {
   const slots=Number(process.env.WEBINAR_INCLUDED_REMAINING);
-  return Number.isSafeInteger(slots) && slots>=0 ? Math.floor(slots/6) : WEBINAR.capacity;
+  return Number.isSafeInteger(slots) && slots>=0 ? Math.floor(slots/(funnelOn() ? 8 : 6)) : WEBINAR.capacity;
 }
 
 export function reserve(sql: Db, r: Person, b: Record<string, unknown>) {
@@ -20,8 +25,12 @@ export function reserve(sql: Db, r: Person, b: Record<string, unknown>) {
 
 export type Seat = { id: number; email: string; phone: string; token: string;
   state: "confirmed" | "waiting" | "cancelled"; emailed: boolean; wa: boolean;
-  offer: boolean; paid: boolean; checked: boolean };
-export type Step = "waiting" | "ticket" | "prep" | "join" | "whatsapp" | "recap" | "offer";
+  offer: boolean; paid: boolean; checked: boolean;
+  /** Not stopped: optional messages (offers, follow-ups) may go. */
+  reachable: boolean;
+  /** Holds the All-Access subscription. */
+  allAccess: boolean };
+export type Step = "waiting" | "ticket" | "prep" | "join" | "whatsapp" | "recap" | FunnelStep;
 type Outcome = "accepted" | "suppressed" | "failed" | "review";
 export type Deliver = (s: Seat, step: Step) => Promise<Outcome>;
 const minute = 60000, hour = 60 * minute, start = webinarStart(), end = webinarEnd();
@@ -38,8 +47,13 @@ export function due(row: Seat, now: number): Step[] {
     return steps;
   }
   if (now >= end + 15 * minute && now < end + 24 * hour) return ["recap"];
-  if (now >= end + 48 * hour && now < end + 72 * hour && row.offer && !row.paid) return ["offer"];
   return [];
+}
+
+/** Every email due now: the event's own, then the funnel's when it is on for this event. */
+export function dueAll(row: Seat, now: number, funnel = funnelOn()): Step[] {
+  const steps = due(row, now);
+  return funnel ? [...steps, ...funnelDue(row, now, start, end)] : steps;
 }
 
 export function meetRoom() {
@@ -55,7 +69,7 @@ export function message(s: Seat, step: Step) {
   const links = "Your personal ticket\n" + ticket + "\nKeep this link private.";
   // Optional: the Klymb WhatsApp group for updates. Joining is the person's own choice.
   const group = WEBINAR.whatsappGroup ? "\n\nJoin the Klymb WhatsApp group for updates (optional)\n" + WEBINAR.whatsappGroup : "";
-  const copy: Record<Step, [string, string]> = {
+  const copy: Record<Exclude<Step, FunnelStep>, [string, string]> = {
     waiting: ["You’re on the waitlist", details + "\nAll live seats are taken. We’ll email you if a seat opens up." + group],
     ticket: ["Your ticket to Find Jobs That Fit Your CV", details + "\n" + links + "\n\nAdd to Google Calendar\n" + googleCalendarLink() + group],
     prep: ["Get ready to shortlist two jobs with Claude", details + "\nSign in to Claude Free before the class. We share a fictional CV, two sample jobs and two Skills during the session. Indeed sign-in is optional. Leave personal details out.\n\n" + links + group],
@@ -63,11 +77,11 @@ export function message(s: Seat, step: Step) {
     whatsapp: ["Workshop reminder", "Your Klymb.ai masterclass starts at 8:30 PM IST. Open your email ticket to join. Reply STOP to opt out."],
     recap: ["Your next job search with Claude",
       "Use Role, Context, Task and Format to compare two job posts. Check every claim against your CV before applying.\n\nContinue with the free bootcamp\n" + root + "/challenges/claude"],
-    offer: ["Would you like to keep practising with Klymb?",
-      "The two Skills from the class stay free. If you want structured courses and mentoring, review the current All-Access price and terms before deciding.\n" + ticket + "&view=offer"],
   };
-  const [subject, body] = copy[step];
-  const text = body + "\n\nKlymb.ai · Manage your registration and optional messages\n" + ticket;
+  const [subject, body] = isFunnelStep(step)
+    ? funnelCopy(step, { root, slug: WEBINAR.slug, title: WEBINAR.title, when, ticket, links: links + group, allAccess: s.allAccess })
+    : copy[step];
+  const text = body + "\n\nKlymb.ai · Don’t want these emails? Stop optional messages here\n" + ticket + "&view=stop";
   const html = '<div style="max-width:560px;font:17px/1.6 Arial;color:#261917"><b>Klymb.ai</b><h2>' + subject +
     '</h2>' + text.split("\n").map(line => {
       const safe = line.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
@@ -75,6 +89,12 @@ export function message(s: Seat, step: Step) {
     }).join("<br>") + "</div>";
   return { subject, text, html };
 }
+
+/** One-click unsubscribe (RFC 8058): mail apps POST to the ticket, which stops optional messages. */
+const unsubscribe = (s: Seat) => ({
+  "List-Unsubscribe": "<https://www.klymb.ai/api/webinar/ticket?t=" + s.token + ">",
+  "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+});
 
 // Choose one existing transport. Ambiguous Brevo results are never retried automatically.
 export const deliver: Deliver = async (s, step) => {
@@ -104,7 +124,7 @@ export const deliver: Deliver = async (s, step) => {
       method:"POST", headers, redirect:"error", cache:"no-store", signal:AbortSignal.timeout(8000),
       body:JSON.stringify({sender:{name:"Klymb.ai",email:env.MAIL_FROM},to:[{email:s.email}],
         replyTo:{email:env.MAIL_REPLY_TO || env.MAIL_FROM}, subject,textContent:text,htmlContent:html,
-        tags:["webinar."+step]}),
+        headers:unsubscribe(s), tags:["webinar."+step]}),
     }).catch(()=>null);
     if (!response) return "review";
     if (response.status === 429) return "failed";
@@ -113,7 +133,7 @@ export const deliver: Deliver = async (s, step) => {
   if (env.WEBINAR_MAIL_MODE !== "included-abt") return "suppressed";
   const result = await sendViaAbtMailer({
     ...message(s, step), to: s.email, kind: "webinar." + step,
-    idempotencyKey: [WEBINAR.slug, s.id, step].join(":"), headers: {},
+    idempotencyKey: [WEBINAR.slug, s.id, step].join(":"), headers: unsubscribe(s),
     from: { email: env.MAIL_FROM!, name: "Klymb.ai" }, replyTo: env.MAIL_REPLY_TO || env.MAIL_FROM!,
   });
   return result.status === "SENT" ? "accepted" : result.status === "SKIPPED" ? "suppressed" : "failed";
@@ -127,7 +147,7 @@ export function enabled(step: Step) {
     e.WEBINAR_WA_ACCOUNT && e.WEBINAR_STOP_CHECKED === WEBINAR.slug);
   if (e.WEBINAR_INCLUDED_MAIL !== WEBINAR.slug || !e.MAIL_FROM ||
     !Number.isSafeInteger(Number(e.WEBINAR_INCLUDED_REMAINING)) || rosterLimit()<WEBINAR.capacity) return false;
-  if (step === "offer" && e.WEBINAR_OFFER !== WEBINAR.slug) return false;
+  if (isFunnelStep(step) && !funnelOn()) return false;
   if (e.WEBINAR_MAIL_MODE === "brevo-free") return !!e.BREVO_API_KEY;
   return !!(e.WEBINAR_MAIL_MODE === "included-abt" && abtMailerReady() && e.ABT_MAILER_URL?.startsWith("https://"));
 }
@@ -143,8 +163,10 @@ async function seats(sql: Db, id: number | null) {
         where other.webinar=r.webinar and other.phone=r.phone and other.id<>r.id and d.step='whatsapp'
       ) as wa,
       s.offer_at is not null and s.stopped_at is null as offer,
+      s.stopped_at is null as reachable,
       exists(select 1 from course.payments p where p.email=r.email and p.status='paid')
-      or exists(select 1 from course.enrollments e where e.email=r.email and e.course='subscription' and e.status='active') as paid
+      or exists(select 1 from course.enrollments e where e.email=r.email and e.status='active') as paid,
+      exists(select 1 from course.enrollments e where e.email=r.email and e.course='subscription' and e.status='active') as "allAccess"
     from course.webinar_registrations r join course.webinar_seats s on s.registration_id=r.id
     where r.webinar=${WEBINAR.slug} and (${id}::bigint is null or r.id=${id}) order by r.id`;
   if (error) throw error;
@@ -165,7 +187,7 @@ export async function tick(sql: Db, now: number, send?: Deliver, allow: (step: S
   if (roster.filter(s=>s.state==="confirmed").length>WEBINAR.capacity) throw new Error("Existing seats exceed capacity");
   for (const [index,row] of roster.entries()) {
     if (onlyEmail && row.email !== onlyEmail) continue;
-    for (const step of due(row, now)) {
+    for (const step of dueAll(row, now)) {
       if (onlyEmail && step!=="ticket" && step!=="waiting") continue;
       const old=log.get(row.id+":"+step);
       const ticket=log.get(row.id+":ticket");
@@ -186,7 +208,7 @@ export async function tick(sql: Db, now: number, send?: Deliver, allow: (step: S
       if (!claim.data) continue;
       const fresh = (await seats(sql, row.id))[0];
       let status: Outcome = "suppressed";
-      if (fresh && due(fresh, send === deliver ? Date.now() : now).includes(step) && allow(step)) {
+      if (fresh && dueAll(fresh, send === deliver ? Date.now() : now).includes(step) && allow(step)) {
         try { status = await send(fresh, step); }
         catch { status = step === "whatsapp" ? "review" : "failed"; }
       }

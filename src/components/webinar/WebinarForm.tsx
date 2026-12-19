@@ -35,7 +35,6 @@ export function WebinarForm({ open }: { open: boolean }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const wa = false; // No paid reminders in the December release.
-  const [offer, setOffer] = useState(false);
   const [done, setDone] = useState<{ group: string; emailed: boolean; delayed?: boolean; state?: string } | null>(null);
 
   const missing = webinarProblems({ name, email, dial, phone, role });
@@ -79,7 +78,7 @@ export function WebinarForm({ open }: { open: boolean }) {
     const res = await fetch("/api/webinar/register", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, email, dial, phone, role, org, question, website, wa, offer, source: new URLSearchParams(location.search).get("utm_source"), campaign: new URLSearchParams(location.search).get("utm_campaign") }),
+      body: JSON.stringify({ name, email, dial, phone, role, org, question, website, wa, offer: true, source: new URLSearchParams(location.search).get("utm_source"), campaign: new URLSearchParams(location.search).get("utm_campaign") }),
     }).catch(() => null);
     const out = await res?.json().catch(() => null);
     if (res?.ok && out?.ok && out.pay) {
@@ -164,10 +163,8 @@ export function WebinarForm({ open }: { open: boolean }) {
       {tried && missing.length > 0 && <p role="alert" className="rounded-xl bg-error-tint px-4 py-3 text-sm font-medium text-error">Add {missing.join(", ")}.</p>}
       {error && <p role="alert" className="rounded-xl bg-error-tint px-4 py-3 text-sm font-medium text-error">{error}</p>}
 
-      <fieldset className="grid gap-2 text-sm leading-relaxed">
-            <legend className="mb-2 font-semibold">Optional updates</legend>
-            <label><input type="checkbox" checked={offer} onChange={e => setOffer(e.target.checked)} /> Email me one Klymb.ai All-Access offer after the class.</label>
-          </fieldset>
+      {/* The signup records the time this notice was shown (offer_at); every follow-up email can stop the rest. */}
+      <p className="text-[13px] leading-relaxed text-muted">We’ll email your ticket and class updates, and after the class a few emails about Klymb.ai courses. Stop anytime from any email.</p>
           <button
         type="submit"
         disabled={busy}

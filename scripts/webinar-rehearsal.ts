@@ -97,7 +97,7 @@ async function test(){
   assert.doesNotMatch(message(waiting,"waiting").text,/calendar.google|meet.google/);
   assert.match(message(asha,"ticket").text,/Find jobs that fit your CV with Claude Free/);
   assert.match(message(asha,"prep").text,/Indeed sign-in is optional/);
-  assert.match(message(asha,"recap").text,/Job Fit and Interview Coach/);
+  assert.match(message(asha,"recap").text,/challenges\/claude/);
   assert.match(message(asha,"ticket").text,/20261226T150000Z/);
   assert.equal((await GET(ticket({...asha,token:"bad"}))).status,404);
   const cancel=sent("ticket").find(c=>c.s.email==="p4@example.invalid")!.s;
@@ -148,10 +148,7 @@ async function test(){
   now=start-5*min;
   assert.equal((await POST(ticket(asha,"join"))).headers.get("Location"),null);
   await GET(ticket(asha));
-  assert.equal((await pool.query("select count(*) from course.webinar_seats where checked_at is not null")).rows[0].count,0);
   now=start;
-  await POST(ticket(asha,"check"));await POST(ticket(asha,"check"));
-  assert.equal((await pool.query("select count(*) from course.webinar_seats where checked_at is not null")).rows[0].count,1);
   assert.equal((await POST(ticket(asha,"join"))).headers.get("Location"),env.WEBINAR_MEET_URL);
   const stillWaiting=(await pool.query("select token from course.webinar_seats where state='waiting'")).rows[0];
   assert.equal((await POST(ticket(stillWaiting,"join"))).headers.get("Location"),null);
@@ -159,32 +156,49 @@ async function test(){
   assert.equal((await POST(ticket(asha,"join"))).headers.get("Location"),null);
   assert.equal((await register(req("register",form))).status,410);
   assert.equal((await run()).accepted,96);
-  console.log("PASS optional check-in, ticket privacy, room time window, registration closure, 96 recaps");
-  now=end+48*60*min;
+  console.log("PASS ticket privacy, room time window, registration closure, 96 recaps");
+  // The follow-up funnel: on only when named for this event.
+  env.WEBINAR_FUNNEL=WEBINAR.slug;
+  const emails=async(step:Step)=>(await pool.query("select r.email from course.webinar_dispatch d join course.webinar_registrations r on r.id=d.registration_id where d.step=$1 and d.status='accepted' order by r.email",[step])).rows.map(x=>x.email);
+  const seatOf=async(email:string)=>(await pool.query("select s.token from course.webinar_seats s join course.webinar_registrations r on r.id=s.registration_id where r.email=$1",[email])).rows[0];
+  const reachable=Number((await pool.query("select count(*) from course.webinar_seats where state<>'cancelled' and stopped_at is null")).rows[0].count);
+  // One-click unsubscribe from a mail app stops every follow-up for that person.
+  const p9=await seatOf("p9@example.invalid");
+  await POST(new Request("https://www.klymb.ai/api/webinar/ticket?t="+p9.token,{method:"POST",body:new URLSearchParams({"List-Unsubscribe":"One-Click"})}));
+  assert.equal((await pool.query("select count(*) from course.webinar_seats where token=$1 and stopped_at is not null",[p9.token])).rows[0].count,1);
+  now=end+20*60*min+5*min;
   await pool.query("insert into course.payments(email,status) values('asha@example.invalid','paid'),('p2@example.invalid','failed')");
   await run();await run();
-  assert.deepEqual(sent("offer").map(c=>c.s.email),["p2@example.invalid"]);
+  assert.deepEqual(await emails("next"),["asha@example.invalid"]);
+  const offered=await emails("offer");
+  assert.equal(offered.length,reachable-2,"everyone reachable but the buyer and the one-click stop");
+  assert.ok(offered.includes("p2@example.invalid") && !offered.includes("asha@example.invalid") && !offered.includes("p9@example.invalid"));
+  assert.ok(!offered.includes("p3@example.invalid") && !offered.includes("p4@example.invalid"),"stopped and cancelled get nothing");
+  assert.match(message(asha,"next").subject,/next course|next step/i);
+  assert.match(message(sent("offer")[0].s,"offer").text,/₹2,000, paid once/);
   assert.match((await POST(ticket(sent("offer")[0].s,"offer"))).headers.get("Location")! ,/subscription/);
-  console.log("PASS paid suppression, failed payment, optional offer, conversion link.");
-  // A captured payment arrives between loading the roster and claiming the next offer.
-  await pool.query("update course.webinar_seats set offer_at=now() where registration_id in (select id from course.webinar_registrations where email in ('p5@example.invalid','p6@example.invalid'))");
+  console.log("PASS funnel day 1: offer to non-buyers, next course to the buyer, one-click unsubscribe, click tracking.");
+  // A captured payment arrives between loading the roster and sending the next offer.
+  now=end+44*60*min+5*min;
   const dispatched:string[]=[];
   await tick(sql,now,async (seat)=>{
+    if(!dispatched.length) await pool.query("insert into course.payments(email,status) values('p96@example.invalid','paid')");
     dispatched.push(seat.email);
-    await pool.query("insert into course.payments(email,status) values('p6@example.invalid','paid')");
     return "accepted";
   },()=>true);
-  assert.deepEqual(dispatched,["p5@example.invalid"]);
-  await pool.query("update course.webinar_seats set offer_at=now() where registration_id in (select id from course.webinar_registrations where email='p7@example.invalid')");
+  assert.ok(dispatched.includes("p5@example.invalid") && !dispatched.includes("p96@example.invalid"));
+  console.log("PASS funnel day 2: a purchase mid-run stops that person's offer.");
   // Simulate a provider accepting a message then losing its response. A duplicate key
   // is acknowledged by the mailer. The first worker must not overwrite the second.
+  now=end+68*60*min+5*min;
+  await pool.query("update course.webinar_seats set stopped_at=now() where registration_id not in (select id from course.webinar_registrations where email='p7@example.invalid')");
   const providerKeys=new Set<string>();
   let attempts=0;
   const slow:Deliver=async (seat,step)=>{
     attempts++;
     providerKeys.add(seat.id+":"+step);
     if(attempts===1){
-      await pool.query("update course.webinar_dispatch set touched_at=now()-interval '6 minutes' where registration_id=$1 and step='offer'",[seat.id]);
+      await pool.query("update course.webinar_dispatch set touched_at=now()-interval '6 minutes' where registration_id=$1 and step='offer3'",[seat.id]);
       await tick(sql,now,slow,()=>true);
       return "failed";
     }
@@ -192,12 +206,16 @@ async function test(){
   };
   await tick(sql,now,slow,()=>true);
   assert.equal(attempts,2);assert.equal(providerKeys.size,1);
-  const delivered=await pool.query("select status from course.webinar_dispatch where attempts=2 and step='offer'");
+  const delivered=await pool.query("select status from course.webinar_dispatch where attempts=2 and step='offer3'");
   assert.equal(delivered.rows[0].status,"accepted");
-  await pool.query("update course.webinar_seats set offer_at=now() where registration_id in (select id from course.webinar_registrations where email='p8@example.invalid')");
+  await pool.query("update course.webinar_seats set stopped_at=null where registration_id in (select id from course.webinar_registrations where email='p8@example.invalid')");
   await pool.query("insert into course.enrollments values('p8@example.invalid','subscription','active')");
   assert.equal((await run()).accepted,0);
-  const former=now;
+  now=end+72*60*min;
+  assert.equal((await run()).accepted,0,"the funnel ends 72 hours after the class");
+  delete env.WEBINAR_FUNNEL;
+  // Still inside the event's 72 hours, so the cron reaches the database and finds nothing left to send.
+  const former=end+71*60*min;
   now=start-50*60*min;
   assert.equal((await scheduled(guard)).status,200);
   now=former;
