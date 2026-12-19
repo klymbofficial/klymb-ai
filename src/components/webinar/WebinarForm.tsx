@@ -60,6 +60,9 @@ export function WebinarForm({ open }: { open: boolean }) {
           {(!done.state || done.state === "confirmed") && <a href={googleCalendarLink()} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-line/50 bg-white px-5 py-3.5 text-[15px] font-bold text-ink no-underline hover:border-ink/40">
           <CalendarPlus size={18} aria-hidden="true" />Add to Google Calendar
         </a>}
+          {done.group && done.state !== "cancelled" && <a href={done.group} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#25d366] px-5 py-3.5 text-[15px] font-bold text-[#0b3d1f] no-underline hover:brightness-95">
+          Join the Klymb WhatsApp group for updates
+        </a>}
       </div>
     );
   }
@@ -85,7 +88,7 @@ export function WebinarForm({ open }: { open: boolean }) {
       return seat.ok ? setDone({ group: seat.group, emailed: seat.emailed }) : setError(seat.error);
     }
     setBusy(false);
-    if (res?.ok && out?.ok) return setDone({ state: out.state, delayed: out.delayed, group: out.group ?? WEBINAR.whatsappGroup, emailed: out.emailed === true });
+    if (res?.ok && out?.ok) return setDone({ state: out.state, delayed: out.delayed, group: out.group || WEBINAR.whatsappGroup, emailed: out.emailed === true });
     setError(out?.error ?? "Something went wrong. Check your connection and try again.");
   }
 

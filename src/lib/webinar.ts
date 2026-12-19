@@ -35,7 +35,7 @@ export const WEBINAR = {
   defaultDial: "91",
   capacity: 95,
   speaker: "Klymb.ai team",
-  whatsappGroup: "",
+  whatsappGroup: "https://chat.whatsapp.com/FDCM4Q6KcAK9bHqs5eOM2g",
   /** The Google Meet room, emailed on the day from /admin/webinars. Empty until it's made; the send box waits for it. */
   meetUrl: "" as string,
   agenda: [

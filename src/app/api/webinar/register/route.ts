@@ -41,7 +41,7 @@ export async function POST(req: Request) {
   if (!price) {
     const result = await reserve(sql, r, body ?? {});
     if (result.error || !result.data) return NextResponse.json({ error: busy }, { status: 503 });
-    if (result.data === "closed") return NextResponse.json({error:"Registration and the waitlist are full. The free practice lab is still available."}, {status:409});
+    if (result.data === "closed") return NextResponse.json({error:"Registration and the waitlist are full."}, {status:409});
     let delayed=false;
     if (result.data!=="cancelled" && enabled("ticket")) {
       try {

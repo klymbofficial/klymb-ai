@@ -50,22 +50,21 @@ export function meetRoom() {
 export function message(s: Seat, step: Step) {
   const root = "https://www.klymb.ai";
   const ticket = root + "/api/webinar/ticket?t=" + s.token;
-  const lab = root + "/webinar-kit/interview.html";
   const when = WEBINAR.dateLabel + " · " + WEBINAR.timeLabel;
   const details = WEBINAR.title + " with Claude Free\n" + when;
-  const links = "Personal ticket and check-in\n" + ticket + "\nKeep this link private.";
-  const practice = "Open the practice lab\n" + lab;
+  const links = "Your personal ticket\n" + ticket + "\nKeep this link private.";
+  // Optional: the Klymb WhatsApp group for updates. Joining is the person's own choice.
+  const group = WEBINAR.whatsappGroup ? "\n\nJoin the Klymb WhatsApp group for updates (optional)\n" + WEBINAR.whatsappGroup : "";
   const copy: Record<Step, [string, string]> = {
-    waiting: ["You’re on the waitlist", details + "\nAll live seats are taken. We’ll email you if a seat opens up."],
-    ticket: ["Your ticket to Find Jobs That Fit Your CV", details + "\n" + links + "\n\nAdd to Google Calendar\n" + googleCalendarLink() + "\n\n" + practice],
-    prep: ["Get ready to shortlist two jobs with Claude", details + "\nOpen Claude Free and the lab in separate tabs. We provide a fictional CV, two sample jobs and two Skills. Indeed sign-in is optional. Leave personal details out.\n" + practice + "\n\n" + links],
+    waiting: ["You’re on the waitlist", details + "\nAll live seats are taken. We’ll email you if a seat opens up." + group],
+    ticket: ["Your ticket to Find Jobs That Fit Your CV", details + "\n" + links + "\n\nAdd to Google Calendar\n" + googleCalendarLink() + group],
+    prep: ["Get ready to shortlist two jobs with Claude", details + "\nSign in to Claude Free before the class. We share a fictional CV, two sample jobs and two Skills during the session. Indeed sign-in is optional. Leave personal details out.\n\n" + links + group],
     join: ["Your link for the Claude job search masterclass", details + "\nOpen your ticket five minutes early. The room opens at the scheduled start.\n" + links],
     whatsapp: ["Workshop reminder", "Your Klymb.ai masterclass starts at 8:30 PM IST. Open your email ticket to join. Reply STOP to opt out."],
-    recap: [s.checked ? "Your next job search with Claude" : "Your job search lab and two Claude Skills",
-      "Use Role, Context, Task and Format to compare two job posts. Download Job Fit and Interview Coach from the Skills step. Check every claim against your CV before applying.\n" + practice +
-      "\n\nContinue with the free bootcamp\n" + root + "/challenges/claude"],
+    recap: ["Your next job search with Claude",
+      "Use Role, Context, Task and Format to compare two job posts. Check every claim against your CV before applying.\n\nContinue with the free bootcamp\n" + root + "/challenges/claude"],
     offer: ["Would you like to keep practising with Klymb?",
-      "Your job search lab and both Skills stay free. If you want structured courses and mentoring, review the current All-Access price and terms before deciding.\n" + ticket + "&view=offer"],
+      "The two Skills from the class stay free. If you want structured courses and mentoring, review the current All-Access price and terms before deciding.\n" + ticket + "&view=offer"],
   };
   const [subject, body] = copy[step];
   const text = body + "\n\nKlymb.ai · Manage your registration and optional messages\n" + ticket;
