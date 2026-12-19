@@ -171,6 +171,17 @@ export function SupportBot() {
     setOpen(true);
   }, [chat.token, learner]);
 
+  // The link in the team inbox's auto-reply (?help=open) opens Kamran's answers for a first-time visitor.
+  useEffect(() => {
+    if (new URLSearchParams(location.search).get("help") !== "open") return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the URL is only known after hydration
+    setMsgs((m) => (m.length ? m : greetingFor(learner)));
+    // The homepage hides the launcher, so the panel opens from its home corner (bottom right) instead.
+    const shown = launcher.current && launcher.current.getClientRects().length > 0;
+    setPlace(placePanel(shown ? boxOf(launcher.current!) : boxAt(clampPos({ x: window.innerWidth, y: window.innerHeight }))));
+    setOpen(true);
+  }, [learner]);
+
   // The spot the learner last left the launcher in, kept on this device.
   useEffect(() => {
     try {

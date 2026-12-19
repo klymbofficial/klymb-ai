@@ -199,6 +199,20 @@ export type CriterionKey = (typeof HACKATHON.criteria)[number]["key"];
 /** Where the event stands right now, from its dates. */
 export type HackathonPhase = "coming-soon" | "registration" | "closed" | "live" | "judging" | "results";
 
+const PREVIEW_PHASES: readonly HackathonPhase[] = ["coming-soon", "registration", "closed", "live", "judging"];
+
+/**
+ * Testing only: HACKATHON_PREVIEW_PHASE=live (or registration, closed,
+ * judging, coming-soon) makes every hackathon act as if it were in that phase,
+ * so the briefs and the submit form can be checked before kickoff. Ignored on
+ * the production deploy, so the live site always goes by the real dates.
+ */
+function previewPhase(): HackathonPhase | null {
+  if (typeof process === "undefined" || process.env.VERCEL_ENV === "production") return null;
+  const wanted = process.env.HACKATHON_PREVIEW_PHASE as HackathonPhase | undefined;
+  return wanted && PREVIEW_PHASES.includes(wanted) ? wanted : null;
+}
+
 /** `published` is whether an admin has published the winners (kept in the database, not here). */
 export function hackathonPhase(
   published: boolean,
@@ -206,6 +220,8 @@ export function hackathonPhase(
   h: Pick<HackathonConfig, "kickoffUtc" | "deadlineUtc" | "registrationClosesUtc"> & { registrationOpen?: boolean } = HACKATHON,
 ): HackathonPhase {
   if (published) return "results";
+  const preview = previewPhase();
+  if (preview) return preview;
   if (!h.kickoffUtc || !h.deadlineUtc) return h.registrationOpen ? "registration" : "coming-soon";
   const kickoff = Date.parse(h.kickoffUtc), deadline = Date.parse(h.deadlineUtc);
   const closes = h.registrationClosesUtc ? Date.parse(h.registrationClosesUtc) : kickoff;
