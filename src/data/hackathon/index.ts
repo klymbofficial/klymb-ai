@@ -101,6 +101,7 @@ export const HACKATHON = {
   faqs: [
     { q: "Is it online or offline?", a: "Fully online. 48 hours, from Friday 18 Dec at 8:00 PM IST to Sunday 20 Dec at 8:45 PM IST. Build from anywhere." },
     { q: "Can we use AI tools?", a: "Yes, that's the point. Use any AI tool: Claude, ChatGPT, Gemini, Cursor, Windsurf, Bolt, Lovable, Replit, GitHub Copilot and more." },
+    { q: "When are the test cases run?", a: "After the deadline, between Monday 21 and Saturday 26 Dec. The cases are sent to your live URL one at a time: up to 100 requests in all, each answered within 30 seconds. A request that times out or fails scores zero, so keep your live URL working, on the commit you submitted, until results on Sunday 27 Dec." },
     { q: "Is it free?", a: "Yes. Registration and entry are free." },
   ],
 
