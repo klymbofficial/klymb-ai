@@ -101,7 +101,7 @@ export const HACKATHON = {
   faqs: [
     { q: "Is it online or offline?", a: "Fully online. 48 hours, from Friday 18 Dec at 8:00 PM IST to Sunday 20 Dec at 8:45 PM IST. Build from anywhere." },
     { q: "Can we use AI tools?", a: "Yes, that's the point. Use any AI tool: Claude, ChatGPT, Gemini, Cursor, Windsurf, Bolt, Lovable, Replit, GitHub Copilot and more." },
-    { q: "When are the test cases run?", a: "After the deadline, between Monday 21 and Saturday 26 Dec. The cases are sent to your live URL one at a time: up to 100 requests in all, each answered within 30 seconds. A request that times out or fails scores zero, so keep your live URL working, on the commit you submitted, until results on Sunday 27 Dec." },
+    { q: "When are the test cases run?", a: "After the deadline, between Monday 21 and Saturday 26 Dec. For Context War, the cases are sent to POST /api/context-war on your live URL one at a time: up to 100 requests in all, each answered within 30 seconds, and a request that times out or fails scores zero. For the Deception Challenge and The Crisis Manager, judges run the cases through your deployed app, using the input and output format your README documents. Either way, keep your live URL working, on the commit you submitted, until results on Sunday 27 Dec." },
     { q: "Is it free?", a: "Yes. Registration and entry are free." },
   ],
 
@@ -181,6 +181,7 @@ export const XPECTRUM_HACKATHON = {
     { q: "Do I need to know Xpectrum already?", a: "No. The track is designed for first-time builders. Enrolled teams receive onboarding details before the build window." },
     { q: "Can we write code too?", a: "Yes, when it helps. Custom functions and API calls are welcome, but the workflow logic and orchestration must live in Xpectrum." },
     { q: "Are there Xpectrum credits?", a: "Yes. Every participant gets $20 of Xpectrum credit to build and test their workflow, from a pool of up to $200,000 in Xpectrum credits. How to claim it is emailed to enrolled teams before kickoff." },
+    { q: "Where are the Opportunity Radar feed snapshots?", a: "Build and test with your own sample feeds. Judges run the official feed snapshots, audience profile and reference time through your published workflow, so keep those as inputs or variables that can be swapped, not hard-coded." },
     { q: "Is enrollment free?", a: "Yes. You can enter solo or with a team of up to three." },
     { q: "When does it start and end?", a: "Fully online, 48 hours: from Friday 18 Dec at 8:00 PM IST to Sunday 20 Dec at 8:00 PM IST. Enrollment closes Friday 18 Dec at 6:00 PM IST. Onboarding details are emailed to enrolled teams before kickoff." },
   ],
