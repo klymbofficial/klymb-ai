@@ -8,7 +8,8 @@ import { TrustOpsCoursePage } from "@/components/company/learn/trust-ops/TrustOp
 import { TRUST_OPS_COURSE } from "@/data/trust-ops/course";
 import { AssignmentHistory } from "@/components/company/AssignmentParts";
 import { LearnerCourseHome } from "@/components/company/learn/LearnerCourse";
-import { OrgPageHead } from "@/components/company/HiringParts";
+import { nextStep } from "@/components/company/learn/LearnerParts";
+import { BTN_SECONDARY, OrgPageHead } from "@/components/company/HiringParts";
 import { EmptyPanel, LoadError } from "@/components/company/OrgPanels";
 import { AssignCourseButton, UpskillPeople } from "@/components/company/UpskillPeople";
 import { isAdmin, viewOf } from "@/lib/company/access";
@@ -61,7 +62,7 @@ export default async function UpskillCoursePage({ params, searchParams }: { para
     return <LearnerCourseHome slug={member.companySlug} me={me} company={brand.name} home={base} />;
   }
 
-  const [view, assign] = sql ? await Promise.all([loadCourseView(sql, member), assignContext(sql, member)]) : [null, undefined];
+  const [view, assign, mine] = sql ? await Promise.all([loadCourseView(sql, member), assignContext(sql, member), loadLearner(sql, member)]) : [null, undefined, undefined];
   const crumbs = [{ href: base, label: "Upskill" }, { label: course.title }];
   if (!view || assign === undefined) return <><OrgPageHead crumbs={crumbs} title={course.title} /><LoadError what="This course's progress" /></>;
 
@@ -70,6 +71,8 @@ export default async function UpskillCoursePage({ params, searchParams }: { para
   const details = sql ? await loadSdDetails(sql, member.companyId, assigned.map((p) => ({ email: p.email, assignedAt: p.assignedAt }))) : null;
   if (!details) return <><OrgPageHead crumbs={crumbs} title={course.title} /><LoadError what="This course's progress" /></>;
   const previewHref = seesCatalog(member) ? `${base}/courses/${course.slug}` : null;
+  // An admin or lead who has the course too: this page is everyone's progress, so their own next step gets a button (user, 21 Dec).
+  const myHref = mine ? nextStep(member.companySlug, mine).href : null;
   const assignBtn = (label?: string) => assign && <AssignCourseButton slug={member.companySlug} course={course.title} people={assign.people} teams={assign.teams} canEveryone={assign.canEveryone} label={label} />;
 
   const head = (
@@ -80,6 +83,7 @@ export default async function UpskillCoursePage({ params, searchParams }: { para
       actions={
         <>
           {previewHref && <Link href={previewHref} className="inline-flex min-h-10 items-center gap-1.5 px-2 text-sm font-semibold text-[#1f4fd1] underline-offset-4 hover:underline">Preview course</Link>}
+          {myHref && <Link href={myHref} className={BTN_SECONDARY}>Open my course <span aria-hidden="true">→</span></Link>}
           {assignBtn()}
         </>
       }
