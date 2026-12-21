@@ -1,4 +1,4 @@
-import { GENAI } from "@/data/genai-rag/catalog";
+import { isEngineeringCourse } from "@/data/genai-rag/catalog";
 import { Dashboard } from "@/components/company/learn/genai-rag/Dashboard";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -41,7 +41,7 @@ export default async function UpskillCoursePage({ params, searchParams }: { para
   const { slug, course: courseSlug } = await params;
   const sp = await searchParams;
   const member = await requireCompany(slug);
-  if (courseSlug === GENAI) return <Dashboard member={member} sp={sp}/>;
+  if (isEngineeringCourse(courseSlug)) return <Dashboard courseId={courseSlug} member={member} sp={sp}/>;
   // Checked from GitHub rather than lesson quizzes, so it has its own page (user, 12 Dec).
   if (courseSlug === AI_ENGINEERING_COURSE) return <AiEngCoursePage member={member} sp={sp} />;
   // Ten labs, scored on submit (user, 15 Dec).

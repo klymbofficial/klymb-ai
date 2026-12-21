@@ -1,0 +1,136 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:06.282
+If one test closes T-104, the next test that expects T-104 to be open fails,
+
+00:00:06.282 --> 00:00:07.851
+for the wrong reason.
+
+00:00:07.851 --> 00:00:11.290
+So every trial loads a fresh copy of the data,
+
+00:00:11.967 --> 00:00:13.745
+records its fingerprint at the start,
+
+00:00:14.400 --> 00:00:15.336
+runs the case,
+
+00:00:16.000 --> 00:00:18.489
+and records the fingerprint again at the end.
+
+00:00:18.489 --> 00:00:22.249
+The log then shows what each case started from, and what it changed.
+
+00:00:22.900 --> 00:00:25.316
+No case depends on another's leftovers.
+
+00:00:26.634 --> 00:00:31.567
+A scripted replay repeats everything, so it tests your code: tools, guards,
+
+00:00:31.567 --> 00:00:32.949
+approval and retries.
+
+00:00:33.600 --> 00:00:35.676
+A live model guarantees nothing.
+
+00:00:35.676 --> 00:00:40.087
+Each run is a new response, so it needs each case run several times.
+
+00:00:40.767 --> 00:00:45.347
+The tau-bench study of customer-service agents, from Sierra in 2024,
+
+00:00:45.347 --> 00:00:51.611
+measured pass to the k: the chance that an agent succeeds on the same task in all of k tries.
+
+00:00:51.611 --> 00:00:56.326
+It found agents much less consistent than single-run scores suggested.
+
+00:00:56.326 --> 00:01:02.186
+In its retail tasks, even strong agents succeeded in all eight tries on under a quarter
+
+00:01:02.186 --> 00:01:02.792
+of tasks.
+
+00:01:03.467 --> 00:01:08.612
+And tau-bench judges success the same way this module does: by comparing the final
+
+00:01:08.612 --> 00:01:10.934
+database state with the expected one.
+
+00:01:12.267 --> 00:01:16.737
+Run one: every trial gets a fresh store, and records the starting fingerprint.
+
+00:01:17.400 --> 00:01:20.348
+The retry case delivers the same request twice.
+
+00:01:21.000 --> 00:01:25.907
+Then each expectation becomes a check against the real state: the reply phrase,
+
+00:01:25.907 --> 00:01:29.323
+the fingerprint, a field, the number of changes logged.
+
+00:01:30.000 --> 00:01:35.623
+Everything goes into the log: start and end state, reply, trace, checks, and pass or fail.
+
+00:01:36.300 --> 00:01:40.300
+The agent under test reuses everything from modules one to three,
+
+00:01:40.300 --> 00:01:45.468
+and composes its reply from what the tools returned, never from what the model said.
+
+00:01:46.800 --> 00:01:48.973
+Every case starts from the same fingerprint.
+
+00:01:49.634 --> 00:01:52.049
+Which cases should end with a different one?
+
+00:01:52.049 --> 00:01:53.093
+Pause, and predict.
+
+00:01:54.400 --> 00:01:59.424
+Every case started from the same fingerprint, so no case depended on another's leftovers.
+
+00:02:00.100 --> 00:02:04.389
+The end fingerprints show which cases changed data: C3 and C5.
+
+00:02:04.389 --> 00:02:06.326
+Exactly the two that should.
+
+00:02:07.000 --> 00:02:12.891
+The repeated approval case gave identical traces three times, as a scripted replay must.
+
+00:02:12.891 --> 00:02:18.380
+With a live model, a case that passes once and fails once is a finding, not noise.
+
+00:02:19.700 --> 00:02:20.235
+Practice.
+
+00:02:20.235 --> 00:02:24.036
+Create the agent, the evaluator and the test runner, and run it.
+
+00:02:24.700 --> 00:02:29.484
+Open the saved log, and find the start state, end state and checks for C5.
+
+00:02:30.167 --> 00:02:32.791
+Then break the isolation on purpose.
+
+00:02:32.791 --> 00:02:35.342
+Run C3, then C1, on the same store.
+
+00:02:35.342 --> 00:02:36.800
+What fails, and why?
+
+00:02:37.467 --> 00:02:40.676
+Self-check: the log shows the starting state of every case.
+
+00:02:42.000 --> 00:02:42.535
+To recap.
+
+00:02:42.535 --> 00:02:46.336
+Every trial starts from fresh data, with its fingerprint logged.
+
+00:02:47.000 --> 00:02:50.794
+A replay tests your code; a live model needs repeated runs.
+
+00:02:51.467 --> 00:02:55.277
+A case that passes once and fails once is a finding, not noise.

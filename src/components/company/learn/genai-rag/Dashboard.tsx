@@ -6,7 +6,7 @@ import { EmptyPanel, LoadError } from "@/components/company/OrgPanels";
 import { AssignCourseButton, UpskillPeople } from "@/components/company/UpskillPeople";
 import { CourseInsights } from "@/components/company/UpskillInsights";
 import type { LibraryCourse } from "@/data/course-cards";
-import { GENAI, GENAI_TITLE, GENAI_FINAL, genaiHome, genaiModules } from "@/data/genai-rag/catalog";
+import { AGENTIC, AGENTIC_TITLE, GENAI, GENAI_TITLE, GENAI_FINAL, genaiHome, genaiModules, type EngineeringCourse, courseInfo } from "@/data/genai-rag/catalog";
 import { isAdmin, viewOf, type CompanyMember } from "@/lib/company/access";
 import { getPublishedBrand } from "@/lib/company/branding-data";
 import { genaiAccess } from "@/lib/company/genai-rag-access";
@@ -36,13 +36,18 @@ export const GENAI_CARD: LibraryCourse = {
   open: true, free: false, href: null, card: null,
 };
 
-export async function GenaiAdminCard({ member, people }: { member: CompanyMember; people: TrustOpsPerson[] | null }) {
+export const AGENTIC_CARD: LibraryCourse = {
+  ...GENAI_CARD, slug: AGENTIC, name: AGENTIC_TITLE, glyph: "AA",
+  summary: "Build a Python helpdesk agent with MCP tools, human approvals, memory and repeatable tests.",
+};
+
+export async function GenaiAdminCard({ courseId, member, people }: { courseId: EngineeringCourse; member: CompanyMember; people: TrustOpsPerson[] | null }) {
   const sql = db();
   const assigned = people?.filter(p => p.assigned) ?? [];
-  const results = sql && people ? await records(sql, member.companyId, assigned.map(p => p.email)) : null;
+  const results = sql && people ? await records(sql, member.companyId, assigned.map(p => p.email), courseId) : null;
   const all = Array.from(results?.values() ?? []);
-  const home = genaiHome(member.companySlug);
-  return <li><LibraryCard course={GENAI_CARD} org={{
+  const home = genaiHome(member.companySlug, courseId);
+  return <li><LibraryCard course={(courseId === AGENTIC ? AGENTIC_CARD : GENAI_CARD)} org={{
     href: home, cta: "View progress",
     extra: <div className="mt-3 flex flex-col gap-2 border-t border-line/20 pt-3 text-sm">
       <p className="text-muted">6 modules · 28 labs · Final and certificate</p>
@@ -53,44 +58,44 @@ export async function GenaiAdminCard({ member, people }: { member: CompanyMember
   }} /></li>;
 }
 
-export async function GenaiMyCard({ member }: { member: CompanyMember }) {
+export async function GenaiMyCard({ courseId, member }: { courseId: EngineeringCourse; member: CompanyMember }) {
   const sql = db();
-  const mine = sql ? await learner(sql, member) : undefined;
+  const mine = sql ? await learner(sql, member, courseId) : undefined;
   if (!mine) return null;
   const { progress: p, assignment } = mine;
-  const home = genaiHome(member.companySlug);
+  const home = genaiHome(member.companySlug, courseId);
   const next = p.checks.findIndex(check => !check.passedAt) + 1;
   const active = p.steps.length || p.attempts.length;
   const missing = next ? p.missing(next) : [];
   const target = !next || !active ? home : missing.length
     ? home + "/modules/" + next + "/lessons/" + missing[0].replace(".", "-") : home + "/labs/check-" + next;
-  return <li><LibraryCard course={GENAI_CARD} org={{
+  return <li><LibraryCard course={(courseId === AGENTIC ? AGENTIC_CARD : GENAI_CARD)} org={{
     href: p.certified ? home + "/certificate" : target,
     cta: p.certified ? "View certificate" : !active ? "Start course" : "Continue course",
     extra: <div className="mt-3 flex flex-col gap-2 border-t border-line/20 pt-3 text-sm">
       <p>{due(assignment)} · {p.done} of {total} modules</p>
       <progress aria-label="Modules completed" value={p.done} max={total} className="h-2 w-full accent-green-700" />
-      <p>{next ? `Module ${next} · ${genaiModules[next - 1].title}` : p.certified ? "Certified" : "Final assessment"}</p>
+      <p>{next ? `Module ${next} · ${courseInfo[courseId].modules[next - 1].title}` : p.certified ? "Certified" : "Final assessment"}</p>
       <Link href={home} className="relative z-10 self-start font-semibold text-[#1f4fd1] hover:underline">Course details</Link>
     </div>,
   }} /></li>;
 }
 
-export async function Dashboard({ member, sp }: { member: CompanyMember; sp: Search }) {
+export async function Dashboard({ courseId, member, sp }: { courseId: EngineeringCourse; member: CompanyMember; sp: Search }) {
   const slug = member.companySlug;
   const base = `/org/${slug}/learning`;
-  const home = genaiHome(slug);
-  const access = await genaiAccess(member);
+  const home = genaiHome(slug, courseId);
+  const access = await genaiAccess(member, courseId);
   if (access === undefined) return <LoadError what="Course progress" />;
   if (!access) redirect(base);
   const { sql, assignment, progress } = access;
   if (assignment && (viewOf(member) === "self" || sp.learn)) {
-    return <CourseHome home={home} progress={progress} due={due(assignment)} />;
+    return <CourseHome course={courseId} home={home} progress={progress} due={due(assignment)} />;
   }
-  const [people, assign] = await Promise.all([loadTrustOpsPeople(sql, member, GENAI), assignContext(sql, member, GENAI)]);
+  const [people, assign] = await Promise.all([loadTrustOpsPeople(sql, member, courseId), assignContext(sql, member, courseId)]);
   if (!people || assign === undefined) return <LoadError what="Course progress" />;
   const assigned = people.filter(p => p.assigned);
-  const details = await loadGenaiDetails(sql, member.companyId, assigned);
+  const details = await loadGenaiDetails(sql, member.companyId, assigned, courseId);
   if (!details) return <LoadError what="Course progress" />;
   const course: InsightCourse = { unit: "module", total, final: GENAI_FINAL };
   const now = new Date();
@@ -105,15 +110,15 @@ export async function Dashboard({ member, sp }: { member: CompanyMember; sp: Sea
   const options = assign && { people: assign.people, teams: assign.teams, canEveryone: assign.canEveryone };
   return (
     <>
-      <OrgPageHead title={GENAI_TITLE} crumbs={[{ href: base, label: "Upskill" }, { label: GENAI_TITLE }]}
+      <OrgPageHead title={courseInfo[courseId].title} crumbs={[{ href: base, label: "Upskill" }, { label: courseInfo[courseId].title }]}
         meta="6 modules · 28 required labs · 6 assignments · Final and certificate"
         actions={<>
           <Link className="text-sm font-semibold text-[#1f4fd1]" href={assignment ? home + "?learn=1" : home + "/modules/1"}>{assignment ? "My course" : "Preview course"}</Link>
-          {options && <AssignCourseButton slug={slug} course={GENAI_TITLE} courseSlug={GENAI} {...options} />}
+          {options && <AssignCourseButton slug={slug} course={courseInfo[courseId].title} courseSlug={courseId} {...options} />}
         </>} />
       {!assigned.length ? <EmptyPanel title="Nobody has this course yet">Assign it to individuals or a team to track lab completion and assessment results.</EmptyPanel> :
         <CourseInsights course={course} people={insightPeople} now={now} showTeam={viewOf(member) === "company"} table={
-          <UpskillPeople slug={slug} course={{ slug: GENAI, title: GENAI_TITLE, ...course, can: { remind: false, due: false } }}
+          <UpskillPeople slug={slug} course={{ slug: courseId, title: courseInfo[courseId].title, ...course, can: { remind: false, due: false } }}
             people={rows} now={now.toISOString()} canAssign={!!assign} canReset={isAdmin(member)}
             showTeam={viewOf(member) === "company"} assign={options}
             initialFilter={PEOPLE_FILTERS.some(f => f.key === one(sp.f)) ? one(sp.f) as PeopleFilter : "all"}
@@ -123,21 +128,21 @@ export async function Dashboard({ member, sp }: { member: CompanyMember; sp: Sea
   );
 }
 
-export async function GenaiCertificate({ member }: { member: CompanyMember }) {
-  const home = genaiHome(member.companySlug);
-  const access = await genaiAccess(member);
+export async function GenaiCertificate({ courseId, member }: { courseId: EngineeringCourse; member: CompanyMember }) {
+  const home = genaiHome(member.companySlug, courseId);
+  const access = await genaiAccess(member, courseId);
   if (!access?.progress?.certified || !access.progress.final.passedAt) redirect(home);
   const { passedAt, best } = access.progress.final;
-  const people = await loadTrustOpsPeople(access.sql, member, GENAI);
+  const people = await loadTrustOpsPeople(access.sql, member, courseId);
   const name = people?.find(p => p.email === member.email)?.name ?? member.email;
   return (
     <>
       <style>{CERTIFICATE_PRINT_CSS}</style>
-      <OrgPageHead title="Your certificate" crumbs={[{ href: home, label: GENAI_TITLE }, { label: "Certificate" }]}
+      <OrgPageHead title="Your certificate" crumbs={[{ href: home, label: courseInfo[courseId].title }, { label: "Certificate" }]}
         meta={`Passed on ${longDate(passedAt)} with ${best}%`} actions={<PrintButton className={BTN_PRIMARY}>Download PDF</PrintButton>} />
-      <CertificateCard brand={await getPublishedBrand(member)} name={name} course={GENAI_TITLE}
+      <CertificateCard brand={await getPublishedBrand(member)} name={name} course={courseInfo[courseId].title}
         detail={`Passed all six module assignments and the final assessment with a score of ${best}%.`}
-        date={passedAt} id={certificateId(member.email, GENAI, member.companyId)} />
+        date={passedAt} id={certificateId(member.email, courseId, member.companyId)} />
     </>
   );
 }

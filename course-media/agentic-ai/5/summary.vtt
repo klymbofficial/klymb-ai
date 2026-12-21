@@ -1,0 +1,121 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:01.325
+Three traps.
+
+00:00:01.325 --> 00:00:02.534
+Grading the wording.
+
+00:00:02.534 --> 00:00:07.976
+Your ticket is now closed scored best with a fluency grader, while the ticket stayed open.
+
+00:00:08.633 --> 00:00:10.281
+Sharing data between tests.
+
+00:00:10.281 --> 00:00:13.760
+Start each from a fresh copy, and log the starting state.
+
+00:00:14.433 --> 00:00:16.531
+And testing only the case you fixed.
+
+00:00:16.531 --> 00:00:19.445
+Our first guard fixed one case, and broke another.
+
+00:00:20.766 --> 00:00:22.324
+Seven things to remember.
+
+00:00:22.324 --> 00:00:27.059
+Write the expected answer, final state and forbidden action before you test.
+
+00:00:27.733 --> 00:00:29.713
+Make every expectation observable.
+
+00:00:30.366 --> 00:00:32.314
+Start every trial from fresh data.
+
+00:00:32.966 --> 00:00:34.611
+A replay tests your code.
+
+00:00:34.611 --> 00:00:36.781
+A live model needs repeated runs.
+
+00:00:37.433 --> 00:00:39.401
+Rate answers by evidence first.
+
+00:00:40.066 --> 00:00:42.452
+Debug from the first wrong step in the trace.
+
+00:00:43.133 --> 00:00:47.024
+And after every fix, rerun everything, and explain every change.
+
+00:00:48.333 --> 00:00:49.002
+Five myths.
+
+00:00:49.002 --> 00:00:51.376
+If the reply is right, the test passed?
+
+00:00:51.376 --> 00:00:54.419
+Answer B said closed while the ticket stayed open.
+
+00:00:55.100 --> 00:00:57.352
+One successful run proves it works?
+
+00:00:57.352 --> 00:00:59.475
+Live agents vary from run to run.
+
+00:01:00.133 --> 00:01:03.132
+The tool that returned the error is the broken part?
+
+00:01:03.132 --> 00:01:04.747
+The lookup worked perfectly.
+
+00:01:04.747 --> 00:01:06.073
+Its argument was wrong.
+
+00:01:06.733 --> 00:01:09.024
+A fix only affects the case it fixes?
+
+00:01:09.024 --> 00:01:11.006
+Our first guard broke approvals.
+
+00:01:11.666 --> 00:01:13.982
+And more logging is always better?
+
+00:01:13.982 --> 00:01:16.094
+Log what diagnoses the problem.
+
+00:01:16.094 --> 00:01:18.614
+Personal data in logs is a liability.
+
+00:01:19.933 --> 00:01:21.587
+Module five in one page.
+
+00:01:21.587 --> 00:01:26.066
+You build a five-case test log, with expected and actual results.
+
+00:01:26.733 --> 00:01:30.544
+Your self-check: identify one failure, show where it started,
+
+00:01:30.544 --> 00:01:33.418
+and show the effect of a fix on earlier cases.
+
+00:01:34.100 --> 00:01:38.585
+The common mistake: checking the wording of a response without inspecting the ticket.
+
+00:01:39.266 --> 00:01:43.781
+And for further reading, the outline recommends Anthropic's article,
+
+00:01:43.781 --> 00:01:45.972
+Demystifying evals for AI agents.
+
+00:01:47.300 --> 00:01:52.407
+You can now test the agent properly: define success, repeat cases, trace failures,
+
+00:01:52.407 --> 00:01:53.777
+and catch regressions.
+
+00:01:54.433 --> 00:01:59.854
+Finally, in module six: who is allowed to change what, how to treat text the agent reads,
+
+00:01:59.854 --> 00:02:02.290
+and the limits that stop a failing loop.

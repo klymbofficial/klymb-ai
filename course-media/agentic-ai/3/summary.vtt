@@ -1,0 +1,115 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:01.378
+Three traps.
+
+00:00:01.378 --> 00:00:02.934
+An unsafe default route.
+
+00:00:02.934 --> 00:00:06.694
+Whatever the router doesn't recognise must go to a person.
+
+00:00:07.366 --> 00:00:08.785
+Writes before a pause.
+
+00:00:08.785 --> 00:00:14.074
+The node runs again on resume, and without a stable request ID, the write repeats.
+
+00:00:14.733 --> 00:00:16.143
+And approvals as flags.
+
+00:00:16.143 --> 00:00:19.209
+Bind them to the exact action, with a fingerprint.
+
+00:00:20.533 --> 00:00:22.129
+Seven things to remember.
+
+00:00:22.129 --> 00:00:25.641
+Route requests by type, so changes are always reviewed.
+
+00:00:26.300 --> 00:00:30.920
+Plan when steps or inputs are uncertain, and skip the plan when one step will do.
+
+00:00:31.600 --> 00:00:33.919
+Revise a plan when an input is missing.
+
+00:00:33.919 --> 00:00:34.633
+Never guess.
+
+00:00:35.300 --> 00:00:37.352
+A graph makes every decision visible.
+
+00:00:38.033 --> 00:00:41.255
+Check that a refactor gives the same results as before.
+
+00:00:41.933 --> 00:00:46.853
+A resumed node runs again from its start, so writes inside it must be idempotent.
+
+00:00:47.533 --> 00:00:50.026
+And an approval covers one exact action.
+
+00:00:51.333 --> 00:00:52.038
+Five myths.
+
+00:00:52.038 --> 00:00:54.215
+Planning always improves an agent?
+
+00:00:54.215 --> 00:00:57.098
+For the status question it only added a step.
+
+00:00:57.766 --> 00:01:00.669
+Resuming continues from the line after the pause?
+
+00:01:00.669 --> 00:01:02.565
+LangGraph reruns the whole node.
+
+00:01:03.233 --> 00:01:05.406
+An approval is a yes for the ticket?
+
+00:01:05.406 --> 00:01:07.338
+It's a yes for one exact action.
+
+00:01:08.000 --> 00:01:10.301
+If the reviewer edits it, it's approved?
+
+00:01:10.301 --> 00:01:13.292
+An edit is a new proposal, and needs a new decision.
+
+00:01:13.966 --> 00:01:17.049
+And moving code into a graph changes its behaviour?
+
+00:01:17.049 --> 00:01:17.835
+It shouldn't.
+
+00:01:17.835 --> 00:01:20.494
+And you checked: the drafts matched exactly.
+
+00:01:21.800 --> 00:01:23.358
+Module three in one page.
+
+00:01:23.358 --> 00:01:27.534
+You build a workflow with a preview, a decision, and a resume path.
+
+00:01:28.200 --> 00:01:32.192
+Your self-check: compare the record before and after each decision.
+
+00:01:32.192 --> 00:01:34.993
+Only a current approval can authorise a change.
+
+00:01:35.666 --> 00:01:40.749
+The common mistake: reusing an earlier approval after the proposed action changes.
+
+00:01:41.400 --> 00:01:46.059
+And the reference is LangGraph's documentation on interrupts and resuming work.
+
+00:01:47.366 --> 00:01:51.210
+You now have a workflow with visible decisions, safe pauses,
+
+00:01:51.210 --> 00:01:53.708
+and approvals tied to the exact action.
+
+00:01:54.366 --> 00:01:58.758
+Next, in module four: what to keep in context, what to remember per user,
+
+00:01:58.758 --> 00:02:02.970
+how to answer with evidence, and when a team of agents actually helps.

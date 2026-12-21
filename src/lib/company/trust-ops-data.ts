@@ -1,6 +1,6 @@
 import "server-only";
-import type { GENAI } from "@/data/genai-rag/catalog";
-type ModuleCourse = typeof GENAI | "content-integrity";
+import type { EngineeringCourse } from "@/data/genai-rag/catalog";
+type ModuleCourse = EngineeringCourse | "content-integrity";
 import { ASSESSMENT_NO, FINAL_NO, TRUST_OPS_COURSE, TRUST_OPS_LABS, TRUST_OPS_MODULES, type Attempt } from "@/data/trust-ops/course";
 import { scopeFor, type CompanyMember } from "@/lib/company/access";
 import type { Db } from "@/lib/db/client";

@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LibraryCard } from "@/components/catalog/LibraryCard";
 import { AI_ENG_CARD, AiEngAdminCard, AiEngMyCard } from "@/components/company/learn/AiEngPages";
-import { GENAI } from "@/data/genai-rag/catalog";
-import { GENAI_CARD, GenaiAdminCard, GenaiMyCard } from "@/components/company/learn/genai-rag/Dashboard";
+import { AGENTIC, GENAI } from "@/data/genai-rag/catalog";
+import { AGENTIC_CARD, GENAI_CARD, GenaiAdminCard, GenaiMyCard } from "@/components/company/learn/genai-rag/Dashboard";
 import { TRUST_OPS_CARD, TrustOpsAdminCard, TrustOpsMyCard } from "@/components/company/learn/trust-ops/TrustOpsPages";
 import { TRUST_OPS_COURSE } from "@/data/trust-ops/course";
 import { loadTrustOpsPeople } from "@/lib/company/trust-ops-data";
@@ -64,9 +64,9 @@ export default async function LearningPage({ params }: { params: Promise<{ slug:
 
   // Everyone but an employee sees the course list (user, 26 Nov); an employee sees their own course.
   if (view !== "self") {
-    const [course, assign, aiEngPeople, trustPeople, genaiPeople, display] = sql
-      ? await Promise.all([loadCourseView(sql, member), assignContext(sql, member), loadAiEngPeople(sql, member), loadTrustOpsPeople(sql, member), loadTrustOpsPeople(sql, member, GENAI), loadCourseDisplay(sql, member.companyId)])
-      : [null, undefined, null, null, null, {}];
+    const [course, assign, aiEngPeople, trustPeople, genaiPeople, agenticPeople, display] = sql
+      ? await Promise.all([loadCourseView(sql, member), assignContext(sql, member), loadAiEngPeople(sql, member), loadTrustOpsPeople(sql, member), loadTrustOpsPeople(sql, member, GENAI), loadTrustOpsPeople(sql, member, AGENTIC), loadCourseDisplay(sql, member.companyId)])
+      : [null, undefined, null, null, null, null, {}];
     const shows = (slug: string) => displayOf(display, slug);
     const sdAssigned = !!course?.people.some((p) => p.assigned);
     const head = (
@@ -91,6 +91,8 @@ export default async function LearningPage({ params }: { params: Promise<{ slug:
     const showTracked = unassigned.filter((c) => shows(c.slug) === "show");
     const showAiEng = !aiEngAssigned && shows(AI_ENGINEERING_COURSE) === "show";
     const trustAssigned = !!trustPeople?.some((p) => p.assigned);
+    const agenticAssigned = !!agenticPeople?.some(p => p.assigned);
+    const showAgentic = !agenticAssigned && shows(AGENTIC) === "show";
     const genaiAssigned = !!genaiPeople?.some(p => p.assigned);
     const showGenai = !genaiAssigned && shows(GENAI) === "show";
     const showTrust = !trustAssigned && shows(TRUST_OPS_COURSE) === "show";
@@ -103,8 +105,8 @@ export default async function LearningPage({ params }: { params: Promise<{ slug:
         <LibraryCard course={c} org={c.href ? { href: c.href, cta: "Preview course", newTab: true } : { cta: "Preview course", solid: true }} />
       </li>
     );
-    const soon: LibraryCourse[] = [...unassigned, ...(aiEngAssigned ? [] : [AI_ENG_CARD]), ...(trustAssigned ? [] : [TRUST_OPS_CARD]), ...(genaiAssigned ? [] : [GENAI_CARD]), ...UNTRACKED].filter((c) => shows(c.slug) === "soon");
-    const anyCourse = showTracked.length + showRest.length + soon.length > 0 || showAiEng || showTrust || showGenai;
+    const soon: LibraryCourse[] = [...unassigned, ...(aiEngAssigned ? [] : [AI_ENG_CARD]), ...(trustAssigned ? [] : [TRUST_OPS_CARD]), ...(genaiAssigned ? [] : [GENAI_CARD]), ...(agenticAssigned ? [] : [AGENTIC_CARD]), ...UNTRACKED].filter((c) => shows(c.slug) === "soon");
+    const anyCourse = showTracked.length + showRest.length + soon.length > 0 || showAiEng || showTrust || showGenai || showAgentic;
     const trackedCard = (c: LibraryCourse) => {
       const tracked = trackedCourse(c.slug)!;
       return (
@@ -130,13 +132,14 @@ export default async function LearningPage({ params }: { params: Promise<{ slug:
             </EmptyPanel>
           </div>
         )}
-        {assigned.length > 0 || aiEngAssigned || trustAssigned || genaiAssigned ? (
+        {assigned.length > 0 || aiEngAssigned || trustAssigned || genaiAssigned || agenticAssigned ? (
           <section aria-labelledby="assigned-title" className="mb-10">
             <h2 id="assigned-title" className="mb-4 text-lg font-semibold">Assigned</h2>
             <ul className={GRID}>
               {assigned.map(trackedCard)}
               {aiEngAssigned && <AiEngAdminCard member={member} people={aiEngPeople} />}
-              {genaiAssigned && <GenaiAdminCard member={member} people={genaiPeople} />}
+              {agenticAssigned && <GenaiAdminCard courseId={AGENTIC} member={member} people={agenticPeople} />}
+              {genaiAssigned && <GenaiAdminCard courseId={GENAI} member={member} people={genaiPeople} />}
               {trustAssigned && <TrustOpsAdminCard member={member} people={trustPeople} />}
             </ul>
           </section>
@@ -145,9 +148,10 @@ export default async function LearningPage({ params }: { params: Promise<{ slug:
         ) : null}
         {anyCourse ? (
           <section aria-labelledby="more-title">
-            <h2 id="more-title" className="mb-4 text-lg font-semibold">{assigned.length > 0 || aiEngAssigned || trustAssigned || genaiAssigned ? "More courses" : "Courses"}</h2>
+            <h2 id="more-title" className="mb-4 text-lg font-semibold">{assigned.length > 0 || aiEngAssigned || trustAssigned || genaiAssigned || agenticAssigned ? "More courses" : "Courses"}</h2>
             <ul className={GRID}>
-              {showGenai && <GenaiAdminCard member={member} people={genaiPeople} />}
+              {showAgentic && <GenaiAdminCard courseId={AGENTIC} member={member} people={agenticPeople} />}
+              {showGenai && <GenaiAdminCard courseId={GENAI} member={member} people={genaiPeople} />}
               {showTrust && <TrustOpsAdminCard member={member} people={trustPeople} />}
               {showGranted.map(previewCard)}
               {showTracked.map(trackedCard)}
@@ -160,7 +164,7 @@ export default async function LearningPage({ params }: { params: Promise<{ slug:
               ))}
             </ul>
           </section>
-        ) : assigned.length === 0 && !aiEngAssigned && !trustAssigned && !genaiAssigned ? (
+        ) : assigned.length === 0 && !aiEngAssigned && !trustAssigned && !genaiAssigned && !agenticAssigned ? (
           <EmptyPanel title="No courses yet">Klymb adds your company&apos;s courses here as they become ready.</EmptyPanel>
         ) : null}
         <p className="mt-8 border-t border-line/25 pt-4 text-sm text-muted">Only progress on courses your company assigned is shown; personal course activity stays private.</p>
@@ -169,12 +173,13 @@ export default async function LearningPage({ params }: { params: Promise<{ slug:
   }
 
   // An employee (user, 26 Nov): the courses assigned to them, each one tap from its next lesson, learned here in the workspace.
-  const [me, brand, aiCard, trustCard, genaiCard, myTeam, display] = await Promise.all([
+  const [me, brand, aiCard, trustCard, genaiCard, agenticCard, myTeam, display] = await Promise.all([
     sql ? loadLearner(sql, member) : Promise.resolve(undefined),
     getPublishedBrand(member),
     AiEngMyCard({ member }),
     TrustOpsMyCard({ member }),
-    GenaiMyCard({ member }),
+    GenaiMyCard({ member, courseId: GENAI }),
+    GenaiMyCard({ member, courseId: AGENTIC }),
     sql && member.teamId ? loadPathTeams(sql, member.companyId, member.teamId) : Promise.resolve(null),
     sql ? loadCourseDisplay(sql, member.companyId) : Promise.resolve({}),
   ]);
@@ -184,10 +189,10 @@ export default async function LearningPage({ params }: { params: Promise<{ slug:
   return (
     <>
       <OrgPageHead title={TITLES[view]} meta="Courses your company has given you. Go at your own pace; your next lesson is always one click away." />
-      {me === undefined && !aiCard && !trustCard && !genaiCard ? (
+      {me === undefined && !aiCard && !trustCard && !genaiCard && !agenticCard ? (
         <LoadError what="Your courses" />
-      ) : me || aiCard || trustCard || genaiCard ? (
-        <ul className={GRID}>{me && <MyCourseCard slug={member.companySlug} me={me} company={brand.name} />}{aiCard}{trustCard}{genaiCard}</ul>
+      ) : me || aiCard || trustCard || genaiCard || agenticCard ? (
+        <ul className={GRID}>{me && <MyCourseCard slug={member.companySlug} me={me} company={brand.name} />}{aiCard}{trustCard}{genaiCard}{agenticCard}</ul>
       ) : (
         <EmptyPanel title="Nothing assigned yet">
           When {brand.name} gives you a course, it appears here with its due date, and you can start straight away.

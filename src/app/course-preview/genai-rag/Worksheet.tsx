@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { BTN_SECONDARY } from "@/components/company/HiringParts";
 
 // Keep practice work in this browser tab. The preview has no learner account.
-export function Worksheet({ lesson, prompts, file, scope }: { scope: string; lesson: string; prompts: string[]; file: string }) {
-  const key = `klymb.genai-rag.worksheet.${scope}.${lesson}`;
+export function Worksheet({ course, lesson, prompts, file, scope }: { course: string; scope: string; lesson: string; prompts: string[]; file: string }) {
+  const key = `klymb.${course}.worksheet.${scope}.${lesson}`;
   const form = useRef<HTMLFormElement>(null);
   const [storageAvailable, setStorageAvailable] = useState(true);
 

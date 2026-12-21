@@ -1,20 +1,22 @@
 import Link from "next/link";
 import { BTN_PRIMARY, OrgPageHead, PANEL } from "@/components/company/HiringParts";
 import { CourseVideo } from "@/app/course-preview/genai-rag/CourseVideo";
-import { afterModule, courseTitle, home as previewHome, mediaSlug, moduleLabel, modules, sectionHref } from "@/app/course-preview/genai-rag/course";
+import { afterModule, mediaSlug, moduleLabel, modulesFor, sectionHref } from "@/app/course-preview/genai-rag/course";
 
 import type { Progress } from "@/data/genai-rag/progress";
-import { GENAI_FINAL } from "@/data/genai-rag/catalog";
+import { GENAI, GENAI_FINAL, courseInfo, type EngineeringCourse } from "@/data/genai-rag/catalog";
 import { ActivityLink } from "./Activity";
 
-export function CourseHome({ home = previewHome, progress, due }: {
-  home?: string; progress?: Progress | null; due?: string;
+export function CourseHome({ course = GENAI, home = courseInfo[course].preview, progress, due }: {
+  course?: EngineeringCourse; home?: string; progress?: Progress | null; due?: string;
 }) {
+  const modules = modulesFor(course);
+  const { title: courseTitle, duration, lead, overview } = courseInfo[course];
   const next = progress?.checks.findIndex(check => !check.passedAt) ?? 0;
   const current = String(next + 1);
   const missing = next >= 0 && progress ? progress.missing(next + 1) : [];
   const started = progress?.steps.some(step => step.module === next + 1);
-  const resume = next < 0 ? afterModule(modules.length, home, progress)
+  const resume = next < 0 ? afterModule(modules.length, home, progress, modules)
     : !started ? { href: sectionHref(current, "overview", home), label: "Start with Module " + current }
     : missing.length ? { href: sectionHref(current, missing[0].replace(".", "-"), home), label: "Continue lesson " + missing[0] }
     : { href: home + "/labs/check-" + current, label: "Open Module " + current + " assignment" };
@@ -23,10 +25,10 @@ export function CourseHome({ home = previewHome, progress, due }: {
       <OrgPageHead title={courseTitle} meta={<><span>6 modules · Final assessment</span><span>Self-paced</span>{due && <span>{due}</span>}</>} />
       <section aria-label="Course introduction" className={`${PANEL} grid items-center gap-6 p-5 sm:p-6 lg:grid-cols-2 lg:gap-10`}>
         <div>
-          <h2 className="text-xs font-bold uppercase tracking-wide text-red-strong">Course introduction · 2:25</h2>
-          <p className="mt-3 text-lg font-semibold text-balance">Build an assistant that answers from your own documents and shows where each answer came from.</p>
+          <h2 className="text-xs font-bold uppercase tracking-wide text-red-strong">Course introduction · {duration}</h2>
+          <p className="mt-3 text-lg font-semibold text-balance">{lead}</p>
           <p className="mt-3 leading-6 text-muted">
-            Start with a support question a model gets wrong. Then use retrieval-augmented generation (RAG) to find the right passage, answer from it and test the result.
+            {overview}
           </p>
           <p className="mt-3 text-sm leading-6">Submit all five answers in each ungraded lab. Pass each module assignment with 7 of 10 to open the next module.</p>
           {progress && <div className="mt-4 text-sm font-semibold">

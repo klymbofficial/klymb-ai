@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { AI_ENG_DAYS } from "@/data/ai-engineering/course";
-import { GENAI, genaiModules } from "@/data/genai-rag/catalog";
+import { isEngineeringCourse, AGENTIC, GENAI, genaiModules } from "@/data/genai-rag/catalog";
 import { TRUST_OPS_COURSE, TRUST_OPS_MODULES } from "@/data/trust-ops/course";
 import { allowCompany, isAdmin } from "@/lib/company/access";
 import { logCompany } from "@/lib/company/audit";
@@ -20,6 +20,7 @@ export type ResetResult = { ok: true; message: string } | { ok: false; message: 
 const COURSES: Record<string, ResetCourse> = {
   [SD_COURSE]: { hasFinal: true, unitIds: SYSTEM_DESIGN.lessons.map((l) => l.id) },
   [AI_ENGINEERING_COURSE]: { hasFinal: false, unitIds: AI_ENG_DAYS.map((d) => String(d.day)) },
+  [AGENTIC]: { hasFinal: true, unitIds: genaiModules.map(m => String(m.no)) },
   [GENAI]: { hasFinal: true, unitIds: genaiModules.map(m => String(m.no)) },
   [TRUST_OPS_COURSE]: { hasFinal: true, unitIds: TRUST_OPS_MODULES.map((m) => String(m.no)) },
 };
@@ -50,6 +51,6 @@ export async function resetEmployeeProgress(slug: string, course: string, rawEma
   revalidatePath(`/org/${slug}/learning`, "layout");
 
   const who = person.name ?? email;
-  const part = scope.what === "all" ? "all their progress" : scope.what === "final" ? "their final assessment tries" : `${scope.ids.length} ${course === AI_ENGINEERING_COURSE ? "day" : course === TRUST_OPS_COURSE || course === GENAI ? "module" : "lesson"}${scope.ids.length === 1 ? "" : "s"}`;
+  const part = scope.what === "all" ? "all their progress" : scope.what === "final" ? "their final assessment tries" : `${scope.ids.length} ${course === AI_ENGINEERING_COURSE ? "day" : course === TRUST_OPS_COURSE || isEngineeringCourse(course) ? "module" : "lesson"}${scope.ids.length === 1 ? "" : "s"}`;
   return { ok: true, message: `Reset ${part} for ${who}.${counts.certificates ? " Their certificate was revoked." : ""}` };
 }

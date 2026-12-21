@@ -1,0 +1,178 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:02.020
+A model can't run code.
+
+00:00:02.020 --> 00:00:06.526
+When it wants information, it replies with a request: the name of a tool,
+
+00:00:06.526 --> 00:00:08.625
+and the arguments to call it with.
+
+00:00:09.300 --> 00:00:11.826
+Your code reads that request and checks it.
+
+00:00:11.826 --> 00:00:13.059
+Is this tool allowed?
+
+00:00:13.059 --> 00:00:14.468
+Are the arguments valid?
+
+00:00:15.134 --> 00:00:18.367
+Then your code runs the matching function, on local data.
+
+00:00:19.034 --> 00:00:20.588
+And sends the result back.
+
+00:00:20.588 --> 00:00:23.158
+The model never touches your data directly.
+
+00:00:23.158 --> 00:00:26.325
+Your code does, and only through the tools you allow.
+
+00:00:27.000 --> 00:00:32.889
+In Python, the model's request is simply a dictionary: a type, a tool name, and its arguments.
+
+00:00:34.200 --> 00:00:37.462
+The model reads the result to decide what to do next,
+
+00:00:37.462 --> 00:00:40.231
+so the result must say clearly what happened.
+
+00:00:40.231 --> 00:00:43.123
+An existing ticket returns ok, with the ticket.
+
+00:00:43.800 --> 00:00:47.410
+But not found and no ID given need different next steps.
+
+00:00:47.410 --> 00:00:49.602
+One asks the user to check the ID.
+
+00:00:49.602 --> 00:00:51.084
+The other asks for one.
+
+00:00:51.767 --> 00:00:56.684
+And text that isn't an ID at all gets its own error, so the model can explain the format.
+
+00:00:57.367 --> 00:01:01.043
+A tool that returns None for all of these leaves the model guessing.
+
+00:01:02.367 --> 00:01:04.138
+Two files make the first tool.
+
+00:01:04.138 --> 00:01:07.384
+The ticket store loads the fictional tickets from JSON.
+
+00:01:08.067 --> 00:01:11.601
+Every read returns a deep copy, not the stored ticket itself.
+
+00:01:12.267 --> 00:01:13.587
+Why does that matter?
+
+00:01:13.587 --> 00:01:15.913
+If the store handed out the original,
+
+00:01:15.913 --> 00:01:20.565
+any code holding that dictionary could change a ticket just by editing it,
+
+00:01:20.565 --> 00:01:22.954
+with no update function and no record.
+
+00:01:22.954 --> 00:01:25.154
+A copy makes reads truly read-only.
+
+00:01:25.834 --> 00:01:29.483
+And the fingerprint: a short hash of every ticket, in a fixed order.
+
+00:01:30.134 --> 00:01:33.870
+Same hash before and after a run means nothing changed.
+
+00:01:33.870 --> 00:01:38.217
+You'll use this as proof in topic 1.5, and again in module five.
+
+00:01:39.534 --> 00:01:42.855
+The lookup tool reads one ticket, and never changes anything.
+
+00:01:43.534 --> 00:01:44.521
+No ID at all?
+
+00:01:44.521 --> 00:01:46.267
+It returns empty input.
+
+00:01:46.934 --> 00:01:50.659
+Something that doesn't match the T, dash, three digits pattern?
+
+00:01:50.659 --> 00:01:51.309
+Invalid ID.
+
+00:01:51.967 --> 00:01:54.438
+A valid ID with no ticket behind it?
+
+00:01:54.438 --> 00:01:55.124
+Not found.
+
+00:01:55.800 --> 00:01:58.906
+Otherwise, ok, with only the fields a reply needs.
+
+00:01:58.906 --> 00:02:04.682
+The customer's name and the notes stay out, because the model may repeat whatever it's given.
+
+00:02:06.000 --> 00:02:08.769
+Before the worked example, predict.
+
+00:02:08.769 --> 00:02:12.884
+Three proposed calls: T-104, T-999, and an empty ID.
+
+00:02:13.534 --> 00:02:15.612
+What does the tool return for each one?
+
+00:02:15.612 --> 00:02:16.945
+Pause, and write it down.
+
+00:02:18.267 --> 00:02:22.628
+The practice script plays three tool calls a model might send, written by hand.
+
+00:02:23.300 --> 00:02:27.254
+For each one: find the tool by name, run it with the model's arguments,
+
+00:02:27.254 --> 00:02:29.482
+and print the result that would go back.
+
+00:02:30.134 --> 00:02:34.746
+Three inputs, three distinct results: the ticket, not found, and empty input.
+
+00:02:36.067 --> 00:02:36.622
+Your turn.
+
+00:02:36.622 --> 00:02:40.452
+Create the store, the tools file and the practice script, and run it.
+
+00:02:41.134 --> 00:02:45.162
+Add a fourth call with order twelve as the ID, and check what comes back.
+
+00:02:45.834 --> 00:02:49.249
+Then try a tool that doesn't exist, delete ticket.
+
+00:02:49.249 --> 00:02:50.410
+See what happens.
+
+00:02:50.410 --> 00:02:53.416
+The loop in topic 1.4 handles that properly.
+
+00:02:54.067 --> 00:02:57.364
+Self-check: each input gives a distinct result.
+
+00:02:57.364 --> 00:03:00.381
+Ok, not found, empty input, and invalid ID.
+
+00:03:01.700 --> 00:03:02.288
+To recap.
+
+00:03:02.288 --> 00:03:06.403
+A tool call is data: the model asks, your code checks and runs.
+
+00:03:07.067 --> 00:03:10.498
+Every input gets a distinct result, so the next step is clear.
+
+00:03:11.167 --> 00:03:13.536
+Return only the fields a reply needs.

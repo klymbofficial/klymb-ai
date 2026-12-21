@@ -1,0 +1,109 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:01.372
+Three traps.
+
+00:00:01.372 --> 00:00:02.915
+Shortening by age alone.
+
+00:00:02.915 --> 00:00:07.611
+The ticket ID from the first message is often the fact that matters most.
+
+00:00:08.267 --> 00:00:09.805
+One memory for everyone.
+
+00:00:09.805 --> 00:00:13.716
+Preferences live in a namespace per user, and can be deleted.
+
+00:00:14.367 --> 00:00:16.041
+And splitting before testing.
+
+00:00:16.041 --> 00:00:19.736
+Handoffs cost calls, and can lose whole issues without an error.
+
+00:00:21.067 --> 00:00:22.432
+Seven things to remember.
+
+00:00:22.432 --> 00:00:24.671
+Keep what could change the next decision.
+
+00:00:25.333 --> 00:00:27.562
+Separate work in progress from preferences.
+
+00:00:28.233 --> 00:00:31.695
+Give every user their own namespace, and delete on request.
+
+00:00:32.367 --> 00:00:35.733
+Answer policy questions from a passage, or state the gap.
+
+00:00:36.400 --> 00:00:37.913
+Test search on known answers.
+
+00:00:38.567 --> 00:00:41.872
+A handoff needs a clear task, and only the fields it needs.
+
+00:00:42.533 --> 00:00:44.811
+And compare designs on the same cases.
+
+00:00:46.133 --> 00:00:46.784
+Five myths.
+
+00:00:46.784 --> 00:00:48.559
+More context is always better?
+
+00:00:48.559 --> 00:00:52.879
+The pinned version used a third of the words, and made the same decision.
+
+00:00:53.533 --> 00:00:56.464
+The most recent messages are the important ones?
+
+00:00:56.464 --> 00:00:58.357
+The ticket ID was in the first.
+
+00:00:59.033 --> 00:01:01.119
+Memory means remembering everything?
+
+00:01:01.119 --> 00:01:02.915
+Remember preferences, per user.
+
+00:01:03.567 --> 00:01:05.532
+A search either works or it doesn't?
+
+00:01:05.532 --> 00:01:07.770
+Ours half-worked until we added stemming.
+
+00:01:08.433 --> 00:01:10.650
+And specialists are always better?
+
+00:01:10.650 --> 00:01:15.867
+On Acme's requests, they cost more calls, and one triage silently lost a refund.
+
+00:01:17.200 --> 00:01:18.803
+Module four in one page.
+
+00:01:18.803 --> 00:01:23.747
+You build a small memory store, a lookup example, and a design comparison.
+
+00:01:24.400 --> 00:01:28.325
+Your self-check: show one fact being removed, one supported answer,
+
+00:01:28.325 --> 00:01:31.078
+and one case where the simpler route is enough.
+
+00:01:31.733 --> 00:01:37.157
+The common mistake: assuming extra agents improve the result, without testing the handoff.
+
+00:01:37.833 --> 00:01:41.128
+And the reference is LangGraph's documentation on memory.
+
+00:01:42.433 --> 00:01:46.104
+You can now choose what the agent sees, remembers and looks up,
+
+00:01:46.104 --> 00:01:48.318
+and back a design choice with a trace.
+
+00:01:49.000 --> 00:01:54.123
+Next, in module five, you'll turn those traces into proper tests: defined success,
+
+00:01:54.123 --> 00:01:57.434
+a repeatable test set, and finding the first failure.

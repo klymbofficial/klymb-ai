@@ -1,0 +1,73 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:03.329
+Module three: workflows and orchestration.
+
+00:00:03.329 --> 00:00:09.047
+You'll turn the loop into a workflow with visible decisions: saved state, safe recovery,
+
+00:00:09.047 --> 00:00:10.281
+and human approval.
+
+00:00:11.600 --> 00:00:14.277
+A reviewer approves closing ticket T-104.
+
+00:00:14.933 --> 00:00:19.155
+The workflow stores that approval as a simple flag: approved equals true.
+
+00:00:19.833 --> 00:00:23.702
+Then the customer replies, and the agent changes its proposal.
+
+00:00:23.702 --> 00:00:27.445
+Now it wants to reassign the ticket to another team instead.
+
+00:00:28.100 --> 00:00:29.512
+The flag is still true.
+
+00:00:29.512 --> 00:00:31.048
+So the reassignment runs.
+
+00:00:31.700 --> 00:00:32.849
+Nobody ever saw it.
+
+00:00:32.849 --> 00:00:33.997
+Nobody approved it.
+
+00:00:33.997 --> 00:00:36.718
+By the end of this module, that can't happen.
+
+00:00:38.033 --> 00:00:42.989
+The loop from module one works, but its decisions are hidden inside one function.
+
+00:00:42.989 --> 00:00:46.966
+When something goes wrong, or a change needs a person's approval,
+
+00:00:46.966 --> 00:00:51.739
+you want each decision to be a visible step you can inspect, pause and resume.
+
+00:00:52.400 --> 00:00:54.508
+So this module adds five things.
+
+00:00:54.508 --> 00:00:57.537
+Routes that keep routine requests predictable.
+
+00:00:57.537 --> 00:00:59.711
+Plans that notice missing inputs.
+
+00:00:59.711 --> 00:01:01.358
+A graph with saved state.
+
+00:01:01.358 --> 00:01:03.795
+A pause that doesn't repeat a change.
+
+00:01:03.795 --> 00:01:07.483
+And an approval tied to the exact action being approved.
+
+00:01:08.800 --> 00:01:14.137
+Five topics: routing, planning, state and graphs, pause and resume, and human approval.
+
+00:01:14.800 --> 00:01:17.559
+From topic 3.3 on, you'll use LangGraph,
+
+00:01:17.559 --> 00:01:22.800
+a library for building agent workflows as graphs of steps, with saved state.

@@ -1,0 +1,148 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:03.595
+When something fails, there are three responses.
+
+00:00:03.595 --> 00:00:07.215
+Retry, when the failure is temporary and retrying is safe.
+
+00:00:07.215 --> 00:00:12.518
+A read, or a write with the same request ID, after checking it didn't already happen.
+
+00:00:13.200 --> 00:00:15.851
+Ask, when the input is missing or wrong.
+
+00:00:15.851 --> 00:00:17.574
+Not found, or empty input.
+
+00:00:17.574 --> 00:00:19.760
+Retrying would fail the same way.
+
+00:00:20.434 --> 00:00:24.190
+And stop, when retries are used up, or the failure needs a person.
+
+00:00:25.500 --> 00:00:28.082
+A timeout after a write doesn't mean it failed.
+
+00:00:28.082 --> 00:00:29.291
+It means I don't know.
+
+00:00:29.967 --> 00:00:33.996
+So before retrying, ask the system whether the action already happened.
+
+00:00:34.667 --> 00:00:35.695
+If it did, stop.
+
+00:00:36.367 --> 00:00:39.103
+If it didn't, retry with the same request ID,
+
+00:00:39.103 --> 00:00:42.447
+so even a second race is caught by the duplicate check.
+
+00:00:43.100 --> 00:00:45.626
+And only retry a limited number of times.
+
+00:00:45.626 --> 00:00:47.289
+Then hand over to a person.
+
+00:00:48.600 --> 00:00:52.843
+The simulation makes the write succeed, and then raises a timeout.
+
+00:00:52.843 --> 00:00:55.671
+Exactly the case that causes double changes.
+
+00:00:56.334 --> 00:01:01.130
+The naive strategy retries on timeout with a fresh request ID each time.
+
+00:01:01.130 --> 00:01:02.463
+It looks reasonable.
+
+00:01:02.463 --> 00:01:03.062
+It isn't.
+
+00:01:03.734 --> 00:01:06.651
+The bug is the new ID on every attempt.
+
+00:01:06.651 --> 00:01:11.737
+The store can't tell that R-13 is really the same intention as R-12.
+
+00:01:12.400 --> 00:01:15.791
+The safe strategy uses the same request ID every time,
+
+00:01:15.791 --> 00:01:18.993
+checks whether it already happened before each try,
+
+00:01:18.993 --> 00:01:21.882
+and gives up to a person when retries run out.
+
+00:01:22.534 --> 00:01:26.707
+Two details matter here: the status check comes before every attempt,
+
+00:01:26.707 --> 00:01:30.397
+and the loop has a hard limit, so it can never retry forever.
+
+00:01:31.700 --> 00:01:35.642
+In the simulation, the write succeeds, and then the reply times out.
+
+00:01:36.300 --> 00:01:38.994
+How many notes does the naive strategy leave?
+
+00:01:38.994 --> 00:01:40.012
+And the safe one?
+
+00:01:40.012 --> 00:01:41.150
+Pause, and predict.
+
+00:01:42.467 --> 00:01:47.480
+The naive strategy saw a timeout, assumed failure, and retried with a new ID.
+
+00:01:47.480 --> 00:01:53.014
+The note was added twice, and the log shows two different requests for one intention.
+
+00:01:53.667 --> 00:01:58.521
+The safe strategy checked R-12 first, found it already applied, and stopped.
+
+00:01:58.521 --> 00:01:59.223
+One change.
+
+00:01:59.900 --> 00:02:03.254
+That's the common mistake from the outline, and its fix.
+
+00:02:03.254 --> 00:02:06.727
+Never retry a write just because the first reply was late.
+
+00:02:08.034 --> 00:02:08.576
+Practice.
+
+00:02:08.576 --> 00:02:12.008
+Run the retry script, and record what each strategy does.
+
+00:02:12.667 --> 00:02:16.367
+Then change slow apply so the write fails before saving.
+
+00:02:16.367 --> 00:02:17.952
+Now the timeout is real.
+
+00:02:17.952 --> 00:02:21.718
+The safe strategy should retry, and add exactly one note.
+
+00:02:22.400 --> 00:02:24.649
+Finally, make every attempt time out,
+
+00:02:24.649 --> 00:02:29.449
+and confirm the safe strategy gives up after its limit and reports to a person.
+
+00:02:30.100 --> 00:02:35.062
+Self-check: the safe retry leaves exactly one recorded change for R-12.
+
+00:02:36.367 --> 00:02:37.010
+To recap.
+
+00:02:37.010 --> 00:02:40.579
+Three responses to a failure: retry, ask, or stop.
+
+00:02:41.234 --> 00:02:44.946
+A timeout after a write means unknown: check before retrying.
+
+00:02:45.600 --> 00:02:48.820
+Retry with the same ID, a limited number of times.

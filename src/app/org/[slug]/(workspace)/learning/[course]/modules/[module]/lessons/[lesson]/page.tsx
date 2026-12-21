@@ -1,4 +1,4 @@
-import { GENAI } from "@/data/genai-rag/catalog";
+import { isEngineeringCourse } from "@/data/genai-rag/catalog";
 import { GenaiPage } from "@/components/company/learn/genai-rag/Pages";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Lesson", robots: { index: false, fol
 export default async function ModuleLessonPage({ params }: { params: Promise<{ slug: string; course: string; module: string; lesson: string }> }) {
   const { slug, course, module, lesson } = await params;
   const member = await requireCompany(slug);
-  if (course === GENAI) return <GenaiPage member={member} id={module} lesson={lesson}/>;
+  if (isEngineeringCourse(course)) return <GenaiPage course={course} member={member} id={module} lesson={lesson}/>;
   if (course !== TRUST_OPS_COURSE || !/^[1-8]$/.test(module) || !/^(\d-\d{1,2}|summary)$/.test(lesson)) notFound();
   return <TrustOpsLessonPage member={member} no={Number(module)} lessonSlugParam={lesson} />;
 }
