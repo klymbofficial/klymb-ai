@@ -1,0 +1,64 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:03.975
+Module two: tools and the Model Context Protocol.
+
+00:00:03.975 --> 00:00:09.141
+You'll give a model a clear way to ask for information or propose a change,
+
+00:00:09.141 --> 00:00:11.552
+and offer a local tool through MCP.
+
+00:00:12.867 --> 00:00:14.461
+Here's a quick test.
+
+00:00:14.461 --> 00:00:17.888
+Request R-12 adds one note to ticket T-104.
+
+00:00:18.567 --> 00:00:23.799
+The note is saved, but the reply arrives late, so the caller sees a timeout, and tries again.
+
+00:00:24.467 --> 00:00:26.633
+Now the ticket has the same note twice.
+
+00:00:27.300 --> 00:00:28.842
+The first try had worked.
+
+00:00:28.842 --> 00:00:30.322
+Only the reply was late.
+
+00:00:30.322 --> 00:00:33.406
+This module shows you how to make that impossible.
+
+00:00:34.733 --> 00:00:37.186
+Tools are how an agent touches the world.
+
+00:00:37.186 --> 00:00:39.579
+A vague tool invites the model to guess.
+
+00:00:40.233 --> 00:00:44.949
+A tool that mixes reading and writing can change a record when you only meant to look.
+
+00:00:45.600 --> 00:00:49.341
+And a write that's retried after a slow reply can happen twice.
+
+00:00:50.000 --> 00:00:55.748
+So this module makes tools precise, separates reads from writes, makes writes safe to retry,
+
+00:00:55.748 --> 00:00:59.310
+and offers your tools through the Model Context Protocol,
+
+00:00:59.310 --> 00:01:02.309
+so any compatible client can find and call them.
+
+00:01:03.633 --> 00:01:09.494
+Five topics: designing a tool, separating reads from writes, MCP clients and servers,
+
+00:01:09.494 --> 00:01:13.148
+errors and timeouts, and limiting what a tool can do.
+
+00:01:13.800 --> 00:01:16.338
+You keep building the same Acme helpdesk.
+
+00:01:16.338 --> 00:01:19.805
+All tickets are fictional, and every action stays local.

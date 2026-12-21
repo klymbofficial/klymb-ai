@@ -1,0 +1,184 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:05.954
+Before a change is applied, the workflow pauses and shows the reviewer exactly what will
+
+00:00:05.954 --> 00:00:09.725
+happen: the ticket, the field, and the value before and after.
+
+00:00:10.400 --> 00:00:12.320
+The reviewer has three choices.
+
+00:00:12.320 --> 00:00:15.849
+Approve: the change is applied once, with its request ID.
+
+00:00:16.500 --> 00:00:20.004
+Reject: nothing changes, and the decision is recorded.
+
+00:00:20.667 --> 00:00:21.203
+Or edit.
+
+00:00:21.203 --> 00:00:25.154
+The proposal changes, so it goes back for a fresh decision.
+
+00:00:25.154 --> 00:00:26.962
+An edit is not an approval.
+
+00:00:28.267 --> 00:00:32.063
+An approval means yes to this: this ticket, this field, this value.
+
+00:00:32.734 --> 00:00:37.753
+So every proposal gets a fingerprint: a short hash of its ticket, field and value.
+
+00:00:38.434 --> 00:00:41.233
+The approval carries the fingerprint it was given for.
+
+00:00:41.900 --> 00:00:45.757
+And apply refuses to act unless it matches the current proposal.
+
+00:00:46.434 --> 00:00:50.302
+Change anything about the proposal, and the fingerprint changes.
+
+00:00:50.302 --> 00:00:52.417
+The old approval no longer applies.
+
+00:00:53.734 --> 00:00:57.940
+Here's how this goes wrong, in a composite case written for training.
+
+00:00:57.940 --> 00:01:02.024
+An early version of Acme's agent stored approvals as a simple flag.
+
+00:01:02.700 --> 00:01:05.097
+A reviewer approved closing T-104.
+
+00:01:05.767 --> 00:01:07.956
+Before it ran, the customer replied,
+
+00:01:07.956 --> 00:01:12.151
+and the agent revised its proposal to reassigning the ticket instead.
+
+00:01:12.834 --> 00:01:16.910
+The flag was still true, so the reassignment ran without anyone seeing it.
+
+00:01:17.567 --> 00:01:21.313
+The fix: approvals tied to a fingerprint of the exact action,
+
+00:01:21.313 --> 00:01:23.400
+and refused when it doesn't match.
+
+00:01:24.700 --> 00:01:29.890
+The approval workflow starts at review, which builds the preview and pauses with interrupt,
+
+00:01:29.890 --> 00:01:32.228
+showing the proposal and its fingerprint.
+
+00:01:32.900 --> 00:01:36.489
+Approve goes to apply, which checks the fingerprint before writing.
+
+00:01:37.167 --> 00:01:39.359
+Reject goes to record rejection.
+
+00:01:39.359 --> 00:01:40.591
+No change is made.
+
+00:01:41.267 --> 00:01:45.910
+Edit goes to use edit, which changes the proposal and sends it back to review,
+
+00:01:45.910 --> 00:01:47.160
+for a fresh decision.
+
+00:01:47.834 --> 00:01:52.615
+And every decision is appended to a list, so you have a record of what the reviewer did.
+
+00:01:53.934 --> 00:01:59.272
+The fingerprint is a SHA two fifty-six hash of the proposal, cut to ten characters.
+
+00:01:59.934 --> 00:02:04.916
+Review previews the change, then pauses, showing the proposal, its fingerprint,
+
+00:02:04.916 --> 00:02:06.492
+and the before and after.
+
+00:02:06.492 --> 00:02:09.141
+Whatever the reviewer decides is recorded.
+
+00:02:09.800 --> 00:02:13.248
+Use edit merges the reviewer's changes into the proposal.
+
+00:02:13.248 --> 00:02:15.002
+That makes it a new proposal.
+
+00:02:15.667 --> 00:02:20.652
+And apply refuses unless the approval's fingerprint matches the current proposal.
+
+00:02:20.652 --> 00:02:23.791
+Only then does it write, once, with the request ID.
+
+00:02:25.100 --> 00:02:27.267
+Here's the case study, as a test.
+
+00:02:27.267 --> 00:02:29.894
+An approval was given for closing T-104,
+
+00:02:29.894 --> 00:02:33.833
+and then the proposal changed to reassigning it to Mia Chen.
+
+00:02:34.500 --> 00:02:37.009
+Resume the workflow with the old approval.
+
+00:02:37.009 --> 00:02:38.144
+What does apply do?
+
+00:02:38.144 --> 00:02:39.278
+Pause, and predict.
+
+00:02:40.600 --> 00:02:44.336
+Approved: T-104 was closed, once, under R-31.
+
+00:02:45.000 --> 00:02:49.689
+Rejected: T-101's owner is unchanged, and the rejection is recorded.
+
+00:02:50.367 --> 00:02:52.804
+Edited: the reviewer changed low to high.
+
+00:02:52.804 --> 00:02:57.618
+That created a new proposal, with a new fingerprint, so the workflow asked again,
+
+00:02:57.618 --> 00:03:00.114
+and applied only after the fresh approval.
+
+00:03:00.767 --> 00:03:02.940
+And the old approval was refused.
+
+00:03:02.940 --> 00:03:08.077
+The fingerprints didn't match, so T-104 stayed open, with its owner unchanged.
+
+00:03:09.400 --> 00:03:09.898
+Practice.
+
+00:03:09.898 --> 00:03:12.883
+Create the approval workflow and the demo, and run it.
+
+00:03:13.534 --> 00:03:17.379
+Change one decision at a time, and check the tickets after each run.
+
+00:03:18.034 --> 00:03:21.557
+Try to approve with no fingerprint at all, and see what apply does.
+
+00:03:22.234 --> 00:03:25.624
+Then write down the full record of decisions for one request.
+
+00:03:26.300 --> 00:03:31.652
+Self-check: rejected or edited requests never change the ticket without a fresh approval.
+
+00:03:32.967 --> 00:03:33.577
+To recap.
+
+00:03:33.577 --> 00:03:38.049
+Reviewers can approve, reject or edit; every decision is recorded.
+
+00:03:38.700 --> 00:03:41.705
+An edit is a new proposal, and needs a new decision.
+
+00:03:42.367 --> 00:03:45.727
+Bind each approval to a fingerprint of the exact action.

@@ -41,8 +41,9 @@ test("a path drops the courses a company can't see, keeping the order", () => {
 });
 
 test("the healthcare courses, AI Content Integrity and Gen AI are hidden until an admin shows them", () => {
-  assert.equal(GRANT_ONLY_COURSES.length, 5);
+  assert.equal(GRANT_ONLY_COURSES.length, 6);
   assert.ok(GRANT_ONLY_COURSES.includes("genai-rag"));
+  assert.ok(GRANT_ONLY_COURSES.includes("agentic-ai-engineering"));
   for (const slug of GRANT_ONLY_COURSES) {
     assert.ok(known.has(slug), slug);
     assert.equal(displayOf({}, slug), "hide");

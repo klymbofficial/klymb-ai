@@ -8,7 +8,7 @@ import { ContinueLink, LessonReading } from "@/components/company/learn/trust-op
 import { HowThisWorks, Walkthrough } from "@/components/company/learn/trust-ops/Walkthrough";
 import type { Section } from "@/data/genai-rag/types";
 import { readMinutes } from "@/data/trust-ops/lessons";
-import { courseTitle, home as previewHome, mediaSlug, moduleLabel, modules, sectionHref, type CourseModule } from "./course";
+import { mediaSlug, moduleLabel, modulesFor, sectionHref, type CourseModule } from "./course";
 import { CourseVideo } from "./CourseVideo";
 import { Worksheet } from "./Worksheet";
 import { activity } from "@/data/genai-rag/questions";
@@ -16,7 +16,7 @@ import { publicLab } from "@/lib/trust-ops/scoring";
 import { Practice } from "@/components/company/learn/genai-rag/Practice";
 import { ActivityLink } from "@/components/company/learn/genai-rag/Activity";
 import { ReadButton } from "@/components/company/learn/genai-rag/Completion";
-import { genaiHome } from "@/data/genai-rag/catalog";
+import { AGENTIC, GENAI, courseInfo, genaiHome, type EngineeringCourse } from "@/data/genai-rag/catalog";
 import type { Progress } from "@/data/genai-rag/progress";
 
 const tour = [
@@ -31,11 +31,11 @@ function label(section: Section) {
   return section.lab ? `${section.lab.no} ${section.title}` : section.title;
 }
 
-function Contents({ unit, current, home, progress }: { unit: CourseModule; current: Section; home: string; progress?: Progress | null }) {
+function Contents({ units, unit, current, home, progress }: { units: CourseModule[]; unit: CourseModule; current: Section; home: string; progress?: Progress | null }) {
   return (
     <nav aria-label="Course contents" className="text-sm">
       <Link href={home} className="mb-2 block rounded-md px-2 py-2 font-semibold text-muted hover:bg-slate-100">← Course home</Link>
-      {modules.map(({ id, title, sections }, index) => progress && !progress.open(index + 1) ? (
+      {units.map(({ id, title, sections }, index) => progress && !progress.open(index + 1) ? (
         <p key={id} className="p-2 text-muted">{moduleLabel(id)} · Locked</p>
       ) : (
         <details key={id} open={id === unit.id} suppressHydrationWarning>
@@ -68,10 +68,12 @@ function Contents({ unit, current, home, progress }: { unit: CourseModule; curre
   );
 }
 
-export function ModuleSection({ unit, section, company, progress, scope = "preview" }: {
-  unit: CourseModule; section: Section; company?: string; progress?: Progress | null; scope?: string;
+export function ModuleSection({ course = GENAI, unit, section, company, progress, scope = "preview" }: {
+  course?: EngineeringCourse; unit: CourseModule; section: Section; company?: string; progress?: Progress | null; scope?: string;
 }) {
-  const home = company ? genaiHome(company) : previewHome;
+  const modules = modulesFor(course);
+  const { title: courseTitle, preview } = courseInfo[course];
+  const home = company ? genaiHome(company, course) : preview;
   const href = (id: string, section?: string) => sectionHref(id, section, home);
   const { id, title: moduleTitle, sections } = unit;
   const position = modules.indexOf(unit);
@@ -87,9 +89,9 @@ export function ModuleSection({ unit, section, company, progress, scope = "previ
   const number = lab?.no ?? `${id}.S`;
   const minutes = readMinutes({ no: number, title, minutes: null, blocks });
   const crumbs = [{ label: courseTitle, href: home }];
-  const practiceLab = lab ? activity(slug) : null;
+  const practiceLab = lab ? activity(slug, course) : null;
   const missing = progress?.missing(position + 1) ?? [];
-  const tracking = company && progress ? { company, id, section: slug } : null;
+  const tracking = company && progress ? { course, company, id, section: slug } : null;
   const tourId = lab ? "genai-lesson" : "genai-module";
 
   return (
@@ -114,8 +116,8 @@ export function ModuleSection({ unit, section, company, progress, scope = "previ
         if (step.target === "lesson-lab") return !!lab;
         return true;
       })} autoStart={false} />
-      {!overview && <LessonReading company={`genai-rag-${scope}`} last={{ module: position + 1, slug, no: number, title, href: href(id, slug) }} />}
-      <CourseShell nav={<Contents unit={unit} current={section} home={home} progress={progress} />}>
+      {!overview && <LessonReading company={`${course}-${scope}`} last={{ module: position + 1, slug, no: number, title, href: href(id, slug) }} />}
+      <CourseShell nav={<Contents units={modules} unit={unit} current={section} home={home} progress={progress} />}>
         <div className="mx-auto max-w-3xl">
           <article key={`${id}-${slug}`} data-lesson-body="" className={clsx(PANEL, "min-w-0 [overflow-wrap:anywhere] [&_table]:[overflow-wrap:normal] [&_th]:whitespace-nowrap")}>
             {duration ? (
@@ -147,9 +149,9 @@ export function ModuleSection({ unit, section, company, progress, scope = "previ
                     <p className="text-xs font-bold uppercase tracking-wide text-red-strong">Lab {lab.no} · {lab.minutes ?? 40} min</p>
                     <h2 id="lab-title" className="mt-1 mb-4 text-xl font-bold">{lab.title}</h2>
                     <LessonBlocks blocks={lab.blocks} />
-                    <Worksheet scope={scope} lesson={lab.no} prompts={["Exercise notes"]} file={lab.file} />
+                    <Worksheet course={course} scope={scope} lesson={lab.no} prompts={course === AGENTIC ? lab.worksheet : ["Exercise notes"]} file={lab.file} />
                     <p className="mt-5 rounded-md bg-red-tint p-4 text-sm leading-6"><strong>Before moving on</strong> · {lab.review}</p>
-                    {practiceLab && <Practice company={company} lab={publicLab(practiceLab)} tracked={!!progress}
+                    {practiceLab && <Practice course={course} company={company} lab={publicLab(practiceLab)} tracked={!!progress}
                       completed={!!progress?.labDone(position + 1, practiceLab.no)} />}
                   </section>
                 </>
@@ -177,7 +179,7 @@ export function ModuleSection({ unit, section, company, progress, scope = "previ
               ← {previous ? previous.lab?.no ?? `${name} overview` : previousUnit ? `${moduleLabel(previousUnit.id)} summary` : "Course home"}
             </Link>
             {overview ? (
-              <ContinueLink company={`genai-rag-${scope}`} module={position + 1} reading fallback={{ label: `Start lesson ${next.lab?.no}`, href: href(id, next.slug) }} className={BTN_PRIMARY} />
+              <ContinueLink company={`${course}-${scope}`} module={position + 1} reading fallback={{ label: `Start lesson ${next.lab?.no}`, href: href(id, next.slug) }} className={BTN_PRIMARY} />
             ) : next ? (
               <Link href={href(id, next.slug)} className={clsx(BTN_PRIMARY, "min-h-11")}>Next · {label(next)} →</Link>
             ) : nextUnit && (!progress || progress.open(position + 2)) ? (

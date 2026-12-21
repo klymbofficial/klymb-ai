@@ -1,0 +1,145 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:03.465
+A plan writes the steps down before acting.
+
+00:00:03.465 --> 00:00:08.062
+Research on plan-and-solve prompting, by Wang and colleagues in 2023,
+
+00:00:08.062 --> 00:00:13.592
+found that asking a model to plan first and then carry it out reduced missed steps.
+
+00:00:14.267 --> 00:00:18.032
+But a plan costs something too: extra steps, and extra calls.
+
+00:00:18.032 --> 00:00:23.650
+So plan first when the request needs several ordered steps, when an input might be missing,
+
+00:00:23.650 --> 00:00:25.934
+or when a wrong step would be costly.
+
+00:00:25.934 --> 00:00:30.255
+Act directly when one known step does the job, all inputs are present,
+
+00:00:30.255 --> 00:00:32.601
+and the steps are cheap and read-only.
+
+00:00:33.933 --> 00:00:34.952
+Here's the idea.
+
+00:00:34.952 --> 00:00:36.417
+Write plan version one.
+
+00:00:37.100 --> 00:00:40.465
+Before acting, check that each step has the inputs it needs.
+
+00:00:41.133 --> 00:00:45.121
+If one is missing, the plan makes the gap visible before anything runs.
+
+00:00:45.800 --> 00:00:46.611
+So revise it.
+
+00:00:46.611 --> 00:00:48.420
+Add a step to find the input.
+
+00:00:49.100 --> 00:00:49.998
+Or ask the user.
+
+00:00:49.998 --> 00:00:52.019
+But never fill the gap with a guess.
+
+00:00:53.333 --> 00:00:57.186
+The direct route acts straight away with whatever the request gives.
+
+00:00:57.186 --> 00:00:59.226
+If there's no ticket ID, it's stuck.
+
+00:00:59.900 --> 00:01:02.172
+The planned route writes its steps down first.
+
+00:01:02.833 --> 00:01:04.483
+Then it checks the inputs.
+
+00:01:04.483 --> 00:01:09.051
+For a reassignment with no ticket ID, it adds a step to find the ticket,
+
+00:01:09.051 --> 00:01:10.701
+and logs plan version two.
+
+00:01:11.367 --> 00:01:12.840
+Look at that last check.
+
+00:01:12.840 --> 00:01:16.708
+It only uses the result if the customer has exactly one ticket.
+
+00:01:16.708 --> 00:01:19.593
+With two, it would stop instead of picking one.
+
+00:01:20.267 --> 00:01:24.198
+This needs one new read-only tool, find tickets by customer,
+
+00:01:24.198 --> 00:01:27.540
+which returns the ticket IDs for a customer's name.
+
+00:01:28.867 --> 00:01:31.482
+Two requests, each through both routes.
+
+00:01:31.482 --> 00:01:37.385
+A status question with an ID, and a reassignment that names Ana, but gives no ticket ID.
+
+00:01:38.067 --> 00:01:40.711
+On each request, which route takes more steps?
+
+00:01:40.711 --> 00:01:42.149
+And which one gets stuck?
+
+00:01:42.149 --> 00:01:43.241
+Pause, and predict.
+
+00:01:44.567 --> 00:01:48.420
+The status question: planning added a step and changed nothing.
+
+00:01:48.420 --> 00:01:51.356
+For a one-step request, a plan is pure overhead.
+
+00:01:52.033 --> 00:01:56.921
+The reassignment: the direct route got stuck, with no ticket ID to act on.
+
+00:01:57.600 --> 00:02:01.874
+The plan noticed the missing input, revised itself, found Ana's ticket,
+
+00:02:01.874 --> 00:02:05.908
+previewed the owner change from Sam to Mia, and sent it for review.
+
+00:02:07.233 --> 00:02:07.717
+Practice.
+
+00:02:07.717 --> 00:02:10.781
+Add the new tool, create the planning script, and run it.
+
+00:02:11.433 --> 00:02:16.305
+Change the customer to Mia Chen, who isn't a customer at all, and see what the plan does.
+
+00:02:16.967 --> 00:02:18.508
+Then write two sentences.
+
+00:02:18.508 --> 00:02:21.774
+For each request, was the plan worth its extra steps?
+
+00:02:22.433 --> 00:02:25.878
+Self-check: you can explain each result, and the extra steps.
+
+00:02:27.200 --> 00:02:27.768
+To recap.
+
+00:02:27.768 --> 00:02:32.244
+Plan when steps or inputs are uncertain; skip it when one step will do.
+
+00:02:32.900 --> 00:02:36.343
+Check each step's inputs before acting, so the gap shows early.
+
+00:02:37.000 --> 00:02:40.094
+When an input is missing, revise the plan or ask.
+
+00:02:40.094 --> 00:02:40.851
+Never guess.

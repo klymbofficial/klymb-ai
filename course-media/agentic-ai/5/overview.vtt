@@ -1,0 +1,64 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:04.248
+Module five: evaluation, observability and debugging.
+
+00:00:04.248 --> 00:00:09.548
+You'll check what changed after each run, find failures, and verify a repair.
+
+00:00:10.867 --> 00:00:12.868
+Ana asks for her ticket to be closed.
+
+00:00:13.533 --> 00:00:18.688
+The agent replies: great news, your ticket is now closed, and everything is sorted.
+
+00:00:18.688 --> 00:00:21.109
+Friendly, confident, perfectly written.
+
+00:00:21.109 --> 00:00:22.600
+Would it pass your test?
+
+00:00:23.267 --> 00:00:24.032
+It shouldn't.
+
+00:00:24.032 --> 00:00:25.976
+The reviewer rejected the change.
+
+00:00:25.976 --> 00:00:29.156
+The ticket is still open, and the change log is empty.
+
+00:00:29.833 --> 00:00:33.650
+And yet a grader that only reads the wording gave it the top score.
+
+00:00:33.650 --> 00:00:36.669
+This module is about checking what actually happened.
+
+00:00:38.000 --> 00:00:40.829
+Agents fail in ways a quick demo won't show.
+
+00:00:40.829 --> 00:00:44.493
+A reply can read perfectly while the ticket is unchanged.
+
+00:00:45.167 --> 00:00:48.011
+A fix for one request can quietly break another.
+
+00:00:48.667 --> 00:00:52.154
+And the same request can succeed once, and fail the next time.
+
+00:00:52.833 --> 00:00:58.008
+So this module gives you a small, repeatable test set checked on the final state,
+
+00:00:58.008 --> 00:01:02.928
+a way to grade answers by evidence, traces that show where a failure started,
+
+00:01:02.928 --> 00:01:06.378
+and the habit of rerunning everything after every fix.
+
+00:01:07.700 --> 00:01:12.630
+Five topics: defining success, a repeatable test set, reviewing answer quality,
+
+00:01:12.630 --> 00:01:16.062
+tracing the first failure, and testing for regressions.
+
+00:01:16.733 --> 00:01:21.167
+And you'll test the prototype you've already built: lookup, approval and retry.

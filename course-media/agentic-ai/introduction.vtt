@@ -1,0 +1,172 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:01.944
+Here's a quick test.
+
+00:00:01.944 --> 00:00:06.511
+A customer asks a helpdesk agent whether ticket T-104 is closed yet.
+
+00:00:07.167 --> 00:00:09.095
+The agent replies straight away.
+
+00:00:09.095 --> 00:00:10.722
+Yes, your ticket is closed.
+
+00:00:10.722 --> 00:00:12.891
+It's fluent, friendly and confident.
+
+00:00:12.891 --> 00:00:14.036
+Would you trust it?
+
+00:00:14.700 --> 00:00:15.677
+You shouldn't.
+
+00:00:15.677 --> 00:00:16.863
+No tool ever ran.
+
+00:00:16.863 --> 00:00:19.793
+The ticket store says T-104 is still open.
+
+00:00:19.793 --> 00:00:21.816
+The reply only sounded right.
+
+00:00:22.467 --> 00:00:26.596
+A well-built agent looks the ticket up first, answers from the result,
+
+00:00:26.596 --> 00:00:29.369
+and can show which call its reply was based on.
+
+00:00:29.369 --> 00:00:32.024
+That's what this course teaches you to build.
+
+00:00:33.333 --> 00:00:35.562
+Welcome to Agentic AI Engineering.
+
+00:00:35.562 --> 00:00:40.020
+Over thirty days, you'll build a local helpdesk prototype in Python.
+
+00:00:40.020 --> 00:00:45.920
+You'll learn how an agent chooses its tools, asks for approval before it changes anything,
+
+00:00:45.920 --> 00:00:48.149
+and recovers when an action fails.
+
+00:00:49.467 --> 00:00:54.854
+This course is for software engineers designing and testing agent workflows.
+
+00:00:54.854 --> 00:00:58.044
+You'll need Python, JSON and basic API ideas.
+
+00:00:58.700 --> 00:01:03.345
+You'll use the MCP SDK and LangGraph on fictional Acme tickets,
+
+00:01:03.345 --> 00:01:09.170
+and scripted model responses make every run repeatable, with no API key needed.
+
+00:01:10.500 --> 00:01:15.671
+Each day is a short concept, about forty minutes of hands-on practice on your prototype,
+
+00:01:15.671 --> 00:01:17.022
+and a quick self-check.
+
+00:01:17.700 --> 00:01:21.366
+About thirty-one hours in all, ending with a three-hour capstone.
+
+00:01:22.667 --> 00:01:27.890
+Six modules: agent foundations, tools and MCP, workflows with approval,
+
+00:01:27.890 --> 00:01:31.642
+memory and multiple agents, evaluation, and safety.
+
+00:01:32.300 --> 00:01:37.495
+All six build one prototype: the Acme helpdesk, from a simple loop to a tested,
+
+00:01:37.495 --> 00:01:38.612
+guarded workflow.
+
+00:01:39.933 --> 00:01:41.795
+Module one: agent foundations.
+
+00:01:41.795 --> 00:01:43.905
+When does a request need an agent?
+
+00:01:43.905 --> 00:01:45.518
+How does a tool call work?
+
+00:01:45.518 --> 00:01:50.917
+You'll validate output, write a loop with a stopping rule, and build a first prototype.
+
+00:01:51.600 --> 00:01:53.358
+You build a local helpdesk loop.
+
+00:01:54.667 --> 00:01:58.226
+Module two: tools and the Model Context Protocol.
+
+00:01:58.226 --> 00:02:03.891
+Precise tools, reads kept apart from writes, a local MCP server, safe retries,
+
+00:02:03.891 --> 00:02:05.562
+and narrow permissions.
+
+00:02:06.233 --> 00:02:08.285
+You build a local MCP example.
+
+00:02:09.600 --> 00:02:12.388
+Module three: workflows and orchestration.
+
+00:02:12.388 --> 00:02:18.163
+Routing, planning, state as a graph in LangGraph, pause and resume, and human approval.
+
+00:02:18.833 --> 00:02:20.427
+You build an approval workflow.
+
+00:02:21.733 --> 00:02:24.391
+Module four: memory and multiple agents.
+
+00:02:24.391 --> 00:02:28.777
+Choose the right context, remember per user, answer with evidence,
+
+00:02:28.777 --> 00:02:30.704
+and hand work to specialists.
+
+00:02:31.367 --> 00:02:34.620
+Then compare one agent with a team, on the same cases.
+
+00:02:35.933 --> 00:02:38.508
+Module five: evaluation and debugging.
+
+00:02:38.508 --> 00:02:44.675
+Define success first, build a repeatable test set, review answers, trace the first failure,
+
+00:02:44.675 --> 00:02:46.166
+and catch regressions.
+
+00:02:46.833 --> 00:02:48.678
+You build a reusable test log.
+
+00:02:50.000 --> 00:02:52.029
+Module six: safety and limits.
+
+00:02:52.029 --> 00:02:57.438
+Permissions by role, untrusted ticket text, and limits that stop a failing loop.
+
+00:02:58.100 --> 00:02:59.881
+You record three boundary tests.
+
+00:03:01.200 --> 00:03:05.029
+The capstone connects the lookup, the update preview, the approval,
+
+00:03:05.029 --> 00:03:07.143
+and the change log into one workflow.
+
+00:03:07.800 --> 00:03:13.051
+Then you replay six cases, from a known ticket to a ticket note that tries to trigger an
+
+00:03:13.051 --> 00:03:17.109
+action it has no right to, predict each result, and fix one failure.
+
+00:03:18.433 --> 00:03:19.364
+Ready to build?
+
+00:03:19.364 --> 00:03:22.280
+Let's start with module one: agent foundations.

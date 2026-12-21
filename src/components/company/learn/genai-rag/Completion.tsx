@@ -1,10 +1,11 @@
 "use client";
 
+import type { EngineeringCourse } from "@/data/genai-rag/catalog";
 import { useState, useTransition } from "react";
 import { markGenaiStep } from "@/app/org/[slug]/(workspace)/learning/[course]/genai-actions";
 import { BTN_SECONDARY } from "../../HiringParts";
 
-export type Tracking = { company: string; id: string; section: string; done: boolean };
+export type Tracking = { course: EngineeringCourse; company: string; id: string; section: string; done: boolean };
 
 export function useCompletion(tracking: Tracking | undefined, kind: "read" | "video") {
   const [pending, start] = useTransition();
@@ -13,9 +14,9 @@ export function useCompletion(tracking: Tracking | undefined, kind: "read" | "vi
   const done = tracking?.done || saved;
   function complete() {
     if (!tracking || done || pending) return;
-    const { company, id, section } = tracking;
+    const { course, company, id, section } = tracking;
     start(async () => {
-      const ok = await markGenaiStep(company, id, section, kind).catch(() => false);
+      const ok = await markGenaiStep(course, company, id, section, kind).catch(() => false);
       setError(!ok);
       setSaved(ok);
     });

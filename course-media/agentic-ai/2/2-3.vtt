@@ -1,0 +1,214 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:06.372
+The Model Context Protocol is an open standard for connecting AI applications to tools
+
+00:00:06.372 --> 00:00:06.977
+and data.
+
+00:00:06.977 --> 00:00:11.541
+Instead of writing a custom connection for every app and every tool,
+
+00:00:11.541 --> 00:00:13.487
+you write an MCP server once.
+
+00:00:14.167 --> 00:00:19.785
+Then any MCP client, a chat app, an IDE, or your own agent, can discover what it offers,
+
+00:00:19.785 --> 00:00:20.487
+and use it.
+
+00:00:21.167 --> 00:00:24.730
+Anthropic introduced it in November 2024.
+
+00:00:26.033 --> 00:00:26.821
+Three parts.
+
+00:00:26.821 --> 00:00:32.659
+A server offers capabilities: tools to call, resources to read, and prompts as templates.
+
+00:00:33.333 --> 00:00:36.231
+A client connects to a server, asks what it offers,
+
+00:00:36.231 --> 00:00:39.412
+and calls it on behalf of the application and the model.
+
+00:00:40.067 --> 00:00:42.559
+And the transport is how they talk.
+
+00:00:42.559 --> 00:00:48.897
+With stdio, the client starts the server as a local process and talks over standard input
+
+00:00:48.897 --> 00:00:49.680
+and output.
+
+00:00:49.680 --> 00:00:52.458
+Streamable HTTP works over the network.
+
+00:00:53.767 --> 00:00:54.828
+Here's how it works.
+
+00:00:54.828 --> 00:00:57.058
+The client starts the server and connects.
+
+00:00:57.733 --> 00:01:03.099
+It asks to list tools, and gets each tool's name, description, and input schema.
+
+00:01:03.099 --> 00:01:05.581
+The same three things from topic 2.1.
+
+00:01:06.233 --> 00:01:09.034
+Then it sends call tool, with a name and arguments,
+
+00:01:09.700 --> 00:01:11.091
+and gets the result back.
+
+00:01:12.400 --> 00:01:14.202
+Here are the actual messages.
+
+00:01:14.202 --> 00:01:17.556
+The client starts the server process, and initializes.
+
+00:01:17.556 --> 00:01:20.662
+The server answers with its name and capabilities.
+
+00:01:21.333 --> 00:01:23.257
+The client asks for tools list.
+
+00:01:23.257 --> 00:01:28.471
+The server answers with each tool's name, description, input schema and annotations.
+
+00:01:29.133 --> 00:01:32.019
+Then the client calls a tool, by name, with arguments.
+
+00:01:32.700 --> 00:01:36.103
+And the server returns the result: your tool's own dictionary.
+
+00:01:36.767 --> 00:01:39.641
+Over stdio, these are JSON-RPC messages,
+
+00:01:39.641 --> 00:01:44.887
+written to the server's standard input and read from its standard output.
+
+00:01:46.200 --> 00:01:52.110
+MCP lets a server describe a tool's behaviour: read only, destructive, idempotent.
+
+00:01:52.767 --> 00:01:57.726
+Clients can use these, for example to skip a confirmation for read-only tools.
+
+00:01:57.726 --> 00:02:00.651
+But the specification is clear: they're hints.
+
+00:02:00.651 --> 00:02:04.466
+A client must not trust them from a server it doesn't trust.
+
+00:02:04.466 --> 00:02:08.153
+Real safety comes from what the tool's code actually does.
+
+00:02:08.833 --> 00:02:14.763
+So, the rule for this module: start every MCP server read-only, on local test data.
+
+00:02:14.763 --> 00:02:19.763
+Add writes only after previews, request IDs and approval are in place.
+
+00:02:21.067 --> 00:02:24.022
+The server wraps the lookup you wrote in module one.
+
+00:02:24.022 --> 00:02:26.580
+Create it with a name and short instructions.
+
+00:02:27.233 --> 00:02:29.886
+Register the tool with a read-only hint.
+
+00:02:29.886 --> 00:02:34.793
+Its docstring and the type hint on ticket ID become what clients discover.
+
+00:02:35.467 --> 00:02:39.677
+Run it over stdio, so a client can start it as a local process.
+
+00:02:40.333 --> 00:02:46.431
+In the current Python SDK, version two, the server class is called MCP Server.
+
+00:02:46.431 --> 00:02:49.010
+Older tutorials call it Fast MCP.
+
+00:02:50.333 --> 00:02:53.565
+The client starts the server itself, over stdio.
+
+00:02:54.233 --> 00:02:59.829
+First, discovery: list the tools, and print each one's name, read-only hint, and input schema.
+
+00:03:00.500 --> 00:03:04.283
+Then call lookup ticket by name, for T-104 and T-999,
+
+00:03:04.283 --> 00:03:07.780
+and decode the tool's dictionary from the result.
+
+00:03:09.100 --> 00:03:12.694
+The client starts with no knowledge of the server.
+
+00:03:12.694 --> 00:03:17.150
+It lists the tools, then calls the lookup for T-104 and T-999.
+
+00:03:17.833 --> 00:03:21.669
+What do you expect it to discover, and what comes back for each call?
+
+00:03:21.669 --> 00:03:22.725
+Pause, and predict.
+
+00:03:24.033 --> 00:03:27.159
+The client knew nothing about the server in advance.
+
+00:03:27.159 --> 00:03:30.706
+It discovered the tool's name, read-only hint, description,
+
+00:03:30.706 --> 00:03:34.072
+and an input schema generated from the Python type hint.
+
+00:03:34.733 --> 00:03:36.462
+Then it retrieved T-104.
+
+00:03:36.462 --> 00:03:41.431
+And the unknown ID returned the same distinct error as in module one.
+
+00:03:42.100 --> 00:03:44.171
+MCP carries your tool's results.
+
+00:03:44.171 --> 00:03:45.659
+It doesn't change them.
+
+00:03:46.967 --> 00:03:47.478
+Practice.
+
+00:03:47.478 --> 00:03:50.487
+Create the server and the client, and run the client.
+
+00:03:50.487 --> 00:03:52.134
+It starts the server for you.
+
+00:03:52.800 --> 00:03:58.007
+Add a second read-only tool, list ticket IDs, and confirm the client discovers it.
+
+00:03:58.667 --> 00:04:04.027
+Optionally, connect the server to an MCP-capable desktop app you're allowed to use,
+
+00:04:04.027 --> 00:04:05.319
+with test data only.
+
+00:04:06.000 --> 00:04:09.941
+Self-check: the client lists the tool, and retrieves T-104.
+
+00:04:11.267 --> 00:04:11.898
+To recap.
+
+00:04:11.898 --> 00:04:16.247
+MCP: write a server once; any client can discover and call it.
+
+00:04:16.900 --> 00:04:20.042
+Discovery returns name, description, input schema.
+
+00:04:20.700 --> 00:04:22.150
+Annotations are hints.
+
+00:04:22.150 --> 00:04:24.128
+Start read-only, on test data.

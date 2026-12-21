@@ -3,7 +3,7 @@ export const GENAI_TITLE = "Generative AI and RAG Engineering";
 export const GENAI_PASS = 70;
 export const GENAI_FINAL = { mark: GENAI_PASS, tries: 3 };
 
-export const genaiHome = (company: string) => `/org/${company}/learning/${GENAI}`;
+export const genaiHome = (company: string, course: EngineeringCourse = GENAI) => `/org/${company}/learning/${course}`;
 
 export const genaiModules = [
   { no: 1, title: "Generative AI Foundations", summary: "Call a model from Python, refine a prompt, extract data and catch invented answers." },
@@ -18,3 +18,32 @@ export const genaiNeeds = (no: number) => [`check-${no}`];
 export const genaiLabs = (no: number) => Array.from({ length: no === 6 ? 3 : 5 }, (_, i) => `${no}.${i + 1}`);
 export const genaiActivityName = (lab: string) => lab === "final" ? "Final assessment" :
   lab.startsWith("check-") ? `Module ${lab.slice(6)} assignment` : `Lab ${lab}`;
+
+export const AGENTIC = "agentic-ai-engineering";
+export const AGENTIC_TITLE = "Agentic AI Engineering";
+export type EngineeringCourse = typeof GENAI | typeof AGENTIC;
+export const isEngineeringCourse = (value: unknown): value is EngineeringCourse => value === GENAI || value === AGENTIC;
+
+export const agenticModules = [
+  { no: 1, title: "Agent Foundations", summary: "Choose between a prompt, a workflow and an agent. Build a bounded tool loop that drafts replies from fictional support tickets." },
+  { no: 2, title: "Tools and the Model Context Protocol", summary: "Define narrow tools, separate previews from writes and connect a local MCP client to a read-only server." },
+  { no: 3, title: "Workflows and Orchestration", summary: "Route requests in LangGraph, save state and resume a proposed change after human review." },
+  { no: 4, title: "Memory, Context and Multi-Agent Systems", summary: "Keep relevant facts, isolate preferences by user and compare one agent with a team of specialists." },
+  { no: 5, title: "Evaluation, Observability and Debugging", summary: "Build a repeatable test set, compare answers with ticket state and trace failures to their first wrong step." },
+  { no: 6, title: "Permissions, Safety and Operating Limits", summary: "Enforce roles in code, handle untrusted ticket notes and stop repeated failures before they waste resources." },
+];
+
+export const courseInfo = {
+  [GENAI]: {
+    title: GENAI_TITLE, modules: genaiModules, preview: "/course-preview/genai-rag", media: "genai-rag",
+    duration: "2:25",
+    lead: "Build an assistant that answers from your own documents and shows where each answer came from.",
+    overview: "Start with a support question a model gets wrong. Then use retrieval-augmented generation (RAG) to find the right passage, answer from it and test the result.",
+  },
+  [AGENTIC]: {
+    title: AGENTIC_TITLE, modules: agenticModules, preview: "/course-preview/agentic-ai", media: "agentic-ai",
+    duration: "3:23",
+    lead: "Build a Python helpdesk agent that can look up a ticket, propose a change and wait for approval.",
+    overview: "Follow six fictional Acme tickets through one local prototype. Use scripted model replies, MCP and LangGraph to test each decision. Start with basic Python, JSON and API concepts. No paid model access is required.",
+  },
+};

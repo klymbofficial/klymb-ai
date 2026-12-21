@@ -1,0 +1,139 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:02.968
+Can I collect my parcel from the depot?
+
+00:00:02.968 --> 00:00:07.824
+That has a right answer, and it's in Acme's help notes, not in a model's memory.
+
+00:00:08.500 --> 00:00:10.554
+So the agent searches the notes first.
+
+00:00:11.233 --> 00:00:16.852
+This is retrieval-augmented generation in its simplest form: the answer is only as good
+
+00:00:16.852 --> 00:00:18.467
+as the passage behind it.
+
+00:00:19.133 --> 00:00:20.918
+There are two honest outcomes.
+
+00:00:20.918 --> 00:00:25.679
+Supported: the answer quotes or closely follows a passage, and names its source.
+
+00:00:26.333 --> 00:00:31.660
+Or a gap: no passage is close enough, so the answer says our help notes don't cover this,
+
+00:00:31.660 --> 00:00:32.678
+and passes it on.
+
+00:00:32.678 --> 00:00:33.935
+That's not a failure.
+
+00:00:33.935 --> 00:00:35.611
+Inventing a policy would be.
+
+00:00:36.933 --> 00:00:39.192
+The help notes are two short articles.
+
+00:00:39.192 --> 00:00:44.601
+Delivery delays, which says customers can't collect parcels from courier depots themselves.
+
+00:00:45.267 --> 00:00:49.926
+And password resets, which says reset emails expire after thirty minutes.
+
+00:00:51.233 --> 00:00:56.675
+Words turns text into a set of lowercase words, without common ones like the, can or my.
+
+00:00:57.333 --> 00:01:02.609
+Answer scores every sentence in the articles by how many words it shares with the question,
+
+00:01:02.609 --> 00:01:03.710
+and takes the best.
+
+00:01:04.367 --> 00:01:07.376
+If the overlap is under two words, it states the gap.
+
+00:01:08.033 --> 00:01:13.208
+Otherwise, it returns the passage, its source, and the words that matched, so you can see why.
+
+00:01:13.867 --> 00:01:16.220
+And a crude stem function trims plurals.
+
+00:01:16.220 --> 00:01:17.278
+Keep an eye on it.
+
+00:01:17.278 --> 00:01:19.220
+The first version didn't have it.
+
+00:01:20.533 --> 00:01:24.115
+The first version matched exact words only, with no stemming.
+
+00:01:24.115 --> 00:01:25.583
+Here are three questions.
+
+00:01:25.583 --> 00:01:28.519
+The notes answer the first two, and not the third.
+
+00:01:29.200 --> 00:01:30.906
+What goes wrong without stemming?
+
+00:01:30.906 --> 00:01:31.888
+Pause, and predict.
+
+00:01:33.200 --> 00:01:36.867
+Without stemming, the depot question picked the wrong passage,
+
+00:01:36.867 --> 00:01:40.238
+because parcels and depots didn't match parcel and depot.
+
+00:01:40.900 --> 00:01:45.219
+And it reported a gap for the password question, which the notes do answer,
+
+00:01:45.219 --> 00:01:47.465
+because emails and expire didn't match.
+
+00:01:48.133 --> 00:01:50.252
+With plural stemming, both are fixed.
+
+00:01:50.252 --> 00:01:53.573
+And the student discount question correctly finds nothing.
+
+00:01:54.233 --> 00:01:57.837
+The lesson: test your search on questions whose answers you know,
+
+00:01:57.837 --> 00:02:00.276
+including at least one it should not answer.
+
+00:02:01.600 --> 00:02:02.098
+Practice.
+
+00:02:02.098 --> 00:02:05.360
+Write the two articles and the evidence script, and run it.
+
+00:02:06.033 --> 00:02:09.429
+Remove the stem call, run again, and record what changes.
+
+00:02:10.100 --> 00:02:15.076
+Then write a third article of your own, with one question it answers, and one it doesn't.
+
+00:02:15.733 --> 00:02:20.357
+Self-check: every claim has a supporting passage, or a clearly stated gap.
+
+00:02:21.667 --> 00:02:22.222
+To recap.
+
+00:02:22.222 --> 00:02:25.679
+Answer policy questions from a passage, with its source.
+
+00:02:26.333 --> 00:02:27.376
+No good passage?
+
+00:02:27.376 --> 00:02:29.266
+State the gap and pass it on.
+
+00:02:29.266 --> 00:02:30.700
+Never invent a policy.
+
+00:02:31.367 --> 00:02:34.461
+Test search on known answers, and on one it shouldn't answer.

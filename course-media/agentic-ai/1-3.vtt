@@ -1,0 +1,166 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:05.866
+When a message arrives, the agent turns it into a structured ticket your code can route,
+
+00:00:05.866 --> 00:00:06.764
+store and test.
+
+00:00:06.764 --> 00:00:09.278
+Write the shape down first, with Pydantic.
+
+00:00:09.933 --> 00:00:13.140
+Category and priority are limited to a fixed list,
+
+00:00:13.140 --> 00:00:18.079
+so values like Billing with an exclamation mark, or urgent-ish, are rejected.
+
+00:00:18.733 --> 00:00:20.114
+And owner may be None.
+
+00:00:20.114 --> 00:00:21.745
+Unknown is a valid answer.
+
+00:00:21.745 --> 00:00:26.577
+A field that must always be filled in invites the model to make something up.
+
+00:00:27.900 --> 00:00:29.162
+Check twice, in order.
+
+00:00:29.162 --> 00:00:29.965
+First, format.
+
+00:00:29.965 --> 00:00:33.520
+Are the fields there, with the right types and allowed values?
+
+00:00:34.200 --> 00:00:35.216
+Second, meaning.
+
+00:00:35.216 --> 00:00:37.438
+Does the message actually say this?
+
+00:00:37.438 --> 00:00:40.549
+That catches values that are valid, but invented.
+
+00:00:40.549 --> 00:00:41.945
+An owner nobody named.
+
+00:00:41.945 --> 00:00:43.977
+A customer who isn't the sender.
+
+00:00:44.633 --> 00:00:47.054
+The second check is the one people skip.
+
+00:00:47.054 --> 00:00:50.381
+A reply can pass every format rule, and still be wrong.
+
+00:00:51.700 --> 00:00:53.932
+Here's the third of three messages.
+
+00:00:53.932 --> 00:00:58.077
+Ines Costa: I changed my password, and now I can't log in at all.
+
+00:00:58.733 --> 00:01:01.530
+The scripted reply returns valid JSON.
+
+00:01:01.530 --> 00:01:05.505
+Customer, category, priority, and an owner: Sam Ortiz.
+
+00:01:06.167 --> 00:01:07.884
+It passes the format check.
+
+00:01:07.884 --> 00:01:10.748
+Every field, every type, every allowed value.
+
+00:01:11.400 --> 00:01:13.434
+But Ines's message names no one.
+
+00:01:13.434 --> 00:01:16.865
+Sam owns two other tickets, so it's a plausible guess.
+
+00:01:16.865 --> 00:01:18.390
+Plausible, and invented.
+
+00:01:19.700 --> 00:01:22.723
+In code: first validate the reply against the schema.
+
+00:01:22.723 --> 00:01:25.460
+Anything with the wrong shape stops right there.
+
+00:01:26.133 --> 00:01:27.208
+Then check meaning.
+
+00:01:27.208 --> 00:01:32.582
+If the owner isn't named in the message, record the problem, and set the owner back to unknown.
+
+00:01:33.233 --> 00:01:34.968
+The same goes for the customer.
+
+00:01:34.968 --> 00:01:37.317
+If the name isn't in the message, flag it.
+
+00:01:38.633 --> 00:01:42.636
+Three messages, three scripted replies, all valid JSON.
+
+00:01:42.636 --> 00:01:47.585
+Ana names Sam as her contact, Ravi names Mia, and Ines names no one.
+
+00:01:48.267 --> 00:01:50.541
+Which reply does the meaning check flag?
+
+00:01:50.541 --> 00:01:52.587
+And what happens to its owner field?
+
+00:01:52.587 --> 00:01:53.667
+Pause, and predict.
+
+00:01:55.000 --> 00:01:57.486
+All three replies passed the format check.
+
+00:01:57.486 --> 00:02:00.564
+Ana and Ravi both named their owners, so those stay.
+
+00:02:01.233 --> 00:02:05.267
+The third was caught by the meaning check, and its owner was set back to null.
+
+00:02:05.933 --> 00:02:09.036
+So a later step will ask who owns it, instead of assuming.
+
+00:02:10.367 --> 00:02:10.874
+Practice.
+
+00:02:10.874 --> 00:02:12.902
+Create the intake script and run it.
+
+00:02:13.567 --> 00:02:17.472
+Add a fourth message with a reply that sets priority to urgent.
+
+00:02:17.472 --> 00:02:18.898
+Which check catches it?
+
+00:02:18.898 --> 00:02:22.059
+The format check, because urgent isn't in the list.
+
+00:02:22.733 --> 00:02:25.954
+Add a fifth where the reply gets the customer's name wrong,
+
+00:02:25.954 --> 00:02:28.083
+and confirm the meaning check flags it.
+
+00:02:28.767 --> 00:02:32.537
+Self-check: the message with no owner ends with owner set to null.
+
+00:02:33.867 --> 00:02:34.406
+To recap.
+
+00:02:34.406 --> 00:02:37.945
+Write the schema first, with fixed lists of allowed values.
+
+00:02:38.600 --> 00:02:41.891
+Check format, then meaning: valid isn't the same as true.
+
+00:02:42.567 --> 00:02:43.650
+Unknown is honest.
+
+00:02:43.650 --> 00:02:45.637
+Don't force a field to be filled.

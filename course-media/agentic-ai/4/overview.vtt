@@ -1,0 +1,55 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:03.769
+Module four: memory, context and multi-agent systems.
+
+00:00:03.769 --> 00:00:07.896
+You'll choose what the agent should remember, what it should look up,
+
+00:00:07.896 --> 00:00:10.527
+and when a second agent would actually help.
+
+00:00:11.833 --> 00:00:14.786
+Ana gives her ticket number in her first message,
+
+00:00:14.786 --> 00:00:17.618
+then explains the parcel is stuck at the depot.
+
+00:00:17.618 --> 00:00:22.138
+After a chat about loyalty points, she asks the agent to chase the courier.
+
+00:00:22.800 --> 00:00:26.577
+And the agent asks: which ticket is this about, and what's the problem?
+
+00:00:27.233 --> 00:00:28.210
+She already said.
+
+00:00:28.210 --> 00:00:33.267
+The agent kept only the last three messages, and threw away the two facts that mattered.
+
+00:00:34.600 --> 00:00:36.856
+An agent decides from what it can see.
+
+00:00:36.856 --> 00:00:40.122
+Give it too much, and it's slow, costly and distracted.
+
+00:00:40.800 --> 00:00:44.616
+Give it too little, and it asks again for what the customer already said.
+
+00:00:45.267 --> 00:00:49.487
+Mix one customer's preferences into another's, and you have a privacy problem.
+
+00:00:50.167 --> 00:00:54.581
+Answer a policy question from memory, and you may be wrong, with confidence.
+
+00:00:55.233 --> 00:00:59.401
+This module covers all four, plus when several agents actually help.
+
+00:00:59.401 --> 00:01:03.017
+You'll test that on the same cases, instead of assuming it.
+
+00:01:04.333 --> 00:01:09.416
+Five topics: choosing context, memory across sessions, answering with evidence,
+
+00:01:09.416 --> 00:01:13.341
+routing to specialists, and comparing one agent with several.

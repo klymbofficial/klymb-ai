@@ -1,0 +1,235 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:06.515
+An agent is a program that lets a model choose its next step: which tool to call, with what,
+
+00:00:06.515 --> 00:00:07.608
+and when to stop.
+
+00:00:07.608 --> 00:00:09.793
+That freedom is useful, and risky.
+
+00:00:10.467 --> 00:00:12.223
+Most failures are not clever.
+
+00:00:12.223 --> 00:00:13.676
+A loop that never stops.
+
+00:00:14.334 --> 00:00:16.027
+A tool called with the wrong ID.
+
+00:00:16.700 --> 00:00:20.123
+Or a reply that sounds right, even though no tool ever ran.
+
+00:00:20.123 --> 00:00:24.937
+You'll build the loop yourself, so you can see each of these happen, and stop them.
+
+00:00:26.267 --> 00:00:31.414
+Five topics, and each leaves a piece in your prototype: a classification, a lookup,
+
+00:00:31.414 --> 00:00:35.383
+an intake script, the agent loop, and a first working prototype.
+
+00:00:36.034 --> 00:00:40.245
+Each one runs the same way: a concept, a practice sheet, and a self-check.
+
+00:00:41.567 --> 00:00:42.451
+Set up once.
+
+00:00:42.451 --> 00:00:47.827
+Create a project folder and a virtual environment, then install pydantic,
+
+00:00:47.827 --> 00:00:49.741
+the MCP SDK and LangGraph.
+
+00:00:49.741 --> 00:00:52.466
+The last two come in from module two.
+
+00:00:53.134 --> 00:00:58.015
+Your project grows like this: the tickets in data, the prototype in helpdesk,
+
+00:00:58.015 --> 00:01:04.037
+a folder of practice scripts per module, and runs, where you save traces of what the agent did.
+
+00:01:05.367 --> 00:01:07.812
+There are three ways to use a model.
+
+00:01:07.812 --> 00:01:11.005
+A single prompt is one call: text in, text out.
+
+00:01:11.005 --> 00:01:12.295
+No tools, no steps.
+
+00:01:12.295 --> 00:01:13.789
+You decide everything.
+
+00:01:14.467 --> 00:01:18.092
+A workflow is a fixed sequence that your code controls.
+
+00:01:18.092 --> 00:01:21.123
+The model fills in steps, but the path is set.
+
+00:01:21.123 --> 00:01:22.902
+What's the status of T-104?
+
+00:01:22.902 --> 00:01:24.945
+Look it up, then write a reply.
+
+00:01:25.600 --> 00:01:30.456
+An agent is a loop where the model chooses its next step from allowed tools,
+
+00:01:30.456 --> 00:01:32.501
+until it's done or hits a limit.
+
+00:01:32.501 --> 00:01:38.187
+Find out why Ana's order is late: check the ticket, read the notes, maybe ask a question,
+
+00:01:38.187 --> 00:01:38.954
+then decide.
+
+00:01:40.267 --> 00:01:44.651
+Anthropic's guide, Building effective agents, draws the same line.
+
+00:01:44.651 --> 00:01:47.574
+Workflows run through predefined code paths.
+
+00:01:47.574 --> 00:01:50.564
+Agents direct their own process and tool use.
+
+00:01:51.234 --> 00:01:54.574
+Its main advice: find the simplest design that works,
+
+00:01:54.574 --> 00:01:58.166
+and add complexity only when it clearly improves results.
+
+00:01:59.467 --> 00:02:01.069
+Three questions decide it.
+
+00:02:01.069 --> 00:02:03.103
+Do you know the steps in advance?
+
+00:02:03.103 --> 00:02:04.952
+Then write them as a workflow.
+
+00:02:04.952 --> 00:02:07.417
+It's cheaper, faster and easier to test.
+
+00:02:08.100 --> 00:02:10.396
+Do the steps depend on what you find?
+
+00:02:10.396 --> 00:02:12.257
+Investigate usually means yes.
+
+00:02:12.257 --> 00:02:14.552
+That's where an agent earns its cost.
+
+00:02:15.234 --> 00:02:17.046
+And what happens if it goes wrong?
+
+00:02:17.046 --> 00:02:20.350
+The more an action can change, the less freedom it should get,
+
+00:02:20.350 --> 00:02:22.695
+and the more checks and approvals around it.
+
+00:02:23.367 --> 00:02:27.974
+So the rule for this course: start with the least freedom that does the job.
+
+00:02:27.974 --> 00:02:31.732
+Freedom is a cost you pay in testing, predictability and risk.
+
+00:02:33.034 --> 00:02:39.043
+In February 2024, the payments company Klarna announced that its AI assistant handled 2.3
+
+00:02:39.043 --> 00:02:41.812
+million conversations in its first month.
+
+00:02:41.812 --> 00:02:44.581
+Two-thirds of its customer-service chats,
+
+00:02:44.581 --> 00:02:49.105
+which it said was the work of about seven hundred full-time agents,
+
+00:02:49.105 --> 00:02:53.224
+with errands resolved in under two minutes instead of eleven.
+
+00:02:53.900 --> 00:02:58.645
+At launch, Klarna reported customer satisfaction on a par with human agents.
+
+00:02:59.300 --> 00:03:04.406
+But in 2025, its chief executive said cost had been too dominant a factor,
+
+00:03:04.406 --> 00:03:07.096
+and that this had led to lower quality.
+
+00:03:07.767 --> 00:03:11.333
+The company said customers would always be able to reach a human.
+
+00:03:12.634 --> 00:03:13.822
+What's the lesson?
+
+00:03:13.822 --> 00:03:16.067
+Most support requests are routine.
+
+00:03:16.067 --> 00:03:19.764
+Status, payment and refund questions follow known steps.
+
+00:03:19.764 --> 00:03:22.603
+That's a workflow, not open-ended autonomy.
+
+00:03:23.267 --> 00:03:25.742
+The hard cases are the expensive ones.
+
+00:03:25.742 --> 00:03:31.213
+Complaints, unusual problems and upset customers need judgement, and often a person.
+
+00:03:31.867 --> 00:03:33.183
+So design the handoff.
+
+00:03:33.183 --> 00:03:38.745
+Deciding what the system should not do on its own is part of the design, not an afterthought.
+
+00:03:40.067 --> 00:03:40.852
+Now practise.
+
+00:03:40.852 --> 00:03:46.170
+For each request, choose a single prompt, a workflow or an agent, and write your reason.
+
+00:03:46.834 --> 00:03:49.238
+Summarising a thread is a single prompt.
+
+00:03:49.238 --> 00:03:52.904
+All the input is known, and more freedom would only add cost.
+
+00:03:53.567 --> 00:03:55.633
+A status question is a workflow.
+
+00:03:55.633 --> 00:03:58.280
+The steps are fixed: look up, then reply.
+
+00:03:58.280 --> 00:04:00.928
+An agent might skip the lookup or wander.
+
+00:04:01.600 --> 00:04:04.032
+Investigating a late order is an agent,
+
+00:04:04.032 --> 00:04:07.649
+because each next step depends on what the last one found.
+
+00:04:07.649 --> 00:04:12.015
+Keep it read-only and step-limited, and route any change for approval.
+
+00:04:12.667 --> 00:04:18.042
+Your self-check: every request has a design, a reason, and the risk of too much freedom.
+
+00:04:19.367 --> 00:04:19.918
+To recap.
+
+00:04:19.918 --> 00:04:24.201
+Use the least freedom that does the job: prompt, workflow, then agent.
+
+00:04:24.867 --> 00:04:28.021
+Agents earn their cost when steps depend on what you find.
+
+00:04:28.700 --> 00:04:31.671
+Design the handoff to a person as part of the system.
