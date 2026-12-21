@@ -58,6 +58,8 @@ export interface PersonDetail {
   repo: { name: string; url: string; linkedAt: string } | null;
   /** Days are complete when the learner submits their work (the Claude bootcamp): no GitHub check, no score. */
   submitted?: boolean;
+  /** False when the course doesn't record its videos being watched (the Claude bootcamp in the workspace), so the panel leaves them out. */
+  videos?: boolean;
 }
 
 // ── Dates, India time ────────────────────────────────────────
@@ -207,6 +209,8 @@ export function buildAiEngDetail(input: {
   days: readonly { day: number; title: string }[];
   checks: readonly { day: number; passed: boolean; results: RuleResult[]; commitSha: string; checkedAt: string; trigger: "push" | "manual"; repo: string | null }[];
   watched: Readonly<Record<number, string>>;
+  /** False for a course whose videos aren't recorded: the panel leaves the video out. */
+  videos?: boolean;
   links: readonly { repo: string; linkedAt: string; unlinkedAt: string | null }[];
   reminders: readonly Reminder[];
   assignedAt: string | null;
@@ -245,7 +249,7 @@ export function buildAiEngDetail(input: {
   }
   pushCommon(events, input.assignedAt, input.reminders);
   const live = input.links.find((l) => !l.unlinkedAt);
-  return { unit: "day", units, events: events.sort(byNewest), activity, final: null, repo: live ? { name: live.repo, url: repoUrl(live.repo), linkedAt: iso(live.linkedAt) } : null };
+  return { unit: "day", units, events: events.sort(byNewest), activity, final: null, repo: live ? { name: live.repo, url: repoUrl(live.repo), linkedAt: iso(live.linkedAt) } : null, ...(input.videos === false ? { videos: false } : {}) };
 }
 
 /**

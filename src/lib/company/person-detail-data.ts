@@ -8,8 +8,8 @@ import type { CompanyMember } from "@/lib/company/access";
 import { loadAiEngPeople, watchedForPeople } from "@/lib/company/ai-eng-data";
 import { loadCourseView } from "@/lib/company/upskill-data";
 import { attemptsForPeople, loadTrustOpsPeople, stepsForPeople } from "@/lib/company/trust-ops-data";
-import { buildAiEngDetail, buildModuleDetail, buildSdDetail, buildSubmittedDetail, type PersonDetail, type Reminder } from "@/lib/company/person-detail";
-import { claudeSubmissions, OPEN_CLAUDE_DAYS } from "@/lib/company/claude-data";
+import { buildAiEngDetail, buildModuleDetail, buildSdDetail, type PersonDetail, type Reminder } from "@/lib/company/person-detail";
+import { CLAUDE_COUNTED_DAYS } from "@/data/claude-company/course";
 import { AI_ENGINEERING_COURSE, CLAUDE_COURSE, SYSTEM_DESIGN } from "@/lib/company/upskill-course";
 import type { Db } from "@/lib/db/client";
 import type { RuleResult } from "@/lib/github/day-rules";
@@ -50,16 +50,9 @@ export async function courseRoster(sql: Db, member: CompanyMember, course: strin
 
 /** The records for these people on this course. */
 export const loadDetails = (sql: Db, companyId: string, course: string, people: readonly DetailFor[]) =>
-  course === CLAUDE_COURSE ? loadClaudeDetails(sql, people) :
+  course === CLAUDE_COURSE ? loadClaudeDetails(sql, companyId, people) :
   isEngineeringCourse(course) ? loadGenaiDetails(sql, companyId, people, course) :
   course === AI_ENGINEERING_COURSE ? loadAiEngDetails(sql, companyId, people) : course === TRUST_OPS_COURSE ? loadLabDetails(sql, companyId, people) : loadSdDetails(sql, companyId, people);
-
-/** The Claude bootcamp: which open days each person has submitted, and when. */
-export async function loadClaudeDetails(sql: Db, people: readonly DetailFor[]): Promise<Map<string, PersonDetail> | null> {
-  const byEmail = await claudeSubmissions(sql, people.map((p) => p.email));
-  if (!byEmail) return null;
-  return new Map(people.map((p) => [p.email, buildSubmittedDetail({ days: OPEN_CLAUDE_DAYS, submissions: byEmail.get(p.email) ?? [], assignedAt: p.assignedAt })]));
-}
 
 /** "Lab 2.6 · Detect and attribute", "Module 3 check", "Module 1 assessment", "Final assessment". */
 const trustName = (no: string) => {
@@ -141,28 +134,45 @@ export async function loadSdDetails(sql: Db, companyId: string, people: readonly
 
 /** AI Engineering: every GitHub check with the repository it ran on, video watches, the repositories connected. */
 export async function loadAiEngDetails(sql: Db, companyId: string, people: readonly DetailFor[]): Promise<Map<string, PersonDetail> | null> {
+  const watched = await watchedForPeople(sql, companyId, people.map((p) => p.email));
+  if (!watched) return null;
+  return loadGithubDayDetails(sql, companyId, people, AI_ENGINEERING_COURSE, AI_ENG_DAYS, watched);
+}
+
+/** The Claude bootcamp in the workspace (user, 21 Dec): Days 1 on, from GitHub checks, as AI Engineering; no video watches kept. */
+export function loadClaudeDetails(sql: Db, companyId: string, people: readonly DetailFor[]): Promise<Map<string, PersonDetail> | null> {
+  return loadGithubDayDetails(sql, companyId, people, CLAUDE_COURSE, CLAUDE_COUNTED_DAYS, null);
+}
+
+/** A course checked from GitHub: every check with the repository it ran on, and the repositories connected. */
+async function loadGithubDayDetails(
+  sql: Db, companyId: string, people: readonly DetailFor[], course: string,
+  courseDays: readonly { day: number; title: string }[],
+  /** Email → day → when its video was watched; null for a course that doesn't record it. */
+  watched: Record<string, Record<number, string>> | null,
+): Promise<Map<string, PersonDetail> | null> {
   const emails = people.map((p) => p.email);
   if (!emails.length) return new Map();
-  const [checks, links, watched] = await Promise.all([
+  const [checks, links] = await Promise.all([
     sql.rows<{ email: string; day: number; passed: boolean; results: RuleResult[]; commit_sha: string; checked_at: string; trigger: "push" | "manual"; repo: string | null }>`
       select c.email, c.day, c.passed, c.results, c.commit_sha, c.checked_at, c.trigger, l.repo_full_name as repo
         from course.course_day_checks c
         left join course.github_links l on l.id = c.link_id
-       where c.company_id = ${companyId}::uuid and c.course = ${AI_ENGINEERING_COURSE} and c.email = any(${emails}::text[])
+       where c.company_id = ${companyId}::uuid and c.course = ${course} and c.email = any(${emails}::text[])
     `,
     sql.rows<{ email: string; repo_full_name: string; linked_at: string; unlinked_at: string | null }>`
       select email, repo_full_name, linked_at, unlinked_at from course.github_links
-       where company_id = ${companyId}::uuid and course = ${AI_ENGINEERING_COURSE} and email = any(${emails}::text[])
+       where company_id = ${companyId}::uuid and course = ${course} and email = any(${emails}::text[])
     `,
-    watchedForPeople(sql, companyId, emails),
   ]);
   // Before 0123 reaches a database there are no checks or links yet.
-  if ((checks.error && checks.error.code !== NO_TABLE) || (links.error && links.error.code !== NO_TABLE) || !watched) return null;
-  const days = AI_ENG_DAYS.map((d) => ({ day: d.day, title: d.title }));
+  if ((checks.error && checks.error.code !== NO_TABLE) || (links.error && links.error.code !== NO_TABLE)) return null;
+  const days = courseDays.map((d) => ({ day: d.day, title: d.title }));
   return new Map(people.map((p) => [p.email, buildAiEngDetail({
     days,
     checks: (checks.data ?? []).filter((c) => c.email === p.email).map((c) => ({ day: c.day, passed: c.passed, results: Array.isArray(c.results) ? c.results : [], commitSha: c.commit_sha, checkedAt: c.checked_at, trigger: c.trigger, repo: c.repo })),
-    watched: watched[p.email] ?? {},
+    watched: watched?.[p.email] ?? {},
+    videos: watched !== null,
     links: (links.data ?? []).filter((l) => l.email === p.email).map((l) => ({ repo: l.repo_full_name, linkedAt: l.linked_at, unlinkedAt: l.unlinked_at })),
     // Reminders are System Design's only for now (0100 allows that course alone).
     reminders: [],

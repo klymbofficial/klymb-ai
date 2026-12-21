@@ -201,8 +201,8 @@ export function DayCards({ detail }: { detail: PersonDetail }) {
               <h4 className="mr-auto text-sm font-semibold">Day {u.no} · {u.title}</h4>
               <Badge tone={badge.tone}>{badge.text}</Badge>
             </header>
-            <dl className="grid grid-cols-3 gap-3 border-b border-line/15 px-4 py-3 text-xs">
-              <div><dt className="text-muted">Video</dt><dd className="mt-0.5 font-semibold">{u.watchedAt ? dayText(u.watchedAt) : <span className="font-normal text-muted">Not watched (optional)</span>}</dd></div>
+            <dl className={clsx("grid gap-3 border-b border-line/15 px-4 py-3 text-xs", detail.videos === false ? "grid-cols-2" : "grid-cols-3")}>
+              {detail.videos !== false && <div><dt className="text-muted">Video</dt><dd className="mt-0.5 font-semibold">{u.watchedAt ? dayText(u.watchedAt) : <span className="font-normal text-muted">Not watched (optional)</span>}</dd></div>}
               <div><dt className="text-muted">Checks</dt><dd className="mt-0.5 font-semibold tabular-nums">{u.tries || <span className="font-normal text-muted">None yet</span>}</dd></div>
               <div><dt className="text-muted">Completed</dt><dd className="mt-0.5 font-semibold">{u.doneAt ? stamp(u.doneAt) : <span className="font-normal text-muted">—</span>}</dd></div>
             </dl>

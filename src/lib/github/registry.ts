@@ -1,4 +1,5 @@
 import { AI_ENG_COURSE, AI_ENG_DAYS } from "@/data/ai-engineering/course";
+import { CLAUDE_COMPANY_COURSE, CLAUDE_COMPANY_RULES } from "@/data/claude-company/rules";
 import type { DayRules } from "@/lib/github/day-rules";
 
 /**
@@ -8,6 +9,8 @@ import type { DayRules } from "@/lib/github/day-rules";
  */
 const REGISTRY: ReadonlyMap<string, DayRules[]> = new Map([
   [AI_ENG_COURSE, AI_ENG_DAYS.map((d) => d.rules).sort((a, b) => a.day - b.day)],
+  // The Claude AI Bootcamp in a company's workspace (user, 21 Dec), Day 0 to Day 10.
+  [CLAUDE_COMPANY_COURSE, [...CLAUDE_COMPANY_RULES].sort((a, b) => a.day - b.day)],
 ]);
 
 /** The course's day rules, by day; empty for a course not verified from GitHub. */

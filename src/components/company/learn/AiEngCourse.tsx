@@ -57,11 +57,15 @@ export function GithubFlash({ code, reason }: { code?: string; reason?: string }
 }
 
 /** When the app was given several repositories: choose the one for this course. */
-export function RepoPicker({ slug, repos, state, installation }: { slug: string; repos: InstallationRepo[]; state: string; installation: number }) {
+export function RepoPicker({ slug, repos, state, installation, pick = pickRepo }: {
+  slug: string; repos: InstallationRepo[]; state: string; installation: number;
+  /** The course's own action; AI Engineering's by default. */
+  pick?: (slug: string, form: FormData) => Promise<void>;
+}) {
   return (
     <section aria-labelledby="pick" className={clsx(PANEL, "mb-4 p-5")}>
       <h2 id="pick" className="text-lg font-bold">Which repository is for this course?</h2>
-      <form action={pickRepo.bind(null, slug)} className="mt-4 flex flex-col gap-2">
+      <form action={pick.bind(null, slug)} className="mt-4 flex flex-col gap-2">
         <input type="hidden" name="state" value={state} />
         <input type="hidden" name="installation" value={installation} />
         {repos.map((r, i) => (
@@ -77,13 +81,17 @@ export function RepoPicker({ slug, repos, state, installation }: { slug: string;
 }
 
 /** The repository in one line, or the way to connect one. */
-export function GithubLine({ slug, link, installHref }: { slug: string; link: GithubLink | null; installHref: string | null }) {
+export function GithubLine({ slug, link, installHref, disconnect = disconnectRepo }: {
+  slug: string; link: GithubLink | null; installHref: string | null;
+  /** The course's own action; AI Engineering's by default. */
+  disconnect?: (slug: string) => Promise<void>;
+}) {
   if (link) {
     return (
       <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
         <span className="inline-flex items-center gap-1.5 text-muted"><GitHubMark className="size-4 text-ink" />GitHub:</span>
         <a href={`https://github.com/${link.repoFullName}`} target="_blank" rel="noreferrer" className="break-all font-semibold underline-offset-4 hover:underline">{link.repoFullName}</a>
-        <form action={disconnectRepo.bind(null, slug)}><button type="submit" className="font-semibold text-red-strong underline-offset-4 hover:underline">Change</button></form>
+        <form action={disconnect.bind(null, slug)}><button type="submit" className="font-semibold text-red-strong underline-offset-4 hover:underline">Change</button></form>
       </p>
     );
   }

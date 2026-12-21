@@ -1,35 +1,22 @@
 import "server-only";
-import { getCurriculum } from "@/data/curricula";
-import { CLAUDE_COURSE } from "@/lib/company/upskill-course";
-import { lastOpenDay } from "@/lib/day-lock";
-import type { Db } from "@/lib/db/client";
+import { CLAUDE_COMPANY_DAYS, CLAUDE_COUNTED_DAYS } from "@/data/claude-company/course";
+import { dayProgress, type DayProgress } from "@/lib/company/ai-eng-progress";
+import type { DayStatusMap } from "@/lib/github/status";
 
 /**
- * The Claude bootcamp for a company (user, 21 Dec). It is learned on the
- * learner app, so progress comes from course.day_submissions. Callers pass
- * only people the company assigned it to; only the day and when it was
- * submitted are read, never the work itself.
+ * The Claude bootcamp in a company's workspace (user, 21 Dec): a day is
+ * complete once a push to the person's connected GitHub repository passes its
+ * check (course_day_checks, through src/lib/github/), as on AI Engineering.
+ * Day 0 (set-up) shows, but doesn't count: progress is "x of 10 days".
  */
 
-/** The days that are out: Days 11 to 30 join by themselves as lastOpenDay moves on. */
-export const OPEN_CLAUDE_DAYS: readonly { day: number; title: string }[] = (getCurriculum(CLAUDE_COURSE)?.days ?? [])
-  .filter((d) => d.day <= lastOpenDay(CLAUDE_COURSE))
-  .map((d) => ({ day: d.day, title: d.title }));
-
-export interface ClaudeSubmission { day: number; at: string }
-
-/** Email → days submitted. Null when it can't be read. */
-export async function claudeSubmissions(sql: Db, emails: readonly string[]): Promise<Map<string, ClaudeSubmission[]> | null> {
-  const out = new Map<string, ClaudeSubmission[]>(emails.map((e) => [e, []]));
-  if (!emails.length) return out;
-  const { data, error } = await sql.rows<{ email: string; day: number; submitted_at: string }>`
-    select l.email, s.day, s.submitted_at
-      from course.day_submissions s
-      join course.learners l on l.id = s.learner_id
-     where l.track = ${CLAUDE_COURSE} and l.email = any(${emails as string[]}::text[])
-     order by s.day
-  `;
-  if (error || !data) return null;
-  for (const r of data) out.get(r.email)?.push({ day: r.day, at: new Date(r.submitted_at).toISOString() });
-  return out;
+/** Day → where it stands, Day 0 included. */
+export function claudeProgress(status: DayStatusMap): Record<number, DayProgress> {
+  return Object.fromEntries(CLAUDE_COMPANY_DAYS.map((d) => [d.day, dayProgress(status[d.day], null)]));
 }
+
+/** How many of the counted days (1 onwards) are complete. */
+export const claudeDone = (progress: Record<number, DayProgress>) => CLAUDE_COUNTED_DAYS.filter((d) => progress[d.day]?.complete).length;
+
+/** The first day not yet complete, Day 0 first; null when every day out is done. */
+export const claudeNext = (progress: Record<number, DayProgress>) => CLAUDE_COMPANY_DAYS.find((d) => !progress[d.day]?.complete) ?? null;
