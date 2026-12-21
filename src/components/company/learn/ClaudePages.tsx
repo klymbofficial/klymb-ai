@@ -1,172 +1,149 @@
-import clsx from "clsx";
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { openClaude } from "@/app/org/[slug]/(workspace)/learning/claude-actions";
+import { notFound, redirect } from "next/navigation";
+import { pickClaudeRepo } from "@/app/org/[slug]/(workspace)/learning/claude-actions";
 import { LibraryCard } from "@/components/catalog/LibraryCard";
-import { Badge, BTN_PRIMARY, BTN_SECONDARY, OrgPageHead, PANEL } from "@/components/company/HiringParts";
+import { Badge, BTN_SECONDARY, OrgPageHead } from "@/components/company/HiringParts";
+import { GithubFlash, RepoPicker } from "@/components/company/learn/AiEngCourse";
+import { pickList } from "@/components/company/learn/AiEngPages";
+import { ClaudeLearnerHome, ClaudeOutline, claudeDayHref, claudeHome, dayName } from "@/components/company/learn/ClaudeCourse";
+import { ClaudeDayView, type ClaudeDayInfo } from "@/components/company/learn/ClaudeDayView";
 import { longDate } from "@/components/company/learn/LearnerParts";
-import { ProgressMeter } from "@/components/company/OrgCharts";
 import { EmptyPanel, LoadError } from "@/components/company/OrgPanels";
-import { AttentionSection, OverviewSection } from "@/components/company/UpskillInsights";
+import { CourseInsights } from "@/components/company/UpskillInsights";
 import { AssignCourseButton, UpskillPeople } from "@/components/company/UpskillPeople";
+import { Markdown } from "@/components/ui/Markdown";
 import { libraryCourses } from "@/data/course-cards";
+import { CLAUDE_COMPANY_DAYS, CLAUDE_COUNTED_DAYS, CLAUDE_KIT, CLAUDE_UPCOMING, claudeCompanyDay, type ClaudeCompanyDay } from "@/data/claude-company/course";
 import { viewOf, type CompanyMember } from "@/lib/company/access";
 import { getPublishedBrand } from "@/lib/company/branding-data";
-import { claudeSubmissions, OPEN_CLAUDE_DAYS } from "@/lib/company/claude-data";
+import { claudeDone, claudeNext, claudeProgress } from "@/lib/company/claude-data";
 import { todayIst } from "@/lib/company/learner-plan";
 import { loadClaudeDetails } from "@/lib/company/person-detail-data";
 import { loadTrustOpsPeople, myTrustOpsAssignment, type TrustOpsPerson } from "@/lib/company/trust-ops-data";
 import { assignContext } from "@/lib/company/upskill-assign";
 import { CLAUDE_COURSE } from "@/lib/company/upskill-course";
-import { measure, needsAttention, overview, type InsightCourse, type InsightPerson } from "@/lib/company/upskill-insights";
+import { measure, type InsightCourse, type InsightPerson } from "@/lib/company/upskill-insights";
 import { PEOPLE_FILTERS, type PeopleFilter, type PeopleRow } from "@/lib/company/upskill-view";
 import { db } from "@/lib/db/client";
+import { installLink } from "@/lib/github/connect";
+import { currentLink, dayStatus, dayStatusForPeople } from "@/lib/github/links";
 
 /**
- * The Claude AI Bootcamp in a company's workspace (user, 21 Dec). A company
- * assigns it and sees which days each person has submitted; the days
- * themselves are the bootcamp's own, at /learn/tracks/claude.
+ * The Claude AI Bootcamp in a company's workspace (user, 21 Dec): learned
+ * here, like System Design and AI Engineering, not on the learner app. Each
+ * person connects a GitHub repository for their course folder; a day is
+ * complete once a push passes its check. Day 0 is set-up and doesn't count.
  */
 
 const CARD = libraryCourses.find((c) => c.slug === CLAUDE_COURSE)!;
 /** The library's card without its public ratings and learner counts. */
 const ORG_CARD = { ...CARD, card: null };
 const TITLE = CARD.name;
-const TOTAL = OPEN_CLAUDE_DAYS.length;
-const PUBLIC_PAGE = CARD.href!;
+const TOTAL = CLAUDE_COUNTED_DAYS.length;
+const COURSE = { days: CLAUDE_COMPANY_DAYS, counted: TOTAL, upcoming: CLAUDE_UPCOMING };
 
 type Search = Record<string, string | string[] | undefined>;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
-const courseHref = (member: CompanyMember) => `/org/${member.companySlug}/learning/${CLAUDE_COURSE}`;
 
-function OpenButton({ member, label, secondary }: { member: CompanyMember; label: string; secondary?: boolean }) {
+/** "Assigned by Acme · Required · Due 20 Dec 2026", as on System Design. */
+function AssignedMeta({ company, required, due }: { company: string; required: boolean; due: string | null }) {
+  const overdue = !!due && due < todayIst(new Date());
   return (
-    <form action={openClaude.bind(null, member.companySlug)}>
-      <button type="submit" className={secondary ? BTN_SECONDARY : clsx(BTN_PRIMARY, "min-h-11 px-5")}>{label} <span aria-hidden="true">→</span></button>
-    </form>
+    <>
+      <span>Assigned by {company}</span>
+      <span className="inline-flex items-center gap-2">
+        <Badge tone={required ? "red" : "grey"}>{required ? "Required" : "Recommended"}</Badge>
+        {due ? <span>Due {longDate(due)}</span> : <span>No due date</span>}
+        {overdue && <Badge tone="amber">Overdue</Badge>}
+      </span>
+      <span>Self-paced</span>
+    </>
   );
 }
 
-/** learning/claude: the learner's own page, or everyone's progress for whoever sees the company or a team. */
+/** learning/claude: the learner's own course, or everyone's progress for whoever sees the company or a team. */
 export async function ClaudeCoursePage({ member, sp }: { member: CompanyMember; sp: Search }) {
   return viewOf(member) === "self" ? <LearnerPage member={member} sp={sp} /> : <AdminPage member={member} sp={sp} />;
 }
-
-const StartFailed = () => (
-  <p role="alert" className="mb-4 rounded-md bg-error-tint px-4 py-3 text-sm font-semibold text-error">The bootcamp couldn&apos;t be opened just now. Try again in a minute.</p>
-);
 
 async function LearnerPage({ member, sp }: { member: CompanyMember; sp: Search }) {
   const base = `/org/${member.companySlug}/learning`;
   const crumbs = [{ href: base, label: "My Upskill" }, { label: TITLE }];
   const sql = db();
-  const [mine, days, brand] = await Promise.all([
-    sql ? myTrustOpsAssignment(sql, member, CLAUDE_COURSE) : undefined,
-    sql ? claudeSubmissions(sql, [member.email]) : null,
-    getPublishedBrand(member),
-  ]);
+  const mine = sql ? await myTrustOpsAssignment(sql, member, CLAUDE_COURSE) : undefined;
   if (mine === null) redirect(base);
-  if (!mine || !days) return <><OrgPageHead crumbs={crumbs} title={TITLE} /><LoadError what="Your course" /></>;
-  const done = new Map((days.get(member.email) ?? []).map((d) => [d.day, d.at]));
-  const count = OPEN_CLAUDE_DAYS.filter((d) => done.has(d.day)).length;
-  const next = OPEN_CLAUDE_DAYS.find((d) => !done.has(d.day));
-  const overdue = !!next && !!mine.dueOn && mine.dueOn < todayIst(new Date());
+  const [link, status, pick, brand] = await Promise.all([currentLink(member.companyId, member.email, CLAUDE_COURSE), dayStatus(member.companyId, member.email, CLAUDE_COURSE), pickList(member, sp), getPublishedBrand(member)]);
+  if (!mine || link === undefined || !status) return <><OrgPageHead crumbs={crumbs} title={TITLE} /><LoadError what="Your course" /></>;
   return (
     <>
-      <OrgPageHead
-        crumbs={crumbs}
-        title={TITLE}
-        meta={
-          <>
-            <span>Assigned by {brand.name}</span>
-            <span className="inline-flex items-center gap-2">
-              <Badge tone={mine.requirement === "required" ? "red" : "grey"}>{mine.requirement === "required" ? "Required" : "Recommended"}</Badge>
-              {mine.dueOn ? <span>Due {longDate(mine.dueOn)}</span> : <span>No due date</span>}
-              {overdue && <Badge tone="amber">Overdue</Badge>}
-            </span>
-          </>
-        }
-      />
-      {one(sp.start) === "failed" && <StartFailed />}
-      <section aria-label="Up next" className={clsx(PANEL, "flex flex-col gap-6 p-5 sm:p-6 lg:flex-row lg:items-center")}>
-        <div className="min-w-0 flex-1">
-          <p className="text-xs font-bold uppercase tracking-wide text-red-strong">{next ? `Up next · Day ${next.day} of ${TOTAL}` : "You're up to date"}</p>
-          <h2 className="mt-2 text-2xl font-bold text-balance">{next ? next.title : "Every day out so far is complete."}</h2>
-          <p className="mt-1 mb-5 text-sm text-muted">{next ? "A short lesson, then one task you push to GitHub and share on LinkedIn." : "New days appear here as they come out."}</p>
-          <OpenButton member={member} label={!next ? "Open the bootcamp" : count ? `Continue with day ${next.day}` : "Start the bootcamp"} />
-        </div>
-        <div className="w-full shrink-0 rounded-md bg-slate-50 p-4 lg:w-72">
-          <div className="flex items-baseline justify-between gap-3">
-            <span className="text-sm font-semibold">Your progress</span>
-            <span className="text-sm tabular-nums text-muted">{count} of {TOTAL} days</span>
-          </div>
-          <div className="mt-2"><ProgressMeter value={count} total={TOTAL} label="Days submitted" color={next ? "#83050b" : "#15803d"} /></div>
-        </div>
-      </section>
-      <section aria-labelledby="days-title" className={clsx(PANEL, "mt-6 overflow-hidden")}>
-        <h2 id="days-title" className="border-b border-line/25 px-4 py-3 font-bold">Days out now</h2>
-        <ol>
-          {OPEN_CLAUDE_DAYS.map((d) => (
-            <li key={d.day} className="flex min-h-12 items-center gap-3 border-t border-line/20 px-4 py-2 text-sm first:border-t-0">
-              <span className="mr-auto font-semibold">Day {d.day}. {d.title}</span>
-              {done.has(d.day) ? <Badge tone="green">Complete</Badge> : <span className="text-muted">{d.day === next?.day ? "Up next" : "Opens in order"}</span>}
-            </li>
-          ))}
-        </ol>
-      </section>
-      <p className="mt-8 border-t border-line/25 pt-4 text-sm text-muted">{brand.name} sees which days you&apos;ve submitted and when, including any you did before it was assigned. Your answers, links and notes aren&apos;t shown to them.</p>
+      <OrgPageHead crumbs={crumbs} title={TITLE} meta={<AssignedMeta company={brand.name} required={mine.requirement === "required"} due={mine.dueOn} />} />
+      <GithubFlash code={one(sp.github)} reason={one(sp.reason)} />
+      {pick && <RepoPicker slug={member.companySlug} {...pick} pick={pickClaudeRepo} />}
+      <ClaudeLearnerHome slug={member.companySlug} company={brand.name} course={COURSE} link={link} installHref={installLink(member, CLAUDE_COURSE)} progress={claudeProgress(status)} lastCheckAt={Object.values(status).map((s) => s.lastCheck.checkedAt).sort().at(-1) ?? null} />
     </>
   );
 }
 
 async function AdminPage({ member, sp }: { member: CompanyMember; sp: Search }) {
-  const crumbs = [{ href: `/org/${member.companySlug}/learning`, label: "Upskill" }, { label: TITLE }];
+  const base = `/org/${member.companySlug}/learning`;
+  const crumbs = [{ href: base, label: "Upskill" }, { label: TITLE }];
   const sql = db();
   const [people, assign] = sql ? await Promise.all([loadTrustOpsPeople(sql, member, CLAUDE_COURSE), assignContext(sql, member, CLAUDE_COURSE)]) : [null, undefined];
   const assigned = people?.filter((p) => p.assigned) ?? [];
-  const details = sql && people ? await loadClaudeDetails(sql, assigned) : null;
+  const details = sql && people ? await loadClaudeDetails(sql, member.companyId, assigned) : null;
   if (!people || !details || assign === undefined) return <><OrgPageHead crumbs={crumbs} title={TITLE} /><LoadError what="This course's progress" /></>;
 
   const now = new Date();
   const course: InsightCourse = { unit: "day", total: TOTAL, final: null };
-  const insight: InsightPerson[] = assigned.map((p) => ({ ...p, detail: details.get(p.email)! }));
-  const ms = insight.map((p) => measure(p, course, now));
-  const measured = new Map(ms.map((m) => [m.person.email, m]));
-  const attention = needsAttention(ms, course, now);
+  const insightPeople: InsightPerson[] = assigned.flatMap((p) => {
+    const detail = details.get(p.email);
+    return detail ? [{ email: p.email, name: p.name, teamName: p.teamName, requirement: p.requirement, dueOn: p.dueOn, assignedAt: p.assignedAt, detail }] : [];
+  });
+  const measured = new Map(insightPeople.map((p) => [p.email, measure(p, course, now)]));
+  // The People table's rows, as AI Engineering's (lessonsPassed counts days here).
   const rows: PeopleRow[] = people.map((p) => {
     const m = measured.get(p.email);
-    return { ...p, ownAccess: false, lessonsPassed: m?.done ?? 0, started: m?.started ?? false, finalBest: null, finalAttempts: 0, lastActive: m?.lastActive ?? null, lastReminder: null };
+    return {
+      email: p.email, name: p.name, teamName: p.teamName, assigned: p.assigned, ownAccess: false,
+      requirement: p.requirement, dueOn: p.dueOn, assignedAt: p.assignedAt,
+      lessonsPassed: m?.done ?? 0, started: m?.started ?? false, finalBest: null, finalAttempts: 0,
+      assessment: m?.firstTryRate ?? null, attempts: m?.failedChecks ?? 0,
+      lastActive: m?.lastActive ? new Date(m.lastActive).toISOString() : null, lastReminder: null,
+    };
   });
   const assignBtn = (label?: string) => assign && <AssignCourseButton slug={member.companySlug} course={TITLE} courseSlug={CLAUDE_COURSE} people={assign.people} teams={assign.teams} canEveryone={assign.canEveryone} label={label} />;
+  // An admin or lead who has the course too gets their own next day (as on System Design).
+  const mine = assigned.some((p) => p.email === member.email);
+  const myNext = mine ? claudeNext(claudeProgress((await dayStatus(member.companyId, member.email, CLAUDE_COURSE)) ?? {})) : null;
 
   return (
     <>
       <OrgPageHead
         crumbs={crumbs}
         title={TITLE}
-        meta={<><span>{TOTAL} days out now</span><span>One task a day, submitted from GitHub and shared on LinkedIn</span></>}
+        meta={<><span>{TOTAL} days out now, plus set-up</span><span>Self-paced · each day is checked from the person&apos;s GitHub repository</span></>}
         actions={
           <>
-            <Link href={PUBLIC_PAGE} target="_blank" className="inline-flex min-h-10 items-center px-2 text-sm font-semibold text-[#1f4fd1] underline-offset-4 hover:underline">Preview course</Link>
-            {assigned.some((p) => p.email === member.email) && <OpenButton member={member} label="Open my course" secondary />}
+            <Link href={claudeDayHref(member.companySlug, 0)} className="inline-flex min-h-10 items-center px-2 text-sm font-semibold text-[#1f4fd1] underline-offset-4 hover:underline">Preview course</Link>
+            {mine && <Link href={claudeDayHref(member.companySlug, myNext?.day ?? 0)} className={BTN_SECONDARY}>Open my course <span aria-hidden="true">→</span></Link>}
             {assignBtn()}
           </>
         }
       />
-      {one(sp.start) === "failed" && <StartFailed />}
       {assigned.length === 0 ? (
         <EmptyPanel title="Nobody has this course yet" action={assignBtn("Assign it to your first people") || undefined}>
-          Assign it to a few people, a team or everyone. They open it from My Upskill, and the days they submit show here.
+          Assign it to a few people, a team or everyone. Each person sets up the starter kit and connects their own GitHub repository; a day is complete when the files they push pass its check. The videos are optional.
         </EmptyPanel>
       ) : (
-        <div className="flex flex-col gap-12">
-          <OverviewSection course={course} o={overview(ms, course)} final={null} checks={null} />
-          <AttentionSection course={course} items={attention.items} counts={attention.counts} />
-          <section id="people" aria-labelledby="people-h" className="scroll-mt-6">
-            <h2 id="people-h" className="mb-4 text-xl font-bold">Progress</h2>
+        <CourseInsights
+          course={course}
+          people={insightPeople}
+          now={now}
+          showTeam={viewOf(member) === "company"}
+          table={
             <UpskillPeople
               slug={member.companySlug}
-              course={{ slug: CLAUDE_COURSE, title: TITLE, unit: "day", total: TOTAL, final: null, can: { remind: false, due: false }, removeNote: "You no longer see their progress. What they did is kept, and because the bootcamp is free they can still take it on their own." }}
+              course={{ slug: CLAUDE_COURSE, title: TITLE, unit: "day", total: TOTAL, final: null, assessment: { label: "First-check passes", attempts: "Failed checks", mark: null }, can: { remind: false, due: false }, removeNote: "You no longer see their progress. What they did is kept, and because the bootcamp is free they can still take it on their own." }}
               people={rows}
               now={now.toISOString()}
               canAssign={!!assign}
@@ -176,31 +153,90 @@ async function AdminPage({ member, sp }: { member: CompanyMember; sp: Search }) 
               initialFilter={PEOPLE_FILTERS.some((f) => f.key === one(sp.f)) ? (one(sp.f) as PeopleFilter) : "all"}
               initialPerson={one(sp.person) ?? null}
             />
-          </section>
-        </div>
+          }
+        />
       )}
-      <p className="mt-8 border-t border-line/25 pt-4 text-sm text-muted">You see which days each person has submitted and when, for people your company assigned. Their answers, links and notes stay private.</p>
+      <p className="mt-8 border-t border-line/25 pt-4 text-sm text-muted">Klymb reads only the repository each person connects for this course, and only to check the day&apos;s files.</p>
+    </>
+  );
+}
+
+/** A day as the page needs it: no quiz, nothing else of the content. */
+function dayInfo(d: ClaudeCompanyDay): ClaudeDayInfo {
+  return {
+    day: d.day,
+    title: d.title,
+    video: d.video,
+    checks: d.rules.files.map((f) => ({ path: f.path, items: [...(f.contains ?? []), ...(f.lacks ?? [])].map((r) => r.label) })),
+    downloads: d.day === 0 ? CLAUDE_KIT.map((k) => ({ label: k.label, href: `/api/claude-kit/${k.file}`, note: k.note, primary: k.primary })) : [],
+  };
+}
+
+/** learning/claude/days/[day]: the video, the guide, and the GitHub check. */
+export async function ClaudeDayPage({ member, dayNo, sp }: { member: CompanyMember; dayNo: number; sp: Search }) {
+  const day = claudeCompanyDay(dayNo);
+  if (!day) notFound();
+  const base = `/org/${member.companySlug}/learning`;
+  const sql = db();
+  const mine = sql ? await myTrustOpsAssignment(sql, member, CLAUDE_COURSE) : undefined;
+  // Anyone who assigns may read a day to preview it; the check is for people who have the course.
+  const preview = mine === null && viewOf(member) !== "self";
+  if (mine === null && !preview) redirect(base);
+  const crumbs = [{ href: base, label: viewOf(member) === "self" ? "My Upskill" : "Upskill" }, { href: claudeHome(member.companySlug), label: TITLE }, { label: dayName(day.day) }];
+  const head = <OrgPageHead crumbs={crumbs} title={day.title} meta={<><span>{day.day === 0 ? "Set-up · doesn't count towards progress" : `Day ${day.day} of ${TOTAL}`}</span><span>{day.minutes} min</span><span>Self-paced</span></>} />;
+  if (mine === undefined) return <>{head}<LoadError what="This day" /></>;
+  const nextDay = CLAUDE_COMPANY_DAYS.find((d) => d.day > day.day);
+  const nextHref = nextDay ? claudeDayHref(member.companySlug, nextDay.day) : null;
+  const guide = <Markdown text={day.brief} className="text-[15px] leading-relaxed text-ink/85" />;
+
+  if (preview) {
+    const none = claudeProgress({});
+    return (
+      <>
+        {head}
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
+          <ClaudeDayView slug={member.companySlug} day={dayInfo(day)} guide={guide} progress={none[day.day]} lastCheck={null} repo={null} installHref={null} nextHref={nextHref} preview />
+          <div className="lg:sticky lg:top-6"><ClaudeOutline slug={member.companySlug} course={COURSE} progress={none} current={day.day} /></div>
+        </div>
+      </>
+    );
+  }
+  const [link, status] = await Promise.all([currentLink(member.companyId, member.email, CLAUDE_COURSE), dayStatus(member.companyId, member.email, CLAUDE_COURSE)]);
+  if (link === undefined || !status) return <>{head}<LoadError what="This day" /></>;
+  const all = claudeProgress(status);
+  return (
+    <>
+      {head}
+      <GithubFlash code={one(sp.github)} reason={one(sp.reason)} />
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
+        <ClaudeDayView key={day.day} slug={member.companySlug} day={dayInfo(day)} guide={guide} progress={all[day.day]} lastCheck={status[day.day]?.lastCheck ?? null} repo={link?.repoFullName ?? null} installHref={installLink(member, CLAUDE_COURSE)} nextHref={nextHref} />
+        <div className="lg:sticky lg:top-6"><ClaudeOutline slug={member.companySlug} course={COURSE} progress={all} current={day.day} /></div>
+      </div>
     </>
   );
 }
 
 /** The bootcamp on the Upskill list, for whoever sees the company or a team. */
 export async function ClaudeAdminCard({ member, people }: { member: CompanyMember; people: TrustOpsPerson[] | null }) {
-  const sql = db();
   const emails = people?.filter((p) => p.assigned).map((p) => p.email) ?? [];
-  const days = people && sql ? await claudeSubmissions(sql, emails) : null;
-  const counts = emails.map((e) => (days?.get(e) ?? []).filter((d) => d.day <= TOTAL).length);
+  const status = people ? await dayStatusForPeople(member.companyId, emails, CLAUDE_COURSE) : null;
+  const progress = emails.map((e) => claudeProgress(status?.[e] ?? {}));
+  const started = progress.filter((p) => Object.values(p).some((d) => d.stage !== "not_started")).length;
+  const done = progress.filter((p) => claudeDone(p) >= TOTAL).length;
+  const href = claudeHome(member.companySlug);
   return (
     <li>
       <LibraryCard
         course={ORG_CARD}
         org={{
-          href: courseHref(member),
+          href,
           cta: emails.length ? "View progress" : "View and assign",
           extra: (
             <div className="mt-3 flex flex-col gap-2 border-t border-line/20 pt-3 text-sm">
-              <p className="text-muted">{TOTAL} days out now</p>
-              <p>{!days ? "Progress couldn't be read just now." : !emails.length ? <span className="text-muted">Not assigned to anyone yet.</span> : <><strong className="tabular-nums">{emails.length}</strong> assigned · <strong className="tabular-nums">{counts.filter((n) => n > 0).length}</strong> started · <strong className="tabular-nums">{counts.filter((n) => n >= TOTAL).length}</strong> finished every day so far</>}</p>
+              <p className="text-muted">{TOTAL} days out now · Self-paced, checked from GitHub</p>
+              <p>{!status ? "Progress couldn't be read just now." : !emails.length ? <span className="text-muted">Not assigned to anyone yet.</span> : <><strong className="tabular-nums">{emails.length}</strong> assigned · <strong className="tabular-nums">{started}</strong> started · <strong className="tabular-nums">{done}</strong> finished every day so far</>}</p>
+              {/* The whole card is one link, so this one sits above its cover. */}
+              <Link href={claudeDayHref(member.companySlug, 1)} className="relative z-10 self-start font-semibold text-[#1f4fd1] hover:underline">Preview Day 1</Link>
             </div>
           ),
         }}
@@ -213,20 +249,24 @@ export async function ClaudeAdminCard({ member, people }: { member: CompanyMembe
 export async function ClaudeMyCard({ member }: { member: CompanyMember }) {
   const sql = db();
   const mine = sql ? await myTrustOpsAssignment(sql, member, CLAUDE_COURSE) : undefined;
-  if (!mine || !sql) return null;
-  const done = new Set(((await claudeSubmissions(sql, [member.email]))?.get(member.email) ?? []).map((d) => d.day));
-  const next = OPEN_CLAUDE_DAYS.find((d) => !done.has(d.day));
+  if (!mine) return null;
+  const progress = claudeProgress((await dayStatus(member.companyId, member.email, CLAUDE_COURSE)) ?? {});
+  const next = claudeNext(progress);
+  const done = claudeDone(progress);
+  const href = claudeHome(member.companySlug);
   return (
     <li>
       <LibraryCard
         course={ORG_CARD}
         org={{
-          href: courseHref(member),
-          cta: !next ? "Open course" : done.size ? `Continue Day ${next.day}` : "Start",
+          href: next ? claudeDayHref(member.companySlug, next.day) : href,
+          cta: !next ? "Open course" : next.day === 0 ? "Start set-up" : `${progress[next.day].stage === "not_started" ? "Start" : "Continue"} Day ${next.day}`,
           extra: (
             <div className="mt-3 flex flex-col gap-2 border-t border-line/20 pt-3 text-sm">
-              <p className="flex flex-wrap gap-x-4 gap-y-1 text-muted"><span>{mine.requirement === "required" ? "Required" : "Recommended"}</span>{mine.dueOn && <span>Due {longDate(mine.dueOn)}</span>}<span>{OPEN_CLAUDE_DAYS.filter((d) => done.has(d.day)).length} of {TOTAL} days complete</span></p>
-              <p><span className="text-muted">Next:</span> {next ? <span className="font-semibold">Day {next.day} · {next.title}</span> : "You're up to date. New days appear here."}</p>
+              <p className="flex flex-wrap gap-x-4 gap-y-1 text-muted"><span>{mine.requirement === "required" ? "Required" : "Recommended"}</span>{mine.dueOn && <span>Due {longDate(mine.dueOn)}</span>}<span>{done} of {TOTAL} days complete</span></p>
+              <p><span className="text-muted">Next:</span> {next ? <span className="font-semibold">{dayName(next.day)} · {next.title}</span> : "You're up to date. New days appear here."}</p>
+              {/* The whole card is one link, so this one sits above its cover. */}
+              {next && <Link href={href} className="relative z-10 self-start font-semibold text-[#1f4fd1] hover:underline">Course details</Link>}
             </div>
           ),
         }}

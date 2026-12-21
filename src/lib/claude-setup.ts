@@ -2,6 +2,8 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { getAdmin } from "@/lib/admin/auth";
 import { db } from "@/lib/db/client";
+import { viewOf } from "@/lib/company/access";
+import { companyCourseEmail, getMemberships } from "@/lib/company/auth";
 import { getLearnerState } from "@/lib/learner/data";
 import { PHONE_OTP_REQUIRED } from "@/lib/phone-otp";
 
@@ -11,10 +13,21 @@ import { PHONE_OTP_REQUIRED } from "@/lib/phone-otp";
  * (user, 3 Dec). This says who may have it: an admin, or anyone enrolled on
  * the Claude track. Paid or not: setting up is free.
  */
-export async function claudeSetupAccess(): Promise<"admin" | "learner" | null> {
+export async function claudeSetupAccess(): Promise<"admin" | "learner" | "company" | null> {
   if (await getAdmin()) return "admin";
+  if (await companyClaudeAccess()) return "company";
   const state = await getLearnerState("claude");
   return state.state === "enrolled" ? "learner" : null;
+}
+
+/**
+ * The bootcamp in a company's workspace (user, 21 Dec): someone their company
+ * assigned it to, or anyone there who assigns courses (to preview a day before
+ * giving it). Every day out is open to them, in any order, as on AI Engineering.
+ */
+export async function companyClaudeAccess(): Promise<boolean> {
+  if (await companyCourseEmail("claude")) return true;
+  return (await getMemberships()).some((m) => viewOf(m) !== "self");
 }
 
 /** The files Day 0 hands out, by the name they're asked for: object key under claude/, and the name they save as. */

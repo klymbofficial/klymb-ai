@@ -47,6 +47,17 @@ export function checkDay(rules: DayRules, files: Map<string, string | null>): Da
         results.push({ path: file.path, label: rule.label, passed: false, detail: `${file.path} needs ${need} of these and has ${found}: ${rule.label}` });
       }
     }
+
+    for (const rule of file.lacks ?? []) {
+      const found = countMatches(text, rule.pattern, rule.flags ?? "im");
+      if (found === null) {
+        results.push({ path: file.path, label: rule.label, passed: false, detail: `This check could not be run (the rule is broken). Tell your admin.` });
+      } else if (found === 0) {
+        results.push({ path: file.path, label: rule.label, passed: true });
+      } else {
+        results.push({ path: file.path, label: rule.label, passed: false, detail: `${file.path} isn't finished yet: ${rule.label}` });
+      }
+    }
   }
 
   return { passed: results.length > 0 && results.every((r) => r.passed), results };

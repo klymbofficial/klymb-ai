@@ -53,7 +53,7 @@ function AssignedMeta({ company, required, due }: { company: string; required: b
 }
 
 /** The repos to choose from after an install with several, only for the person the state names. */
-async function pickList(member: CompanyMember, sp: Search): Promise<{ repos: InstallationRepo[]; state: string; installation: number } | null> {
+export async function pickList(member: CompanyMember, sp: Search): Promise<{ repos: InstallationRepo[]; state: string; installation: number } | null> {
   if (one(sp.github) !== "pick" || !githubConfigured()) return null;
   const state = one(sp.state) ?? "";
   const installation = Number(one(sp.installation));
