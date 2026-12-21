@@ -13,7 +13,7 @@ import { site } from "@/data/config";
 import { grievance } from "@/data/legal";
 import { loadCompanyBrand } from "@/lib/company/invite";
 import { changeLearnerAssignment, lastReminderAt, loadCourseView, recordReminder } from "@/lib/company/upskill-data";
-import { SYSTEM_DESIGN, assignableCourse, nextLesson } from "@/lib/company/upskill-course";
+import { CLAUDE_COURSE, SYSTEM_DESIGN, assignableCourse, nextLesson } from "@/lib/company/upskill-course";
 import { sendMail, upskillReminderEmail } from "@/lib/mail";
 
 /** What the assign form sends. */
@@ -165,7 +165,9 @@ export async function removeAssignment(slug: string, rawEmail: string, courseSlu
   if (!changed) return { ok: false, message: `${email} doesn't have the course assigned${who.scope.kind === "team" ? " on your team" : ""}.` };
   await logCompany(who.member, "company.course_unassign", { email, course: course.slug });
   refresh(slug);
-  return { ok: true, message: `Removed from ${email}. They can no longer open the course; what they did is kept.` };
+  return { ok: true, message: course.slug === CLAUDE_COURSE
+    ? `Removed from ${email}. What they did is kept, and you no longer see their progress. The bootcamp is free, so they can still take it on their own.`
+    : `Removed from ${email}. They can no longer open the course; what they did is kept.` };
 }
 
 /** The person, as this assigner sees them (their scope: the company, or a lead's team). */

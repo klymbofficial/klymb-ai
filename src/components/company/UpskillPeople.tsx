@@ -9,7 +9,7 @@ import { OPEN_PERSON } from "@/components/company/OpenPerson";
 import { Badge, BTN_PRIMARY, BTN_SECONDARY, PANEL, SearchBox, type Tone } from "@/components/company/HiringParts";
 import { Overlay, useConfirm } from "@/components/company/Overlay";
 import { ResetProgress } from "@/components/company/ResetProgress";
-import { ActivityCalendar, DayCards, DetailSkeleton, DetailStats, FinalTries, LessonList, PaceChip, Timeline } from "@/components/company/PersonDetailView";
+import { ActivityCalendar, DayCards, DetailSkeleton, DetailStats, FinalTries, LessonList, PaceChip, SubmittedDays, Timeline } from "@/components/company/PersonDetailView";
 import { paceVsDue, unitWord, type PersonDetail } from "@/lib/company/person-detail";
 import { PEOPLE_FILTERS, STATUS_LABEL, attentionReason, learnerStatus, peopleTags, type LearnerStatus, type PeopleCourse, type PeopleFilter, type PeopleRow } from "@/lib/company/upskill-view";
 
@@ -234,7 +234,7 @@ export function UpskillPeople({
       {assign && (
         <Overlay open={assigning !== false} onClose={() => setAssigning(false)} title={`Assign ${course.title}`} kind="drawer" size="lg">
           {assigning !== false && (
-            <AssignPanel key={assigning ?? "*"} slug={slug} people={assign.people} teams={assign.teams} canEveryone={assign.canEveryone} preselect={assigning} onDone={(r) => { setResult(r); setAssigning(false); }} onCancel={() => setAssigning(false)} />
+            <AssignPanel key={assigning ?? "*"} slug={slug} courseSlug={course.slug} courseName={course.title} people={assign.people} teams={assign.teams} canEveryone={assign.canEveryone} preselect={assigning} onDone={(r) => { setResult(r); setAssigning(false); }} onCancel={() => setAssigning(false)} />
           )}
         </Overlay>
       )}
@@ -347,7 +347,7 @@ function PersonPanel({ slug, course, person: p, now, canAssign, canReset, onAssi
               <button
                 type="button"
                 disabled={pending}
-                onClick={async () => { if (await confirm({ title: `Remove ${course.title} from ${p.name ?? p.email}?`, body: "They can no longer open the course. What they did is kept.", confirmLabel: "Remove", cancelLabel: "Keep it" })) run("remove", () => removeAssignment(slug, p.email, course.slug)); }}
+                onClick={async () => { if (await confirm({ title: `Remove ${course.title} from ${p.name ?? p.email}?`, body: course.removeNote ?? "They can no longer open the course. What they did is kept.", confirmLabel: "Remove", cancelLabel: "Keep it" })) run("remove", () => removeAssignment(slug, p.email, course.slug)); }}
                 className="inline-flex min-h-10 items-center rounded-md px-3 text-sm font-semibold text-error hover:bg-error-tint disabled:opacity-50"
               >
                 {busy === "remove" ? "Removing…" : "Remove"}
@@ -369,7 +369,7 @@ function PersonPanel({ slug, course, person: p, now, canAssign, canReset, onAssi
       ) : (
         <>
           <ActivityCalendar times={detail.activity} now={now} />
-          {detail.unit === "day" ? <DayCards detail={detail} /> : <LessonList detail={detail} />}
+          {detail.submitted ? <SubmittedDays detail={detail} /> : detail.unit === "day" ? <DayCards detail={detail} /> : <LessonList detail={detail} />}
           <FinalTries detail={detail} />
           <Timeline detail={detail} />
         </>
