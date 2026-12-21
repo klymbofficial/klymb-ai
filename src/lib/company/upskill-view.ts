@@ -157,6 +157,8 @@ export interface PeopleCourse {
   assessment?: { label: string; attempts: string; mark: number | null };
   /** What whoever assigns can do from a person's panel; removing is always there. */
   can: { remind: boolean; due: boolean };
+  /** What removing someone does, when it isn't the usual "can no longer open the course". */
+  removeNote?: string;
 }
 
 /** One person on the People tab. `lessonsPassed` counts days for AI Engineering. */

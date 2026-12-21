@@ -17,7 +17,8 @@ import { seesCatalog } from "@/lib/company/catalog";
 import { assignContext } from "@/lib/company/upskill-assign";
 import { getPublishedBrand } from "@/lib/company/branding-data";
 import { loadLearner } from "@/lib/company/learner-data";
-import { AI_ENGINEERING_COURSE, trackedCourse } from "@/lib/company/upskill-course";
+import { ClaudeCoursePage } from "@/components/company/learn/ClaudePages";
+import { AI_ENGINEERING_COURSE, CLAUDE_COURSE, trackedCourse } from "@/lib/company/upskill-course";
 import { loadCourseView } from "@/lib/company/upskill-data";
 import { PEOPLE_FILTERS, type PeopleFilter } from "@/lib/company/upskill-view";
 import { CourseInsights } from "@/components/company/UpskillInsights";
@@ -44,6 +45,8 @@ export default async function UpskillCoursePage({ params, searchParams }: { para
   if (isEngineeringCourse(courseSlug)) return <Dashboard courseId={courseSlug} member={member} sp={sp}/>;
   // Checked from GitHub rather than lesson quizzes, so it has its own page (user, 12 Dec).
   if (courseSlug === AI_ENGINEERING_COURSE) return <AiEngCoursePage member={member} sp={sp} />;
+  // Learned on the learner app, its progress read from the days submitted (user, 21 Dec).
+  if (courseSlug === CLAUDE_COURSE) return <ClaudeCoursePage member={member} sp={sp} />;
   // Ten labs, scored on submit (user, 15 Dec).
   if (courseSlug === TRUST_OPS_COURSE) return <TrustOpsCoursePage member={member} sp={sp} />;
   const course = trackedCourse(courseSlug);

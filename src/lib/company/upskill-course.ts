@@ -61,6 +61,8 @@ export function nextLesson(course: TrackedCourse, passed: ReadonlySet<string>): 
  * is refused. The database check (0124) allows the same two.
  */
 export const AI_ENGINEERING_COURSE = "ai-engineering-beginners";
+/** The Claude AI Bootcamp: learned on the learner app, progress read from its day submissions (user, 21 Dec; 0138 allows it). */
+export const CLAUDE_COURSE = "claude";
 const ASSIGNABLE = [
   { slug: SD_COURSE, title: SYSTEM_DESIGN.title, short: "System Design" },
   { slug: AI_ENGINEERING_COURSE, title: "AI Engineering for Beginners", short: "AI Engineering for Beginners" },
@@ -68,6 +70,7 @@ const ASSIGNABLE = [
   { slug: "content-integrity", title: "AI Content Integrity & Trust Operations", short: "AI Content Integrity & Trust Operations" },
   { slug: GENAI, title: GENAI_TITLE, short: "Gen AI and RAG" },
   { slug: AGENTIC, title: AGENTIC_TITLE, short: "Agentic AI" },
+  { slug: CLAUDE_COURSE, title: "Claude AI Bootcamp for Engineers", short: "Claude AI Bootcamp" },
 ] as const;
 export type AssignableCourse = (typeof ASSIGNABLE)[number];
 export function assignableCourse(slug?: string | null): AssignableCourse | null {

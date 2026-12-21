@@ -61,6 +61,8 @@ export function DetailStats({ detail, pace, lastActive, assignedAt }: { detail: 
       <Stat label="Last active" value={<span className="text-base">{lastActive}</span>} note={started ? `Started: ${started.toLowerCase()} after assigning` : "Hasn't started yet"} />
       {detail.final ? (
         <Stat label="Final assessment" value={best === null ? "—" : `${best}%`} note={best === null ? `Not taken · ${detail.final.mark}% to pass` : `${best >= detail.final.mark ? "Passed" : "Not passed yet"} · ${detail.final.attempts.length} of ${detail.final.tries} tries`} />
+      ) : detail.submitted ? (
+        <Stat label="Left to do" value={total - done} note={total - done ? unitWord(detail.unit, total - done) : "Every open day is done"} />
       ) : (
         <Stat label={detail.unit === "module" ? "Tries to pass a module check" : `Checks to pass a ${detail.unit}`} value={tries === null ? "—" : tries} note={tries === null ? "None passed yet" : detail.unit === "module" ? "Average attempts until it passed" : "Average pushes until it passed"} />
       )}
@@ -236,6 +238,24 @@ export function DayCards({ detail }: { detail: PersonDetail }) {
           </article>
         );
       })}
+    </section>
+  );
+}
+
+/** The Claude bootcamp: each open day, and when its work was submitted. */
+export function SubmittedDays({ detail }: { detail: PersonDetail }) {
+  return (
+    <section aria-labelledby="pd-days" className="flex flex-col gap-3">
+      <h3 id="pd-days" className={H2}>Day by day</h3>
+      <ol className="overflow-hidden rounded-lg border border-line/30">
+        {detail.units.map((u) => (
+          <li key={u.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line/15 px-4 py-2.5 text-sm last:border-0">
+            <span className="mr-auto font-semibold">Day {u.no} · {u.title}</span>
+            {u.doneAt ? <span className="text-xs text-muted">Submitted {stamp(u.doneAt)}</span> : null}
+            <Badge tone={u.doneAt ? "green" : "grey"}>{u.doneAt ? "Complete" : "Not submitted"}</Badge>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }

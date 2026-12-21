@@ -104,7 +104,7 @@ export function measure(p: InsightPerson, course: InsightCourse, now: Date): Per
   const stage: Stage = finished ? "finished" : overdue ? "overdue" : started ? "progressing" : "not_started";
   const doneUnits = d.units.filter((u) => u.state === "done");
   const firstTry = doneUnits.filter((u) => checksToPass(u) === 1).length;
-  const firstTryRate = d.unit === "day" && doneUnits.length ? pct(firstTry, doneUnits.length) : null;
+  const firstTryRate = d.unit === "day" && !d.submitted && doneUnits.length ? pct(firstTry, doneUnits.length) : null;
   const failedChecks = d.units.reduce((s, u) => s + u.checks.filter((c) => !c.passed).length, 0);
   return {
     person: p, done, started, finished, stage,
@@ -326,6 +326,7 @@ export function recentActivity(people: readonly InsightPerson[], course: Insight
         if (u.doneAt) add(u.doneAt, `completed ${d.unit} ${u.no}: ${u.title}`, "good", `${d.unit === "module" ? "Check" : "Quiz"} ${u.score}%${tries}`);
         else if (u.lastAt) add(u.lastAt, `hasn't passed ${d.unit} ${u.no}: ${u.title} yet`, "bad", `Best ${u.score ?? 0}%${tries}`);
       } else {
+        if (d.submitted && u.doneAt) add(u.doneAt, `submitted Day ${u.no}: ${u.title}`, "good");
         if (u.watchedAt) add(u.watchedAt, `watched the Day ${u.no} video`, "neutral");
         for (const c of u.checks) {
           const missing = c.items.filter((i) => !i.passed).map((i) => i.label);

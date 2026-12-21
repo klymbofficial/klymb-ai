@@ -56,6 +56,8 @@ export interface PersonDetail {
   activity: string[];
   final: { mark: number; tries: number; attempts: { no: number; score: number; at: string }[] } | null;
   repo: { name: string; url: string; linkedAt: string } | null;
+  /** Days are complete when the learner submits their work (the Claude bootcamp): no GitHub check, no score. */
+  submitted?: boolean;
 }
 
 // ── Dates, India time ────────────────────────────────────────
@@ -244,6 +246,27 @@ export function buildAiEngDetail(input: {
   pushCommon(events, input.assignedAt, input.reminders);
   const live = input.links.find((l) => !l.unlinkedAt);
   return { unit: "day", units, events: events.sort(byNewest), activity, final: null, repo: live ? { name: live.repo, url: repoUrl(live.repo), linkedAt: iso(live.linkedAt) } : null };
+}
+
+/**
+ * The Claude bootcamp (user, 21 Dec): a day is complete once its work is
+ * submitted. Only which day and when: never the answers, links or notes.
+ */
+export function buildSubmittedDetail(input: {
+  days: readonly { day: number; title: string }[];
+  submissions: readonly { day: number; at: string }[];
+  assignedAt: string | null;
+}): PersonDetail {
+  const byDay = new Map(input.submissions.map((s) => [s.day, iso(s.at)]));
+  const events: DetailEvent[] = [];
+  const activity: string[] = [];
+  const units: DetailUnit[] = input.days.map((d) => {
+    const at = byDay.get(d.day) ?? null;
+    if (at) { events.push({ at, text: `Submitted Day ${d.day}: ${d.title}`, tone: "good" }); activity.push(at); }
+    return { id: String(d.day), no: d.day, title: d.title, group: null, state: at ? "done" : "todo", score: null, tries: at ? 1 : 0, doneAt: at, lastAt: at, watchedAt: null, checks: [] };
+  });
+  pushCommon(events, input.assignedAt, []);
+  return { unit: "day", units, events: events.sort(byNewest), activity, final: null, repo: null, submitted: true };
 }
 
 /**

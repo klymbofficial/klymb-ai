@@ -8,8 +8,9 @@ import type { CompanyMember } from "@/lib/company/access";
 import { loadAiEngPeople, watchedForPeople } from "@/lib/company/ai-eng-data";
 import { loadCourseView } from "@/lib/company/upskill-data";
 import { attemptsForPeople, loadTrustOpsPeople, stepsForPeople } from "@/lib/company/trust-ops-data";
-import { buildAiEngDetail, buildModuleDetail, buildSdDetail, type PersonDetail, type Reminder } from "@/lib/company/person-detail";
-import { AI_ENGINEERING_COURSE, SYSTEM_DESIGN } from "@/lib/company/upskill-course";
+import { buildAiEngDetail, buildModuleDetail, buildSdDetail, buildSubmittedDetail, type PersonDetail, type Reminder } from "@/lib/company/person-detail";
+import { claudeSubmissions, OPEN_CLAUDE_DAYS } from "@/lib/company/claude-data";
+import { AI_ENGINEERING_COURSE, CLAUDE_COURSE, SYSTEM_DESIGN } from "@/lib/company/upskill-course";
 import type { Db } from "@/lib/db/client";
 import type { RuleResult } from "@/lib/github/day-rules";
 import { SD_COURSE } from "@/lib/sd-offer";
@@ -40,7 +41,7 @@ export async function courseRoster(sql: Db, member: CompanyMember, course: strin
     const people = await loadAiEngPeople(sql, member);
     return people ? people.filter((p) => p.assigned).map((p) => ({ email: p.email, name: p.name, teamName: p.teamName, requirement: p.requirement, dueOn: p.dueOn, assignedAt: p.assignedAt ? new Date(p.assignedAt).toISOString() : null })) : null;
   }
-  if (course === TRUST_OPS_COURSE || isEngineeringCourse(course)) {
+  if (course === TRUST_OPS_COURSE || isEngineeringCourse(course) || course === CLAUDE_COURSE) {
     const people = await loadTrustOpsPeople(sql, member, course);
     return people ? people.filter((p) => p.assigned).map((p) => ({ email: p.email, name: p.name, teamName: p.teamName, requirement: p.requirement, dueOn: p.dueOn, assignedAt: p.assignedAt })) : null;
   }
@@ -49,8 +50,16 @@ export async function courseRoster(sql: Db, member: CompanyMember, course: strin
 
 /** The records for these people on this course. */
 export const loadDetails = (sql: Db, companyId: string, course: string, people: readonly DetailFor[]) =>
+  course === CLAUDE_COURSE ? loadClaudeDetails(sql, people) :
   isEngineeringCourse(course) ? loadGenaiDetails(sql, companyId, people, course) :
   course === AI_ENGINEERING_COURSE ? loadAiEngDetails(sql, companyId, people) : course === TRUST_OPS_COURSE ? loadLabDetails(sql, companyId, people) : loadSdDetails(sql, companyId, people);
+
+/** The Claude bootcamp: which open days each person has submitted, and when. */
+export async function loadClaudeDetails(sql: Db, people: readonly DetailFor[]): Promise<Map<string, PersonDetail> | null> {
+  const byEmail = await claudeSubmissions(sql, people.map((p) => p.email));
+  if (!byEmail) return null;
+  return new Map(people.map((p) => [p.email, buildSubmittedDetail({ days: OPEN_CLAUDE_DAYS, submissions: byEmail.get(p.email) ?? [], assignedAt: p.assignedAt })]));
+}
 
 /** "Lab 2.6 · Detect and attribute", "Module 3 check", "Module 1 assessment", "Final assessment". */
 const trustName = (no: string) => {
