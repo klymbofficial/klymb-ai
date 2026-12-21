@@ -4,12 +4,12 @@ import {
   SD_OFFER, campaignOf, claimProblems, countdownParts, externalBrowserUrl, inAppBrowser, linkedInProblem, mobileOf, offPercent, phoneOf, splitPhone, offerPath, sdOfferEnd, sdOfferOpen, sdOfferState, sdPriceFor, sdPriceNow, signInFailedPath,
 } from "../src/lib/sd-offer";
 
-const DURING = new Date("2026-12-16T23:59:59+05:30");
-const AFTER = new Date("2026-12-17T00:00:00+05:30");
+const DURING = new Date("2026-12-31T23:59:59+05:30");
+const AFTER = new Date("2027-01-01T00:00:00+05:30");
 
-test("₹999 runs to the end of 16 December IST, and the end itself is the full price", () => {
+test("₹499 runs to the end of 31 December IST, and the end itself is the full price", () => {
   assert.equal(sdOfferOpen(DURING), true);
-  assert.equal(sdPriceNow(DURING), 999);
+  assert.equal(sdPriceNow(DURING), 499);
   assert.equal(sdOfferOpen(AFTER), false);
   assert.equal(sdPriceNow(AFTER), 1999);
 });
@@ -21,16 +21,16 @@ test("the home page names the offer's real last day", () => {
 
 test("a locked price is kept after the offer, and never raises today's", () => {
   assert.equal(sdPriceFor(499, AFTER), 499);
-  assert.equal(sdPriceFor(1999, DURING), 999);
+  assert.equal(sdPriceFor(1999, DURING), 499);
   assert.equal(sdPriceFor(null, AFTER), 1999);
-  assert.equal(sdPriceFor(undefined, DURING), 999);
+  assert.equal(sdPriceFor(undefined, DURING), 499);
   assert.equal(sdPriceFor(0, AFTER), 1999, "a zero on record is not a free course");
 });
 
 test("the page says what the server will charge, in every state", () => {
   assert.deepEqual(
     { ...sdOfferState(null, DURING), endsAt: 0, now: 0 },
-    { price: 999, full: 1999, open: true, discounted: true, off: 50, endsAt: 0, now: 0 },
+    { price: 499, full: 1999, open: true, discounted: true, off: 75, endsAt: 0, now: 0 },
   );
   const locked = sdOfferState(499, AFTER);
   assert.equal(locked.price, 499);
@@ -43,7 +43,7 @@ test("the page says what the server will charge, in every state", () => {
 
 test("the struck-out price and the discount are the ones in the design", () => {
   assert.equal(SD_OFFER.full, 1999);
-  assert.equal(offPercent(SD_OFFER.price, SD_OFFER.full), 50);
+  assert.equal(offPercent(SD_OFFER.price, SD_OFFER.full), 75);
 });
 
 test("mobile numbers are read the way people type them", () => {
