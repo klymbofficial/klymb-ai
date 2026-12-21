@@ -3,6 +3,7 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { auth, verifiedEmailFrom } from "@/auth";
+import { ChatgptAdVisit } from "@/components/analytics/ChatgptAdVisit";
 import { CookieBanner } from "@/components/legal/CookieBanner";
 import { OfferView } from "@/components/system-design-offer/OfferView";
 import { hasCourseAccess } from "@/lib/access";
@@ -95,6 +96,7 @@ export default async function SystemDesignOfferPage({ searchParams }: { searchPa
         signInFailed={params.signin === "failed"}
         inApp={inAppBrowser(h.get("user-agent") ?? "")}
       />
+      <ChatgptAdVisit landing="system-design" />
       <CookieBanner />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(courseJsonLd()).replace(/</g, "\\u003c") }} />
     </>

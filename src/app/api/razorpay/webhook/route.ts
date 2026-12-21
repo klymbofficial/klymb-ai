@@ -1,6 +1,6 @@
 import { after, NextResponse } from "next/server";
 import { db } from "@/lib/db/client";
-import { recordPaid, recordRefund } from "@/lib/payments";
+import { recordPaid, recordRefund, recordRefundAmount } from "@/lib/payments";
 import { webhookAction, webhookSignatureValid } from "@/lib/razorpay-webhook";
 import { sendReceiptOnce } from "@/lib/receipt";
 import { creditReferrer } from "@/lib/referrals";
@@ -62,6 +62,9 @@ export async function POST(req: Request) {
        where razorpay_order_id = ${action.orderId} and status = 'created'
     `;
   } else if (action.kind === "refunded") {
+    // The amount first: if it can't be kept, Razorpay sends the whole event again.
+    const kept = action.refund ? await recordRefundAmount(sql, action.paymentId, action.refund) : { error: null };
+    if (kept.error) return NextResponse.json({ error: "Retry" }, { status: 500 });
     const { error } = await recordRefund(sql, action.paymentId);
     if (error) return NextResponse.json({ error: "Retry" }, { status: 500 });
   }

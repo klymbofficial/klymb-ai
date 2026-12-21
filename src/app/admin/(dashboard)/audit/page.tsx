@@ -73,6 +73,9 @@ const LABELS: Record<string, string> = {
   "partner.pause": "Paused a partner link",
   "partner.resume": "Turned a partner link back on",
   "partner.payout": "Recorded a partner payout",
+  "ads.spend_save": "Entered ChatGPT Ads spend for one day",
+  "ads.spend_import": "Imported ChatGPT Ads spend",
+  "ads.spend_remove": "Removed a ChatGPT Ads spend entry",
   "preview_link.create": "Made a client's course preview link",
   "preview_link.rename": "Renamed a course preview link",
   "preview_link.off": "Switched a course preview link off",
@@ -83,14 +86,14 @@ const UUID = /^[0-9a-f-]{36}$/i;
 
 export default async function AdminAuditPage() {
   const admin = await requireAdmin();
-  // Creators & faculty changes are for the Klymb account alone, here as on their own page.
+  // Creators & faculty and ChatGPT Ads changes are for the Klymb account alone, here as on their own pages.
   const klymb = isKlymbAdmin(admin);
   const sql = db();
   const { data } = sql
     ? await sql.rows<Entry>`
         select id, at, admin_email, action, target, details
           from course.admin_audit_log
-         where ${klymb} or action not like 'partner.%'
+         where ${klymb} or (action not like 'partner.%' and action not like 'ads.%')
          order by at desc
          limit 300
       `

@@ -43,6 +43,7 @@ export default function CookiePolicyPage() {
           rows={[
             ["Google Analytics 4", "Measures page views and aggregate usage: which pages people read, which links and buttons they tap, which track pages they open, how many registrations complete."],
             ["Vercel Web Analytics and Speed Insights", "Cookieless page-view counts and page-load timings from our hosting provider. They set no cookies and identify no one, so they keep running when Google Analytics is off."],
+            ["klymb_ad", "Set only if you open one of our ads in ChatGPT. Holds a random ID so we can count visits and see which ad led to a sign-up or purchase. It stays with us and is not sent to OpenAI. Lasts 30 days, and is deleted when you turn analytics off."],
             ["What we never send", "Your name, email, phone number, GitHub or LinkedIn identity, submissions or answers. None of it is sent to Google."],
             ["Retention", "Google retains this data for 14 months."],
           ]}

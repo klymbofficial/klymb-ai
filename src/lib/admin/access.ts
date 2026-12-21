@@ -21,8 +21,8 @@ export interface AdminIdentity extends AdminRow {
 const DEFAULT_OWNERS = "klymbofficial@gmail.com";
 
 /**
- * Creators & faculty (partner deals, prices and payouts) are for the Klymb
- * account alone: not other owners, not sales managers. Written here rather
+ * Creators & faculty (partner deals, prices and payouts) and ChatGPT Ads
+ * (spend and return) are for the Klymb account alone: not other owners, not sales managers. Written here rather
  * than read from an env list, so adding an owner never opens it. The fake
  * dev admin counts only where dev sign-in may run (never production).
  */
