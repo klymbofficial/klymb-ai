@@ -1,0 +1,106 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:03.815
+The guard in topic 5.4 fixed the wrong-ID case.
+
+00:00:03.815 --> 00:00:05.319
+Did it break anything?
+
+00:00:06.000 --> 00:00:09.705
+The only way to know is to rerun every case, with the same checks,
+
+00:00:10.366 --> 00:00:11.984
+and compare with the first run.
+
+00:00:12.666 --> 00:00:15.838
+Any case whose outcome changed needs an explanation.
+
+00:00:15.838 --> 00:00:20.290
+Either it was meant to change, or the fix broke a path that used to work.
+
+00:00:21.600 --> 00:00:25.667
+Fix version one trusts only ticket IDs that appear in the request.
+
+00:00:26.333 --> 00:00:28.128
+Look at the approval case.
+
+00:00:28.128 --> 00:00:30.888
+Ana's request gives her name, not an ID.
+
+00:00:30.888 --> 00:00:35.030
+The agent finds T-104 by her name, then proposes closing it.
+
+00:00:35.030 --> 00:00:36.617
+What does the guard do?
+
+00:00:36.617 --> 00:00:37.929
+Pause, and predict.
+
+00:00:39.233 --> 00:00:42.473
+Here are all five cases, across three versions.
+
+00:00:42.473 --> 00:00:44.197
+Fix version one broke C3.
+
+00:00:44.866 --> 00:00:47.216
+Ana's request names no ticket ID.
+
+00:00:47.216 --> 00:00:52.769
+The agent correctly found T-104 by her name, and then the guard refused T-104,
+
+00:00:52.769 --> 00:00:55.118
+because it wasn't in the request.
+
+00:00:55.118 --> 00:00:58.820
+A fix for one case blocked a path that used to work.
+
+00:00:59.500 --> 00:01:01.180
+The rule was too narrow.
+
+00:01:01.180 --> 00:01:05.031
+A ticket ID is trustworthy if it came from the request,
+
+00:01:05.031 --> 00:01:08.322
+or from an earlier tool result in the same run.
+
+00:01:08.322 --> 00:01:10.352
+That's where T-104 came from.
+
+00:01:10.352 --> 00:01:13.713
+Fix version two accepts both, and all five pass.
+
+00:01:14.366 --> 00:01:16.970
+Without the rerun, version one would have shipped,
+
+00:01:16.970 --> 00:01:21.761
+and approvals for customers who give their name instead of an ID would have stopped working.
+
+00:01:23.066 --> 00:01:23.545
+Practice.
+
+00:01:23.545 --> 00:01:25.673
+Create the regression script and run it.
+
+00:01:26.333 --> 00:01:32.137
+Add your sixth case from topic 5.1, the unknown ticket, and rerun all three versions.
+
+00:01:32.800 --> 00:01:37.187
+For every cell that differs from the first run, write one line explaining why.
+
+00:01:37.866 --> 00:01:40.645
+Self-check: every changed outcome is explained.
+
+00:01:41.966 --> 00:01:42.530
+To recap.
+
+00:01:42.530 --> 00:01:46.413
+After every fix, rerun every case, not just the one you fixed.
+
+00:01:47.066 --> 00:01:50.050
+Every changed outcome is meant, or a regression.
+
+00:01:50.050 --> 00:01:50.858
+Explain each.
+
+00:01:51.533 --> 00:01:54.674
+Trust IDs from the request or an earlier tool result.

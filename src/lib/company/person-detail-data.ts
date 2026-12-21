@@ -1,5 +1,5 @@
 import "server-only";
-import { GENAI, GENAI_FINAL, genaiActivityName, genaiModules, genaiNeeds } from "@/data/genai-rag/catalog";
+import { GENAI, type EngineeringCourse, isEngineeringCourse, courseInfo, GENAI_FINAL, genaiActivityName, genaiNeeds } from "@/data/genai-rag/catalog";
 import { records } from "./genai-rag-data";
 import { AI_ENG_DAYS } from "@/data/ai-engineering/course";
 import { FINAL_NO, TRUST_OPS_COURSE, TRUST_OPS_MODULES, moduleNeeds, trustOpsLabByNo } from "@/data/trust-ops/course";
@@ -41,7 +41,7 @@ export async function courseRoster(sql: Db, member: CompanyMember, course: strin
     const people = await loadAiEngPeople(sql, member);
     return people ? people.filter((p) => p.assigned).map((p) => ({ email: p.email, name: p.name, teamName: p.teamName, requirement: p.requirement, dueOn: p.dueOn, assignedAt: p.assignedAt ? new Date(p.assignedAt).toISOString() : null })) : null;
   }
-  if (course === TRUST_OPS_COURSE || course === GENAI || course === CLAUDE_COURSE) {
+  if (course === TRUST_OPS_COURSE || isEngineeringCourse(course) || course === CLAUDE_COURSE) {
     const people = await loadTrustOpsPeople(sql, member, course);
     return people ? people.filter((p) => p.assigned).map((p) => ({ email: p.email, name: p.name, teamName: p.teamName, requirement: p.requirement, dueOn: p.dueOn, assignedAt: p.assignedAt })) : null;
   }
@@ -51,7 +51,7 @@ export async function courseRoster(sql: Db, member: CompanyMember, course: strin
 /** The records for these people on this course. */
 export const loadDetails = (sql: Db, companyId: string, course: string, people: readonly DetailFor[]) =>
   course === CLAUDE_COURSE ? loadClaudeDetails(sql, people) :
-  course === GENAI ? loadGenaiDetails(sql, companyId, people) :
+  isEngineeringCourse(course) ? loadGenaiDetails(sql, companyId, people, course) :
   course === AI_ENGINEERING_COURSE ? loadAiEngDetails(sql, companyId, people) : course === TRUST_OPS_COURSE ? loadLabDetails(sql, companyId, people) : loadSdDetails(sql, companyId, people);
 
 /** The Claude bootcamp: which open days each person has submitted, and when. */
@@ -75,12 +75,12 @@ export async function loadLabDetails(sql: Db, companyId: string, people: readonl
   return new Map(people.map((p) => [p.email, buildModuleDetail({ modules: TRUST_OPS_MODULES, needs: moduleNeeds, names: trustName, attempts: attempts[p.email] ?? [], steps: steps[p.email] ?? [], finalNo: FINAL_NO, finalMark: FINAL_PASS, finalTries: FINAL_TRIES, assignedAt: p.assignedAt })]));
 }
 
-export async function loadGenaiDetails(sql: Db, companyId: string, people: readonly DetailFor[]) {
-  const byEmail = await records(sql, companyId, people.map(p => p.email));
+export async function loadGenaiDetails(sql: Db, companyId: string, people: readonly DetailFor[], course: EngineeringCourse = GENAI) {
+  const byEmail = await records(sql, companyId, people.map(p => p.email), course);
   if (!byEmail) return null;
   return new Map(people.map(p => {
     const { attempts, steps } = byEmail.get(p.email)!;
-    const detail = buildModuleDetail({ modules: genaiModules, needs: genaiNeeds, names: genaiActivityName,
+    const detail = buildModuleDetail({ modules: courseInfo[course].modules, needs: genaiNeeds, names: genaiActivityName,
       attempts, finalNo: "final", finalMark: GENAI_FINAL.mark, finalTries: GENAI_FINAL.tries, assignedAt: p.assignedAt });
     for (const { step, module, at } of steps) {
       const [kind, slug] = step.split(":");

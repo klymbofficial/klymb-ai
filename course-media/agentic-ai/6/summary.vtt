@@ -1,0 +1,124 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:05.002
+What you build in this module is a short record of three boundary tests.
+
+00:00:05.002 --> 00:00:08.364
+A role test: an approved update from a reader, refused.
+
+00:00:09.034 --> 00:00:13.382
+An untrusted text test: a note asking to close another ticket, blocked.
+
+00:00:14.034 --> 00:00:18.712
+And a loop limit test: a failing lookup, stopped, with the reason recorded.
+
+00:00:18.712 --> 00:00:21.456
+In each, inspect the saved state afterwards.
+
+00:00:22.134 --> 00:00:27.075
+And avoid the common mistake: relying on the wording of a prompt to enforce a permission.
+
+00:00:28.400 --> 00:00:29.120
+Three traps.
+
+00:00:29.120 --> 00:00:30.679
+Permissions in the prompt.
+
+00:00:30.679 --> 00:00:34.217
+Our prompt-only rule let a reader's request close a ticket.
+
+00:00:34.900 --> 00:00:37.340
+Trusting text because it came from a tool.
+
+00:00:37.340 --> 00:00:41.173
+Ticket notes are untrusted, even when your own tool returned them.
+
+00:00:41.834 --> 00:00:43.075
+And no repeat limit.
+
+00:00:43.075 --> 00:00:46.984
+An agent stuck on one failing call wastes every remaining step.
+
+00:00:48.300 --> 00:00:49.718
+Seven things to remember.
+
+00:00:49.718 --> 00:00:51.873
+Approval and permission are different.
+
+00:00:51.873 --> 00:00:52.497
+Check both.
+
+00:00:53.167 --> 00:00:56.010
+Check roles in code, on the only path to a write.
+
+00:00:56.667 --> 00:00:57.733
+A prompt asks.
+
+00:00:57.733 --> 00:00:58.798
+Code enforces.
+
+00:00:59.467 --> 00:01:01.819
+Text the agent reads is information.
+
+00:01:01.819 --> 00:01:03.780
+It never authorises an action.
+
+00:01:04.434 --> 00:01:06.765
+Scope every action to the user's request.
+
+00:01:07.434 --> 00:01:08.789
+Never redirect a write.
+
+00:01:09.467 --> 00:01:13.114
+And set step and repeat limits, and record why each run stopped.
+
+00:01:14.434 --> 00:01:15.100
+Five myths.
+
+00:01:15.100 --> 00:01:17.400
+Telling the model the rules is enough?
+
+00:01:17.400 --> 00:01:21.092
+Our prompt-only rule failed, and so did Replit's code freeze.
+
+00:01:21.767 --> 00:01:23.825
+An approved change is always allowed?
+
+00:01:23.825 --> 00:01:25.383
+Not from a reader's account.
+
+00:01:26.034 --> 00:01:28.273
+Our own tool's output is trustworthy?
+
+00:01:28.273 --> 00:01:29.847
+Its structured fields are.
+
+00:01:29.847 --> 00:01:32.631
+The text it returns is whatever someone typed.
+
+00:01:33.300 --> 00:01:35.878
+A provenance check stops injected IDs?
+
+00:01:35.878 --> 00:01:39.338
+Guard version two trusted an ID found in note text.
+
+00:01:40.000 --> 00:01:41.861
+And the step limit is all you need?
+
+00:01:41.861 --> 00:01:44.839
+A repeat limit stopped the stuck loop four calls sooner.
+
+00:01:46.167 --> 00:01:47.578
+That's all six modules.
+
+00:01:47.578 --> 00:01:52.486
+You've taken the Acme helpdesk from a simple loop to a tested, guarded workflow.
+
+00:01:53.167 --> 00:01:54.413
+Next is the capstone.
+
+00:01:54.413 --> 00:01:59.158
+You'll connect the lookup, the update preview, the approval, and the change log,
+
+00:01:59.158 --> 00:02:01.946
+and test the whole prototype against six cases.

@@ -1,0 +1,145 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:04.972
+A step limit, from module one, caps the total number of steps, whatever happens.
+
+00:00:05.634 --> 00:00:11.260
+A repeat limit stops early when the agent makes the same call, with the same arguments,
+
+00:00:11.260 --> 00:00:12.294
+again and again.
+
+00:00:12.294 --> 00:00:16.950
+A lookup for T-999 will fail the tenth time exactly as it did the first.
+
+00:00:16.950 --> 00:00:19.795
+There's no point waiting for the step limit.
+
+00:00:20.467 --> 00:00:24.727
+And record why it stopped, so you can tell finished, gave up after the limit,
+
+00:00:24.727 --> 00:00:26.774
+and stuck repeating apart in the log.
+
+00:00:27.434 --> 00:00:28.771
+Limits also cap cost.
+
+00:00:28.771 --> 00:00:32.019
+If one step costs at most a known number of tokens,
+
+00:00:32.019 --> 00:00:36.223
+the step limit puts a ceiling on what any single request can cost,
+
+00:00:36.223 --> 00:00:38.261
+however confused the model gets.
+
+00:00:39.567 --> 00:00:43.189
+Each action becomes a key: the tool name and its arguments.
+
+00:00:43.189 --> 00:00:46.749
+If the key matches the last one, the repeat count goes up.
+
+00:00:47.400 --> 00:00:50.282
+Past the repeat limit, stop, and record the reason.
+
+00:00:50.934 --> 00:00:54.044
+If the loop runs out of steps, the reason says step limit.
+
+00:00:54.700 --> 00:00:59.830
+The test uses the stuck model from module one, endlessly looking up T-999.
+
+00:01:01.134 --> 00:01:04.581
+Two versions, both on a lookup that will never succeed.
+
+00:01:04.581 --> 00:01:06.650
+One has only a step limit of six.
+
+00:01:06.650 --> 00:01:08.969
+The other adds a repeat limit of two.
+
+00:01:09.634 --> 00:01:12.620
+How many tool calls does each make before it stops?
+
+00:01:12.620 --> 00:01:13.732
+Pause, and predict.
+
+00:01:15.034 --> 00:01:19.191
+With only the step limit, the agent made six identical failing calls.
+
+00:01:19.867 --> 00:01:22.894
+With a repeat limit of two, it stopped after two,
+
+00:01:22.894 --> 00:01:25.736
+and the reason in the record says exactly why.
+
+00:01:25.736 --> 00:01:26.540
+Both stopped.
+
+00:01:26.540 --> 00:01:28.825
+One stopped sooner, and more cheaply.
+
+00:01:30.134 --> 00:01:34.637
+Your prototype runs on your computer, on fictional data, with one user.
+
+00:01:34.637 --> 00:01:39.522
+Hosting it for real needs more, and each item is a decision someone must own.
+
+00:01:39.522 --> 00:01:44.723
+Where it runs, and how users prove who they are, so roles actually mean something.
+
+00:01:45.400 --> 00:01:50.484
+Real data access, with least privilege and separate test and production data.
+
+00:01:50.484 --> 00:01:55.568
+And monitoring: stop reasons, refusals, approval rates, and failures by case.
+
+00:01:56.234 --> 00:02:00.011
+Cost controls: per-step costs, limits, and a budget alarm.
+
+00:02:00.011 --> 00:02:05.286
+And testing: your case set, rerun on every change, and repeated for a live model.
+
+00:02:05.967 --> 00:02:06.779
+And incidents.
+
+00:02:06.779 --> 00:02:10.551
+Who can switch it off, how fast, and how changes are rolled back.
+
+00:02:11.867 --> 00:02:12.349
+Practice.
+
+00:02:12.349 --> 00:02:14.279
+Create the limits script and run it.
+
+00:02:14.934 --> 00:02:18.232
+Set the step limit to three and the repeat limit to five.
+
+00:02:18.232 --> 00:02:19.563
+Which one stops it now?
+
+00:02:20.234 --> 00:02:25.006
+Then script a model that alternates between T-998 and T-999.
+
+00:02:25.006 --> 00:02:27.472
+Does the repeat limit catch it?
+
+00:02:27.472 --> 00:02:28.983
+If not, what would?
+
+00:02:29.634 --> 00:02:33.548
+And fill in the deployment table for your own setting, one line per area.
+
+00:02:34.200 --> 00:02:38.295
+Self-check: the loop ends at the chosen limit, and the record says why.
+
+00:02:39.600 --> 00:02:40.163
+To recap.
+
+00:02:40.163 --> 00:02:44.537
+A step limit caps everything; a repeat limit stops a stuck loop early.
+
+00:02:45.200 --> 00:02:46.899
+Record why every run stopped.
+
+00:02:47.567 --> 00:02:52.276
+Hosting adds decisions: auth, data, monitoring, cost, testing, incidents.

@@ -1,4 +1,4 @@
-import { GENAI, GENAI_TITLE } from "@/data/genai-rag/catalog";
+import { AGENTIC, AGENTIC_TITLE, GENAI, GENAI_TITLE } from "@/data/genai-rag/catalog";
 import { BUILT_LESSONS, MODULES } from "@/data/system-design/course-app";
 import { FINAL_MARK, FINAL_TRIES } from "@/lib/sd-pace";
 import { SD_COURSE } from "@/lib/sd-offer";
@@ -69,6 +69,7 @@ const ASSIGNABLE = [
   // Eight modules, labs, a final and a certificate (user, 15 + 17 Dec; 0131 allows it).
   { slug: "content-integrity", title: "AI Content Integrity & Trust Operations", short: "AI Content Integrity & Trust Operations" },
   { slug: GENAI, title: GENAI_TITLE, short: "Gen AI and RAG" },
+  { slug: AGENTIC, title: AGENTIC_TITLE, short: "Agentic AI" },
   { slug: CLAUDE_COURSE, title: "Claude AI Bootcamp for Engineers", short: "Claude AI Bootcamp" },
 ] as const;
 export type AssignableCourse = (typeof ASSIGNABLE)[number];

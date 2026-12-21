@@ -1,0 +1,103 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:06.739
+In a multi-agent design, a triage role reads the request, and hands each part to a specialist.
+
+00:00:07.400 --> 00:00:12.761
+Here, access handles logins and accounts, and billing handles invoices and charges.
+
+00:00:13.433 --> 00:00:17.685
+Each specialist has its own instructions and tools, so it can be simpler,
+
+00:00:17.685 --> 00:00:21.529
+and its permissions narrower, than one agent that does everything.
+
+00:00:22.833 --> 00:00:25.107
+A good handoff carries three things.
+
+00:00:25.107 --> 00:00:25.928
+A clear task.
+
+00:00:25.928 --> 00:00:30.730
+Explain the invoice total and correct the VAT number, not help with billing.
+
+00:00:30.730 --> 00:00:35.720
+The specialist doesn't see the conversation, so the task must stand on its own.
+
+00:00:36.400 --> 00:00:37.593
+The fields it needs.
+
+00:00:37.593 --> 00:00:41.887
+For billing: the customer, the ticket, the invoice ID, and the question.
+
+00:00:42.566 --> 00:00:43.661
+And nothing more.
+
+00:00:43.661 --> 00:00:48.939
+Every extra field is something the specialist can misuse, leak, or be confused by.
+
+00:00:49.600 --> 00:00:50.148
+Try this.
+
+00:00:50.148 --> 00:00:53.558
+Ravi's billing question mentions a new delivery address.
+
+00:00:53.558 --> 00:00:57.760
+Billing doesn't need it to explain an invoice, so it isn't passed on.
+
+00:00:57.760 --> 00:00:59.465
+But it isn't simply dropped.
+
+00:00:59.465 --> 00:01:03.240
+It's a separate change request, with its own route and review.
+
+00:01:04.566 --> 00:01:08.157
+NEEDS defines, once, exactly what each specialist needs.
+
+00:01:08.833 --> 00:01:10.981
+Triage makes one handoff per issue,
+
+00:01:10.981 --> 00:01:15.153
+filtering the request down to only the fields that specialist needs.
+
+00:01:15.833 --> 00:01:20.073
+And the specialist checks for anything missing, and says so, instead of guessing.
+
+00:01:21.400 --> 00:01:24.888
+Ines's access handoff carries a clear task and three fields.
+
+00:01:25.566 --> 00:01:28.680
+Ravi's billing handoff carries its task and four fields.
+
+00:01:29.333 --> 00:01:32.490
+And his new delivery address was not passed to billing.
+
+00:01:32.490 --> 00:01:34.040
+It becomes its own request.
+
+00:01:35.366 --> 00:01:35.856
+Practice.
+
+00:01:35.856 --> 00:01:39.015
+Create the specialists and the handoff script, and run it.
+
+00:01:39.666 --> 00:01:43.744
+Remove the invoice ID from Ravi's request, and see what billing says.
+
+00:01:44.400 --> 00:01:49.649
+Then add a third specialist, delivery, with its own needs, and route Ana's request to it.
+
+00:01:50.300 --> 00:01:55.451
+Self-check: each handoff has a clear task, and only the fields that specialist needs.
+
+00:01:56.766 --> 00:01:57.317
+To recap.
+
+00:01:57.317 --> 00:02:00.863
+Triage hands each part to a specialist with its own tools.
+
+00:02:01.533 --> 00:02:05.286
+A handoff carries a clear task, the fields needed, nothing more.
+
+00:02:05.966 --> 00:02:10.076
+Unrelated details become their own request, not extra baggage.

@@ -1,0 +1,211 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:02.530
+The agent loop has four steps.
+
+00:00:02.530 --> 00:00:07.162
+Read the proposed action from the model: a tool call, or a final answer.
+
+00:00:07.833 --> 00:00:10.903
+Act: call an allowed tool, and only an allowed one.
+
+00:00:10.903 --> 00:00:14.335
+A request for anything else gets an error, not an action.
+
+00:00:15.000 --> 00:00:19.833
+Record the result: in the history, so the model sees it, and in the trace, so you see it.
+
+00:00:20.500 --> 00:00:21.978
+Then decide what's next.
+
+00:00:21.978 --> 00:00:23.210
+Loop again, or stop.
+
+00:00:23.866 --> 00:00:24.684
+And repeat.
+
+00:00:25.366 --> 00:00:29.393
+This read, act, observe cycle is the pattern behind most agents.
+
+00:00:29.393 --> 00:00:34.994
+The ReAct research showed that interleaving reasoning with tool actions lets a model look
+
+00:00:34.994 --> 00:00:37.511
+things up and correct course as it goes.
+
+00:00:38.833 --> 00:00:40.921
+Here's that pattern on one request.
+
+00:00:40.921 --> 00:00:44.798
+First, a thought: I need the ticket's status before I can answer.
+
+00:00:45.466 --> 00:00:47.733
+Then an action: look up T-104.
+
+00:00:48.400 --> 00:00:51.004
+Then an observation: the tool's result.
+
+00:00:51.004 --> 00:00:52.940
+Status open, owner Sam Ortiz.
+
+00:00:53.600 --> 00:00:57.201
+That observation shapes the next thought: I have what I need.
+
+00:00:57.201 --> 00:01:00.742
+So the next action is a final answer, built from the result.
+
+00:01:01.400 --> 00:01:03.773
+Each observation changes the next thought.
+
+00:01:03.773 --> 00:01:07.165
+That's what lets an agent look things up and correct course,
+
+00:01:07.165 --> 00:01:10.160
+and it's exactly what your loop records in the trace.
+
+00:01:11.466 --> 00:01:13.193
+There are two ways to stop.
+
+00:01:13.193 --> 00:01:16.070
+Completion: the model returns a final answer.
+
+00:01:16.733 --> 00:01:20.551
+And a step limit: after N steps, stop, whatever the model wants.
+
+00:01:21.233 --> 00:01:22.079
+You need both.
+
+00:01:22.079 --> 00:01:27.336
+Models can get stuck repeating the same call, or chasing a result that will never come.
+
+00:01:27.336 --> 00:01:31.868
+Without a limit, the loop runs until something breaks, or your budget does.
+
+00:01:32.533 --> 00:01:36.978
+So the rule: every loop has a step limit, and every trace says why it stopped.
+
+00:01:38.300 --> 00:01:41.364
+To test the loop, you need a model you can replay.
+
+00:01:41.364 --> 00:01:43.877
+The scripted model holds saved responses.
+
+00:01:44.533 --> 00:01:46.666
+Each call returns the next one, in order.
+
+00:01:47.333 --> 00:01:51.736
+And with repeat last switched on, it keeps proposing the same action forever,
+
+00:01:51.736 --> 00:01:52.822
+like a stuck model.
+
+00:01:54.133 --> 00:01:55.421
+Here's the whole loop.
+
+00:01:55.421 --> 00:01:58.465
+Up to max steps times, read the model's next action.
+
+00:01:59.133 --> 00:02:02.483
+If it's a final answer, record it, and stop with completed.
+
+00:02:03.166 --> 00:02:05.046
+Otherwise, check the tool name.
+
+00:02:05.046 --> 00:02:08.684
+Anything not in allowed tools gets a tool not allowed error.
+
+00:02:08.684 --> 00:02:09.472
+Nothing runs.
+
+00:02:10.133 --> 00:02:15.081
+This check is the boundary between what the model wants and what your code allows.
+
+00:02:15.081 --> 00:02:16.951
+The model can ask for anything.
+
+00:02:16.951 --> 00:02:19.183
+Only names in allowed tools ever run.
+
+00:02:19.866 --> 00:02:24.015
+Record the result twice: in the trace for you, and in the history for the model.
+
+00:02:24.666 --> 00:02:29.189
+And if the loop runs out of steps, it stops anyway, with step limit as the reason.
+
+00:02:29.866 --> 00:02:34.882
+Notice the return value always says why it stopped: completed, or step limit.
+
+00:02:34.882 --> 00:02:37.813
+That one field makes every trace explainable.
+
+00:02:39.133 --> 00:02:42.289
+Two scripted models, and a limit of four steps.
+
+00:02:42.289 --> 00:02:45.041
+Script A looks up T-104 and then answers.
+
+00:02:45.041 --> 00:02:46.988
+Script B looks it up forever.
+
+00:02:47.666 --> 00:02:50.512
+How does each run stop, and after how many steps?
+
+00:02:50.512 --> 00:02:51.615
+Pause, and predict.
+
+00:02:52.933 --> 00:02:56.023
+The demo runs two scripts with a limit of four.
+
+00:02:56.023 --> 00:02:58.587
+The first looks up T-104, then answers.
+
+00:02:58.587 --> 00:03:01.217
+Two steps, stopped because it completed.
+
+00:03:01.900 --> 00:03:03.521
+The second never answers.
+
+00:03:03.521 --> 00:03:08.062
+It looks up T-104 again and again, and the loop stops at exactly four,
+
+00:03:08.062 --> 00:03:10.592
+with step limit recorded as the reason.
+
+00:03:11.266 --> 00:03:13.424
+Without the limit, it would never have stopped.
+
+00:03:14.733 --> 00:03:15.212
+Practice.
+
+00:03:15.212 --> 00:03:18.514
+Create the scripted model, the loop, and the demo, and run it.
+
+00:03:19.166 --> 00:03:21.230
+Change the limit to two, then ten.
+
+00:03:21.230 --> 00:03:24.507
+The stuck run should always stop exactly at the limit.
+
+00:03:25.166 --> 00:03:27.863
+Then script a model that asks for delete ticket.
+
+00:03:27.863 --> 00:03:31.572
+The trace should show tool not allowed, and nothing should change.
+
+00:03:32.233 --> 00:03:35.986
+Self-check: the repeating loop stops at exactly the limit you set,
+
+00:03:35.986 --> 00:03:37.691
+and the trace says step limit.
+
+00:03:39.000 --> 00:03:39.655
+To recap.
+
+00:03:39.655 --> 00:03:42.276
+The loop: read, act, record, decide.
+
+00:03:42.933 --> 00:03:46.239
+Only allowed tools ever run; anything else is an error.
+
+00:03:46.900 --> 00:03:49.986
+Every loop has a step limit, and records why it stopped.

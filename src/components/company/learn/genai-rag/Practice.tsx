@@ -1,12 +1,13 @@
 "use client";
 
+import type { EngineeringCourse } from "@/data/genai-rag/catalog";
 import { useState, useTransition } from "react";
 import { submitPractice } from "@/app/org/[slug]/(workspace)/learning/[course]/genai-actions";
 import type { PublicLab } from "@/lib/trust-ops/scoring";
 import { BTN_PRIMARY } from "../../HiringParts";
 
-export function Practice({ company, lab, tracked, completed }: {
-  company?: string; lab: PublicLab; tracked: boolean; completed: boolean;
+export function Practice({ course, company, lab, tracked, completed }: {
+  course: EngineeringCourse; company?: string; lab: PublicLab; tracked: boolean; completed: boolean;
 }) {
   const [pending, start] = useTransition();
   const [feedback, setFeedback] = useState<string[]>([]);
@@ -16,7 +17,7 @@ export function Practice({ company, lab, tracked, completed }: {
   const questions = lab.sections.flatMap(s => s.tasks).filter(t => t.kind === "choice");
   function submit() {
     start(async () => {
-      const result = await submitPractice(company, lab.slug, answers).catch(() => false);
+      const result = await submitPractice(course, company, lab.slug, answers).catch(() => false);
       if (Array.isArray(result)) setFeedback(result);
       setError(!result);
     });

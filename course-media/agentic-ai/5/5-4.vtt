@@ -1,0 +1,139 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:06.073
+When a case fails, walk the trace in order, and check each step: the request, the tool chosen,
+
+00:00:06.073 --> 00:00:08.809
+the arguments, the result, and the final state.
+
+00:00:09.467 --> 00:00:13.275
+The final reply is the last thing that went wrong, rarely the first.
+
+00:00:13.275 --> 00:00:17.531
+The first step that doesn't match what should have happened is where to fix.
+
+00:00:17.531 --> 00:00:19.715
+Everything after it was just following.
+
+00:00:20.367 --> 00:00:22.965
+And log only what you need to diagnose.
+
+00:00:22.965 --> 00:00:29.027
+A useful trace line has the step, the tool, the arguments, the outcome, and any guard note.
+
+00:00:29.027 --> 00:00:31.158
+Not the customer's full details.
+
+00:00:31.158 --> 00:00:36.021
+Logs are kept, read and shared, and personal data in them is a liability.
+
+00:00:37.333 --> 00:00:40.993
+The test changes one digit in the model's argument.
+
+00:00:40.993 --> 00:00:43.145
+The customer asks about T-104.
+
+00:00:43.800 --> 00:00:46.742
+The model proposes a lookup of T-140.
+
+00:00:46.742 --> 00:00:48.093
+A plausible slip.
+
+00:00:48.767 --> 00:00:53.216
+The lookup tool works perfectly, on the wrong input, and returns not found.
+
+00:00:53.867 --> 00:00:57.989
+And the reply politely asks the customer to check an ID they got right.
+
+00:00:58.667 --> 00:00:59.898
+The fix is a guard.
+
+00:00:59.898 --> 00:01:03.788
+Every ticket ID a model proposes must appear in the request.
+
+00:01:03.788 --> 00:01:09.428
+If there's one obvious match, it's corrected, and the guard leaves a note in the trace.
+
+00:01:10.733 --> 00:01:13.627
+The guard collects the IDs named in the request.
+
+00:01:13.627 --> 00:01:16.823
+A proposed ID that's allowed passes straight through.
+
+00:01:17.500 --> 00:01:21.844
+If not, and the request names exactly one ticket, it uses that one,
+
+00:01:21.844 --> 00:01:24.373
+and returns a note explaining the swap.
+
+00:01:25.033 --> 00:01:27.243
+Otherwise it stops, and asks the user.
+
+00:01:27.243 --> 00:01:29.161
+It never guesses between several.
+
+00:01:29.833 --> 00:01:31.976
+And first wrong step walks the trace,
+
+00:01:31.976 --> 00:01:35.625
+and returns the first step whose argument isn't in the request.
+
+00:01:36.933 --> 00:01:41.372
+Before the fix, the reply looked reasonable, and the state was untouched.
+
+00:01:41.372 --> 00:01:42.588
+But the case failed.
+
+00:01:42.588 --> 00:01:44.352
+The customer gave a valid ID.
+
+00:01:45.033 --> 00:01:49.113
+The trace shows the first incorrect step is step one: the argument.
+
+00:01:49.113 --> 00:01:51.123
+The lookup tool was never broken.
+
+00:01:51.800 --> 00:01:57.358
+After the fix, the guard caught the mismatch at the same step, used the ID from the request,
+
+00:01:57.358 --> 00:01:59.714
+and left a note in the trace saying so.
+
+00:01:59.714 --> 00:02:02.856
+Anyone reading it can see what was changed, and why.
+
+00:02:04.167 --> 00:02:04.653
+Practice.
+
+00:02:04.653 --> 00:02:06.978
+Create the trace failure script and run it.
+
+00:02:07.633 --> 00:02:09.675
+Introduce a different fault.
+
+00:02:09.675 --> 00:02:14.927
+In the approval case, the model proposes closing T-101 instead of T-104.
+
+00:02:14.927 --> 00:02:16.823
+Find the first wrong step.
+
+00:02:17.500 --> 00:02:18.885
+Does the guard catch it?
+
+00:02:18.885 --> 00:02:20.731
+Think about where T-101 appears.
+
+00:02:21.400 --> 00:02:26.533
+Self-check: you can show the trace before and after the fix, and name the first incorrect step.
+
+00:02:27.833 --> 00:02:28.400
+To recap.
+
+00:02:28.400 --> 00:02:32.552
+Debug from the first wrong step in the trace, not the final reply.
+
+00:02:33.233 --> 00:02:35.687
+A tool can work perfectly on the wrong input.
+
+00:02:36.367 --> 00:02:39.057
+Guards that change something leave a note in the trace.

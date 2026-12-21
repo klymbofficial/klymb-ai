@@ -1,0 +1,217 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:02.528
+Keep previews and actions apart.
+
+00:00:02.528 --> 00:00:07.227
+A preview reads the ticket and shows what it would look like after the change.
+
+00:00:07.227 --> 00:00:10.902
+It changes nothing, so it's safe to call any number of times,
+
+00:00:10.902 --> 00:00:13.251
+and safe to show a person for approval.
+
+00:00:13.933 --> 00:00:15.622
+An action changes the record.
+
+00:00:15.622 --> 00:00:18.184
+It should be rare, deliberate, and recorded.
+
+00:00:18.867 --> 00:00:21.610
+Give them separate functions with separate names.
+
+00:00:21.610 --> 00:00:23.849
+Then a read can never write by accident,
+
+00:00:23.849 --> 00:00:27.880
+and you can give the agent the preview freely while guarding the action.
+
+00:00:29.200 --> 00:00:31.206
+Networks fail in an awkward way.
+
+00:00:31.206 --> 00:00:32.335
+A request is sent.
+
+00:00:33.000 --> 00:00:34.179
+The change succeeds.
+
+00:00:34.833 --> 00:00:38.368
+But the reply is lost, so the caller can't tell whether it happened.
+
+00:00:39.033 --> 00:00:40.118
+So it tries again.
+
+00:00:40.800 --> 00:00:44.304
+If every attempt looks like a new request, you get two changes.
+
+00:00:44.967 --> 00:00:48.849
+The fix is an idempotency key, here called a request ID.
+
+00:00:48.849 --> 00:00:52.593
+Every intended action gets one, reused on every retry.
+
+00:00:52.593 --> 00:00:57.446
+The write function checks its log, and if that ID was already applied,
+
+00:00:57.446 --> 00:01:01.189
+it returns the earlier result instead of acting again.
+
+00:01:02.500 --> 00:01:04.532
+Let's follow it step by step.
+
+00:01:04.532 --> 00:01:07.966
+The caller sends apply R-12: add a note to T-104.
+
+00:01:08.633 --> 00:01:10.282
+The store checks its log.
+
+00:01:10.282 --> 00:01:14.040
+R-12 isn't there, so it saves the note, and records R-12.
+
+00:01:14.700 --> 00:01:15.845
+The reply is lost.
+
+00:01:15.845 --> 00:01:17.817
+The caller sees only a timeout.
+
+00:01:18.467 --> 00:01:20.986
+So it retries, with the same request ID.
+
+00:01:21.667 --> 00:01:27.258
+This time the store finds R-12 in its log, does nothing, and replies duplicate: true.
+
+00:01:27.933 --> 00:01:30.441
+Same intention, same ID, one change.
+
+00:01:31.767 --> 00:01:34.378
+Payment companies face this with money.
+
+00:01:34.378 --> 00:01:39.934
+Stripe's API lets a client send an idempotency key with any request that creates or
+
+00:01:39.934 --> 00:01:41.139
+changes something.
+
+00:01:41.800 --> 00:01:45.091
+Stripe saves the result of the first request with that key.
+
+00:01:45.767 --> 00:01:49.200
+If the same key arrives again, for example after a timeout,
+
+00:01:49.867 --> 00:01:53.045
+it returns the saved result instead of charging again.
+
+00:01:53.700 --> 00:01:58.305
+Its documentation says keys can be removed automatically once they're at least
+
+00:01:58.305 --> 00:01:59.604
+twenty-four hours old.
+
+00:02:00.267 --> 00:02:03.967
+The lesson for agents: agents retry more than people do.
+
+00:02:03.967 --> 00:02:09.320
+A model that sees an error or a slow reply will often simply call the tool again.
+
+00:02:09.320 --> 00:02:13.417
+So any tool that changes something must be safe to call twice.
+
+00:02:14.733 --> 00:02:16.612
+Writes live in their own file.
+
+00:02:16.612 --> 00:02:22.560
+The preview reads a copy, checks the ID and the field, and returns the ticket before and after.
+
+00:02:22.560 --> 00:02:23.750
+It changes nothing.
+
+00:02:24.400 --> 00:02:26.533
+Notice it returns before and after.
+
+00:02:26.533 --> 00:02:30.188
+That's exactly what a reviewer needs to see in module three,
+
+00:02:30.188 --> 00:02:32.808
+and it's safe to call as often as you like.
+
+00:02:33.467 --> 00:02:36.458
+The apply function first checks the change log.
+
+00:02:36.458 --> 00:02:41.613
+If this request ID was already applied, it returns a duplicate, and does nothing.
+
+00:02:42.267 --> 00:02:46.026
+That loop over the change log is the whole idempotency check.
+
+00:02:46.026 --> 00:02:50.093
+It's cheap, and it's the reason a retry can never double a change.
+
+00:02:50.767 --> 00:02:54.088
+Otherwise it builds the preview, saves the result,
+
+00:02:54.088 --> 00:02:57.144
+and records one log entry with the request ID.
+
+00:02:57.144 --> 00:03:01.129
+The store also gains a change log, and a way to save a copy,
+
+00:03:01.129 --> 00:03:03.985
+so the original data file is never touched.
+
+00:03:05.300 --> 00:03:10.681
+The script previews adding a note to T-104, then applies request R-12, twice.
+
+00:03:11.333 --> 00:03:14.540
+How many notes does T-104 have after the preview?
+
+00:03:14.540 --> 00:03:16.045
+And after both applies?
+
+00:03:16.045 --> 00:03:17.288
+Pause, and predict.
+
+00:03:18.600 --> 00:03:22.449
+The preview shows two notes after the change, and the ticket still has one.
+
+00:03:23.100 --> 00:03:26.800
+Applying R-12 twice: the first attempt makes the change,
+
+00:03:26.800 --> 00:03:29.707
+and the second is recognised as a duplicate.
+
+00:03:30.367 --> 00:03:32.107
+One note, and one log entry.
+
+00:03:32.767 --> 00:03:38.120
+That's the outline's challenge: the note is saved once, however many times R-12 arrives.
+
+00:03:39.433 --> 00:03:39.930
+Practice.
+
+00:03:39.930 --> 00:03:44.176
+Update the store, create the writes file and the practice script, and run it.
+
+00:03:44.833 --> 00:03:46.285
+Open the saved copy.
+
+00:03:46.285 --> 00:03:51.513
+T-104 has one copy of the note, and the original data file is unchanged.
+
+00:03:52.167 --> 00:03:58.117
+Then apply a different change with request ID R-14, and confirm the log now has two entries.
+
+00:03:58.800 --> 00:04:03.490
+Self-check: after applying R-12 twice, only one change is recorded.
+
+00:04:04.800 --> 00:04:05.346
+To recap.
+
+00:04:05.346 --> 00:04:08.864
+Previews change nothing; writes are deliberate and logged.
+
+00:04:09.533 --> 00:04:13.575
+Every intended action gets a request ID, reused on retries.
+
+00:04:14.233 --> 00:04:18.279
+A repeated request returns the earlier result, not a second change.

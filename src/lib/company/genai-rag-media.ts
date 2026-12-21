@@ -1,3 +1,4 @@
+import { AGENTIC, GENAI, courseInfo, type EngineeringCourse } from "@/data/genai-rag/catalog";
 import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
 import path from "node:path";
@@ -12,15 +13,17 @@ const mime = {
 
 // Serve the local course files outside public/. A player can seek or resume
 // with a single byte range without downloading an entire lesson.
-export async function serveCourseFile(request: Request, segments: string[]) {
+export async function serveCourseFile(request: Request, segments: string[], course: EngineeringCourse = GENAI) {
   const file = segments.join("/");
   const workbook = /^(?:[2-6]\/)?workbook\.pdf$/;
   const video = /^(?:introduction|overview|1-[1-5]|summary|([2-5])\/(?:overview|\1-[1-5]|summary))\.(?:mp4|jpg|vtt)$/;
-  if (!(workbook.test(file) || video.test(file))) {
+  const moduleSix = /^6\/(?:overview|6-[1-3]|summary)\.(?:mp4|jpg|vtt)$/;
+  const extra = course === AGENTIC ? moduleSix.test(file) : workbook.test(file);
+  if (!extra && !video.test(file)) {
     return new Response(null, { status: 404 });
   }
 
-  const source = path.join(process.cwd(), "course-media", "genai-rag", file);
+  const source = path.join(process.cwd(), "course-media", courseInfo[course].media, file);
   const info = await stat(source).catch(() => null);
   if (!info?.isFile()) return new Response(null, { status: 404 });
   const { size } = info;

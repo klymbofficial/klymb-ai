@@ -1,0 +1,130 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:03.279
+A chain runs fixed steps in a fixed order.
+
+00:00:03.279 --> 00:00:04.555
+Look up, then draft.
+
+00:00:04.555 --> 00:00:06.787
+It's predictable, and easy to test.
+
+00:00:07.467 --> 00:00:10.425
+A route first decides what kind of request it is,
+
+00:00:10.425 --> 00:00:13.382
+then sends it down the chain built for that kind.
+
+00:00:13.382 --> 00:00:18.936
+Anthropic's Building effective agents calls this the routing pattern: sort the inputs first,
+
+00:00:18.936 --> 00:00:21.954
+so each kind gets a specialised, predictable path.
+
+00:00:23.267 --> 00:00:26.890
+A status question is read-only, so it's safe to run straight away.
+
+00:00:27.567 --> 00:00:30.841
+A change request alters a record, so it gets a preview,
+
+00:00:30.841 --> 00:00:33.817
+and goes to a review queue where a person decides.
+
+00:00:34.500 --> 00:00:36.987
+And anything else is handed to a person.
+
+00:00:36.987 --> 00:00:40.781
+An unknown type must never fall into a write path by default.
+
+00:00:41.433 --> 00:00:43.251
+That's the rule for this module.
+
+00:00:43.251 --> 00:00:45.296
+The default route is the safest one.
+
+00:00:46.600 --> 00:00:52.013
+The classification is scripted: the type and fields a model returned for each request,
+
+00:00:52.013 --> 00:00:53.649
+saved so the test repeats.
+
+00:00:54.300 --> 00:00:56.534
+Three small functions, one per path.
+
+00:00:56.534 --> 00:01:00.817
+The change path only previews, and adds the change to a review queue.
+
+00:01:00.817 --> 00:01:02.058
+It never applies it.
+
+00:01:02.733 --> 00:01:05.103
+A dictionary maps each type to its path.
+
+00:01:05.103 --> 00:01:07.827
+And the lookup uses other path as the default,
+
+00:01:07.827 --> 00:01:11.263
+so a type the router doesn't know can never reach a write.
+
+00:01:12.567 --> 00:01:14.278
+Before you run it, predict.
+
+00:01:14.278 --> 00:01:20.047
+Four requests: one status question, two change requests, and one the router can't classify.
+
+00:01:20.700 --> 00:01:22.516
+How many reach the review queue?
+
+00:01:22.516 --> 00:01:24.559
+And does routing change any tickets?
+
+00:01:24.559 --> 00:01:26.488
+Pause, and write down your answer.
+
+00:01:27.800 --> 00:01:30.614
+Only the two change requests reached the review queue.
+
+00:01:31.267 --> 00:01:34.302
+The request the router couldn't classify went to a person.
+
+00:01:34.967 --> 00:01:39.088
+And routing itself changed nothing, because previews are read-only.
+
+00:01:39.088 --> 00:01:41.487
+Two items queued, zero tickets changed.
+
+00:01:42.800 --> 00:01:43.287
+Practice.
+
+00:01:43.287 --> 00:01:45.290
+Create the routing script and run it.
+
+00:01:45.967 --> 00:01:50.037
+Add a request classified as refund, a type the router doesn't know,
+
+00:01:50.037 --> 00:01:51.981
+and confirm it goes to a person.
+
+00:01:52.633 --> 00:01:55.045
+Then add a status request for T-999.
+
+00:01:55.045 --> 00:01:58.527
+The status path currently assumes the ticket exists.
+
+00:01:58.527 --> 00:02:00.939
+Make it say clearly that it doesn't.
+
+00:02:01.600 --> 00:02:04.669
+Self-check: only change requests enter the review queue.
+
+00:02:06.000 --> 00:02:06.574
+To recap.
+
+00:02:06.574 --> 00:02:11.168
+A route classifies first, then sends each type down a predictable chain.
+
+00:02:11.833 --> 00:02:15.308
+Changes go to a preview and review; reads run straight away.
+
+00:02:15.967 --> 00:02:20.068
+The default route is the safest: unknown requests go to a person.
