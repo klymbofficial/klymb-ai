@@ -41,12 +41,16 @@ export function OfferView({ offer, email, name, phone, linkedin, role, campaign,
             </Link>
             <a href="#claim" className="flex min-h-11 items-center rounded-[10px] bg-[#83050b] px-3.5 text-sm font-extrabold whitespace-nowrap text-[#fbf6ee] no-underline shadow-[0_6px_18px_rgba(0,0,0,.35)] lg:hidden">Get it for {money(withPartner(withCoupon(offer.price, coupon?.price != null ? { price: coupon.price } : null), partner))}</a>
           </div>
+          {offerShown && (
+            <p className="m-0 mt-2 w-fit rounded-[10px] bg-[#e7c97a] px-3 py-2 text-sm leading-tight font-extrabold text-[#2a1d05]">
+              <span aria-hidden="true">🎄 </span>{SD_OFFER.name}: <span className="whitespace-nowrap">{money(offer.price)} until {SD_OFFER.endsLabel}</span>
+            </p>
+          )}
           <h1 className="m-0 mt-2 text-[44px] leading-[.9] font-extrabold tracking-[-.055em] text-balance text-[#fbf6ee] lg:text-[clamp(48px,5.6cqw,80px)]">System design, <span className="text-[#f0868b]">phone pe.</span></h1>
           <p className="m-0 max-w-[32rem] text-[15px] leading-[1.45] text-pretty text-[#d9cfc2] lg:text-lg">21 days, 15 minutes a day. Go from “what is system design?” to designing a chat app, a ticket booking system and an AI assistant in an interview.</p>
           <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-bold text-[#f3d48a]">
             <span>Finish on schedule and get 100% back.</span>
             <span>Finish the course and get an interview call.*</span>
-            {offerShown && <span className="text-[#d9cfc2]">{money(offer.price)} until {SD_OFFER.endsLabel}.</span>}
           </p>
           <IntroVideo track={{ inApp, campaign, partner: partner?.code ?? null }} />
           <dl className="m-0 hidden grid-cols-3 gap-4 border-t border-[rgba(246,239,228,.18)] pt-[18px] lg:grid">
