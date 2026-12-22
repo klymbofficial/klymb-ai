@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { LibraryCard } from "@/components/catalog/LibraryCard";
-import { BTN_PRIMARY, OrgPageHead } from "@/components/company/HiringParts";
+import { BTN_PRIMARY, BTN_SECONDARY, OrgPageHead } from "@/components/company/HiringParts";
 import { EmptyPanel, LoadError } from "@/components/company/OrgPanels";
 import { AssignCourseButton, UpskillPeople } from "@/components/company/UpskillPeople";
 import { CourseInsights } from "@/components/company/UpskillInsights";
@@ -53,7 +53,7 @@ export async function GenaiAdminCard({ courseId, member, people }: { courseId: E
       <p className="text-muted">6 modules · 28 labs · Final and certificate</p>
       <p>{!results ? "Progress unavailable" : !assigned.length ? "Nobody assigned yet" :
         `${all.length} assigned · ${all.filter(p => p.steps.length || p.attempts.length).length} started · ${all.filter(p => p.certified).length} certified`}</p>
-      <Link href={home + "/modules/1"} className="relative z-10 self-start font-semibold text-[#1f4fd1] hover:underline">Preview Module 1</Link>
+      <Link href={home + "/modules/1"} className="relative z-10 self-start font-semibold text-[#1f4fd1] hover:underline">Preview course</Link>
     </div>,
   }} /></li>;
 }
@@ -118,7 +118,8 @@ export async function Dashboard({ courseId, member, sp }: { courseId: Engineerin
       <OrgPageHead title={courseInfo[courseId].title} crumbs={[{ href: base, label: "Upskill" }, { label: courseInfo[courseId].title }]}
         meta="6 modules · 28 required labs · 6 assignments · Final and certificate"
         actions={<>
-          <Link className="text-sm font-semibold text-[#1f4fd1]" href={assignment ? home + "?learn=1" : home + "/modules/1"}>{assignment ? "My course" : "Preview course"}</Link>
+          <Link href={home + "/modules/1"} className="inline-flex min-h-10 items-center px-2 text-sm font-semibold text-[#1f4fd1] underline-offset-4 hover:underline">Preview course</Link>
+          {assignment && <Link href={home + "?learn=1"} className={BTN_SECONDARY}>Open my course <span aria-hidden="true">→</span></Link>}
           {options && <AssignCourseButton slug={slug} course={courseInfo[courseId].title} courseSlug={courseId} {...options} />}
         </>} />
       {!assigned.length ? <EmptyPanel title="Nobody has this course yet">Assign it to individuals or a team to track lab completion and assessment results.</EmptyPanel> :

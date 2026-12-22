@@ -28,15 +28,13 @@ interface Props {
   lessonId: string;
   day: Day;
   content: LessonContent;
-  email: string;
-  name: string | null;
   best: { score: number; attempts: number; passed: boolean } | null;
   /** The course home; lessons are at lessonHrefBase/<id>. */
   courseHref: string;
   lessonHrefBase: string;
 }
 
-export function LessonView({ slug, lessonId, day, content, email, name, best, courseHref, lessonHrefBase }: Props) {
+export function LessonView({ slug, lessonId, day, content, best, courseHref, lessonHrefBase }: Props) {
   const [lang, setLang] = useState<Lang>("en");
   // The check opens once the video is watched, or straight away on a lesson already passed.
   const [watched, setWatched] = useState(false);
@@ -90,7 +88,7 @@ export function LessonView({ slug, lessonId, day, content, email, name, best, co
 
         {/* Both stay mounted, so the video keeps its place while the check is up. */}
         <div className={clsx(view !== "video" && "hidden")}>
-          <WorkspacePlayer lessonId={lessonId} content={content} email={email} name={name} active={view === "video"} onWatched={onWatched} onEnded={onEnded} />
+          <WorkspacePlayer lessonId={lessonId} content={content} active={view === "video"} onWatched={onWatched} onEnded={onEnded} />
           {!open && <p className="mt-2 text-sm text-muted">The lesson check ({copy.post.length} questions, {PASS}% to pass) opens here when you finish the video.</p>}
         </div>
         {open && (

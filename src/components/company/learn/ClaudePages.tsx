@@ -236,7 +236,7 @@ export async function ClaudeAdminCard({ member, people }: { member: CompanyMembe
               <p className="text-muted">{TOTAL} days out now · Self-paced, checked from GitHub</p>
               <p>{!status ? "Progress couldn't be read just now." : !emails.length ? <span className="text-muted">Not assigned to anyone yet.</span> : <><strong className="tabular-nums">{emails.length}</strong> assigned · <strong className="tabular-nums">{started}</strong> started · <strong className="tabular-nums">{done}</strong> finished every day so far</>}</p>
               {/* The whole card is one link, so this one sits above its cover. */}
-              <Link href={claudeDayHref(member.companySlug, 1)} className="relative z-10 self-start font-semibold text-[#1f4fd1] hover:underline">Preview Day 1</Link>
+              <Link href={claudeDayHref(member.companySlug, 1)} className="relative z-10 self-start font-semibold text-[#1f4fd1] hover:underline">Preview course</Link>
             </div>
           ),
         }}
