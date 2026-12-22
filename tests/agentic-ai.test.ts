@@ -101,7 +101,13 @@ test("The course checklist follows progress: next step, locks, assignment and fi
     const first = courseOutline(course, home, fresh);
     assert.equal(first[0].items.at(-1)?.href, null);
     assert.ok(first[1].items.every(i => i.href === null && i.mark === "closed"));
-    assert.ok(courseOutline(course, home, null).every(m => m.items.every(i => i.href)));
+    // A preview opens every module; the capstone (Gen AI's only) shows locked, and a learner's list leaves it out.
+    const preview = courseOutline(course, home, null);
+    assert.ok(preview.slice(0, 6).every(m => m.items.every(i => i.href)));
+    const capstone = preview.slice(6);
+    assert.equal(capstone.length, course === GENAI ? 1 : 0);
+    assert.ok(capstone.every(m => m.items.length === 5 && m.items.every(i => i.href === null && i.right === "Locked")));
+    assert.ok(!first.some(m => m.id === "capstone"));
 
     const one = progressOf([], steps(1).slice(0, 1));
     assert.equal(nextUp(course, home, one).href, "/x/modules/1/lessons/1-2");

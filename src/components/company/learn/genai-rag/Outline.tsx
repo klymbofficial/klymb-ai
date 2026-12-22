@@ -22,7 +22,7 @@ export function CourseSyllabus({ outline }: { outline: OutlineModule[] }) {
       {outline.map(m => (
         <section key={m.id} aria-labelledby={`mod-${m.id}`} className={PANEL}>
           <header className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line/25 px-4 py-3">
-            <h3 id={`mod-${m.id}`} className="font-bold">Module {m.id} · {m.title}</h3>
+            <h3 id={`mod-${m.id}`} className="font-bold">{m.heading}</h3>
             <span className="text-sm text-muted">{m.status}</span>
           </header>
           <ol>{m.items.map(item => <Row key={item.key} item={item} />)}</ol>
@@ -43,7 +43,7 @@ export function CourseOutline({ outline, module, section, note }: { outline: Out
       <OutlineScroll className="max-h-[min(70vh,34rem)] overflow-y-auto overscroll-contain">
         {outline.map(m => (
           <section key={m.id} aria-labelledby={`outline-${m.id}`}>
-            <h3 id={`outline-${m.id}`} className="sticky top-0 z-[1] border-b border-line/20 bg-slate-50 px-4 py-2 text-xs font-bold uppercase tracking-wide text-muted">Module {m.id} · {m.title}</h3>
+            <h3 id={`outline-${m.id}`} className="sticky top-0 z-[1] border-b border-line/20 bg-slate-50 px-4 py-2 text-xs font-bold uppercase tracking-wide text-muted">{m.heading}</h3>
             <ol>{m.items.map(item => <Row key={item.key} item={item} current={m.id === module && item.key === section} />)}</ol>
           </section>
         ))}
