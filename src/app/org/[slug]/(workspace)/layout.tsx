@@ -4,6 +4,7 @@ import { BrandSupport } from "@/components/company/BrandSupport";
 import { brandProps } from "@/components/company/brand-style";
 import { NavProgress } from "@/components/company/NavFeedback";
 import { OrgSidebar } from "@/components/company/OrgSidebar";
+import { Viewer } from "@/components/company/learn/Viewer";
 import { OrgTour } from "@/components/company/OrgTour";
 import { contact } from "@/data/config";
 import { allowCompany, isAdmin, ROLE_LABEL } from "@/lib/company/access";
@@ -63,7 +64,7 @@ export default async function OrgLayout({ children, params }: { children: React.
       {/* pb-28: the site-wide help button floats bottom-right (64px + its margin). This leaves room to scroll the last row clear of it. */}
       <main className="min-w-0 flex-1 px-4 pt-6 pb-28 sm:px-6 lg:px-8 lg:pt-8">
         <div className="mx-auto max-w-6xl">
-          {children}
+          <Viewer email={member.email}>{children}</Viewer>
           <BrandSupport brand={brand} className="mt-12 border-t border-line/25 pt-5" />
         </div>
       </main>

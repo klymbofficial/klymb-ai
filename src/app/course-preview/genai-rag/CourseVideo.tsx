@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { LessonPlayer } from "@/components/company/learn/LessonPlayer";
 import { useCompletion, type Tracking } from "@/components/company/learn/genai-rag/Completion";
 
 export function CourseVideo({ base, slug, title, tracking }: { base: string; slug: string; title: string; tracking?: Tracking }) {
@@ -13,8 +14,11 @@ export function CourseVideo({ base, slug, title, tracking }: { base: string; slu
     const video = player.current;
     if (!video) return;
     let active = true;
-    // Direct visits may require a user gesture for sound. Keep native controls
-    // available even when the browser also disallows muted autoplay.
+    // Sound turned back on from the player's own controls: nothing left to offer.
+    const heard = () => { if (!video.muted) setMutedSource(null); };
+    video.addEventListener("volumechange", heard);
+    // Direct visits may require a user gesture for sound. The player's controls
+    // stay available even when the browser also disallows muted autoplay.
     video.play().catch(async (error: unknown) => {
       if (!active || !(error instanceof DOMException) || error.name !== "NotAllowedError") return;
       video.muted = true;
@@ -27,30 +31,23 @@ export function CourseVideo({ base, slug, title, tracking }: { base: string; slu
     });
     return () => {
       active = false;
+      video.removeEventListener("volumechange", heard);
       video.pause();
     };
   }, [source]);
 
   return (
     <>
-      <video
+      <LessonPlayer
         key={source}
-        ref={player}
-        aria-label={title}
-        className="block aspect-video w-full bg-black"
-        controls
-        playsInline
-        preload="auto"
-        poster={`${source}.jpg`}
+        videoRef={player}
         src={`${source}.mp4`}
+        title={title}
+        poster={`${source}.jpg`}
+        captions={`${source}.vtt`}
+        preload="auto"
         onEnded={complete}
-        onVolumeChange={event => {
-          if (!event.currentTarget.muted) setMutedSource(null);
-        }}
-      >
-        <track kind="captions" srcLang="en" label="English" src={`${source}.vtt`} />
-        <a href={`${source}.mp4`}>Open the video</a>
-      </video>
+      />
       {mutedSource === source && (
         <button type="button" className="w-full bg-slate-900 px-4 py-3 text-sm font-semibold text-white hover:bg-slate-800"
           onClick={() => { if (player.current) player.current.muted = false; }}>

@@ -7,6 +7,7 @@ import { Notes, Video } from "@/components/course-app/screens/Player";
 import { VideoBar, canSubtitle, useMenu, usePlayerKeys } from "@/components/course-app/screens/PlayerControls";
 import type { Act } from "@/components/course-app/useCourseApp";
 import { CourseUserProvider } from "@/components/course-app/user";
+import { SETTINGS, readPlayer, writePlayer } from "@/components/company/learn/player-store";
 import { defaultState, hasQuickCheck, lesson, setLessons, tick, type CourseState, type LessonContent } from "@/lib/course-app";
 
 /**
@@ -18,24 +19,6 @@ import { defaultState, hasQuickCheck, lesson, setLessons, tick, type CourseState
  * Settings, notes and where each lesson was left are kept in this browser,
  * apart from the public course's own saved state.
  */
-
-const KEY = "klymb.org-player.v1";
-const SETTINGS = ["speed", "subs", "subLang", "subSize", "audio", "volume", "muted"] as const;
-
-interface Saved {
-  settings?: Partial<Pick<CourseState, (typeof SETTINGS)[number]>>;
-  notes?: CourseState["notes"];
-  qcDone?: string[];
-  /** Lessons whose video was watched to the end (or most of the way). */
-  watched?: string[];
-  /** Where each lesson's video was left, in seconds. */
-  at?: Record<string, number>;
-}
-
-const read = (): Saved => {
-  try { const v = JSON.parse(window.localStorage.getItem(KEY) ?? "null"); return v && typeof v === "object" ? v : {}; } catch { return {}; }
-};
-const write = (v: Saved) => { try { window.localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* private mode: nothing kept */ } };
 
 const noop = () => () => {};
 
@@ -59,7 +42,7 @@ export function WorkspacePlayer(props: PlayerProps) {
 function Player({ lessonId, content, email, name, active, onWatched, onEnded }: PlayerProps) {
   const [s, setS] = useState<CourseState>(() => {
     setLessons({ [lessonId]: content });
-    const saved = read();
+    const saved = readPlayer();
     const base = defaultState();
     return {
       ...base,
@@ -90,8 +73,8 @@ function Player({ lessonId, content, email, name, active, onWatched, onEnded }: 
 
   // Keep settings, notes and the place in this lesson for next time (at most about once a second, as the clock ticks).
   useEffect(() => {
-    const saved = read();
-    write({
+    const saved = readPlayer();
+    writePlayer({
       settings: Object.fromEntries(SETTINGS.map((k) => [k, s[k]])),
       notes: s.notes,
       qcDone: s.qcDone,

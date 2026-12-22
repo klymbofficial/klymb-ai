@@ -75,8 +75,6 @@ function LevelBars({ level }: { level: Level }) {
  */
 export interface OrgCard {
   href?: string; cta: string; newTab?: boolean; extra?: React.ReactNode;
-  /** The red button even without a link: it looks like the others and does nothing (user, 14 Dec). */
-  solid?: boolean;
 }
 
 /**
@@ -188,8 +186,7 @@ export function LibraryCard({ course: c, mine, org }: { course: LibraryCourse; m
               "grid h-10 place-items-center rounded-lg border text-[15px] font-semibold transition-[filter]",
               linked && "pointer-events-none",
               c.open && linked && "border-red-deep bg-red-deep text-white group-hover:brightness-[0.92]",
-              c.open && !linked && org?.solid && "border-red-deep bg-red-deep text-white",
-              c.open && !linked && !org?.solid && "border-[#dcdad9] bg-[#f4f3f3] text-muted",
+              c.open && !linked && "border-[#dcdad9] bg-[#f4f3f3] text-muted",
               !c.open && "border-[#c8c5c4] bg-card text-ink group-hover:brightness-[0.92]",
             )}
           >

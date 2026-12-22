@@ -1,8 +1,8 @@
 /**
  * Courses shown only to companies, on their Upskill page (user, 12 Dec):
  * never in the B2C library, so they stay out of data/course-cards' list.
- * None has lessons or a page yet; each card reads "Preview course" on a red
- * button that opens nothing (user, 14 Dec), comes straight after Forward
+ * None has lessons yet; each card's "Preview course" opens its outline in the
+ * workspace (user, 22 Dec; data/company-outlines), comes straight after Forward
  * Deployed Engineer on the Upskill page, and shows
  * no level, hours or lesson count. Add those only once the course is real.
  * The healthcare three at the end are shown only to the companies given them.

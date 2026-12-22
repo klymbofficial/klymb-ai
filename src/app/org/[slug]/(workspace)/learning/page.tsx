@@ -9,7 +9,7 @@ import { TRUST_OPS_COURSE } from "@/data/trust-ops/course";
 import { loadTrustOpsPeople } from "@/lib/company/trust-ops-data";
 import { ClaudeAdminCard, ClaudeMyCard } from "@/components/company/learn/ClaudePages";
 import { MyCourseCard } from "@/components/company/learn/LearnerCourse";
-import { MyPath } from "@/components/company/learn/LearningPaths";
+import { MyPath, cardFor } from "@/components/company/learn/LearningPaths";
 import { OrgPageHead } from "@/components/company/HiringParts";
 import { EmptyPanel, LoadError } from "@/components/company/OrgPanels";
 import { AssignCourseButton } from "@/components/company/UpskillPeople";
@@ -107,7 +107,7 @@ export default async function LearningPage({ params }: { params: Promise<{ slug:
     const showOthers = showRest.filter((c) => !GRANT_ONLY_COURSES.includes(c.slug));
     const previewCard = (c: LibraryCourse) => (
       <li key={c.slug}>
-        <LibraryCard course={c} org={c.href ? { href: c.href, cta: "Preview course", newTab: true } : { cta: "Preview course", solid: true }} />
+        <LibraryCard course={c} org={cardFor(c, "show", member.companySlug)} />
       </li>
     );
     const soon: LibraryCourse[] = [...unassigned, ...(aiEngAssigned ? [] : [AI_ENG_CARD]), ...(trustAssigned ? [] : [TRUST_OPS_CARD]), ...(genaiAssigned ? [] : [GENAI_CARD]), ...(agenticAssigned ? [] : [AGENTIC_CARD]), ...UNTRACKED.filter((c) => c.slug !== CLAUDE_COURSE || !claudeAssigned)].filter((c) => shows(c.slug) === "soon");
@@ -207,7 +207,7 @@ export default async function LearningPage({ params }: { params: Promise<{ slug:
           {ownSeat && <> You also have your own System Design seat: <Link href="/learn/system-design" className="font-semibold text-ink underline underline-offset-2">open it on Klymb.ai</Link>. What you do there stays private.</>}
         </EmptyPanel>
       )}
-      {myPath && <MyPath path={myPath} />}
+      {myPath && <MyPath path={myPath} slug={member.companySlug} />}
       <p className="mt-8 border-t border-line/25 pt-4 text-sm text-muted">Progress on courses your company assigned is shared with {brand.name}. Anything you learn on your own stays private.</p>
     </>
   );
