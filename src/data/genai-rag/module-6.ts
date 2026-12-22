@@ -53,7 +53,7 @@ export const sections: Section[] = [
       {
         type: "ul",
         items: [
-          "Module 6 passes when all three checks (6.1 to 6.3) pass, and your recall@5 score is in the repository."
+          "Submit the lab questions for 6.1 to 6.3 to open the Module 6 assignment. Keep your recall@5 score in your practice repository for your own record: Klymb does not check it."
         ]
       },
       {

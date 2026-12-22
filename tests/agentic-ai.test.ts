@@ -5,6 +5,8 @@ import { test } from "node:test";
 import { home, modules } from "../src/app/course-preview/agentic-ai/course";
 import { afterModule, mediaSlug, modulesFor } from "../src/app/course-preview/genai-rag/course";
 import { AGENTIC, GENAI, courseInfo, genaiLabs } from "../src/data/genai-rag/catalog";
+import { TOTAL_LESSONS, courseOutline, lessonsDone, nextUp } from "../src/data/genai-rag/outline";
+import { progressOf } from "../src/data/genai-rag/progress";
 import { activity, agenticActivities } from "../src/data/genai-rag/questions";
 import { serveCourseFile } from "../src/lib/company/genai-rag-media";
 import { assignableCourse } from "../src/lib/company/upskill-course";
@@ -86,4 +88,36 @@ test("Agentic AI uses unique questions, ungraded labs and 70% on every assessmen
     assert.equal(scoreLab(lab, answers(threshold)).passed, true);
   }
   assert.equal(prompts.size, 230);
+});
+
+test("The course checklist follows progress: next step, locks, assignment and final", () => {
+  const home = "/x";
+  const at = "2026-12-22T00:00:00Z";
+  const steps = (no: number) => genaiLabs(no).map(l => ({ module: no, step: "lab:" + l.replace(".", "-"), at }));
+  const pass = (lab: string, score = 80) => ({ lab, score, passed: score >= 70, at }) as Parameters<typeof progressOf>[0][number];
+  for (const course of [GENAI, AGENTIC] as const) {
+    const fresh = progressOf([]);
+    assert.equal(nextUp(course, home, fresh).href, "/x/modules/1");
+    const first = courseOutline(course, home, fresh);
+    assert.equal(first[0].items.at(-1)?.href, null);
+    assert.ok(first[1].items.every(i => i.href === null && i.mark === "closed"));
+    assert.ok(courseOutline(course, home, null).every(m => m.items.every(i => i.href)));
+
+    const one = progressOf([], steps(1).slice(0, 1));
+    assert.equal(nextUp(course, home, one).href, "/x/modules/1/lessons/1-2");
+    assert.equal(lessonsDone(modulesFor(course), one), 1);
+
+    const labs = progressOf([], steps(1));
+    assert.equal(nextUp(course, home, labs).href, "/x/labs/check-1");
+    assert.equal(courseOutline(course, home, labs)[0].items.at(-1)?.mark, "now");
+    assert.equal(nextUp(course, home, progressOf([pass("check-1")], steps(1))).href, "/x/modules/2");
+
+    const all = [1, 2, 3, 4, 5, 6];
+    const checks = all.map(n => pass(`check-${n}`));
+    const done = all.flatMap(steps);
+    assert.equal(lessonsDone(modulesFor(course), progressOf(checks, done)), TOTAL_LESSONS);
+    assert.equal(nextUp(course, home, progressOf(checks, done)).href, "/x/labs/final");
+    assert.equal(nextUp(course, home, progressOf([...checks, pass("final", 40), pass("final", 40), pass("final", 40)], done)).href, null);
+    assert.equal(nextUp(course, home, progressOf([...checks, pass("final")], done)).href, "/x/certificate");
+  }
 });

@@ -20,7 +20,7 @@ import { PEOPLE_FILTERS, type PeopleFilter, type PeopleRow } from "@/lib/company
 import { db } from "@/lib/db/client";
 import { CERTIFICATE_PRINT_CSS, CertificateCard } from "../CertificateCard";
 import { PrintButton } from "../PrintButton";
-import { longDate } from "../LearnerParts";
+import { AssignmentMeta, longDate } from "../LearnerParts";
 import { CourseHome } from "./CourseHome";
 
 type Search = Record<string, string | string[] | undefined>;
@@ -90,7 +90,12 @@ export async function Dashboard({ courseId, member, sp }: { courseId: Engineerin
   if (!access) redirect(base);
   const { sql, assignment, progress } = access;
   if (assignment && (viewOf(member) === "self" || sp.learn)) {
-    return <CourseHome course={courseId} home={home} progress={progress} due={due(assignment)} />;
+    const { name } = await getPublishedBrand(member);
+    const { dueOn, assignedAt, requirement } = assignment;
+    return <CourseHome course={courseId} home={home} progress={progress} learner={{
+      back: { href: base, label: "My Upskill" }, company: name, dueOn, assignedAt,
+      meta: <AssignmentMeta company={name} me={{ requirement: requirement ?? "recommended", dueOn, certifiedAt: progress?.certified ? progress.final.passedAt : null }} />,
+    }} />;
   }
   const [people, assign] = await Promise.all([loadTrustOpsPeople(sql, member, courseId), assignContext(sql, member, courseId)]);
   if (!people || assign === undefined) return <LoadError what="Course progress" />;
@@ -138,7 +143,7 @@ export async function GenaiCertificate({ courseId, member }: { courseId: Enginee
   return (
     <>
       <style>{CERTIFICATE_PRINT_CSS}</style>
-      <OrgPageHead title="Your certificate" crumbs={[{ href: home, label: courseInfo[courseId].title }, { label: "Certificate" }]}
+      <OrgPageHead title="Your certificate" crumbs={[{ href: `/org/${member.companySlug}/learning`, label: "My Upskill" }, { href: home + "?learn=1", label: courseInfo[courseId].title }, { label: "Certificate" }]}
         meta={`Passed on ${longDate(passedAt)} with ${best}%`} actions={<PrintButton className={BTN_PRIMARY}>Download PDF</PrintButton>} />
       <CertificateCard brand={await getPublishedBrand(member)} name={name} course={courseInfo[courseId].title}
         detail={`Passed all six module assignments and the final assessment with a score of ${best}%.`}
