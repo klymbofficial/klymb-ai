@@ -4,16 +4,14 @@ import "@/components/course-app/course-app.css";
 import clsx from "clsx";
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { saveSettings, readPlayer } from "@/components/company/learn/player-store";
-import { VideoWatermark } from "@/components/course-app/lesson/VideoWatermark";
 import { PlayerBar, toggleFullscreen, useFullscreen, useMenu, usePlayerShortcuts, type Opt, type PlayerActions } from "@/components/course-app/screens/PlayerControls";
 import { CaptionLine, PausedMark, VideoError, useTouchBar } from "@/components/course-app/screens/PlayerParts";
-import { useCourseUser } from "@/components/course-app/user";
 import { SPEED_PRESETS, speedLabel, type SubSize } from "@/lib/course-app";
 
 /**
  * System Design's lesson player for any video file (user, 22 Dec): the same
- * controls bar, shortcuts, captions, play mark, error screen and the viewer's
- * email on the picture. What a course counts as watched stays with the course,
+ * controls bar, shortcuts, captions, play mark and error screen, without
+ * the viewer's email on the picture (user, 22 Dec). What a course counts as watched stays with the course,
  * through the callbacks. Speed, volume and captions are kept in this browser
  * and shared with the workspace's System Design player.
  *
@@ -42,7 +40,6 @@ export function LessonPlayer({ src, title, poster, captions, preload = "metadata
   const own = useRef<HTMLVideoElement>(null);
   const ref = videoRef ?? own;
   const track = useRef<HTMLTrackElement>(null);
-  const email = useCourseUser()?.email;
   const [t, setT] = useState(0);
   const [d, setD] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -178,7 +175,6 @@ export function LessonPlayer({ src, title, poster, captions, preload = "metadata
         >
           {captions && <track ref={track} kind="captions" src={captions} srcLang="en" label="English" />}
         </video>
-        {email && !err && <VideoWatermark text={email} />}
         {captions && subs && line && !err && <CaptionLine text={line} lang="en" size={size} />}
         {!playing && !err && <PausedMark />}
         <div className={clsx("transition-opacity duration-300", barHidden && "pointer-events-none opacity-0")}>

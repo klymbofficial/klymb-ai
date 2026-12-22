@@ -216,7 +216,7 @@ export async function TrustOpsCoursePage({ member, sp }: { member: CompanyMember
         crumbs={crumbs}
         title={TRUST_OPS_TITLE}
         meta={<><span>{TOTAL} modules · {TRUST_OPS_MODULES.reduce((s, m) => s + m.videoMinutes, 0)} min of video · final and certificate</span><span>Self-paced · every check and attempt recorded</span></>}
-        actions={<><Link href={moduleHref(orgAt(member), 1)} className="inline-flex min-h-10 items-center gap-1.5 px-2 text-sm font-semibold text-[#1f4fd1] underline-offset-4 hover:underline">Preview the course</Link>{assignBtn()}</>}
+        actions={<><Link href={moduleHref(orgAt(member), 1)} className="inline-flex min-h-10 items-center gap-1.5 px-2 text-sm font-semibold text-[#1f4fd1] underline-offset-4 hover:underline">Preview course</Link>{assignBtn()}</>}
       />
       {assigned.length === 0 ? (
         <>
@@ -606,7 +606,7 @@ export async function TrustOpsAdminCard({ member, people: loaded }: { member: Co
                 {people === null ? "Progress couldn't be read just now." : assigned.length === 0 ? <span className="text-muted">Not assigned to anyone yet.</span> : <><strong className="tabular-nums">{assigned.length}</strong> assigned · <strong className="tabular-nums">{started}</strong> started · <strong className="tabular-nums">{certified}</strong> certified</>}
               </p>
               {/* The whole card is one link, so this one sits above its cover. */}
-              <Link href={moduleHref(orgAt(member), 1)} className="relative z-10 self-start font-semibold text-[#1f4fd1] hover:underline">Preview Module 1</Link>
+              <Link href={moduleHref(orgAt(member), 1)} className="relative z-10 self-start font-semibold text-[#1f4fd1] hover:underline">Preview course</Link>
             </div>
           ),
         }}

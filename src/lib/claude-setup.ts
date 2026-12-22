@@ -2,8 +2,7 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { getAdmin } from "@/lib/admin/auth";
 import { db } from "@/lib/db/client";
-import { viewOf } from "@/lib/company/access";
-import { companyCourseEmail, getMemberships } from "@/lib/company/auth";
+import { companyCourseEmail, previewsCourses } from "@/lib/company/auth";
 import { getLearnerState } from "@/lib/learner/data";
 import { PHONE_OTP_REQUIRED } from "@/lib/phone-otp";
 
@@ -26,8 +25,7 @@ export async function claudeSetupAccess(): Promise<"admin" | "learner" | "compan
  * giving it). Every day out is open to them, in any order, as on AI Engineering.
  */
 export async function companyClaudeAccess(): Promise<boolean> {
-  if (await companyCourseEmail("claude")) return true;
-  return (await getMemberships()).some((m) => viewOf(m) !== "self");
+  return !!(await companyCourseEmail("claude")) || previewsCourses();
 }
 
 /** The files Day 0 hands out, by the name they're asked for: object key under claude/, and the name they save as. */
