@@ -3,7 +3,7 @@ import type { Section } from "../genai-rag/types";
 export const sections: Section[] = [
   {
     "slug": "overview",
-    "title": "Module overview",
+    "title": "What you will build in this module",
     "duration": "1:21",
     "blocks": [
       {
@@ -80,31 +80,31 @@ export const sections: Section[] = [
         "rows": [
           [
             "2.1",
-            "Design a tool interface",
+            "Design tools an AI agent knows how to use",
             "Replace a vague \"manage ticket\" tool with a lookup and an update proposal",
             "One purpose each"
           ],
           [
             "2.2",
-            "Separate reads from writes",
+            "Let agents update records without duplicate changes",
             "Preview an update, then apply it twice to a copy of a ticket",
             "One change recorded"
           ],
           [
             "2.3",
-            "MCP clients and servers",
+            "Build an MCP server and connect a client to it",
             "Expose the ticket lookup on a local MCP server",
             "List the tool; retrieve T-104"
           ],
           [
             "2.4",
-            "Handle errors and timeouts",
+            "Handle timeouts and failed calls without losing control",
             "Simulate a delayed reply after a change; look up its request ID",
             "One recorded change"
           ],
           [
             "2.5",
-            "Limit what a tool can do",
+            "Lock down agent tools with least privilege",
             "Count open tickets without returning the ticket text",
             "Matches a manual tally"
           ]
@@ -118,7 +118,7 @@ export const sections: Section[] = [
   },
   {
     "slug": "2-1",
-    "title": "Design a tool interface",
+    "title": "Design tools an AI agent knows how to use",
     "duration": "2:39",
     "blocks": [
       {
@@ -241,7 +241,7 @@ export const sections: Section[] = [
   },
   {
     "slug": "2-2",
-    "title": "Separate reads from writes",
+    "title": "Let agents update records without duplicate changes",
     "duration": "4:19",
     "blocks": [
       {
@@ -368,7 +368,7 @@ export const sections: Section[] = [
   },
   {
     "slug": "2-3",
-    "title": "MCP clients and servers",
+    "title": "Build an MCP server and connect a client to it",
     "duration": "4:25",
     "blocks": [
       {
@@ -505,7 +505,7 @@ export const sections: Section[] = [
   },
   {
     "slug": "2-4",
-    "title": "Handle errors and timeouts",
+    "title": "Handle timeouts and failed calls without losing control",
     "duration": "2:50",
     "blocks": [
       {
@@ -620,7 +620,7 @@ export const sections: Section[] = [
   },
   {
     "slug": "2-5",
-    "title": "Limit what a tool can do",
+    "title": "Lock down agent tools with least privilege",
     "duration": "2:12",
     "blocks": [
       {
@@ -735,7 +735,7 @@ export const sections: Section[] = [
   },
   {
     "slug": "summary",
-    "title": "Summary and quick reference",
+    "title": "Key takeaways and quick reference",
     "duration": "2:16",
     "blocks": [
       {

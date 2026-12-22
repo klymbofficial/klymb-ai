@@ -3,7 +3,7 @@ import type { Section } from "./types";
 export const sections: Section[] = [
   {
     slug: "overview",
-    title: "Module overview",
+    title: "What you will build in this module",
     duration: "2:17",
     blocks: [
       {
@@ -89,31 +89,31 @@ export const sections: Section[] = [
         rows: [
           [
             "3.1",
-            "Keyword search",
+            "Build a keyword search engine with BM25",
             "BM25 search over your chunks; run 10 test questions",
             "day- 11/keyword_search.py"
           ],
           [
             "3.2",
-            "Embeddings",
+            "Search by meaning with embeddings",
             "Embed your chunks locally; find each sentence's nearest neighbours",
             "day-12/embed.py"
           ],
           [
             "3.3",
-            "Vector stores",
+            "Set up a vector database with Chroma",
             "Load chunks into Chroma; search with a filter by source",
             "day- 13/vector_search.py"
           ],
           [
             "3.4",
-            "Keyword versus semantic, then hybrid",
+            "Build a hybrid search engine: keyword plus semantic",
             "Run 20 questions through all three; note which found the right chunk",
             "day-14/compare.md"
           ],
           [
             "3.5",
-            "Reranking and better queries",
+            "Sharpen results with reranking and query rewriting",
             "Add a reranker; compare the top 5 before and after",
             "day-15/rerank.py"
           ]
@@ -192,7 +192,7 @@ export const sections: Section[] = [
   },
   {
     slug: "3-1",
-    title: "Keyword search",
+    title: "Build a keyword search engine with BM25",
     duration: "4:13",
     blocks: [
       {
@@ -445,7 +445,7 @@ if __name__ == "__main__":
   },
   {
     slug: "3-2",
-    title: "Embeddings",
+    title: "Search by meaning with embeddings",
     duration: "4:30",
     blocks: [
       {
@@ -656,7 +656,7 @@ Sentence pairs (cosine similarity):
   },
   {
     slug: "3-3",
-    title: "Vector stores",
+    title: "Set up a vector database with Chroma",
     duration: "3:57",
     blocks: [
       {
@@ -863,7 +863,7 @@ Collection holds 48 chunks
   },
   {
     slug: "3-4",
-    title: "Keyword versus semantic, then hybrid",
+    title: "Build a hybrid search engine: keyword plus semantic",
     duration: "4:07",
     blocks: [
       {
@@ -1214,7 +1214,7 @@ if __name__ == "__main__":
   },
   {
     slug: "3-5",
-    title: "Reranking and better queries",
+    title: "Sharpen results with reranking and query rewriting",
     duration: "4:35",
     blocks: [
       {
@@ -1605,7 +1605,7 @@ def multi_query_ids(q: str, hybrid: HybridIndex, k: int = 5) -> list[str]:
   },
   {
     slug: "summary",
-    title: "Module summary",
+    title: "Key takeaways and quick reference",
     duration: "2:53",
     blocks: [
       {

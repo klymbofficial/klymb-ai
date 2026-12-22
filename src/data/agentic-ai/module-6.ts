@@ -3,7 +3,7 @@ import type { Section } from "../genai-rag/types";
 export const sections: Section[] = [
   {
     "slug": "overview",
-    "title": "Module overview",
+    "title": "What you will build in this module",
     "duration": "1:11",
     "blocks": [
       {
@@ -70,19 +70,19 @@ export const sections: Section[] = [
         "rows": [
           [
             "6.1",
-            "Permissions by role",
+            "Control who can do what with role-based access",
             "Try one approved update with each role",
             "Only the editor can apply it"
           ],
           [
             "6.2",
-            "Untrusted content",
+            "Stop prompt injection hidden in ticket notes",
             "Add a note that requests an unrelated update; read the ticket",
             "Other ticket unchanged"
           ],
           [
             "6.3",
-            "Limits and deployment decisions",
+            "Stop runaway agents and decide if yours is ready to deploy",
             "Repeat a failing lookup in the loop; record why it stopped",
             "Ends at the chosen limit"
           ]
@@ -92,7 +92,7 @@ export const sections: Section[] = [
   },
   {
     "slug": "6-1",
-    "title": "Permissions by role",
+    "title": "Control who can do what with role-based access",
     "duration": "3:45",
     "blocks": [
       {
@@ -235,7 +235,7 @@ export const sections: Section[] = [
   },
   {
     "slug": "6-2",
-    "title": "Untrusted content",
+    "title": "Stop prompt injection hidden in ticket notes",
     "duration": "4:20",
     "blocks": [
       {
@@ -360,7 +360,7 @@ export const sections: Section[] = [
   },
   {
     "slug": "6-3",
-    "title": "Limits and deployment decisions",
+    "title": "Stop runaway agents and decide if yours is ready to deploy",
     "duration": "2:53",
     "blocks": [
       {
@@ -512,7 +512,7 @@ export const sections: Section[] = [
   },
   {
     "slug": "summary",
-    "title": "Summary and quick reference",
+    "title": "Key takeaways and quick reference",
     "duration": "2:03",
     "blocks": [
       {
