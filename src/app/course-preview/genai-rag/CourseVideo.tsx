@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { LessonPlayer } from "@/components/company/learn/LessonPlayer";
 import { useCompletion, type Tracking } from "@/components/company/learn/genai-rag/Completion";
 
-export function CourseVideo({ base, slug, title, tracking }: { base: string; slug: string; title: string; tracking?: Tracking }) {
+export function CourseVideo({ base, slug, title, tracking, autoStart = true }: { base: string; slug: string; title: string; tracking?: Tracking; autoStart?: boolean }) {
   const source = `${base}/media/${slug}`;
   const { done, complete, error } = useCompletion(tracking, "video");
   const player = useRef<HTMLVideoElement>(null);
@@ -12,7 +12,8 @@ export function CourseVideo({ base, slug, title, tracking }: { base: string; slu
 
   useEffect(() => {
     const video = player.current;
-    if (!video) return;
+    // Not while it is out of sight, such as a lesson opened on its lab.
+    if (!video || !autoStart || window.location.hash === "#lab") return;
     let active = true;
     // Sound turned back on from the player's own controls: nothing left to offer.
     const heard = () => { if (!video.muted) setMutedSource(null); };
@@ -20,7 +21,7 @@ export function CourseVideo({ base, slug, title, tracking }: { base: string; slu
     // Direct visits may require a user gesture for sound. The player's controls
     // stay available even when the browser also disallows muted autoplay.
     video.play().catch(async (error: unknown) => {
-      if (!active || !(error instanceof DOMException) || error.name !== "NotAllowedError") return;
+      if (!active || !(error instanceof DOMException) || error.name !== "NotAllowedError" || !video.offsetParent) return;
       video.muted = true;
       try {
         await video.play();
@@ -34,7 +35,7 @@ export function CourseVideo({ base, slug, title, tracking }: { base: string; slu
       video.removeEventListener("volumechange", heard);
       video.pause();
     };
-  }, [source]);
+  }, [source, autoStart]);
 
   return (
     <>
@@ -45,7 +46,7 @@ export function CourseVideo({ base, slug, title, tracking }: { base: string; slu
         title={title}
         poster={`${source}.jpg`}
         captions={`${source}.vtt`}
-        preload="auto"
+        preload={autoStart ? "auto" : "none"}
         onEnded={complete}
       />
       {mutedSource === source && (

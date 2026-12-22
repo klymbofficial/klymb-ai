@@ -23,7 +23,7 @@ interface Props {
   src: string; title: string; poster?: string;
   /** A WebVTT file. */
   captions?: string;
-  preload?: "metadata" | "auto";
+  preload?: "metadata" | "auto" | "none";
   /** The course's own handle on the video, to resume or autoplay it. */
   videoRef?: RefObject<HTMLVideoElement | null>;
   /** False while something else has the stage: the video pauses and the shortcuts rest. */
