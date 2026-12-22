@@ -1,5 +1,6 @@
 import { modulesFor, sectionHref, type CourseModule } from "@/app/course-preview/genai-rag/course";
-import { GENAI_FINAL, genaiLabs, type EngineeringCourse } from "./catalog";
+import { sections as genaiCapstone } from "./capstone";
+import { GENAI, GENAI_FINAL, genaiLabs, type EngineeringCourse } from "./catalog";
 import type { Progress } from "./progress";
 
 /**
@@ -7,11 +8,13 @@ import type { Progress } from "./progress";
  * 22 Dec): every module's overview, lessons, summary and assignment, with
  * what's done, what's next and what's locked. Pure, so the course home and
  * the list beside a lesson can't disagree. No progress (an admin's preview)
- * opens everything and marks nothing.
+ * opens everything and marks nothing, and also lists the capstone project,
+ * locked: a preview shows it is part of the course (user, 22 Dec).
  */
 
 export interface OutlineItem { key: string; href: string | null; title: string; sub: string; mark: "done" | "now" | "open" | "closed"; right: string }
-export interface OutlineModule { id: string; title: string; status: string; items: OutlineItem[] }
+/** `heading` is what the list shows: "Module 1 · …", or the capstone's own name. */
+export interface OutlineModule { id: string; heading: string; status: string; items: OutlineItem[] }
 export interface NextUp { href: string | null; label: string; eyebrow: string; title: string; meta: string }
 
 export const TOTAL_LESSONS = Array.from({ length: 6 }, (_, i) => genaiLabs(i + 1).length).reduce((a, b) => a + b, 0);
@@ -51,9 +54,21 @@ export function nextUp(course: EngineeringCourse, home: string, p?: Progress | n
   return { href: `${home}/labs/check-${no}`, label: check.tries ? "Try the assignment again" : "Start the assignment", eyebrow: `Up next · ${where}`, title: `Module ${no} assignment`, meta: `10 questions · 7 correct to pass${check.best === null ? "" : ` · best so far ${check.best}%`}` };
 }
 
+/** The capstone's parts, all locked. Only Gen AI has one written; no course shows a project that doesn't exist. */
+function lockedCapstone(course: EngineeringCourse): OutlineModule[] {
+  if (course !== GENAI) return [];
+  return [{
+    id: "capstone",
+    heading: "Capstone project · Build a RAG Assistant on Your Team's Documents",
+    status: "Locked",
+    items: genaiCapstone.flatMap(s => s.lab && s.slug.startsWith("c-")
+      ? [{ key: s.slug, href: null, title: s.title, sub: "Project work", mark: "closed" as const, right: "Locked" }] : []),
+  }];
+}
+
 export function courseOutline(course: EngineeringCourse, home: string, p?: Progress | null): OutlineModule[] {
   const next = p ? nextUp(course, home, p).href : null;
-  return modulesFor(course).map((unit, i) => {
+  const modules = modulesFor(course).map((unit, i): OutlineModule => {
     const no = i + 1;
     const open = !p || p.open(no);
     const labs = genaiLabs(no).length;
@@ -65,7 +80,7 @@ export function courseOutline(course: EngineeringCourse, home: string, p?: Progr
     };
     return {
       id: unit.id,
-      title: unit.title,
+      heading: `Module ${unit.id} · ${unit.title}`,
       status: !p ? `${labs} lessons` : check?.passedAt ? "Complete" : !open ? "Locked" : `${labs - missing} of ${labs} lessons done`,
       items: [
         ...unit.sections.map(s => item(
@@ -79,5 +94,5 @@ export function courseOutline(course: EngineeringCourse, home: string, p?: Progr
       ],
     };
   });
+  return p ? modules : [...modules, ...lockedCapstone(course)];
 }
-
