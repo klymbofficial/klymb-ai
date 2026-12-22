@@ -53,6 +53,9 @@ const KNOWN = new Set(UPSKILL_COURSES.map((c) => c.slug));
  */
 export const BUILT_COURSES: readonly string[] = [...TRACKED.map((c) => c.slug), AI_ENGINEERING_COURSE, TRUST_OPS_COURSE, GENAI, AGENTIC, "claude", "data-analyst"];
 
+/** Where a shown course's "Preview course" goes: a public course's own page, or a company-only one's outline in the workspace. */
+export const previewHref = (c: LibraryCourse, companySlug: string): string => c.href ?? `/org/${companySlug}/learning/${c.slug}`;
+
 // ── Reading and saving ──────────────────────────────────────────────────
 
 /** The stored setting as read: anything unknown or malformed is dropped, so the course takes its default. */
