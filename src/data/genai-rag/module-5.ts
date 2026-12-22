@@ -3,7 +3,7 @@ import type { Section } from "./types";
 export const sections: Section[] = [
   {
     slug: "overview",
-    title: "Module overview",
+    title: "What you will build in this module",
     duration: "1:38",
     blocks: [
       {
@@ -87,31 +87,31 @@ export const sections: Section[] = [
         rows: [
           [
             "5.1",
-            "The RAG family",
+            "Choose the right RAG architecture for the job",
             "Match 5 business use cases to a type of RAG, with reasons",
             "day- 21/rag_types.md"
           ],
           [
             "5.2",
-            "Parent-child and contextual retrieval",
+            "Search small, answer with full context: parent-child RAG",
             "Build parent-child retrieval; compare with your 4.1 version",
             "day- 22/parent_child.py"
           ],
           [
             "5.3",
-            "RAG over tables",
+            "Ask your data in plain English: RAG over tables and SQL",
             "Answer 10 questions over a CSV loaded into SQLite",
             "day-23/sql_rag.py"
           ],
           [
             "5.4",
-            "Graph and multimodal RAG",
+            "Graph and multimodal RAG: use links, images and diagrams",
             "Pull entities and links from 10 chunks; answer 3 \"how related\" questions",
             "day-24/graph.md"
           ],
           [
             "5.5",
-            "Agentic RAG",
+            "Build an agentic RAG system that decides when to search",
             "Give the model keyword search, vector search and no search; log its choices",
             "day- 25/agentic_rag.py"
           ]
@@ -154,7 +154,7 @@ export const sections: Section[] = [
   },
   {
     slug: "5-1",
-    title: "The RAG family",
+    title: "Choose the right RAG architecture for the job",
     duration: "3:30",
     blocks: [
       {
@@ -297,7 +297,7 @@ export const sections: Section[] = [
   },
   {
     slug: "5-2",
-    title: "Parent-child and contextual retrieval",
+    title: "Search small, answer with full context: parent-child RAG",
     duration: "4:07",
     blocks: [
       {
@@ -640,7 +640,7 @@ if __name__ == "__main__":
   },
   {
     slug: "5-3",
-    title: "RAG over tables",
+    title: "Ask your data in plain English: RAG over tables and SQL",
     duration: "4:43",
     blocks: [
       {
@@ -958,7 +958,7 @@ By revenue, the top three were Nimbus 14 laptop (£26,970.00); Aero 5 wireless h
   },
   {
     slug: "5-4",
-    title: "Graph and multimodal RAG",
+    title: "Graph and multimodal RAG: use links, images and diagrams",
     duration: "5:59",
     blocks: [
       {
@@ -1258,7 +1258,7 @@ Skylark Pro is a Skylark drone [D04-p1-c7]. Skylark drone should not fly in wind
   },
   {
     slug: "5-5",
-    title: "Agentic RAG",
+    title: "Build an agentic RAG system that decides when to search",
     duration: "4:21",
     blocks: [
       {
@@ -1612,7 +1612,7 @@ if __name__ == "__main__":
   },
   {
     slug: "summary",
-    title: "Module summary",
+    title: "Key takeaways and quick reference",
     duration: "2:46",
     blocks: [
       {

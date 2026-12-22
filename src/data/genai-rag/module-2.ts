@@ -3,7 +3,7 @@ import type { Section } from "./types";
 export const sections: Section[] = [
   {
     slug: "overview",
-    title: "Module overview",
+    title: "What you will build in this module",
     duration: "2:02",
     blocks: [
       {
@@ -93,31 +93,31 @@ export const sections: Section[] = [
         rows: [
           [
             "2.1",
-            "What a knowledge base is",
+            "Plan the knowledge base behind your AI assistant",
             "Pick 20 to 50 documents; list each one's source, owner and date",
             "day-06/sources.md"
           ],
           [
             "2.2",
-            "Loading and parsing",
+            "Extract clean text from PDFs, web pages and Word files",
             "A loader that turns every document into a plain- text file",
             "day-07/load.py, samples"
           ],
           [
             "2.3",
-            "Cleaning",
+            "Remove the clutter that ruins AI search",
             "Clean the text files; keep three before-and-after examples",
             "day-08/clean.py, note"
           ],
           [
             "2.4",
-            "Chunking",
+            "Chunking strategies that decide what your AI can find",
             "Chunk 3 ways; compare chunk counts and samples",
             "day- 09/chunking.md"
           ],
           [
             "2.5",
-            "Metadata and updates",
+            "Keep answers current with metadata, access levels and updates",
             "Save chunks as JSONL with metadata on every line",
             "day- 10/chunks.jsonl"
           ]
@@ -185,7 +185,7 @@ day-10/build_chunks.py  day-10/chunks.jsonl   day-10/manifest.json`
   },
   {
     slug: "2-1",
-    title: "What a knowledge base is",
+    title: "Plan the knowledge base behind your AI assistant",
     duration: "4:15",
     blocks: [
       {
@@ -389,7 +389,7 @@ day-10/build_chunks.py  day-10/chunks.jsonl   day-10/manifest.json`
   },
   {
     slug: "2-2",
-    title: "Loading and parsing",
+    title: "Extract clean text from PDFs, web pages and Word files",
     duration: "4:50",
     blocks: [
       {
@@ -610,7 +610,7 @@ Page 1 of 3 · Printed copies are uncontrolled`
   },
   {
     slug: "2-3",
-    title: "Cleaning",
+    title: "Remove the clutter that ruins AI search",
     duration: "5:00",
     blocks: [
       {
@@ -817,7 +817,7 @@ warranty-guide.txt: 557 -> 558 characters
   },
   {
     slug: "2-4",
-    title: "Chunking",
+    title: "Chunking strategies that decide what your AI can find",
     duration: "4:31",
     blocks: [
       {
@@ -1060,7 +1060,7 @@ recalibrated before resale.`
   },
   {
     slug: "2-5",
-    title: "Metadata and updates",
+    title: "Keep answers current with metadata, access levels and updates",
     duration: "4:52",
     blocks: [
       {
@@ -1316,7 +1316,7 @@ Wrote 19 chunks to chunks.jsonl`
   },
   {
     slug: "summary",
-    title: "Module summary",
+    title: "Key takeaways and quick reference",
     duration: "2:45",
     blocks: [
       {

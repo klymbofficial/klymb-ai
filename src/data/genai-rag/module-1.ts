@@ -23,7 +23,7 @@ const deliverables = [
 export const sections: Section[] = [
   {
     slug: "overview",
-    title: "Overview and setup",
+    title: "What you will build, and how to set up",
     duration: "3:01",
     blocks: [
       heading("Why this module exists"),
@@ -45,7 +45,7 @@ export const sections: Section[] = [
   },
   {
     slug: "1-1",
-    title: "How LLMs work",
+    title: "Inside an LLM: tokens, cost and temperature",
     duration: "6:48",
     blocks: [
       heading("How the model sees text"),
@@ -92,7 +92,7 @@ export const sections: Section[] = [
   },
   {
     slug: "1-2",
-    title: "Calling a model from code",
+    title: "Connect Python to an LLM and keep your API key safe",
     duration: "5:08",
     blocks: [
       heading("What happens when you call a model"),
@@ -139,7 +139,7 @@ export const sections: Section[] = [
   },
   {
     slug: "1-3",
-    title: "Prompting patterns",
+    title: "Prompt engineering: from vague request to reliable prompt",
     duration: "3:48",
     blocks: [
       heading("A prompt is a specification"),
@@ -184,7 +184,7 @@ export const sections: Section[] = [
   },
   {
     slug: "1-4",
-    title: "Structured output",
+    title: "Turn messy emails into validated, structured data",
     duration: "5:06",
     blocks: [
       heading("Why your code needs JSON"),
@@ -232,7 +232,7 @@ export const sections: Section[] = [
   },
   {
     slug: "1-5",
-    title: "Limits and risks",
+    title: "Catch hallucinations and prompt injection early",
     duration: "5:01",
     blocks: [
       heading("Four ways an answer goes wrong"),
@@ -264,7 +264,7 @@ export const sections: Section[] = [
   },
   {
     slug: "summary",
-    title: "Summary and quick reference",
+    title: "Key takeaways and quick reference",
     duration: "3:14",
     blocks: [
       heading("Module 1 checks"),

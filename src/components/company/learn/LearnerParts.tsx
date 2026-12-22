@@ -140,12 +140,12 @@ function LessonRow({ slug, me, l, current }: { slug: string; me: LearnerRecord; 
 const MARK = { done: "bg-[#e4f2ec] text-[#14532d]", now: "bg-red-strong text-white", open: "border border-line/50 text-ink", closed: "border border-line/50 text-muted" } as const;
 
 /** One line of a course's checklist: its state, its name and length, and what to do on the right. No link when it isn't open. */
-export function OutlineRow({ href, mark, icon, title, sub, right, current }: { href: string | null; mark: keyof typeof MARK; icon: React.ReactNode; title: string; sub: string; right?: React.ReactNode; current?: boolean }) {
+export function OutlineRow({ href, mark, icon, title, sub, right, current, wrap }: { href: string | null; mark: keyof typeof MARK; icon: React.ReactNode; title: string; sub: string; right?: React.ReactNode; current?: boolean; /** Long titles run onto more lines instead of being cut. */ wrap?: boolean }) {
   const body = (
     <>
       <span aria-hidden="true" className={clsx("flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-bold", MARK[mark])}>{icon}</span>
       <span className="min-w-0 flex-1">
-        <span className={clsx("block truncate text-sm", href ? "font-semibold text-ink" : "text-muted")}>{title}</span>
+        <span className={clsx("block text-sm", !wrap && "truncate", href ? "font-semibold text-ink" : "text-muted")}>{title}</span>
         <span className="block text-xs text-muted">{sub}</span>
       </span>
       {right}

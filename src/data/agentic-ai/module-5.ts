@@ -3,7 +3,7 @@ import type { Section } from "../genai-rag/types";
 export const sections: Section[] = [
   {
     "slug": "overview",
-    "title": "Module overview",
+    "title": "What you will build in this module",
     "duration": "1:22",
     "blocks": [
       {
@@ -96,31 +96,31 @@ export const sections: Section[] = [
         "rows": [
           [
             "5.1",
-            "Define a successful outcome",
+            "Define success before you test an agent",
             "Five cases: lookup, missing information, approval, rejection, retry",
             "Observable results"
           ],
           [
             "5.2",
-            "Build a repeatable test set",
+            "Build a repeatable test suite for your agent",
             "Run the five cases; repeat a difficult one",
             "Log shows the starting state"
           ],
           [
             "5.3",
-            "Review answer quality",
+            "Grade agent answers on evidence, not fluency",
             "Rate three sample answers with your rubric",
             "Evidence for each rating"
           ],
           [
             "5.4",
-            "Trace the first failure",
+            "Trace an agent failure to its first wrong step",
             "Introduce a wrong ticket ID; find and fix the first wrong step",
             "Trace before and after"
           ],
           [
             "5.5",
-            "Test for regressions",
+            "Fix one failure without breaking the rest",
             "Rerun the five cases and compare with the first run",
             "Each change explained"
           ]
@@ -130,7 +130,7 @@ export const sections: Section[] = [
   },
   {
     "slug": "5-1",
-    "title": "Define a successful outcome",
+    "title": "Define success before you test an agent",
     "duration": "2:02",
     "blocks": [
       {
@@ -292,7 +292,7 @@ export const sections: Section[] = [
   },
   {
     "slug": "5-2",
-    "title": "Build a repeatable test set",
+    "title": "Build a repeatable test suite for your agent",
     "duration": "2:56",
     "blocks": [
       {
@@ -410,7 +410,7 @@ export const sections: Section[] = [
   },
   {
     "slug": "5-3",
-    "title": "Review answer quality",
+    "title": "Grade agent answers on evidence, not fluency",
     "duration": "2:40",
     "blocks": [
       {
@@ -558,7 +558,7 @@ export const sections: Section[] = [
   },
   {
     "slug": "5-4",
-    "title": "Trace the first failure",
+    "title": "Trace an agent failure to its first wrong step",
     "duration": "2:40",
     "blocks": [
       {
@@ -651,7 +651,7 @@ export const sections: Section[] = [
   },
   {
     "slug": "5-5",
-    "title": "Test for regressions",
+    "title": "Fix one failure without breaking the rest",
     "duration": "1:55",
     "blocks": [
       {
@@ -792,7 +792,7 @@ export const sections: Section[] = [
   },
   {
     "slug": "summary",
-    "title": "Summary and quick reference",
+    "title": "Key takeaways and quick reference",
     "duration": "2:03",
     "blocks": [
       {

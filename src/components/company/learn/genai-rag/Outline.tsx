@@ -9,7 +9,7 @@ const ICON = { done: "✓", now: "▶", open: "", closed: "" } as const;
 function Row({ item, current }: { item: OutlineItem; current?: boolean }) {
   return (
     <OutlineRow
-      href={item.href} mark={item.mark} icon={ICON[item.mark]} title={item.title} sub={item.sub} current={current}
+      href={item.href} mark={item.mark} icon={ICON[item.mark]} title={item.title} sub={item.sub} current={current} wrap
       right={item.right && <span className={clsx("shrink-0 text-sm", item.mark === "done" ? "tabular-nums text-[#14532d]" : item.mark === "now" ? "font-bold text-red-strong" : "text-muted")}>{item.right}</span>}
     />
   );
