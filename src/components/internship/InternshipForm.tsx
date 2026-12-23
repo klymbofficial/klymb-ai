@@ -3,7 +3,7 @@
 import clsx from "clsx";
 import { ChevronDown } from "lucide-react";
 import { useState } from "react";
-import { INTERNSHIP, INTERNSHIP_COMMITMENT, INTERNSHIP_LIMITS, internshipProblems } from "@/lib/internship";
+import { INTERNSHIP, INTERNSHIP_LIMITS, internshipProblems } from "@/lib/internship";
 import { DIAL_CODES, INDIA_DIAL, phoneProblem, type SdRole } from "@/lib/sd-offer";
 import { keepPhoneChars } from "@/lib/phone-input";
 
@@ -54,7 +54,6 @@ export function InternshipForm() {
   const [org, setOrg] = useState("");
   const [linkedin, setLinkedin] = useState("");
   const [instagram, setInstagram] = useState("");
-  const [commits, setCommits] = useState(false);
   const [experience, setExperience] = useState("");
   const [why, setWhy] = useState("");
   const [website, setWebsite] = useState("");
@@ -63,7 +62,7 @@ export function InternshipForm() {
   const [error, setError] = useState("");
   const [done, setDone] = useState<{ emailed: boolean } | null>(null);
 
-  const missing = internshipProblems({ name, email, dial, phone, city, role, commits, why, linkedin });
+  const missing = internshipProblems({ name, email, dial, phone, city, role, why, linkedin });
   const wrong = (what: string) => tried && missing.includes(what);
   const india = dial === INDIA_DIAL;
 
@@ -89,7 +88,7 @@ export function InternshipForm() {
     const res = await fetch("/api/internship/apply", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, email, dial, phone, city, role, org, linkedin, instagram, commits, experience, why, website }),
+      body: JSON.stringify({ name, email, dial, phone, city, role, org, linkedin, instagram, experience, why, website }),
     }).catch(() => null);
     const out = await res?.json().catch(() => null);
     setBusy(false);
@@ -166,11 +165,6 @@ export function InternshipForm() {
         <label htmlFor="i-why" className="text-[13px] font-bold">Why do you want this, and why would you be good at it?</label>
         <textarea id="i-why" value={why} onChange={(e) => setWhy(e.target.value)} rows={4} placeholder="A few lines is enough." maxLength={INTERNSHIP_LIMITS.why} aria-invalid={wrong("a few lines on why you want this")} className={clsx(input, wrong("a few lines on why you want this") ? bad : ok, "resize-y")} />
       </div>
-
-      <label className={clsx("flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-3.5", tried && !commits ? "border-error/60" : "border-line/40")}>
-        <input type="checkbox" checked={commits} onChange={(e) => setCommits(e.target.checked)} aria-invalid={tried && !commits} className="mt-0.5 size-5 flex-none accent-red-strong" />
-        <span className="text-sm font-semibold leading-relaxed">{INTERNSHIP_COMMITMENT}</span>
-      </label>
 
       {tried && missing.length > 0 && <p role="alert" className="rounded-xl bg-error-tint px-4 py-3 text-sm font-medium text-error">Add {missing.join(", ")}.</p>}
       {error && <p role="alert" className="rounded-xl bg-error-tint px-4 py-3 text-sm font-medium text-error">{error}</p>}

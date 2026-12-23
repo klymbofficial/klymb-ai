@@ -5,7 +5,7 @@ import { CalendarDays, Clock, IndianRupee, Laptop, Timer } from "lucide-react";
 import presenting from "@/assets/track-page/presenting.jpg";
 import { CookieBanner } from "@/components/legal/CookieBanner";
 import { InternshipForm } from "@/components/internship/InternshipForm";
-import { INTERNSHIP, INTERNSHIP_PAY } from "@/lib/internship";
+import { INTERNSHIP, INTERNSHIP_COMMITMENT, INTERNSHIP_PAY } from "@/lib/internship";
 import { SUBSCRIPTION_NAME } from "@/lib/subscription";
 
 const title = "Growth & Community Intern at Klymb.ai";
@@ -35,6 +35,7 @@ const WORK = [
 const STEPS: [string, string][] = [
   ["Apply", "Two minutes. Tell us who you are and why you'd be good at this."],
   ["A short call", "We call the people we shortlist for a quick chat, usually within a few days."],
+  ["Give your time", `${INTERNSHIP_COMMITMENT} Please apply only if you can commit to that.`],
   ["Your own link", "Once you're in, you get a personal link to share. Sales through it are counted as yours, and you can see them as they happen."],
   ["Get paid every month", `${INTERNSHIP.fixedPay} is fixed. The rest depends on your performance: the more you sell, the more you earn. Those earnings are added up and paid after the end of each month, and a buyer's refund doesn't reduce them.`],
 ];
@@ -88,9 +89,6 @@ export default function InternshipPage() {
                 </li>
               ))}
             </ol>
-            <p className="mt-5 text-sm leading-relaxed text-white/70">
-              This needs {INTERNSHIP.dailyHours}. Please apply only if you can commit to that.
-            </p>
           </div>
         </section>
 

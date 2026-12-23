@@ -24,13 +24,13 @@ export const INTERNSHIP = {
 /** The pay in one line, as the page and the emails say it. */
 export const INTERNSHIP_PAY = `${INTERNSHIP.fixedPay} fixed every month, plus performance-based earnings`;
 
-/** What someone applying has to agree to. */
-export const INTERNSHIP_COMMITMENT = `I can give ${INTERNSHIP.dailyHours} for ${INTERNSHIP.months} months, from ${INTERNSHIP.startsLabel}.`;
+/** The time an intern gives, as the page says it under "How it works". */
+export const INTERNSHIP_COMMITMENT = `You give ${INTERNSHIP.dailyHours} for ${INTERNSHIP.months} months, from ${INTERNSHIP.startsLabel}.`;
 
 /**
  * How applications store their time. Everyone who applied before 23 December
- * 2026 picked one of these; now the form asks for the daily commitment above
- * instead, which is saved as "over20".
+ * 2026 picked one of these. The form no longer asks: the page gives the daily
+ * hours above, and every application is saved as "over20".
  */
 export const HOURS = [
   { key: "under10", label: "Under 10 hours a week" },
@@ -52,18 +52,17 @@ export const INTERNSHIP_LIMITS = { name: 120, city: 80, org: 160, linkedin: 200,
 
 export interface InternshipForm {
   name: string; email: string; dial: string; phone: string; city: string; role: SdRole | ""; org: string;
-  linkedin: string; instagram: string; commits: boolean; experience: string; why: string;
+  linkedin: string; instagram: string; experience: string; why: string;
 }
 
 /** What is still missing, as the words for "Add …". Empty when the form can be sent. */
-export function internshipProblems(f: Pick<InternshipForm, "name" | "email" | "dial" | "phone" | "city" | "role" | "commits" | "why" | "linkedin">) {
+export function internshipProblems(f: Pick<InternshipForm, "name" | "email" | "dial" | "phone" | "city" | "role" | "why" | "linkedin">) {
   const missing: string[] = [];
   if (f.name.trim().length < 2) missing.push("your name");
   if (!normaliseEmail(f.email)) missing.push("a valid email");
   if (!phoneOf(f.dial || INDIA_DIAL, f.phone)) missing.push(phoneProblem(f.dial || INDIA_DIAL));
   if (f.city.trim().length < 2) missing.push("your city");
   if (f.role !== "student" && f.role !== "working") missing.push("student or working professional");
-  if (!f.commits) missing.push(`your yes to ${INTERNSHIP.dailyHours}`);
   if (f.why.trim().length < INTERNSHIP_LIMITS.whyMin) missing.push("a few lines on why you want this");
   if (f.linkedin.trim() && linkedInProblem(f.linkedin)) missing.push("a LinkedIn profile link, or leave it blank");
   return missing;
@@ -84,7 +83,6 @@ export function internshipApplicationOf(body: unknown): { ok: true; row: Interns
     name: line(b.name, INTERNSHIP_LIMITS.name), email: String(b.email ?? ""), dial: String(b.dial ?? INDIA_DIAL), phone: String(b.phone ?? ""),
     city: line(b.city, INTERNSHIP_LIMITS.city),
     role: (b.role === "student" || b.role === "working" ? b.role : "") as SdRole | "",
-    commits: b.commits === true,
     why: para(b.why, INTERNSHIP_LIMITS.why), linkedin: line(b.linkedin, INTERNSHIP_LIMITS.linkedin),
   };
   const missing = internshipProblems(f);
