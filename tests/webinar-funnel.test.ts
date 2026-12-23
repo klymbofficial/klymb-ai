@@ -7,7 +7,7 @@ import { SUBSCRIPTION_PRICE } from "../src/lib/subscription";
 // A Saturday class, 8:30 to 9:30 PM IST.
 const start = Date.parse("2026-12-26T20:30:00+05:30"), end = Date.parse("2026-12-26T21:30:00+05:30");
 const ist = (s: string) => Date.parse(s + "+05:30");
-const buyer: FunnelSeat = { state: "confirmed", emailed: true, reachable: true, paid: true };
+const buyer: FunnelSeat = { state: "confirmed", emailed: true, reachable: true, offer: true, paid: true };
 const lead: FunnelSeat = { ...buyer, paid: false };
 const at = (row: FunnelSeat, when: string) => funnelDue(row, ist(when), start, end);
 const ctx = { root: "https://www.klymb.ai", slug: "test-event", title: "Find jobs that fit your CV", when: "Saturday · 8:30 PM IST",
@@ -41,6 +41,13 @@ test("a stop, a cancellation or a missing ticket ends the funnel", () => {
   assert.deepEqual(at({ ...lead, emailed: false }, "2026-12-24T20:35:00"), [], "no warmup before the ticket");
   assert.deepEqual(at({ ...lead, state: "waiting" }, "2026-12-24T20:35:00"), [], "the warmup is for confirmed seats");
   assert.deepEqual(at({ ...lead, state: "waiting" }, "2026-12-27T19:35:00"), ["offer"], "the waitlist still gets the follow-up");
+});
+
+test("people who did not agree to course emails get none of them", () => {
+  for (const row of [{ ...lead, offer: false }, { ...buyer, offer: false }]) {
+    for (const when of ["2026-12-27T19:35:00", "2026-12-28T19:35:00", "2026-12-29T19:35:00"]) assert.deepEqual(at(row, when), [], when);
+    assert.deepEqual(at(row, "2026-12-24T20:35:00"), ["warmup"], "the warmup is about the class itself");
+  }
 });
 
 test("the emails state the real price and invent no deadline", () => {

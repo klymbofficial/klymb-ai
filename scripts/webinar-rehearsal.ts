@@ -74,7 +74,7 @@ async function test(){
   const form={...row,phone:"9000000001",dial:"91",...opted};
   assert.equal(webinarRegistrationOf(form).ok,true);
   assert.equal((await (await register(req("register",form))).json()).state,"confirmed");
-  const insert=async(i:number)=>{const r=await reserve(sql,{...row,email:"p"+i+"@example.invalid",phone:"+91"+(9000000000+i)},i===2||i===3 ? opted : {});
+  const insert=async(i:number)=>{const r=await reserve(sql,{...row,email:"p"+i+"@example.invalid",phone:"+91"+(9000000000+i)},i===2||i===3 ? opted : {offer:i!==10}); // p10 never agrees to course emails
     assert.ifError(r.error);return r.data;};
   for(let i=2;i<=8;i++) await insert(i);
   const group=await Promise.all(Array.from({length:88},(_,i)=>insert(i+9)));
@@ -161,7 +161,7 @@ async function test(){
   env.WEBINAR_FUNNEL=WEBINAR.slug;
   const emails=async(step:Step)=>(await pool.query("select r.email from course.webinar_dispatch d join course.webinar_registrations r on r.id=d.registration_id where d.step=$1 and d.status='accepted' order by r.email",[step])).rows.map(x=>x.email);
   const seatOf=async(email:string)=>(await pool.query("select s.token from course.webinar_seats s join course.webinar_registrations r on r.id=s.registration_id where r.email=$1",[email])).rows[0];
-  const reachable=Number((await pool.query("select count(*) from course.webinar_seats where state<>'cancelled' and stopped_at is null")).rows[0].count);
+  const agreed=Number((await pool.query("select count(*) from course.webinar_seats where state<>'cancelled' and stopped_at is null and offer_at is not null")).rows[0].count);
   // One-click unsubscribe from a mail app stops every follow-up for that person.
   const p9=await seatOf("p9@example.invalid");
   await POST(new Request("https://www.klymb.ai/api/webinar/ticket?t="+p9.token,{method:"POST",body:new URLSearchParams({"List-Unsubscribe":"One-Click"})}));
@@ -171,7 +171,8 @@ async function test(){
   await run();await run();
   assert.deepEqual(await emails("next"),["asha@example.invalid"]);
   const offered=await emails("offer");
-  assert.equal(offered.length,reachable-2,"everyone reachable but the buyer and the one-click stop");
+  assert.equal(offered.length,agreed-2,"everyone who agreed but the buyer and the one-click stop");
+  assert.ok(!offered.includes("old@example.invalid") && !offered.includes("p10@example.invalid"),"never agreed to course emails");
   assert.ok(offered.includes("p2@example.invalid") && !offered.includes("asha@example.invalid") && !offered.includes("p9@example.invalid"));
   assert.ok(!offered.includes("p3@example.invalid") && !offered.includes("p4@example.invalid"),"stopped and cancelled get nothing");
   assert.match(message(asha,"next").subject,/next course|next step/i);

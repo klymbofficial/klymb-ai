@@ -182,7 +182,7 @@ export function WorkshopRegister() {
 
           <fieldset className="grid gap-2 text-sm leading-relaxed">
             <legend className="mb-2 font-semibold">Optional updates</legend>
-            <label><input type="checkbox" checked={offer} onChange={e => setOffer(e.target.checked)} /> Email me one Klymb.ai All-Access offer after the class.</label>
+            <label><input type="checkbox" checked={offer} onChange={e => setOffer(e.target.checked)} /> Email me about Klymb.ai courses after the class. Up to three emails, and I can stop anytime.</label>
           </fieldset>
           <button type="submit" disabled={busy} className="flex w-full items-center justify-between rounded-xl bg-red-strong px-5 py-[18px] text-lg font-bold text-white transition-[background-color,transform] duration-150 hover:bg-red-press active:scale-[0.99] disabled:opacity-60">
             {busy ? (WEBINAR.price ? "Opening payment…" : "Saving your seat…") : WEBINAR.price ? `Pay ${WEBINAR.price.label} & save my seat` : "Save my free seat"}

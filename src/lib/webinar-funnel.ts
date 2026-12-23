@@ -4,8 +4,9 @@
  * tested on their own. lib/webinar-flow sends them through the same scheduler
  * as the ticket, prep, join and recap emails.
  *
- * The funnel, for every registrant who has not cancelled or stopped optional
- * messages:
+ * The funnel, for registrants who have not cancelled or stopped optional
+ * messages. Everything after the class sells something, so it goes only to
+ * people who agreed to course emails when they signed up (offer_at):
  *   warmup  2 days before   what to bring, for confirmed seats
  *   offer   the day after   All-Access, for people who have bought nothing
  *   offer2  2 days after    what is inside, for people who still have not
@@ -46,6 +47,8 @@ export interface FunnelSeat {
   emailed: boolean;
   /** Not cancelled and has not stopped optional messages. */
   reachable: boolean;
+  /** Agreed to course emails when signing up, and has not stopped them since. */
+  offer: boolean;
   /** Has paid for any Klymb course or holds an active enrolment. */
   paid: boolean;
 }
@@ -59,6 +62,7 @@ const inside = (step: FunnelStep, now: number, start: number, end: number) => {
 export function funnelDue(row: FunnelSeat, now: number, start: number, end: number): FunnelStep[] {
   if (row.state === "cancelled" || !row.reachable) return [];
   if (now < end) return row.state === "confirmed" && row.emailed && inside("warmup", now, start, end) ? ["warmup"] : [];
+  if (!row.offer) return [];
   if (row.paid) return inside("next", now, start, end) ? ["next"] : [];
   return (["offer", "offer2", "offer3"] as const).filter((s) => inside(s, now, start, end));
 }
