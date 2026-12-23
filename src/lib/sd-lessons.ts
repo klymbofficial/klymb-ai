@@ -50,5 +50,5 @@ export function lessonReview(lesson: string): Record<Lang, Question[]> {
   return { en: en.post, hi: hi.post };
 }
 
-/** Only the course overview is free; every lesson video is in the paid course. */
-export const isFreeVideo = (file: string) => /^overview[.-]/.test(file);
+/** Only the course overview, and its English version, is free; every lesson video is in the paid course. */
+export const isFreeVideo = (file: string) => /^overview[.-]/.test(file) || file === "course-intro-en.mp4";

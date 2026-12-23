@@ -52,10 +52,8 @@ export function OfferView({ offer, email, name, phone, linkedin, role, campaign,
             <span>Finish on schedule and get 100% back.</span>
             <span>Finish the course and get an interview call.*</span>
           </p>
-          {/* The intro is only in Hinglish, so the English page says what it is instead. */}
-          {english
-            ? <p className="m-0 w-fit rounded-[10px] border border-[rgba(246,239,228,.3)] px-3 py-2 text-sm leading-[1.35] font-bold text-[#fbf6ee]">All 21 lessons in English: videos, reading and questions.</p>
-            : <IntroVideo track={{ inApp, campaign, partner: partner?.code ?? null }} />}
+          {english && <p className="m-0 w-fit rounded-[10px] border border-[rgba(246,239,228,.3)] px-3 py-2 text-sm leading-[1.35] font-bold text-[#fbf6ee]">All 21 lessons in English: videos, reading and questions.</p>}
+          <IntroVideo english={english} track={{ inApp, campaign, partner: partner?.code ?? null }} />
           <dl className="m-0 hidden grid-cols-3 gap-4 border-t border-[rgba(246,239,228,.18)] pt-[18px] lg:grid">
             {SD_STATS.map(([value, label]) => (
               <div key={label} className="flex flex-col gap-0.5">

@@ -66,6 +66,8 @@ test("the server grades in both languages alike", () => {
 test("only the overview plays for anyone; every lesson video needs a seat", () => {
   assert.equal(isFreeVideo("overview.mp4"), true);
   assert.equal(isFreeVideo("overview-21day.mp4"), true);
+  assert.equal(isFreeVideo("course-intro-en.mp4"), true);
+  assert.equal(isFreeVideo("essentials-day-1-en.mp4"), false);
   assert.equal(isFreeVideo("day-0.mp4"), false);
   assert.equal(isFreeVideo("essentials-day-1.mp4"), false);
   assert.equal(isFreeVideo("day-1.mp4"), false);
