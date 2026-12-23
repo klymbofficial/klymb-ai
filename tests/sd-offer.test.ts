@@ -1,7 +1,7 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
 import {
-  SD_OFFER, campaignOf, claimProblems, countdownParts, externalBrowserUrl, inAppBrowser, linkedInProblem, mobileOf, offPercent, phoneOf, splitPhone, offerPath, sdOfferEnd, sdOfferOpen, sdOfferState, sdPriceFor, sdPriceNow, signInFailedPath,
+  SD_OFFER, campaignOf, claimProblems, countdownParts, externalBrowserUrl, inAppBrowser, linkedInProblem, mobileOf, offPercent, phoneOf, splitPhone, courseHome, offerPath, sdOfferEnd, sdOfferOpen, sdOfferState, sdPriceFor, sdPriceNow, signInFailedPath,
 } from "../src/lib/sd-offer";
 
 const DURING = new Date("2026-12-31T23:59:59+05:30");
@@ -102,6 +102,15 @@ test("Google brings a claim back to the offer, with its campaign", () => {
   assert.equal(offerPath("sd-launch-1", true), "/system-design?claim=1&utm_campaign=sd-launch-1");
   assert.equal(offerPath(null, true, "ABCD2345"), "/system-design?claim=1&ref=ABCD2345");
   assert.equal(offerPath("sd-launch-1", false, "ABCD2345"), "/system-design?utm_campaign=sd-launch-1&ref=ABCD2345");
+});
+
+test("the English page keeps its own link through Google, a failed sign-in and payment", () => {
+  assert.equal(offerPath(null, true, null, "KLYMB499", true), "/system-design/english?claim=1&coupon=KLYMB499");
+  assert.equal(offerPath(null, false, null, null, true), "/system-design/english");
+  assert.equal(signInFailedPath("https://www.klymb.ai/system-design/english?claim=1"), "/system-design/english?claim=1&signin=failed");
+  assert.equal(courseHome(true, true), "/learn/system-design?paid=1&audio=English");
+  assert.equal(courseHome(true), "/learn/system-design?audio=English");
+  assert.equal(courseHome(false, true), "/learn/system-design?paid=1");
 });
 
 test("a campaign tag is short and plain, or dropped", () => {

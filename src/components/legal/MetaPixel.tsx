@@ -26,7 +26,7 @@ export function MetaPixel() {
     loadMetaPixel();
     metaTrack("PageView");
     // The System Design offer page: who to show the Instagram ad to if they leave without buying.
-    if (pathname === "/system-design") metaTrack("ViewContent", { content_name: "System Design", content_type: "product" });
+    if (pathname === "/system-design" || pathname === "/system-design/english") metaTrack("ViewContent", { content_name: "System Design", content_type: "product" });
   }, [allowed, pathname]);
 
   return null;

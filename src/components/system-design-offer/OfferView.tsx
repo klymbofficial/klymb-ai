@@ -20,8 +20,8 @@ import { RememberReferral } from "./RememberReferral";
  * column dissolves into the page, so the form can sit right under the video
  * with the details after it; the top bar is the way back up.
  */
-export function OfferView({ offer, email, name, phone, linkedin, role, campaign, referral, coupon, intern, partner, market, resume, signInFailed, inApp }: {
-  offer: SdOfferState; email: string | null; name: string; phone: string; linkedin: string; role: SdRole | ""; campaign: string | null;
+export function OfferView({ offer, email, name, phone, linkedin, role, campaign, referral, coupon, intern, partner, market, resume, signInFailed, inApp, english = false }: {
+  english?: boolean; offer: SdOfferState; email: string | null; name: string; phone: string; linkedin: string; role: SdRole | ""; campaign: string | null;
   referral: { code: string; invitedBy: string } | null; coupon: { code: string; price: number | null } | null; intern: string | null; partner: PartnerOffer | null; market: Market; resume: boolean; signInFailed: boolean; inApp: boolean;
 }) {
   const money = (inr: number) => formatMoney(priceIn(market, inr), market.currency);
@@ -46,13 +46,16 @@ export function OfferView({ offer, email, name, phone, linkedin, role, campaign,
               <span aria-hidden="true">🎄 </span>{SD_OFFER.name}: <span className="whitespace-nowrap">{money(offer.price)} until {SD_OFFER.endsLabel}</span>
             </p>
           )}
-          <h1 className="m-0 mt-2 text-[44px] leading-[.9] font-extrabold tracking-[-.055em] text-balance text-[#fbf6ee] lg:text-[clamp(48px,5.6cqw,80px)]">System design, <span className="text-[#f0868b]">phone pe.</span></h1>
+          <h1 className="m-0 mt-2 text-[44px] leading-[.9] font-extrabold tracking-[-.055em] text-balance text-[#fbf6ee] lg:text-[clamp(48px,5.6cqw,80px)]">System design, <span className="text-[#f0868b]">{english ? "on your phone." : "phone pe."}</span></h1>
           <p className="m-0 max-w-[32rem] text-[15px] leading-[1.45] text-pretty text-[#d9cfc2] lg:text-lg">21 days, 15 minutes a day. Go from “what is system design?” to designing a chat app, a ticket booking system and an AI assistant in an interview.</p>
           <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-bold text-[#f3d48a]">
             <span>Finish on schedule and get 100% back.</span>
             <span>Finish the course and get an interview call.*</span>
           </p>
-          <IntroVideo track={{ inApp, campaign, partner: partner?.code ?? null }} />
+          {/* The intro is only in Hinglish, so the English page says what it is instead. */}
+          {english
+            ? <p className="m-0 w-fit rounded-[10px] border border-[rgba(246,239,228,.3)] px-3 py-2 text-sm leading-[1.35] font-bold text-[#fbf6ee]">All 21 lessons in English: videos, reading and questions.</p>
+            : <IntroVideo track={{ inApp, campaign, partner: partner?.code ?? null }} />}
           <dl className="m-0 hidden grid-cols-3 gap-4 border-t border-[rgba(246,239,228,.18)] pt-[18px] lg:grid">
             {SD_STATS.map(([value, label]) => (
               <div key={label} className="flex flex-col gap-0.5">
@@ -61,11 +64,11 @@ export function OfferView({ offer, email, name, phone, linkedin, role, campaign,
               </div>
             ))}
           </dl>
-          <div className="max-lg:order-2 max-lg:mt-5"><OfferProof /></div>
+          <div className="max-lg:order-2 max-lg:mt-5"><OfferProof english={english} /></div>
         </div>
 
         <div id="claim" className="sd-offer-right flex scroll-mt-20 flex-col gap-4 max-lg:order-1 max-lg:mt-2">
-          <ClaimCard key={referral?.code} offer={offer} email={email} name={name} phone={phone} linkedin={linkedin} role={role} campaign={campaign} referral={referral} coupon={coupon} partner={partner} market={market} resume={resume} signInFailed={signInFailed} inApp={inApp} />
+          <ClaimCard key={referral?.code} offer={offer} email={email} name={name} phone={phone} linkedin={linkedin} role={role} campaign={campaign} referral={referral} coupon={coupon} partner={partner} market={market} resume={resume} signInFailed={signInFailed} inApp={inApp} english={english} />
           <p className="m-0 text-xs leading-[1.4] text-[#b9ad9f]">
             Sold by {entity.registeredName} ·{" "}
             <Link href="/terms" className="underline underline-offset-2">Terms</Link> ·{" "}

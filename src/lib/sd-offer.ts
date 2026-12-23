@@ -270,15 +270,27 @@ export function keptRef(stored: string | null, now = Date.now()) {
 }
 
 /** Back to the offer from Google, `claim` picking up the claim they started, with the campaign and referral they came in on. */
-export function offerPath(campaign: string | null, claim = false, ref: string | null = null, coupon: string | null = null) {
+export function offerPath(campaign: string | null, claim = false, ref: string | null = null, coupon: string | null = null, english = false) {
   const params = new URLSearchParams();
   if (claim) params.set("claim", "1");
   if (campaign) params.set("utm_campaign", campaign);
   if (ref) params.set("ref", ref);
   if (coupon) params.set("coupon", coupon);
   const query = params.toString();
-  return query ? `/system-design?${query}` : "/system-design";
+  return query ? `${offerPage(english)}?${query}` : offerPage(english);
 }
+
+/** The offer's page: /system-design, or its English-only twin. */
+export const offerPage = (english: boolean) => (english ? "/system-design/english" : "/system-design");
+
+/** Where a buyer's lessons are. From the English page they open with the English voice. */
+export const courseHome = (english: boolean, paid = false) => {
+  const query = [paid && "paid=1", english && "audio=English"].filter(Boolean).join("&");
+  return query ? `/learn/system-design?${query}` : "/learn/system-design";
+};
+
+/** The campaign on an English-page visit whose link names none, so its sales can be told apart. */
+export const ENGLISH_CAMPAIGN = "english-page";
 
 /**
  * Where to return someone whose Google sign-in failed, going by the page that
@@ -288,7 +300,7 @@ export function signInFailedPath(callback: string | undefined) {
   if (!callback) return null;
   let url: URL;
   try { url = new URL(callback, "https://www.klymb.ai"); } catch { return null; }
-  if (url.pathname === "/system-design") {
+  if (url.pathname === offerPage(false) || url.pathname === offerPage(true)) {
     url.searchParams.set("signin", "failed");
     return `${url.pathname}${url.search}`;
   }

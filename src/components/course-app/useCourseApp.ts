@@ -52,6 +52,8 @@ export function useCourseApp({ lessons, enrolled, passes, progress }: { lessons:
   const paid = useRef(false);
   const inbox = useRef(false);
   const view = useRef<string | null>(null);
+  /** `?audio=English`: they came from the English page, so the lessons start in English. */
+  const english = useRef(false);
   const latest = useRef(s);
   useEffect(() => { latest.current = s; }, [s]);
 
@@ -74,6 +76,7 @@ export function useCourseApp({ lessons, enrolled, passes, progress }: { lessons:
         paid.current = params.has("paid");
         inbox.current = params.has("inbox");
         view.current = params.get("view");
+        english.current = params.get("audio") === "English";
       }
       if (paid.current && enrolled) next = afterPayment(next);
       else if (link.current) next = deepLink(next, link.current);
@@ -83,7 +86,8 @@ export function useCourseApp({ lessons, enrolled, passes, progress }: { lessons:
       if (inbox.current && next.onboarded && !paid.current && !link.current) next = { ...next, screen: "notifs", tab: "course" };
       // From the dashboard's "View and share" on a badge: straight to Progress, where the badges are.
       if (view.current === "progress" && next.onboarded && !paid.current && !link.current) next = { ...next, screen: "progress", tab: "progress" };
-      if (params.has("lesson") || params.has("paid") || params.has("inbox") || params.has("view")) window.history.replaceState(null, "", window.location.pathname);
+      if (english.current) next = { ...next, audio: "English" };
+      if (params.has("audio") || params.has("lesson") || params.has("paid") || params.has("inbox") || params.has("view")) window.history.replaceState(null, "", window.location.pathname);
     }
     if (!navigator.onLine) next = { ...next, offline: true };
     // Storage and the URL only exist in the browser, so the first real state arrives after mount.

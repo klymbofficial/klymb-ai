@@ -16,7 +16,7 @@ import { metaTrack } from "@/lib/meta-pixel";
 import { openInBrowser } from "./OpenInBrowser";
 import { type PartnerOffer, partnerPriceLabel, withPartner } from "@/lib/partners";
 import { couponCodeProblem, withCoupon } from "@/lib/sd-coupons";
-import { DIAL_CODES, INDIA_DIAL, SD_OFFER, claimProblems, phoneProblem, splitPhone, countdownParts, linkedInProblem, offPercent, referralCodeProblem, type SdOfferState, type SdRole } from "@/lib/sd-offer";
+import { DIAL_CODES, INDIA_DIAL, SD_OFFER, claimProblems, courseHome, phoneProblem, splitPhone, countdownParts, linkedInProblem, offPercent, referralCodeProblem, type SdOfferState, type SdRole } from "@/lib/sd-offer";
 import { keepPhoneChars } from "@/lib/phone-input";
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -79,8 +79,8 @@ function Countdown({ endsAt, serverNow, onEnd }: { endsAt: number; serverNow: nu
  * first, for the email, and comes back here with the form as they left it.
  * Signed in, it saves their answers and opens Razorpay.
  */
-export function ClaimCard({ offer, email, name: startName, phone: startPhone, linkedin: startLinkedin, role: startRole, campaign, referral, coupon: startCoupon, partner: linkPartner, market, resume, signInFailed, inApp }: {
-  offer: SdOfferState; email: string | null; name: string; phone: string; linkedin: string; role: SdRole | ""; campaign: string | null;
+export function ClaimCard({ offer, email, name: startName, phone: startPhone, linkedin: startLinkedin, role: startRole, campaign, referral, coupon: startCoupon, partner: linkPartner, market, resume, signInFailed, inApp, english }: {
+  english: boolean; offer: SdOfferState; email: string | null; name: string; phone: string; linkedin: string; role: SdRole | ""; campaign: string | null;
   referral: { code: string; invitedBy: string } | null; coupon: { code: string; price: number | null } | null; partner: PartnerOffer | null; market: Market; resume: boolean; signInFailed: boolean; inApp: boolean;
 }) {
   const router = useRouter();
@@ -175,7 +175,7 @@ export function ClaimCard({ offer, email, name: startName, phone: startPhone, li
       body: JSON.stringify({ ...details, campaign, intern: keptIntern(), partner: partner?.code ?? null, country: market.country }),
     }).catch(() => null);
     const order = await res?.json().catch(() => null);
-    if (order?.enrolled) return router.push("/learn/system-design");
+    if (order?.enrolled) return router.push(courseHome(english));
     if (!res?.ok || !order?.order_id) step("order_failed");
     if (!res?.ok || !order?.order_id) return fail(order?.error ?? "Could not start the payment. Please try again.");
 
@@ -197,7 +197,7 @@ export function ClaimCard({ offer, email, name: startName, phone: startPhone, li
         const out = await v?.json().catch(() => null);
         if (v?.ok && out?.ok) step("paid");
         if (v?.ok && out?.ok) metaTrack("Purchase", { value: order.amount / 100, currency: order.currency ?? "INR", content_name: "System Design" });
-        if (v?.ok && out?.ok) router.push("/learn/system-design?paid=1");
+        if (v?.ok && out?.ok) router.push(courseHome(english, true));
         else fail(out?.error ?? `We could not confirm the payment. Email us with payment ID ${r.razorpay_payment_id}.`);
       },
       modal: { ondismiss: () => { step("rzp_closed"); fail("Payment cancelled. You can try again any time."); } },
@@ -380,6 +380,7 @@ export function ClaimCard({ offer, email, name: startName, phone: startPhone, li
             <input type="hidden" name="campaign" value={campaign ?? ""} />
             <input type="hidden" name="ref" value={ref} />
             <input type="hidden" name="coupon" value={coupon} />
+            <input type="hidden" name="english" value={english ? "1" : ""} />
           </form>
 
           <p className="m-0 flex items-start gap-2.5 rounded-[10px] bg-[rgba(201,162,74,.16)] px-3 py-2.5 text-[13px] leading-[1.4] text-pretty">
@@ -391,6 +392,7 @@ export function ClaimCard({ offer, email, name: startName, phone: startPhone, li
               <input type="hidden" name="campaign" value={campaign ?? ""} />
               <input type="hidden" name="ref" value={ref} />
               <input type="hidden" name="coupon" value={coupon} />
+            <input type="hidden" name="english" value={english ? "1" : ""} />
               Buying as <span className="font-bold break-all text-ink">{email}</span>. <button type="submit" className="cursor-pointer border-0 bg-transparent p-0 underline underline-offset-2">Use a different account</button>
             </form>
           ) : (

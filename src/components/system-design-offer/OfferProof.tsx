@@ -31,11 +31,15 @@ const QUESTIONS = [
   ["Who gets the interview call?", INTERVIEW_CALL_WHO],
 ] as const;
 
+/** The same page in English only (/system-design/english). */
+const DAY_STEPS_ENGLISH = [["Watch", "One 5 to 7 minute video in English."], ...DAY_STEPS.slice(1)] as const;
+const QUESTIONS_ENGLISH = [["Is the whole course in English?", "Yes. The videos, reading, questions and cheatsheets are all in English."], ...QUESTIONS] as const;
+
 /** What the fee buys, for someone who hasn't decided: how it comes back, a day, the 21 days, and the usual questions. */
 /** The day number each module starts on. */
 const FIRST_DAY = MODULES.map((_, mi) => MODULES.slice(0, mi).reduce((n, m) => n + m.lessons.length, 1));
 
-export function OfferProof() {
+export function OfferProof({ english = false }: { english?: boolean }) {
   return (
     <div className="flex flex-col gap-9 lg:gap-12">
       <section aria-labelledby="sd-back" className="flex flex-col gap-3.5">
@@ -66,7 +70,7 @@ export function OfferProof() {
         <p className={kicker}>15 minutes a day</p>
         <h2 id="sd-day" className={heading}>What one day looks like.</h2>
         <ol className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2">
-          {DAY_STEPS.map(([title, body], i) => (
+          {(english ? DAY_STEPS_ENGLISH : DAY_STEPS).map(([title, body], i) => (
             <li key={title} className={`${card} flex gap-3 p-4`}>
               <span aria-hidden="true" className="flex size-7 flex-none items-center justify-center rounded-full bg-[#83050b] text-[13px] font-extrabold text-[#fbf6ee]">{i + 1}</span>
               <span className="flex flex-col gap-1">
@@ -109,7 +113,7 @@ export function OfferProof() {
       <section aria-labelledby="sd-faq" className="flex flex-col gap-3.5">
         <h2 id="sd-faq" className={heading}>Before you buy.</h2>
         <dl className="m-0 flex flex-col gap-2.5">
-          {QUESTIONS.map(([q, a]) => (
+          {(english ? QUESTIONS_ENGLISH : QUESTIONS).map(([q, a]) => (
             <div key={q} className={`${card} flex flex-col gap-1 p-4`}>
               <dt className="text-base leading-[1.25] font-extrabold text-[#fbf6ee]">{q}</dt>
               <dd className="m-0 text-sm leading-[1.45] text-pretty text-[#d9cfc2]">{a}</dd>
