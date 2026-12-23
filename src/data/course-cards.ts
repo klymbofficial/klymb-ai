@@ -229,6 +229,7 @@ const extra: Record<string, Pick<LibraryCourse, "category" | "glyph" | "tint"> &
   "system-design": { category: "Development", glyph: "SD", tint: "green", card: { level: "Intermediate", hours: 5, lessons: SD_LESSONS, rating: 4.9, reviews: 640, learners: 3200 } },
   "qa-engineer": { category: "Testing", glyph: "QA", tint: "blue", card: { level: "Intermediate", rating: 4.7, reviews: 410, learners: 2600 } },
   "l1-l2-support": { category: "Operations", glyph: "L1", tint: "amber", card: { level: "Beginner", rating: 4.6, reviews: 320, learners: 2100 } },
+  "ai-product-manager": { category: "Product", glyph: "AP", tint: "violet", card: { level: "Advanced", rating: 4.7, reviews: 190, learners: 1200 } },
   "project-manager": { category: "Management", glyph: "PM", tint: "rose", card: { level: "Intermediate", rating: 4.7, reviews: 280, learners: 1800 } },
   "junior-developer": { category: "Development", glyph: "JD", tint: "blue", card: { level: "Beginner", rating: 4.8, reviews: 530, learners: 3400 } },
   "reporting-analyst": { category: "Analytics", glyph: "RA", tint: "green", card: { level: "Beginner", rating: 4.6, reviews: 240, learners: 1500 } },
