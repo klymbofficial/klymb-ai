@@ -5,6 +5,7 @@ import { auth, verifiedEmailFrom } from "@/auth";
 import { BlockRenderer } from "@/components/course/block-renderer";
 import { CourseFrame } from "@/components/course/course-frame";
 import { CourseProgressProvider } from "@/components/course/course-progress";
+import { DayComplete } from "@/components/course/day-complete";
 import { ModuleComplete } from "@/components/course/module-complete";
 import { LearnerTopBar } from "@/components/learner/LearnerTopBar";
 import { COURSES, getCourse } from "@/data/courses/registry";
@@ -12,8 +13,11 @@ import { hasCourseAccess } from "@/lib/access";
 import { AnalystPaywall } from "@/components/analyst/AnalystPaywall";
 import { ANALYST_FREE_SECTIONS, ANALYST_JOIN_PATH, freePreview, isPaidCourse } from "@/lib/analyst-course";
 import { readRegistration } from "@/lib/analyst-registration";
-import { readCourseProgress } from "@/lib/course-progress";
+import { dayState, passingQuiz } from "@/lib/course-pace";
+import { readCourseProgress, readDoneDates } from "@/lib/course-progress";
 import { frameModules } from "@/lib/course-frame";
+import { IST } from "@/lib/timezone";
+import { viewerTimeZone } from "@/lib/viewer-tz";
 
 type RouteParams = { params: Promise<{ course: string; module: string }> };
 
@@ -50,6 +54,13 @@ export default async function CourseModulePage({ params }: RouteParams) {
     if (idx !== 0 || !(await readRegistration(email))) redirect(ANALYST_JOIN_PATH);
     preview = true;
   }
+  // One day at a time: a day that hasn't opened sends them back to the course page, which says when it will.
+  if (course.pacing === "daily" && dayState(course, idx, await readDoneDates(email, course.slug), new Date(), (await viewerTimeZone()) ?? IST).state !== "open") {
+    redirect(`/courses/${course.slug}`);
+  }
+  const unit = course.unit ?? "Module";
+  const gate = course.pacing === "daily" ? passingQuiz(mod) : null;
+  const nextTitle = course.modules[idx + 1]?.title ?? course.upcoming?.[idx + 1 - course.modules.length];
   const blocks = preview ? freePreview(mod.blocks) : mod.blocks;
   const frame = frameModules(course).map((m) => (preview && m.slug === mod.slug ? { ...m, sections: m.sections.slice(0, ANALYST_FREE_SECTIONS) } : m));
   const prev = course.modules[idx - 1];
@@ -61,27 +72,33 @@ export default async function CourseModulePage({ params }: RouteParams) {
     <>
       <LearnerTopBar name={name} image={session?.user?.image} compact />
       <CourseProgressProvider course={course.slug} initial={progress}>
-        <CourseFrame courseSlug={course.slug} courseTitle={course.title} modules={frame} current={mod.slug}>
+        <CourseFrame courseSlug={course.slug} courseTitle={course.title} modules={frame} current={mod.slug} unit={course.unit} total={course.modules.length + (course.upcoming?.length ?? 0)}>
           <article className="crs-article">
             <p style={{ fontSize: "0.8rem", color: "var(--c-mu)", textTransform: "uppercase", letterSpacing: ".06em", margin: 0 }}>
-              Module {mod.number} of {course.modules.length} · ~{mod.minutes} min read
+              {unit} {mod.number} of {course.modules.length + (course.upcoming?.length ?? 0)} · ~{mod.minutes} min
             </p>
             <h1>{mod.title}</h1>
             <p style={{ fontSize: "1.08rem", color: "var(--c-mu)" }}>{mod.summary}</p>
             <BlockRenderer blocks={blocks} course={course.slug} module={mod.slug} moduleNumber={mod.number} />
-            {preview ? <AnalystPaywall modules={course.modules.length} /> : <ModuleComplete course={course.slug} module={mod.slug} />}
+            {preview ? (
+              <AnalystPaywall modules={course.modules.length} />
+            ) : gate ? (
+              <DayComplete course={course.slug} module={mod.slug} unit={unit} number={mod.number} passMark={gate.passMark!} total={gate.questions.length} next={nextTitle ? { title: nextTitle, ready: !!course.modules[idx + 1] } : null} />
+            ) : (
+              <ModuleComplete course={course.slug} module={mod.slug} />
+            )}
             {!preview && <nav aria-label="Module navigation" style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap", marginTop: 24 }}>
               {prev ? (
                 <Link className="crs-btn crs-btn-ghost" style={{ textDecoration: "none" }} href={`/learn/courses/${course.slug}/${prev.slug}`}>
                   ← {prev.number}. {prev.title}
                 </Link>
               ) : <span />}
-              {next ? (
+              {next && !gate ? (
                 <Link className="crs-btn" style={{ textDecoration: "none" }} href={`/learn/courses/${course.slug}/${next.slug}`}>
                   {next.number}. {next.title} →
                 </Link>
               ) : (
-                <Link className="crs-btn" style={{ textDecoration: "none" }} href="/learn">Back to dashboard</Link>
+                <Link className="crs-btn" style={{ textDecoration: "none" }} href={gate ? `/courses/${course.slug}` : "/learn"}>{gate ? "Back to the course" : "Back to dashboard"}</Link>
               )}
             </nav>}
           </article>

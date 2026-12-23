@@ -151,6 +151,28 @@ const dataAnalyst: LibraryCourse = {
 };
 
 /**
+ * AI for HR Practitioners: a free, day-by-day video course read by its own app
+ * (src/data/courses/ai-for-hr). Day 1 is out; the other eleven are coming soon.
+ * Reading it needs a signed-in account only.
+ */
+const aiForHr: LibraryCourse = {
+  slug: "ai-for-hr",
+  name: "AI for HR Practitioners",
+  kind: "Short video course",
+  summary: "Use AI for the HR work it is good at (drafting, sorting, summarizing) and keep people on the decisions that need them.",
+  category: "HR",
+  badge: "New",
+  glyph: "HR",
+  tint: "teal",
+  roles: [],
+  industries: ["any-industry"],
+  open: true,
+  free: true,
+  href: "/courses/ai-for-hr",
+  card: { level: "Beginner", hours: 6, unit: "days", lessons: 12 },
+};
+
+/**
  * The roadmap courses (data/upcoming-courses: the climb's nine, then MORE_COURSES), as cards that
  * look like every other live course. Each opens its own page at
  * /courses/<slug>, with the plan and "Remind me".
@@ -265,7 +287,7 @@ function fromProgram(p: Program): LibraryCourse {
 }
 
 /** Every card the library can show: the featured ones first, then the rest in catalog order. */
-export const libraryCourses: LibraryCourse[] = [claude, agenticAi, aiCohort, dataAnalyst, ...roadmapCourses, ...programs.map(fromProgram)]
+export const libraryCourses: LibraryCourse[] = [claude, agenticAi, aiCohort, dataAnalyst, aiForHr, ...roadmapCourses, ...programs.map(fromProgram)]
   .sort((a, b) => Number(b.slug === TOP_COURSE) - Number(a.slug === TOP_COURSE));
 
 /**
@@ -277,7 +299,7 @@ export const libraryCourses: LibraryCourse[] = [claude, agenticAi, aiCohort, dat
  * This only decides what the library and the dashboard's rows offer. A
  * course's own page and its sign-up link still work for anyone who has them.
  */
-export const LIVE_COURSES: readonly string[] = ["claude", "system-design", "data-analyst", ...ROADMAP_COURSES.filter(ownCard).map((u) => u.slug)];
+export const LIVE_COURSES: readonly string[] = ["claude", "system-design", "data-analyst", "ai-for-hr", ...ROADMAP_COURSES.filter(ownCard).map((u) => u.slug)];
 
 /** Whether the library lists a course: all of them in development, only the live ones in a production build. */
 export const isListed = (slug: string) => process.env.NODE_ENV === "development" || LIVE_COURSES.includes(slug);

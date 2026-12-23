@@ -2,6 +2,7 @@ import { Info, Lightbulb, TriangleAlert, FlaskConical } from "lucide-react";
 import type { Block } from "@/data/courses/types";
 import { Inline } from "./inline";
 import { CodeBlock } from "./code-block";
+import { CourseVideo } from "./course-video";
 import { Quiz } from "./quiz";
 import { Visual } from "./visuals/visual";
 
@@ -117,7 +118,9 @@ export function BlockRenderer({
               </figure>
             );
           case "quiz":
-            return <Quiz key={i} course={course} module={module} questions={b.questions} />;
+            return <Quiz key={i} course={course} module={module} questions={b.questions} passMark={b.passMark} />;
+          case "video":
+            return <CourseVideo key={i} course={course} title={b.title} file={b.file} minutes={b.minutes} captions={b.captions} poster={b.poster} credit={b.credit} />;
           case "exercise":
             return (
               <section key={i} className="crs-ex" aria-label={b.title}>

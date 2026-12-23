@@ -4,8 +4,11 @@ import { currentEmail } from "@/auth";
 import { getCourse } from "@/data/courses/registry";
 import { hasCourseAccess } from "@/lib/access";
 import { isPaidCourse } from "@/lib/analyst-course";
-import { writeCourseProgress } from "@/lib/course-progress";
+import { dayState, passingQuiz } from "@/lib/course-pace";
+import { readDoneDates, writeCourseProgress } from "@/lib/course-progress";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { IST } from "@/lib/timezone";
+import { viewerTimeZone } from "@/lib/viewer-tz";
 
 /**
  * Saves a module marked done or a quiz score for the signed-in learner. The
@@ -14,8 +17,10 @@ import { checkRateLimit } from "@/lib/rate-limit";
 export async function saveCourseProgress(course: string, module: string, patch: { done?: boolean; quiz?: { score: number; total: number } }) {
   const email = await currentEmail();
   if (!email) return { ok: false as const };
-  const mod = getCourse(course)?.modules.find((m) => m.slug === module);
-  if (!mod) return { ok: false as const };
+  const shape = getCourse(course);
+  const idx = shape ? shape.modules.findIndex((m) => m.slug === module) : -1;
+  const mod = shape?.modules[idx];
+  if (!shape || !mod) return { ok: false as const };
   // Progress on a paid course counts toward its interview, so only a seat holder can write it.
   if (isPaidCourse(course) && !(await hasCourseAccess(email, course))) return { ok: false as const };
   const quiz = patch.quiz;
@@ -25,6 +30,15 @@ export async function saveCourseProgress(course: string, module: string, patch: 
   if (patch.done !== undefined && typeof patch.done !== "boolean") return { ok: false as const };
   const limit = await checkRateLimit("course_progress", { limit: 120, windowMinutes: 60, identity: email });
   if (!limit.allowed) return { ok: false as const };
-  const saved = await writeCourseProgress(email, course, module, { done: patch.done, quiz });
+  let done = patch.done;
+  // A course paced one day at a time: a day is completed by passing its quiz,
+  // never by marking it, and a day that hasn't opened yet takes no progress.
+  if (shape.pacing === "daily") {
+    const gate = passingQuiz(mod);
+    if (dayState(shape, idx, await readDoneDates(email, course), new Date(), (await viewerTimeZone()) ?? IST).state !== "open") return { ok: false as const };
+    done = gate && quiz && quiz.total === gate.questions.length && quiz.score >= gate.passMark! ? true : undefined;
+    if (patch.done !== undefined && done === undefined && !quiz) return { ok: false as const };
+  }
+  const saved = await writeCourseProgress(email, course, module, { done, quiz });
   return { ok: saved };
 }

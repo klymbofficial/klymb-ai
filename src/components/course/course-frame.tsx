@@ -12,6 +12,9 @@ export type FrameModule = { slug: string; number: number; title: string; minutes
 type Props = {
   courseSlug: string;
   courseTitle: string;
+  /** What a module is called ("Day"), and how many there will be when that's more than are out. */
+  unit?: string;
+  total?: number;
   modules: FrameModule[];
   current?: string;
   children: ReactNode;
@@ -27,7 +30,7 @@ function getScroller(from: HTMLElement | null): HTMLElement | null {
  * Course chrome inside the klymb.ai learner pages: one course sidebar listing modules,
  * each expandable to its sub-topics, with progress and the reading position.
  */
-export function CourseFrame({ courseSlug, courseTitle, modules, current, children }: Props) {
+export function CourseFrame({ courseSlug, courseTitle, modules, current, children, unit = "Module", total }: Props) {
   const { progress } = useCourseProgress(courseSlug);
   const [read, setRead] = useState(0);
   const [viewH, setViewH] = useState<number | null>(null);
@@ -79,7 +82,7 @@ export function CourseFrame({ courseSlug, courseTitle, modules, current, childre
   }, []);
 
   const doneCount = modules.filter((m) => progress.done.includes(m.slug)).length;
-  const pct = Math.round((doneCount / modules.length) * 100);
+  const pct = Math.round((doneCount / (total ?? modules.length)) * 100);
 
   function toggle(slug: string) {
     setOpen((s) => {
@@ -158,7 +161,7 @@ export function CourseFrame({ courseSlug, courseTitle, modules, current, childre
           <span style={{ width: `${pct}%`, background: "var(--c-ok)" }} />
         </div>
         <div style={{ fontSize: "0.75rem", color: "var(--c-mu)", marginTop: 4 }}>
-          {doneCount} of {modules.length} modules complete
+          {doneCount} of {total ?? modules.length} {unit.toLowerCase()}s complete
         </div>
       </div>
     </>
