@@ -12,8 +12,8 @@ import { SUBSCRIPTION } from "@/lib/subscription";
  * status guard is what stops a replayed checkout signature turning a refund
  * back into a payment: no row comes back for a refunded order.
  */
-export function recordPaid(sql: Db, orderId: string, paymentId: string) {
-  return sql.row<{ id: string }>`
+export async function recordPaid(sql: Db, orderId: string, paymentId: string) {
+  const result = await sql.row<{ id: string }>`
     with paid as (
       update course.payments
          set status = 'paid', razorpay_payment_id = ${paymentId}, updated_at = now()
@@ -30,6 +30,10 @@ export function recordPaid(sql: Db, orderId: string, paymentId: string) {
     )
     select id from paid
   `;
+  // The first confirmation is when it was paid; repeats change nothing. Its own statement, so a
+  // database without 0139 still records the payment.
+  if (result.data) await sql.run`update course.payments set paid_at = now() where id = ${result.data.id} and paid_at is null`;
+  return result;
 }
 
 /**
@@ -80,4 +84,20 @@ export function recordRefund(sql: Db, paymentId: string) {
      where enrollments.payment_id = refunded.id
        and enrollments.finished_at is null and enrollments.referral_earned_at is null
   `;
+}
+
+/** Postgres: the table isn't there (0139 hasn't run). */
+const UNDEFINED_TABLE = "42P01";
+
+/**
+ * Keeps one processed refund with its amount, so a part refund is not read as
+ * a full one. Razorpay's refund id makes a repeated webhook add nothing.
+ */
+export async function recordRefundAmount(sql: Db, paymentId: string, r: { id: string; amount: number; currency: string; at: string | null }) {
+  const { error } = await sql.run`
+    insert into course.payment_refunds (refund_id, razorpay_payment_id, amount, currency, refunded_at)
+    values (${r.id}, ${paymentId}, ${r.amount}, ${r.currency}, coalesce(${r.at}::timestamptz, now()))
+    on conflict (refund_id) do nothing
+  `;
+  return { error: error?.code === UNDEFINED_TABLE ? null : error };
 }

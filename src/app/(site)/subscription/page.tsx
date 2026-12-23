@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { auth, verifiedEmailFrom } from "@/auth";
+import { ChatgptAdVisit } from "@/components/analytics/ChatgptAdVisit";
 import { SubscriptionJoinForm } from "@/components/subscription/SubscriptionJoinForm";
 import { SubscriptionSignIn } from "@/components/subscription/SubscriptionSignIn";
 import { listedCourses } from "@/data/course-cards";
@@ -150,6 +151,7 @@ export default async function SubscriptionPage() {
 
   return (
     <div className="overflow-x-clip">
+      <ChatgptAdVisit landing="subscription" />
       {/* ── Hero: the offer on the left, the way in on the right. ── */}
       <div className="mx-auto max-w-[1320px] px-[clamp(16px,4vw,56px)]">
         <section id="join" aria-label="Subscribe" className="grid scroll-mt-24 items-start gap-[clamp(28px,4vw,64px)] pb-[clamp(40px,5vw,72px)] pt-[clamp(28px,4.5vw,60px)] [grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr))]">

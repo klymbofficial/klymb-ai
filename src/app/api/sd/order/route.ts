@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { currentEmail } from "@/auth";
+import { creditOrder, creditRegistration, currentTouch } from "@/lib/chatgpt-ads-db";
 import { db } from "@/lib/db/client";
 import { todayInIndia } from "@/lib/learn";
 import { marketOf, visitorCountry } from "@/lib/local-price";
@@ -106,6 +107,10 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Could not start the payment. Please try again." }, { status: 500 });
   }
 
+  // Their form is saved: a completed registration for the ChatGPT ad that brought them, paid or not.
+  const touch = await currentTouch();
+  await creditRegistration(sql, touch, email, SD_COURSE);
+
   // The creator or faculty member whose link they came through, if they're still active: their price, and the
   // sale is theirs. A paused partner's link still sells at the normal price, credited to nobody.
   const partnerTyped = partnerCodeOf(body?.partner);
@@ -154,6 +159,7 @@ export async function POST(req: Request) {
      where razorpay_order_id = ${order.id}
   `;
   if (worth.error) console.error("payment INR value failed:", worth.error.code, worth.error.message);
+  await creditOrder(sql, touch, order.id);
   if (market.country) {
     const from = await sql.run`update course.sd_preregistrations set country = ${market.country} where email = ${email}`;
     if (from.error) console.error("claim country failed:", from.error.code, from.error.message);

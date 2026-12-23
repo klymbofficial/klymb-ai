@@ -85,20 +85,22 @@ function SalesGroup({ pathname }: { pathname: string }) {
   );
 }
 const internLink = { href: "/admin/internship", label: "Internship" };
+const adsLink = { href: "/admin/chatgpt-ads", label: "ChatGPT Ads" };
 const partnersLink = { href: "/admin/partners", label: "Creators & faculty" };
 const ownerLinks = [{ href: "/admin/announcements", label: "Announcements" }, { href: "/admin/coupons", label: "Coupons" }, { href: "/admin/admins", label: "Admins" }];
 
 /** `chat` is set only for the live-chat owner, with how many chats are waiting on a reply. */
 /** `sales` is set for sales managers, who get Sales without owner powers. */
-/** `klymb` is set only for the Klymb account itself, which alone sees Creators & faculty. */
+/** `klymb` is set only for the Klymb account itself, which alone sees Creators & faculty and ChatGPT Ads. */
 export function AdminNav({ owner = false, sales = false, klymb = false, chat = null }: { owner?: boolean; sales?: boolean; klymb?: boolean; chat?: { unread: number } | null }) {
   const pathname = usePathname();
   const chatLink = { href: "/admin/chat", label: chat?.unread ? `Live chat (${chat.unread})` : "Live chat" };
   const base = owner ? [links[0], salesLink, internLink, ...links.slice(1), ...ownerLinks, ...(klymb ? [partnersLink] : [])] : sales ? [links[0], salesLink, internLink, ...links.slice(1)] : links;
+  const all = klymb ? [...base, adsLink] : base;
   return (
     <nav aria-label="Admin sections">
       <ul className="flex gap-1 overflow-x-auto lg:flex-col lg:gap-0.5">
-        {(chat ? [base[0], chatLink, ...base.slice(1)] : base).map((l) => {
+        {(chat ? [all[0], chatLink, ...all.slice(1)] : all).map((l) => {
           if (l === salesLink) return <SalesGroup key="sales" pathname={pathname} />;
           // A page under two links (SD certificates sits inside System Design) lights only the closer one.
           const active = l.href === "/admin" ? pathname === "/admin" : pathname.startsWith(l.href) && !links.some((o) => o.href.length > l.href.length && o.href.startsWith(l.href) && pathname.startsWith(o.href));

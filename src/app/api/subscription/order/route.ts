@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { currentEmail } from "@/auth";
 import { LINKEDIN_MAX, joinProblems } from "@/lib/analyst-course";
 import { PROFILE_MAX, SUBSCRIPTION, SUBSCRIPTION_PRICE_PAISE, SUBSCRIPTION_STAGES, profileProblems, profileToSave, stageOf } from "@/lib/subscription";
+import { creditOrder, creditRegistration, currentTouch } from "@/lib/chatgpt-ads-db";
 import { db } from "@/lib/db/client";
 import { todayInIndia } from "@/lib/learn";
 import { createOrder, razorpayKeys } from "@/lib/razorpay";
@@ -76,6 +77,10 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Could not start the payment. Please try again." }, { status: 500 });
   }
 
+  // Their form is saved: a completed registration for the ChatGPT ad that brought them, paid or not.
+  const touch = await currentTouch();
+  await creditRegistration(sql, touch, email, SUBSCRIPTION);
+
   const order = await createOrder(keys, {
     amount: SUBSCRIPTION_PRICE_PAISE,
     currency: "INR",
@@ -95,6 +100,7 @@ export async function POST(req: Request) {
     console.error("payments insert failed:", error.code, error.message);
     return NextResponse.json({ error: "Could not start the payment. Please try again." }, { status: 500 });
   }
+  await creditOrder(sql, touch, order.id);
 
   return NextResponse.json({
     order_id: order.id,
