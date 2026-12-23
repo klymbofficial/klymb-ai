@@ -54,7 +54,18 @@ export function DaySubmission({
         </fieldset>
       )}
 
-      <form id={`day-form-${day}`} action={onSubmit} className="flex flex-1 flex-col gap-5">
+      {/* onSubmit, not `action`: React resets a form after its action runs, which
+          wiped the link, note and answers (Q boxes join via form=) whenever a
+          submit was refused. Here nothing is reset, so a learner fixes the one
+          thing the error names and sends again. */}
+      <form
+        id={`day-form-${day}`}
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!pending) void onSubmit(new FormData(e.currentTarget));
+        }}
+        className="flex flex-1 flex-col gap-5"
+      >
         {/* Which of their tracks this day belongs to; it travels with a queued offline submit too. */}
         <input type="hidden" name="track" value={trackSlug} />
         <div>
