@@ -1,0 +1,8 @@
+/*
+ * Day notes inside the player's side panel: the course reader's styles, fitted
+ * to a narrow column on the System Design app's ground.
+ */
+.sd-app .hr-notes { --crs-top: 0px; --c-bg: var(--sd-bg); }
+.sd-app .hr-notes .crs-table table { min-width: 0; font-size: 0.84rem; }
+.sd-app .hr-notes .crs-table th,
+.sd-app .hr-notes .crs-table td { padding: 7px 8px; }

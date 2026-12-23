@@ -37,6 +37,7 @@ export const aiForHrCourse: Course = {
   },
   modules: [day01],
   pacing: "daily",
+  app: "/learn/ai-for-hr",
   unit: "Day",
   upcoming: [
     "Recruitment data: clean job requirements for AI",
