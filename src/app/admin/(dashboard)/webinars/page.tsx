@@ -41,7 +41,7 @@ export default async function AdminWebinarsPage({ searchParams }: { searchParams
   const students = list.filter((r) => r.role === "student").length;
   const emailed = list.filter((r) => r.confirmation_sent_at).length;
   const csv = all.map((r) => ({
-    seat: r.state, source: r.source, campaign: r.campaign, checked_in: r.checked, offer_clicked: r.clicked, subscription_within_30_days: r.converted, review: r.review ?? "",
+    seat: r.state, source: r.source, campaign: r.campaign, emails_sent: r.sent ?? "", offer_clicked: r.clicked, subscription_within_30_days: r.converted, review: r.review ?? "",
     registered_at: iso(r.created_at), name: r.name, email: r.email, phone: r.phone,
     role: r.role === "working" ? "Working professional" : "Student", college_or_company: r.org ?? "", question: r.question ?? "",
     confirmation_emailed: r.confirmation_sent_at ? "yes" : "no",
@@ -69,9 +69,9 @@ export default async function AdminWebinarsPage({ searchParams }: { searchParams
       )}
       {isCurrent && !paid && <section className="mb-6 grid gap-2 rounded-xl border p-5">
         <h2 className="text-xl font-bold">Live workshop operations</h2>
-        <p>{list.length} of {WEBINAR.capacity} seats · {all.filter(r => r.state==="waiting").length} waiting · {list.filter(r => r.checked).length} voluntary check-ins</p>
-        <p>{list.filter(r => r.clicked).length} offer visits · {list.filter(r => r.converted).length} matching All-Access purchases within 30 days of registration</p>
-        <p>Permission to send · Email {enabled("ticket") ? "on" : "off"} · WhatsApp {enabled("whatsapp") ? "on" : "off"} · Offer {enabled("offer") ? "on" : "off"}</p>
+        <p>{list.length} of {WEBINAR.capacity} seats · {all.filter(r => r.state==="waiting").length} waiting</p>
+        <p>{all.filter(r => r.clicked).length} offer visits · {all.filter(r => r.converted).length} matching All-Access purchases within 30 days of registration</p>
+        <p>Permission to send · Email {enabled("ticket") ? "on" : "off"} · WhatsApp {enabled("whatsapp") ? "on" : "off"} · Follow-up funnel {enabled("offer") ? "on" : "off"}</p>
         {list.length > WEBINAR.capacity && <strong>Existing bookings exceed the room limit. Arrange another session before sending.</strong>}
         {all.some(r=>r.review) && <strong role="alert">{all.filter(r=>r.review).length} registrations need review. See the review column in the export.</strong>}
       </section>}
@@ -89,6 +89,7 @@ export default async function AdminWebinarsPage({ searchParams }: { searchParams
             <StatTile label="Working" value={list.length - students} />
             <StatTile label="Confirmation sent" value={emailed} hint={emailed < list.length ? `${list.length - emailed} not emailed` : "Everyone"} tone={emailed < list.length ? "red" : "ink"} />
           </div>
+          {!paid && <FunnelResults rows={all} />}
           <SeatTable rows={list} empty={paid ? "No paid seats yet." : "No registrations yet."} />
           {unpaid.length > 0 && (
             <section className="flex flex-col gap-3">
@@ -104,6 +105,45 @@ export default async function AdminWebinarsPage({ searchParams }: { searchParams
         </div>
       )}
     </>
+  );
+}
+
+const FUNNEL = [
+  ["ticket", "Ticket"], ["warmup", "Warm-up (2 days before)"], ["prep", "Preparation"], ["join", "Joining link"], ["recap", "Recap"],
+  ["offer", "Offer, day 1"], ["offer2", "Offer, day 2"], ["offer3", "Last email, day 3"], ["next", "Next course (buyers)"],
+] as const;
+
+/** How many got each email, and which sources bring sign-ups, offer visits and purchases. */
+function FunnelResults({ rows }: { rows: WebinarRegistration[] }) {
+  const got = (step: string) => rows.filter((r) => r.sent?.split(",").includes(step)).length;
+  const sources = [...new Set(rows.map((r) => r.source || "unknown"))]
+    .map((source) => {
+      const of = rows.filter((r) => (r.source || "unknown") === source);
+      return { source, registered: of.length, clicked: of.filter((r) => r.clicked).length, bought: of.filter((r) => r.converted).length };
+    })
+    .sort((a, b) => b.registered - a.registered);
+  const th = "p-3 text-xs font-extrabold uppercase tracking-[0.1em]";
+  return (
+    <div className="grid gap-4 lg:grid-cols-2">
+      <div className="card overflow-x-auto">
+        <table className="w-full text-left text-sm">
+          <thead className="bg-ink text-paper"><tr><th scope="col" className={th}>Email</th><th scope="col" className={th}>Sent</th></tr></thead>
+          <tbody>{FUNNEL.map(([step, label]) => (
+            <tr key={step} className="border-t border-line"><td className="p-3">{label}</td><td className="p-3 nums font-bold">{got(step)}</td></tr>
+          ))}</tbody>
+        </table>
+      </div>
+      <div className="card overflow-x-auto">
+        <table className="w-full text-left text-sm">
+          <thead className="bg-ink text-paper"><tr>{["Source", "Registered", "Offer visits", "Bought"].map((h) => <th key={h} scope="col" className={th}>{h}</th>)}</tr></thead>
+          <tbody>{sources.map((s) => (
+            <tr key={s.source} className="border-t border-line">
+              <td className="p-3 font-bold">{s.source}</td><td className="p-3 nums">{s.registered}</td><td className="p-3 nums">{s.clicked}</td><td className="p-3 nums">{s.bought}</td>
+            </tr>
+          ))}</tbody>
+        </table>
+      </div>
+    </div>
   );
 }
 
