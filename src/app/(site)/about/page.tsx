@@ -1,5 +1,4 @@
-import { tracks } from "@/data/tracks";
-import { listed } from "@/data/course-cards";
+import { careerAreaListed } from "@/data/course-cards";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ButtonLink } from "@/components/ui/Button";
@@ -41,7 +40,7 @@ export default function AboutPage() {
         <Container className="py-14 sm:py-20">
           <SectionHeader id="offer-title" eyebrow="What Klymb offers today" title="Where things stand today." />
           <ul className="mt-10 grid gap-5 md:grid-cols-3">
-            {listed(tracks).length > 0 && (
+            {careerAreaListed && (
               <li className="card p-7">
                 <h3 className="display text-xl">30-day career tracks</h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted">{trackCount} roles, each with 30 daily problems, four checkpoints and two days of interview prep.</p>
