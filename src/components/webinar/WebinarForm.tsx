@@ -7,6 +7,7 @@ import { DIAL_CODES, INDIA_DIAL, phoneProblem, type SdRole } from "@/lib/sd-offe
 import { WEBINAR, WEBINAR_LIMITS, googleCalendarLink, webinarProblems } from "@/lib/webinar";
 import { payForSeat } from "@/lib/webinar-checkout";
 import { trackEvent } from "@/lib/analytics";
+import { metaWebinarLead } from "@/lib/meta-pixel";
 import { keepPhoneChars } from "@/lib/phone-input";
 
 // 16px text: anything smaller makes iPhones zoom the page when a field is tapped. Same fields as /join.
@@ -87,6 +88,7 @@ export function WebinarForm({ open }: { open: boolean }) {
       return seat.ok ? setDone({ group: seat.group, emailed: seat.emailed }) : setError(seat.error);
     }
     setBusy(false);
+    if (res?.ok && out?.ok) metaWebinarLead(out.state, WEBINAR.slug);
     if (res?.ok && out?.ok) return setDone({ state: out.state, delayed: out.delayed, group: out.group || WEBINAR.whatsappGroup, emailed: out.emailed === true });
     setError(out?.error ?? "Something went wrong. Check your connection and try again.");
   }

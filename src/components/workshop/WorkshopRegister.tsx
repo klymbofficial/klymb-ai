@@ -8,6 +8,7 @@ import { DIAL_CODES, INDIA_DIAL, phoneProblem, type SdRole } from "@/lib/sd-offe
 import { WEBINAR, WEBINAR_LIMITS, googleCalendarLink, webinarFee, webinarProblems } from "@/lib/webinar";
 import { payForSeat } from "@/lib/webinar-checkout";
 import { trackEvent } from "@/lib/analytics";
+import { metaWebinarLead } from "@/lib/meta-pixel";
 import { useCountdownParts, useWorkshop } from "./WorkshopClock";
 import { keepPhoneChars } from "@/lib/phone-input";
 
@@ -73,6 +74,7 @@ export function WorkshopRegister() {
     }
     setBusy(false);
     if (res?.ok && out?.ok) {
+      metaWebinarLead(out.state, WEBINAR.slug);
       setDone({ state: out.state, delayed: out.delayed, group: out.group ?? WEBINAR.whatsappGroup, emailed: out.emailed === true });
       setRegistered(out.state === "confirmed");
       return;
