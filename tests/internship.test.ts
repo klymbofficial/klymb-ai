@@ -1,14 +1,31 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { INTERNSHIP, internshipApplicationOf, internshipProblems } from "../src/lib/internship";
+import { INTERNSHIP, INTERNSHIP_PAY, internshipApplicationOf, internshipProblems } from "../src/lib/internship";
 
-const good = { name: " Rohan  Sharma ", email: "Rohan@Gmail.com", dial: "91", phone: "98765 43210", role: "student", hours: "10to20", why: "I talk to people all day and love selling things I use.", linkedin: "", instagram: "@rohan", city: " Pune ", org: "DTU, 3rd year", experience: "" };
+const good = { name: " Rohan  Sharma ", email: "Rohan@Gmail.com", dial: "91", phone: "98765 43210", role: "student", commits: true, why: "I talk to people all day and love selling things I use.", linkedin: "", instagram: "@rohan", city: " Pune ", org: "DTU, 3rd year", experience: "" };
 
-test("the internship starts on 1 Dec 2026, for 3 months, at 20% commission", () => {
-  assert.equal(INTERNSHIP.startsLabel, "1 December 2026");
+test("the internship starts on 28 Dec 2026, for 3 months, 6 to 8 hours a day, with fixed pay and commission", () => {
+  assert.equal(INTERNSHIP.startsLabel, "28 December 2026");
+  assert.equal(new Date(INTERNSHIP.startsAt).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" }), INTERNSHIP.startsLabel);
   assert.equal(INTERNSHIP.months, 3);
+  assert.equal(INTERNSHIP.dailyHours, "6 to 8 hours a day");
+  assert.equal(INTERNSHIP.fixedPay, "₹5,000");
   assert.equal(INTERNSHIP.commissionPct, 20);
+});
+
+test("the page, form and emails use the shared date, hours and pay, and never give the commission rate", () => {
+  assert.equal(INTERNSHIP_PAY, "₹5,000 fixed every month, plus performance-based earnings");
+  // mail.ts is server-only, so its templates are checked as written.
+  const mail = readFileSync("src/lib/mail.ts", "utf8");
+  const emails = mail.slice(mail.indexOf("export function internshipApplicationEmail"), mail.indexOf("export function sdAnnouncementEmail"));
+  const [applied, shortlisted, welcome] = emails.split("export function ").slice(1);
+  for (const m of [applied, shortlisted, welcome]) for (const field of ["p.starts", "p.hours"]) assert.ok(m.split(field).length > 2, `${field} is in the text and the HTML`);
+  for (const m of [applied, welcome]) assert.match(m, /row\("Pay", p\.pay\)/);
+  assert.doesNotMatch(emails, /p\.pct|20%|commission|no fixed stipend/i);
+  for (const file of ["src/app/(register)/internship/page.tsx", "src/components/internship/InternshipForm.tsx"]) {
+    assert.doesNotMatch(readFileSync(file, "utf8"), /commission|20%|15 December/i);
+  }
 });
 
 test("a full application becomes a clean row", () => {
@@ -22,14 +39,18 @@ test("a full application becomes a clean row", () => {
   assert.equal(r.row.city, "Pune");
   assert.equal(r.row.sales_experience, null);
   assert.equal(r.row.linkedin, null);
+  assert.equal(r.row.hours, "over20");
 });
 
 test("name, email, phone, role, time and a reason are needed; a bad LinkedIn link is caught", () => {
-  const missing = internshipProblems({ name: "", email: "x", dial: "91", phone: "12", city: " ", role: "", hours: "", why: "short", linkedin: "not a link" });
+  const missing = internshipProblems({ name: "", email: "x", dial: "91", phone: "12", city: " ", role: "", commits: false, why: "short", linkedin: "not a link" });
   assert.equal(missing.length, 8);
   assert.ok(missing.includes("your city"));
-  const r = internshipApplicationOf({ ...good, hours: "lots" });
-  assert.ok(!r.ok);
+  // Without a clear yes to the daily hours there is no application, from an old form or a new one.
+  for (const body of [{ ...good, commits: false }, { ...good, commits: "yes" }, { ...good, commits: undefined, hours: "over20" }]) {
+    const r = internshipApplicationOf(body);
+    assert.ok(!r.ok && r.missing.join() === "your yes to 6 to 8 hours a day");
+  }
 });
 
 test("the applications table keeps emails lowercase, one per email per intake", () => {

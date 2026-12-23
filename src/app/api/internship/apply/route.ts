@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { site } from "@/data/config";
 import { db } from "@/lib/db/client";
-import { INTERNSHIP, internshipApplicationOf } from "@/lib/internship";
+import { INTERNSHIP, INTERNSHIP_PAY, internshipApplicationOf } from "@/lib/internship";
 import { internshipApplicationEmail, MAIL_SUPPORT, sendMail } from "@/lib/mail";
 import { checkRateLimit } from "@/lib/rate-limit";
 
@@ -45,7 +45,7 @@ export async function POST(req: Request) {
 
   let emailed = saved.emailed;
   if (!emailed) {
-    const mail = internshipApplicationEmail({ name: r.name.split(" ")[0] || "there", starts: INTERNSHIP.startsLabel, months: INTERNSHIP.months, pct: INTERNSHIP.commissionPct, siteUrl: site.url, supportEmail: MAIL_SUPPORT });
+    const mail = internshipApplicationEmail({ name: r.name.split(" ")[0] || "there", starts: INTERNSHIP.startsLabel, months: INTERNSHIP.months, hours: INTERNSHIP.dailyHours, pay: INTERNSHIP_PAY, siteUrl: site.url, supportEmail: MAIL_SUPPORT });
     const sent = await sendMail({ to: { email: r.email, name: r.name }, ...mail, kind: "internship.application", idempotencyKey: `internship:${INTERNSHIP.batch}:${r.email}` });
     emailed = sent.ok;
     if (sent.ok) await sql.run`update course.internship_applications set confirmation_sent_at = now() where id = ${saved.id}`;

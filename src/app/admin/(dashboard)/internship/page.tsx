@@ -43,7 +43,7 @@ export default async function AdminInternshipPage({ searchParams }: { searchPara
       <PageTitle
         eyebrow="Growth & Community internship"
         title="Growth & Community Intern applications"
-        intro={`Starts ${INTERNSHIP.startsLabel}: ${INTERNSHIP.months} months, ${INTERNSHIP.commissionPct}% commission. Shortlist, call, then accept or reject. Accepting someone also adds them as a sales rep.`}
+        intro={`Starts ${INTERNSHIP.startsLabel}: ${INTERNSHIP.months} months, ${INTERNSHIP.dailyHours}, ${INTERNSHIP.fixedPay} a month plus ${INTERNSHIP.commissionPct}% commission. Shortlist, call, then accept or reject. Accepting someone also adds them as a sales rep.`}
         actions={<div className="flex items-center gap-2"><Link href="/internship" className="rounded-lg border border-line/50 px-3 py-1.5 text-xs font-bold hover:bg-ink hover:text-paper">Open page</Link><ExportCsv rows={csv} filename="klymb-internship" /></div>}
       />
       <InternTabs current="applications" />
