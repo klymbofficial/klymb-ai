@@ -168,7 +168,8 @@ const aiForHr: LibraryCourse = {
   industries: ["any-industry"],
   open: true,
   free: true,
-  href: "/courses/ai-for-hr",
+  // The course app itself, as System Design's card opens its app: no summary page in between (user, 24 Dec).
+  href: "/learn/ai-for-hr",
   card: { level: "Beginner", hours: 6, unit: "days", lessons: 12 },
 };
 

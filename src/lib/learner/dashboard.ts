@@ -157,14 +157,19 @@ function readingCourse(slug: string, rows: { module: string; done_at: string | n
   const done = new Set(rows.filter((r) => r.done_at).map((r) => r.module));
   const count = course.modules.filter((m) => done.has(m.slug)).length;
   const next = course.modules.find((m) => !done.has(m.slug));
+  // A course with its own app (AI for HR) is opened there, and counted in its own unit, days still to come included.
+  const unit = (course.unit ?? "Module").toLowerCase();
+  const total = course.modules.length + (course.upcoming?.length ?? 0);
+  const coming = course.upcoming?.[0];
+  const home = course.app ?? `/courses/${slug}`;
   return {
-    key: `course:${slug}`, title: course.title, kind: `Course · ${course.modules.length} modules`, href: `/courses/${slug}`,
-    done: count, total: course.modules.length, unit: "modules done",
+    key: `course:${slug}`, title: course.title, kind: `Course · ${total} ${unit}s`, href: home,
+    done: count, total, unit: `${unit}s done`,
     action: next
-      ? { label: count ? `Continue Module ${next.number}` : "Start Module 1", href: `/learn/courses/${slug}/${next.slug}` }
-      : { label: "Review the course", href: `/courses/${slug}` },
-    next: next?.title ?? null, note: null,
-    lastActive: latest(rows.map((r) => r.done_at)), ready: !!next, due: false, complete: !next,
+      ? { label: `${count ? "Continue" : "Start"} ${course.unit ?? "Module"} ${next.number}`, href: course.app ?? `/learn/courses/${slug}/${next.slug}` }
+      : { label: coming ? "Open the course" : "Review the course", href: home },
+    next: next?.title ?? null, note: !next && coming ? `${course.unit ?? "Module"} ${course.modules.length + 1}, "${coming}", is coming soon.` : null,
+    lastActive: latest(rows.map((r) => r.done_at)), ready: !!next, due: false, complete: !next && !coming,
   };
 }
 

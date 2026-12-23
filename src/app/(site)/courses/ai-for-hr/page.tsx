@@ -1,16 +1,10 @@
-import type { Metadata } from "next";
-import { CourseOverview } from "@/components/course/course-overview";
-import { getCourse } from "@/data/courses/registry";
+import { redirect } from "next/navigation";
 
-/** A static route, not a /courses/[course] segment: see CourseOverview. */
-const SLUG = "ai-for-hr";
-
-export function generateMetadata(): Metadata {
-  const course = getCourse(SLUG);
-  return course ? { title: course.title, description: course.tagline } : {};
-}
-
-/** AI for HR Practitioners: free with a sign-in, one day at a time. */
+/**
+ * AI for HR Practitioners is taken in its own course app, /learn/ai-for-hr, in
+ * the System Design look. This older outline page sends everyone there, so
+ * every link to the course opens the same one (user, 24 Dec).
+ */
 export default function AiForHrOverviewPage() {
-  return <CourseOverview slug={SLUG} />;
+  redirect("/learn/ai-for-hr");
 }
