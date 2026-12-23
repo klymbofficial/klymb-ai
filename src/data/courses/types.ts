@@ -195,7 +195,24 @@ export type Block =
       caption: string;
       visual: VisualConfig;
     }
-  | { type: "quiz"; questions: QuizQuestion[] }
+  | {
+      type: "quiz";
+      questions: QuizQuestion[];
+      /** Correct answers that complete the module (a paced course's day is passed here). */
+      passMark?: number;
+    }
+  | {
+      type: "video";
+      title: string;
+      /** The file under the course's video folder, served by /api/course-video. */
+      file: string;
+      minutes: number;
+      /** Subtitles (WebVTT) and a poster, from public/. */
+      captions?: string;
+      poster?: string;
+      /** Who narrates it, shown under the player. */
+      credit?: string;
+    }
   | {
       type: "exercise";
       title: string;
@@ -228,4 +245,13 @@ export type Course = {
   /** Interactive loop shown in the course hero. */
   hero: OrbitVisual;
   modules: CourseModule[];
+  /**
+   * One module a day: a module opens on the calendar day after the one before
+   * it was completed, in the learner's time zone (as System Design's lessons do).
+   */
+  pacing?: "daily";
+  /** What a module is called on its pages ("Day" for a daily course). Default "Module". */
+  unit?: string;
+  /** Titles of the days or modules still being made, listed as coming soon, in order. */
+  upcoming?: string[];
 };

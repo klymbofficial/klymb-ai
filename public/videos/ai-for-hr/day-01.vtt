@@ -1,0 +1,931 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:02.130
+It's Monday morning,
+
+00:00:02.740 --> 00:00:05.150
+and Mina is an HR coordinator.
+
+00:00:05.830 --> 00:00:08.660
+Her screen is full of interview requests.
+
+00:00:09.145 --> 00:00:11.975
+There are candidate availability notes,
+
+00:00:12.465 --> 00:00:14.975
+three hiring managers' calendars,
+
+00:00:15.885 --> 00:00:18.435
+and two meeting rooms to fit together.
+
+00:00:18.720 --> 00:00:22.710
+Sorting these interview slots
+takes her about two hours.
+
+00:00:23.075 --> 00:00:27.445
+Meanwhile, policy questions
+are waiting in her inbox,
+
+00:00:28.015 --> 00:00:30.785
+and those still need a human review.
+
+00:00:31.883 --> 00:00:35.753
+So two kinds of work are
+competing for Mina's time.
+
+00:00:36.098 --> 00:00:38.688
+One is scheduling the interview slots.
+
+00:00:39.208 --> 00:00:43.358
+The other is approving
+answers to policy questions.
+
+00:00:43.748 --> 00:00:46.198
+Her team has an AI tool,
+
+00:00:46.748 --> 00:00:51.838
+and Mina is wondering which of these
+two tasks she should hand over to it.
+
+00:00:52.817 --> 00:00:55.207
+That is the goal of this lesson.
+
+00:00:55.492 --> 00:00:56.522
+By the end,
+
+00:00:56.672 --> 00:01:01.232
+you will be able to identify
+one suitable HR task for AI,
+
+00:01:01.232 --> 00:01:04.202
+and explain why it fits.
+
+00:01:04.642 --> 00:01:07.412
+We will keep it practical and friendly.
+
+00:01:07.722 --> 00:01:10.852
+You don't need any technical
+background for this.
+
+00:01:11.950 --> 00:01:13.940
+Here is how we'll get there.
+
+00:01:14.210 --> 00:01:19.840
+First, we look at what AI can
+and cannot do for HR work.
+
+00:01:20.145 --> 00:01:23.665
+Second, I'll show you a
+simple four step check,
+
+00:01:23.665 --> 00:01:27.155
+and think it through
+out loud on an example.
+
+00:01:27.570 --> 00:01:31.120
+Third, you try it yourself
+on Mina's two tasks.
+
+00:01:31.645 --> 00:01:34.195
+Fourth, we check your answer together.
+
+00:01:34.625 --> 00:01:38.435
+And you'll finish with one
+action you can take this week.
+
+00:01:39.967 --> 00:01:43.217
+Let's start with one rule to hold on to.
+
+00:01:44.172 --> 00:01:47.442
+AI can draft, sort, or summarize.
+
+00:01:48.322 --> 00:01:50.132
+Humans approve policy.
+
+00:01:50.682 --> 00:01:54.532
+Everything in this lesson comes
+back to that one sentence,
+
+00:01:55.282 --> 00:01:56.652
+so keep it in mind.
+
+00:01:57.817 --> 00:02:01.337
+Draft means the AI tool
+writes a first version,
+
+00:02:01.337 --> 00:02:03.887
+and a person edits it.
+
+00:02:04.132 --> 00:02:05.042
+For example,
+
+00:02:05.512 --> 00:02:09.042
+a first draft of an
+interview invitation email.
+
+00:02:09.532 --> 00:02:12.722
+Or a short outline for a job posting.
+
+00:02:13.077 --> 00:02:15.067
+A person reads the draft,
+
+00:02:15.657 --> 00:02:19.447
+fixes what's wrong,
+and decides whether it goes out.
+
+00:02:19.727 --> 00:02:22.357
+The AI only gets you started.
+
+00:02:23.517 --> 00:02:26.957
+Sort means the AI tool
+puts items in order,
+
+00:02:26.957 --> 00:02:31.007
+or into groups, using rules you give it.
+
+00:02:31.267 --> 00:02:32.117
+For example,
+
+00:02:32.527 --> 00:02:37.397
+putting new job applications in
+order by the date they arrived.
+
+00:02:37.847 --> 00:02:42.157
+Or tagging incoming
+employee questions by topic,
+
+00:02:42.707 --> 00:02:44.817
+so the right person sees them.
+
+00:02:45.067 --> 00:02:46.797
+Sorting is repetitive,
+
+00:02:47.547 --> 00:02:49.237
+it follows clear rules,
+
+00:02:49.627 --> 00:02:52.297
+and a person can check the result quickly.
+
+00:02:53.550 --> 00:02:59.110
+Summarize means the AI tool
+shortens a lot of text into the main
+
+00:02:59.110 --> 00:02:59.820
+points.
+
+00:03:00.290 --> 00:03:01.160
+For example,
+
+00:03:01.550 --> 00:03:07.100
+turning forty written comments from
+a new hire survey into five themes.
+
+00:03:07.540 --> 00:03:12.720
+Or turning a long meeting transcript
+into a short list of action
+
+00:03:12.720 --> 00:03:13.610
+items.
+
+00:03:13.970 --> 00:03:16.250
+A person still reads the summary,
+
+00:03:16.250 --> 00:03:21.080
+and goes back to the original
+text when something matters.
+
+00:03:22.217 --> 00:03:24.607
+Now, the other side of the rule.
+
+00:03:24.967 --> 00:03:28.697
+AI should not make the
+final call on policy.
+
+00:03:29.127 --> 00:03:30.447
+Approving a policy,
+
+00:03:30.447 --> 00:03:34.487
+or deciding how a policy
+applies to a person,
+
+00:03:34.487 --> 00:03:36.897
+needs human judgment.
+
+00:03:37.362 --> 00:03:39.052
+It depends on context,
+
+00:03:39.422 --> 00:03:40.132
+on fairness,
+
+00:03:40.682 --> 00:03:42.772
+and on the rules where you work.
+
+00:03:43.097 --> 00:03:45.367
+It also needs accountability.
+
+00:03:45.902 --> 00:03:47.832
+When a decision is questioned,
+
+00:03:48.462 --> 00:03:52.872
+a named person has to explain
+it and stand behind it.
+
+00:03:53.092 --> 00:03:56.782
+An AI tool can't be
+accountable in that way.
+
+00:03:57.817 --> 00:04:00.387
+There are two more limits to keep in mind.
+
+00:04:00.787 --> 00:04:04.397
+First, AI tools can be confidently wrong.
+
+00:04:04.777 --> 00:04:09.417
+Their output can sound sure of
+itself and still contain mistakes,
+
+00:04:09.417 --> 00:04:13.087
+so it always needs a person to check it.
+
+00:04:13.357 --> 00:04:14.087
+Second,
+
+00:04:14.277 --> 00:04:18.967
+AI tools can repeat patterns
+from the data they learned from,
+
+00:04:19.157 --> 00:04:21.507
+including unfair patterns.
+
+00:04:21.997 --> 00:04:24.487
+That's why, later in this course,
+
+00:04:25.017 --> 00:04:27.867
+when we use AI to help screen résumés,
+
+00:04:28.597 --> 00:04:32.187
+a person will still
+review every shortlist.
+
+00:04:33.317 --> 00:04:37.047
+And one more habit before
+any task goes to AI.
+
+00:04:37.607 --> 00:04:39.097
+Think about the data.
+
+00:04:39.602 --> 00:04:45.092
+HR work is full of personal
+information about real people.
+
+00:04:45.357 --> 00:04:47.967
+Before you paste anything into a tool,
+
+00:04:48.317 --> 00:04:51.627
+check which tools your
+organization allows.
+
+00:04:52.122 --> 00:04:54.352
+Share only what the task needs.
+
+00:04:54.787 --> 00:04:58.717
+And if you're not sure,
+ask first, before you use it.
+
+00:04:59.683 --> 00:05:00.693
+Quick check.
+
+00:05:01.173 --> 00:05:06.833
+An AI tool turns a long email
+thread with a candidate into
+
+00:05:06.833 --> 00:05:10.603
+three bullet points
+for the hiring manager.
+
+00:05:10.983 --> 00:05:13.733
+Is that draft, sort, or summarize?
+
+00:05:14.398 --> 00:05:16.368
+Take a moment and decide.
+
+00:05:23.250 --> 00:05:24.240
+It's summarize.
+
+00:05:24.965 --> 00:05:28.715
+The tool shortens a long
+thread into the main points.
+
+00:05:29.185 --> 00:05:32.825
+The hiring manager still
+reads the bullet points,
+
+00:05:32.825 --> 00:05:38.155
+and can open the full thread
+whenever they need the details.
+
+00:05:39.317 --> 00:05:40.307
+One more.
+
+00:05:40.677 --> 00:05:46.157
+An AI tool decides whether an
+employee's request for an exception
+
+00:05:46.157 --> 00:05:49.887
+to a travel policy should be approved.
+
+00:05:50.297 --> 00:05:53.447
+Should the AI make that call, yes or no?
+
+00:05:53.727 --> 00:05:55.497
+Make your decision now.
+
+00:06:02.397 --> 00:06:03.707
+No, it shouldn't.
+
+00:06:03.937 --> 00:06:06.947
+That's a policy approval about a person.
+
+00:06:07.262 --> 00:06:09.932
+AI could still help around it,
+
+00:06:10.122 --> 00:06:16.052
+for example by summarizing the request,
+or drafting questions to ask.
+
+00:06:16.512 --> 00:06:19.622
+But the approval itself
+stays with a human,
+
+00:06:20.112 --> 00:06:24.362
+who can weigh the details and
+be accountable for the decision.
+
+00:06:25.900 --> 00:06:31.730
+Now I'll show you the skill,
+step by step, and think out loud as I go.
+
+00:06:32.045 --> 00:06:35.015
+I'll use a different, fictional example,
+
+00:06:35.585 --> 00:06:38.355
+so Mina's case stays fresh for your turn.
+
+00:06:38.945 --> 00:06:39.795
+Meet Leo.
+
+00:06:40.450 --> 00:06:46.160
+Leo is an HR generalist,
+and he has two tasks on his list today.
+
+00:06:47.217 --> 00:06:52.557
+Task one is summarizing forty written
+comments from a new hire survey,
+
+00:06:52.557 --> 00:06:54.447
+for his manager.
+
+00:06:54.857 --> 00:07:00.277
+Task two is deciding whether a
+team's request for a different remote
+
+00:07:00.277 --> 00:07:04.167
+work schedule fits the company's policy.
+
+00:07:04.432 --> 00:07:06.582
+Which one should AI handle?
+
+00:07:06.897 --> 00:07:08.927
+Let's work through it together.
+
+00:07:10.117 --> 00:07:11.807
+Here are the four steps.
+
+00:07:12.242 --> 00:07:15.912
+Step one — describe the
+task in plain words.
+
+00:07:16.317 --> 00:07:18.207
+Step two — name the action.
+
+00:07:18.682 --> 00:07:21.012
+Is it draft, sort, summarize,
+
+00:07:21.462 --> 00:07:22.172
+or approve?
+
+00:07:22.692 --> 00:07:24.802
+Step three — check the stakes.
+
+00:07:25.222 --> 00:07:26.572
+That means judgment,
+
+00:07:27.062 --> 00:07:28.892
+accountability, and data.
+
+00:07:29.362 --> 00:07:34.772
+Step four — decide who does what,
+and how a person checks the result.
+
+00:07:35.883 --> 00:07:38.173
+Step one — describe the task.
+
+00:07:38.718 --> 00:07:40.668
+I'll say each one out loud,
+
+00:07:41.258 --> 00:07:43.908
+as if I'm explaining it to a colleague.
+
+00:07:44.263 --> 00:07:45.833
+Here's task one.
+
+00:07:46.138 --> 00:07:50.788
+I take forty written comments,
+and I pull out the main themes.
+
+00:07:51.243 --> 00:07:52.913
+And here's task two.
+
+00:07:53.318 --> 00:07:55.048
+I read a team's request,
+
+00:07:55.618 --> 00:07:57.788
+I compare it to our written policy,
+
+00:07:58.158 --> 00:08:00.328
+and I say yes or no.
+
+00:08:00.643 --> 00:08:06.303
+Notice that describing each task
+plainly already shows what kind of work
+
+00:08:06.303 --> 00:08:07.153
+it is.
+
+00:08:08.117 --> 00:08:10.007
+Step two — name the action.
+
+00:08:10.482 --> 00:08:15.512
+For task one, I'm shortening a
+lot of text into the main points.
+
+00:08:15.937 --> 00:08:17.007
+That's summarize,
+
+00:08:17.537 --> 00:08:20.187
+which is on the AI side of our rule.
+
+00:08:20.482 --> 00:08:25.112
+For task two,
+the key words are yes or no on a policy.
+
+00:08:25.582 --> 00:08:26.732
+That's approve.
+
+00:08:27.237 --> 00:08:30.127
+And our rule says humans approve policy.
+
+00:08:30.592 --> 00:08:34.562
+So far, task one looks
+like the better fit for AI.
+
+00:08:36.003 --> 00:08:38.113
+Step three — check the stakes.
+
+00:08:38.533 --> 00:08:41.483
+I ask three questions about each task.
+
+00:08:41.928 --> 00:08:44.438
+First, does it need human judgment?
+
+00:08:44.973 --> 00:08:47.403
+The survey summary needs a little,
+
+00:08:47.733 --> 00:08:52.263
+but a person can easily check
+the themes against the comments.
+
+00:08:52.713 --> 00:08:55.403
+The schedule request needs a lot.
+
+00:08:55.773 --> 00:08:58.143
+It depends on the team's situation,
+
+00:08:59.073 --> 00:09:01.023
+on fairness to other teams,
+
+00:09:01.473 --> 00:09:04.403
+and on what the policy is meant to do.
+
+00:09:05.450 --> 00:09:08.680
+Second, who is accountable
+if it goes wrong?
+
+00:09:09.015 --> 00:09:13.205
+A weak summary is easy
+to spot and easy to fix.
+
+00:09:13.645 --> 00:09:17.555
+A wrong policy decision
+affects real people,
+
+00:09:17.705 --> 00:09:20.295
+and someone has to explain it.
+
+00:09:20.540 --> 00:09:22.870
+Third, what data is involved?
+
+00:09:23.465 --> 00:09:27.175
+Survey comments can
+include personal details.
+
+00:09:27.685 --> 00:09:29.935
+So I would remove names first,
+
+00:09:30.505 --> 00:09:34.035
+and use only a tool my
+organization allows.
+
+00:09:35.250 --> 00:09:37.860
+Step four — decide who does what.
+
+00:09:38.180 --> 00:09:40.410
+AI handles task one.
+
+00:09:40.705 --> 00:09:43.535
+It drafts a summary of the main themes.
+
+00:09:43.960 --> 00:09:49.220
+Then Leo checks that summary against
+a sample of the original comments,
+
+00:09:49.220 --> 00:09:52.370
+before he sends it to his manager.
+
+00:09:52.795 --> 00:09:55.945
+Task two stays with Leo and his manager.
+
+00:09:56.390 --> 00:09:58.680
+AI can still help a little,
+
+00:09:59.070 --> 00:10:02.520
+for example by summarizing
+the team's request.
+
+00:10:03.030 --> 00:10:05.040
+But the decision is human.
+
+00:10:06.183 --> 00:10:07.173
+So for Leo,
+
+00:10:07.683 --> 00:10:11.373
+the suitable AI task
+is the survey summary.
+
+00:10:11.763 --> 00:10:16.693
+Notice that the decision came
+from the steps, not from a hunch.
+
+00:10:16.958 --> 00:10:19.168
+Describe it, name the action,
+
+00:10:19.558 --> 00:10:20.768
+check the stakes,
+
+00:10:21.198 --> 00:10:25.168
+and decide who does what,
+with a human check built in.
+
+00:10:26.217 --> 00:10:28.807
+Watch out for two common mistakes.
+
+00:10:29.307 --> 00:10:33.637
+The first is picking a task
+only because it feels boring,
+
+00:10:34.007 --> 00:10:35.837
+without checking the stakes.
+
+00:10:36.262 --> 00:10:40.312
+A boring task can still
+hide a sensitive decision.
+
+00:10:40.587 --> 00:10:46.217
+The second is handing the whole job to AI,
+with no check at all.
+
+00:10:46.432 --> 00:10:52.062
+Even a good fit needs a person to
+look at the output before it counts.
+
+00:10:53.667 --> 00:10:55.197
+Now it's your turn.
+
+00:10:55.532 --> 00:10:57.262
+Let's go back to Mina.
+
+00:10:57.692 --> 00:11:00.982
+She spends about two hours
+sorting interview slots.
+
+00:11:01.512 --> 00:11:06.702
+And the policy questions in her
+inbox still need human review.
+
+00:11:07.052 --> 00:11:11.342
+Your job is to decide which
+task AI should handle.
+
+00:11:11.607 --> 00:11:14.377
+Scheduling, or policy approval.
+
+00:11:15.383 --> 00:11:17.433
+Use the same four steps.
+
+00:11:17.833 --> 00:11:19.563
+Describe each task.
+
+00:11:20.058 --> 00:11:21.448
+Name the action.
+
+00:11:21.898 --> 00:11:23.128
+Check the stakes,
+
+00:11:23.518 --> 00:11:24.748
+which means judgment,
+
+00:11:25.218 --> 00:11:26.008
+accountability,
+
+00:11:26.438 --> 00:11:27.708
+and the data involved.
+
+00:11:28.433 --> 00:11:30.543
+Then decide who does what.
+
+00:11:30.848 --> 00:11:32.198
+And use the rule.
+
+00:11:32.593 --> 00:11:35.863
+AI can draft, sort, or summarize.
+
+00:11:36.343 --> 00:11:38.153
+Humans approve policy.
+
+00:11:39.450 --> 00:11:41.440
+Here is everything you know.
+
+00:11:41.800 --> 00:11:45.510
+Scheduling means matching
+candidate availability,
+
+00:11:46.320 --> 00:11:47.690
+manager calendars,
+
+00:11:48.280 --> 00:11:51.090
+and meeting rooms into interview slots.
+
+00:11:51.570 --> 00:11:54.000
+It takes Mina about two hours.
+
+00:11:54.400 --> 00:11:59.180
+Policy approval means approving
+answers to policy questions,
+
+00:11:59.180 --> 00:12:02.650
+and those still need human review.
+
+00:12:03.020 --> 00:12:06.210
+That's all the information
+you need to decide.
+
+00:12:07.417 --> 00:12:09.107
+Make your choice now.
+
+00:12:09.417 --> 00:12:12.067
+Scheduling, or policy approval?
+
+00:12:12.512 --> 00:12:15.822
+Say your answer out loud,
+or write it down.
+
+00:12:22.967 --> 00:12:24.557
+Let's reveal it.
+
+00:12:25.392 --> 00:12:27.242
+The answer is scheduling.
+
+00:12:27.762 --> 00:12:32.412
+AI can automate the repetitive,
+rules based task.
+
+00:12:32.827 --> 00:12:35.877
+Let's check that answer
+with the four steps.
+
+00:12:37.017 --> 00:12:39.087
+Step one — describe it.
+
+00:12:39.367 --> 00:12:42.557
+Scheduling means matching available times,
+
+00:12:43.027 --> 00:12:44.637
+calendars, and rooms.
+
+00:12:45.107 --> 00:12:46.997
+Step two — name the action.
+
+00:12:47.472 --> 00:12:49.982
+That's sorting, using clear rules.
+
+00:12:50.447 --> 00:12:54.017
+The work repeats every time
+there are new candidates,
+
+00:12:54.707 --> 00:12:56.137
+and it follows rules.
+
+00:12:56.632 --> 00:13:00.802
+That's the kind of work our
+rule puts on the AI side.
+
+00:13:01.937 --> 00:13:04.047
+Step three — check the stakes.
+
+00:13:04.467 --> 00:13:07.907
+Judgment is low,
+because the rules are clear,
+
+00:13:07.907 --> 00:13:11.117
+and a wrong slot is easy to spot.
+
+00:13:11.562 --> 00:13:13.682
+Accountability stays with Mina,
+
+00:13:13.682 --> 00:13:19.132
+because she still confirms the
+final schedule before it goes out.
+
+00:13:19.407 --> 00:13:23.597
+And for data,
+she shares only what scheduling needs,
+
+00:13:24.027 --> 00:13:29.177
+like names and times,
+in a tool her organization allows.
+
+00:13:30.450 --> 00:13:31.940
+Now the other task.
+
+00:13:32.460 --> 00:13:36.730
+Policy approval needs human
+judgment and accountability,
+
+00:13:37.340 --> 00:13:39.450
+so it should stay with people.
+
+00:13:39.755 --> 00:13:44.895
+Each policy question can depend
+on the details of a situation,
+
+00:13:44.895 --> 00:13:47.985
+and on fairness to everyone.
+
+00:13:48.270 --> 00:13:50.760
+And if an answer is ever challenged,
+
+00:13:51.370 --> 00:13:55.680
+a person must be able to
+explain it and stand behind it.
+
+00:13:56.650 --> 00:13:59.260
+Step four — decide who does what.
+
+00:13:59.580 --> 00:14:04.690
+AI sorts the availability
+and proposes interview slots.
+
+00:14:05.175 --> 00:14:08.145
+Mina reviews the slots and sends them.
+
+00:14:08.380 --> 00:14:10.960
+The policy questions stay with Mina,
+
+00:14:10.960 --> 00:14:15.110
+and with whoever approves
+policy on her team.
+
+00:14:15.395 --> 00:14:20.005
+That frees up part of her two
+hours for the work that needs her.
+
+00:14:20.983 --> 00:14:23.013
+If you picked policy approval,
+
+00:14:23.443 --> 00:14:27.953
+that's a useful mistake to make here,
+and not on the job.
+
+00:14:28.308 --> 00:14:30.158
+Go back to step two.
+
+00:14:30.553 --> 00:14:32.163
+Approving isn't drafting,
+
+00:14:32.593 --> 00:14:34.783
+sorting, or summarizing.
+
+00:14:35.068 --> 00:14:38.958
+Policy approval needs a
+person who can be accountable,
+
+00:14:39.568 --> 00:14:41.178
+so it stays human.
+
+00:14:42.250 --> 00:14:44.280
+Here is the full comparison.
+
+00:14:44.865 --> 00:14:46.735
+On the left, scheduling.
+
+00:14:47.200 --> 00:14:50.090
+It's sorting by clear rules, it repeats,
+
+00:14:50.500 --> 00:14:52.050
+and it's easy to check.
+
+00:14:52.405 --> 00:14:56.595
+AI can handle it,
+with Mina reviewing the result.
+
+00:14:56.995 --> 00:14:59.645
+And on the right, policy approval.
+
+00:15:00.025 --> 00:15:03.015
+It needs human judgment
+and accountability,
+
+00:15:03.645 --> 00:15:05.495
+so it stays with people.
+
+00:15:05.790 --> 00:15:08.520
+Take a moment to look at both columns.
+
+00:15:18.533 --> 00:15:21.043
+Here is one action for this week.
+
+00:15:21.403 --> 00:15:25.713
+Pick one task from your own work
+that takes time and repeats.
+
+00:15:26.228 --> 00:15:28.318
+Write it down in one sentence.
+
+00:15:28.853 --> 00:15:30.743
+Then run the four steps.
+
+00:15:31.153 --> 00:15:33.343
+Describe it, name the action,
+
+00:15:33.713 --> 00:15:37.143
+check the stakes,
+and decide who does what.
+
+00:15:37.423 --> 00:15:41.173
+If the action is draft,
+sort, or summarize,
+
+00:15:42.023 --> 00:15:47.373
+and a person can check the result,
+you have found a good first task for AI.
+
+00:15:48.750 --> 00:15:50.560
+Let's sum up what we covered.
+
+00:15:51.010 --> 00:15:54.280
+AI can draft, sort, or summarize.
+
+00:15:54.760 --> 00:15:56.570
+Humans approve policy.
+
+00:15:57.120 --> 00:16:00.430
+A suitable first task for AI repeats,
+
+00:16:00.840 --> 00:16:02.650
+follows clear rules,
+
+00:16:03.120 --> 00:16:08.390
+and is easy for a person to check,
+like Mina's interview scheduling.
+
+00:16:09.583 --> 00:16:12.923
+In the next lesson,
+we'll look at recruitment data,
+
+00:16:12.923 --> 00:16:17.493
+and how to write clean
+job requirements for AI.
+
+00:16:18.233 --> 00:16:19.163
+See you there.
+
