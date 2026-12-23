@@ -3,7 +3,7 @@ import type { Section } from "./types";
 export const sections: Section[] = [
   {
     slug: "overview",
-    title: "Module overview",
+    title: "What you will build in this module",
     blocks: [
       {
         type: "h",
@@ -53,7 +53,7 @@ export const sections: Section[] = [
       {
         type: "ul",
         items: [
-          "Module 6 passes when all three checks (6.1 to 6.3) pass, and your recall@5 score is in the repository."
+          "Submit the lab questions for 6.1 to 6.3 to open the Module 6 assignment. Keep your recall@5 score in your practice repository for your own record: Klymb does not check it."
         ]
       },
       {
@@ -71,19 +71,19 @@ export const sections: Section[] = [
         rows: [
           [
             "6.1",
-            "Evaluating RAG",
+            "Measure your RAG system with a 30-question benchmark",
             "Write 30 test questions with expected sources; measure recall@5",
             "day- 26/testset.json, eval.py"
           ],
           [
             "6.2",
-            "Safety and access",
+            "Defend your AI against prompt injection and data leaks",
             "Plant an instruction in one document and make your app ignore it",
             "day-27/safety.md"
           ],
           [
             "6.3",
-            "Going live",
+            "Plan a production launch: owners, monitoring and a stop rule",
             "Write a one-page launch plan",
             "day-28/launch.md"
           ]
@@ -93,7 +93,7 @@ export const sections: Section[] = [
   },
   {
     slug: "6-1",
-    title: "Evaluating RAG",
+    title: "Measure your RAG system with a 30-question benchmark",
     blocks: [
       {
         type: "h",
@@ -312,7 +312,7 @@ Missed: none`
   },
   {
     slug: "6-2",
-    title: "Safety and access",
+    title: "Defend your AI against prompt injection and data leaks",
     blocks: [
       {
         type: "h",
@@ -647,7 +647,7 @@ if __name__ == "__main__":
   },
   {
     slug: "6-3",
-    title: "Going live",
+    title: "Plan a production launch: owners, monitoring and a stop rule",
     blocks: [
       {
         type: "h",
@@ -910,7 +910,7 @@ and the test set passes.`
   },
   {
     slug: "summary",
-    title: "Module summary",
+    title: "Key takeaways and quick reference",
     blocks: [
       {
         type: "h",

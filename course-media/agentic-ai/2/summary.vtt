@@ -1,0 +1,121 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:01.293
+Three traps.
+
+00:00:01.293 --> 00:00:01.986
+Vague tools.
+
+00:00:01.986 --> 00:00:06.202
+If you can't say in one sentence what a tool does, neither can the model.
+
+00:00:06.866 --> 00:00:08.527
+Writes without request IDs.
+
+00:00:08.527 --> 00:00:12.403
+Every action that changes something must be safe to call twice.
+
+00:00:13.066 --> 00:00:14.761
+And trusting annotations.
+
+00:00:14.761 --> 00:00:17.067
+A read-only hint describes a tool.
+
+00:00:17.067 --> 00:00:19.304
+Only its code makes it read-only.
+
+00:00:20.633 --> 00:00:22.178
+Seven things to remember.
+
+00:00:22.178 --> 00:00:27.864
+A model chooses tools from their names, descriptions and inputs alone, so make them precise.
+
+00:00:28.533 --> 00:00:32.145
+One purpose per tool, and validate every call before it runs.
+
+00:00:32.800 --> 00:00:34.518
+Keep previews and writes apart.
+
+00:00:35.200 --> 00:00:39.323
+Give every intended action a request ID, and reuse it on retries.
+
+00:00:40.000 --> 00:00:44.264
+MCP lets any compatible client discover and call your tools.
+
+00:00:44.264 --> 00:00:46.396
+Start read-only, on test data.
+
+00:00:47.066 --> 00:00:49.448
+A timeout after a write means unknown.
+
+00:00:49.448 --> 00:00:50.889
+Check before you retry.
+
+00:00:51.566 --> 00:00:53.951
+And prefer narrow functions to general ones.
+
+00:00:55.266 --> 00:00:55.973
+Five myths.
+
+00:00:55.973 --> 00:00:57.837
+One flexible tool is simpler?
+
+00:00:57.837 --> 00:01:01.692
+It's simpler to write, and harder to use, test and restrict.
+
+00:01:02.366 --> 00:01:05.345
+If the reply timed out, the change didn't happen?
+
+00:01:05.345 --> 00:01:10.026
+Ours succeeded and still timed out, and the naive retry added the note twice.
+
+00:01:10.700 --> 00:01:12.260
+MCP makes tools safe?
+
+00:01:12.260 --> 00:01:14.043
+MCP is a way to connect.
+
+00:01:14.043 --> 00:01:16.867
+Safety comes from what each tool does.
+
+00:01:17.533 --> 00:01:20.314
+A read-only hint means the tool can't write?
+
+00:01:20.314 --> 00:01:21.072
+It's a hint.
+
+00:01:21.072 --> 00:01:22.463
+Only the code decides.
+
+00:01:23.133 --> 00:01:26.318
+And a general tool is fine for read-only questions?
+
+00:01:26.318 --> 00:01:31.251
+Ours returned full ticket text for a count, and one wrong line closed a ticket.
+
+00:01:32.566 --> 00:01:34.186
+Module two in one page.
+
+00:01:34.186 --> 00:01:39.468
+You build a local MCP lookup, and a separate update function for test data.
+
+00:01:40.133 --> 00:01:44.775
+Your self-check: a known ID, a missing ID, and a duplicate request.
+
+00:01:44.775 --> 00:01:47.476
+Then inspect the final list of changes.
+
+00:01:48.133 --> 00:01:52.255
+The common mistake: retrying a write because the first reply was late.
+
+00:01:52.933 --> 00:01:58.133
+And the reference is the Model Context Protocol's Python SDK documentation.
+
+00:01:59.466 --> 00:02:04.852
+You now have precise tools, writes that are safe to repeat, and a local MCP server.
+
+00:02:05.533 --> 00:02:11.216
+Next, in module three, you'll turn the loop into a workflow with visible decisions: routing,
+
+00:02:11.216 --> 00:02:15.478
+saved state, pause and resume, and a person who approves each change.

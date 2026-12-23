@@ -1,0 +1,154 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:02.892
+Never choose a design from a diagram.
+
+00:00:02.892 --> 00:00:06.361
+Run both on the same requests, and compare three things.
+
+00:00:06.361 --> 00:00:09.955
+The final outcome: did every part of the request get done?
+
+00:00:10.633 --> 00:00:13.737
+The number of calls, because each one costs time and money.
+
+00:00:14.400 --> 00:00:18.832
+And information lost in handoffs: what a specialist needed but didn't get,
+
+00:00:18.832 --> 00:00:20.988
+or what was never handed off at all.
+
+00:00:22.300 --> 00:00:26.880
+In June 2025, Anthropic described its multi-agent research system,
+
+00:00:26.880 --> 00:00:31.807
+where a lead agent sends parallel subagents to search different angles.
+
+00:00:31.807 --> 00:00:37.290
+On its internal evaluation, it beat a single agent by ninety point two percent.
+
+00:00:37.290 --> 00:00:42.494
+It also reported the cost: agents used about four times the tokens of chat,
+
+00:00:42.494 --> 00:00:45.548
+and multi-agent systems about fifteen times.
+
+00:00:46.200 --> 00:00:51.067
+Anthropic said the design suits broad tasks that split into independent parts,
+
+00:00:51.067 --> 00:00:54.687
+and suits less well tasks where agents must share context.
+
+00:00:55.366 --> 00:01:01.570
+The same month, Cognition, maker of the Devin coding agent, published Don't Build Multi-Agents.
+
+00:01:01.570 --> 00:01:07.383
+It argued that agents working on parts of one task make conflicting decisions unless they
+
+00:01:07.383 --> 00:01:08.624
+share full context.
+
+00:01:09.300 --> 00:01:11.531
+Both are right about their own cases.
+
+00:01:11.531 --> 00:01:16.598
+Splitting helps when parts are truly independent, and hurts when they share context.
+
+00:01:16.598 --> 00:01:22.268
+Your helpdesk requests are mostly small and connected, which is why you test before you split.
+
+00:01:23.600 --> 00:01:28.284
+One agent looks the ticket up once, handles each issue, and writes one reply.
+
+00:01:28.966 --> 00:01:32.787
+The multi-agent version has a common quiet failure built in,
+
+00:01:32.787 --> 00:01:36.990
+to test it: a triage that reads only the first issue in a message.
+
+00:01:37.666 --> 00:01:39.078
+And it counts honestly.
+
+00:01:39.078 --> 00:01:43.498
+Each specialist starts with fresh context, so it reads the ticket again,
+
+00:01:43.498 --> 00:01:45.707
+and triage has to merge the replies.
+
+00:01:47.033 --> 00:01:51.373
+Here's the hardest request: Joe is locked out, and was charged twice.
+
+00:01:51.373 --> 00:01:53.072
+Two issues, in one message.
+
+00:01:53.733 --> 00:01:55.731
+Which designs finish both issues?
+
+00:01:55.731 --> 00:01:57.790
+And how many calls does each take?
+
+00:01:57.790 --> 00:01:58.941
+Pause, and predict.
+
+00:02:00.266 --> 00:02:04.119
+On simple requests, one agent finished each with three calls.
+
+00:02:04.119 --> 00:02:08.035
+Specialists added nothing, and cost an extra call for billing.
+
+00:02:08.700 --> 00:02:12.341
+On the two-issue request, one agent finished both, in four calls.
+
+00:02:13.000 --> 00:02:17.161
+The triage that read only the first issue quietly lost the refund.
+
+00:02:17.161 --> 00:02:20.566
+Joe gets his account back, and is still charged twice.
+
+00:02:20.566 --> 00:02:22.457
+And nothing shows as an error.
+
+00:02:23.133 --> 00:02:27.656
+A triage that splits issues finished both, but in six calls instead of four,
+
+00:02:27.656 --> 00:02:30.216
+because each specialist re-read the ticket.
+
+00:02:31.533 --> 00:02:35.733
+So the choice for Acme, for now, is one agent, supported by that trace.
+
+00:02:36.400 --> 00:02:41.869
+Revisit specialists if the tools or permissions grow so much that one agent can't handle
+
+00:02:41.869 --> 00:02:42.491
+them well.
+
+00:02:42.491 --> 00:02:44.542
+And test the handoff when you do.
+
+00:02:45.866 --> 00:02:46.369
+Practice.
+
+00:02:46.369 --> 00:02:48.600
+Create the comparison script and run it.
+
+00:02:49.266 --> 00:02:54.171
+Add a fourth request with three issues, and record the calls and losses for each design.
+
+00:02:54.833 --> 00:02:59.787
+Then write your choice for Acme in two sentences, and paste the one trace that supports it.
+
+00:03:00.466 --> 00:03:03.076
+Self-check: your choice is supported by a trace.
+
+00:03:04.400 --> 00:03:05.050
+To recap.
+
+00:03:05.050 --> 00:03:09.243
+Compare designs on the same cases: outcome, calls, losses.
+
+00:03:09.900 --> 00:03:12.978
+Specialists re-read context and cost more calls.
+
+00:03:13.633 --> 00:03:16.325
+A bad handoff can lose work with no error at all.

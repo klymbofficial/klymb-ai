@@ -4,6 +4,8 @@ import { cache } from "react";
 import { auth, verifiedEmailFrom } from "@/auth";
 import { db } from "@/lib/db/client";
 import { checkDevice } from "@/lib/learner/device";
+import { companyCourseEmail } from "@/lib/company/auth";
+import { CLAUDE_COURSE } from "@/lib/company/upskill-course";
 import { normaliseEmail } from "@/lib/email";
 import type { TrackSlug } from "@/types/program";
 
@@ -98,6 +100,31 @@ const getEnrolments = cache(async (): Promise<Enrolments> => {
   return { state: "enrolled", email, rows, personId: rows[rows.length - 1].id };
 });
 
+/**
+ * The Claude place of someone signed in to their company workspace by email
+ * code or password, when that company assigned them the bootcamp (user, 21
+ * Dec), as companyCourseEmail does for System Design. Only their Claude row,
+ * and only when Claude is asked for by name: nothing else of the learner app
+ * opens. A Google sign-in never comes here, so it keeps the one-device rule;
+ * these sessions hold no device slot, as in the workspace itself.
+ */
+const getCompanyClaudePlace = cache(async (): Promise<Enrolments> => {
+  if (verifiedEmailFrom(await auth())) return { state: "signed-out" };
+  const email = await companyCourseEmail(CLAUDE_COURSE);
+  if (!email) return { state: "signed-out" };
+  const sql = db();
+  if (!sql) return { state: "unavailable" };
+  const { data: rows, error } = await sql.rows<LearnerRow>`
+    select id, name, email, track, cohort_start, status, github_url, linkedin_url,
+           github_username, linkedin_slug, device_session, device_seen_at
+      from course.learners
+     where email = ${email} and track = ${CLAUDE_COURSE}
+  `;
+  if (error) return { state: "unavailable" };
+  if (!rows?.length) return { state: "not-enrolled", email };
+  return { state: "enrolled", email, rows, personId: rows[0].id };
+});
+
 /** A track place's submissions, or null when they could not be read. */
 async function submissionsOf(learnerId: string): Promise<Submission[] | null> {
   const sql = db();
@@ -116,7 +143,8 @@ async function submissionsOf(learnerId: string): Promise<Submission[] | null> {
  * is given, otherwise the track they started most recently.
  */
 export const getLearnerState = cache(async (track?: string): Promise<LearnerState> => {
-  const e = await getEnrolments();
+  let e = await getEnrolments();
+  if (e.state === "signed-out" && track === CLAUDE_COURSE) e = await getCompanyClaudePlace();
   if (e.state === "signed-out") return { state: "signed-out" };
   if (e.state === "other-device") return { state: "other-device" };
   if (e.state === "unavailable") return { state: "unavailable" };

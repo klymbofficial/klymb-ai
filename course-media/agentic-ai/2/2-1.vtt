@@ -1,0 +1,148 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:06.293
+A model chooses a tool by reading three things: its name, its description, and its inputs.
+
+00:00:06.293 --> 00:00:07.115
+Nothing else.
+
+00:00:07.115 --> 00:00:09.772
+If those are vague, its choice is a guess.
+
+00:00:10.434 --> 00:00:14.177
+Anthropic's guidance on building agents makes the same point.
+
+00:00:14.177 --> 00:00:17.552
+Put as much care into tool definitions as into prompts,
+
+00:00:17.552 --> 00:00:20.989
+because that interface shapes everything the agent does.
+
+00:00:22.300 --> 00:00:24.117
+Every tool needs four things.
+
+00:00:24.117 --> 00:00:25.056
+A precise name.
+
+00:00:25.056 --> 00:00:27.061
+Lookup ticket says what it does.
+
+00:00:27.061 --> 00:00:28.439
+Manage ticket doesn't.
+
+00:00:29.100 --> 00:00:31.989
+Required inputs, with types and allowed values.
+
+00:00:31.989 --> 00:00:34.508
+Data of type any tells the model nothing.
+
+00:00:35.167 --> 00:00:36.463
+The expected result.
+
+00:00:36.463 --> 00:00:41.841
+Returns the ticket before and after, and changes nothing, versus: manages a ticket.
+
+00:00:42.500 --> 00:00:44.365
+And what to do with an error.
+
+00:00:44.365 --> 00:00:47.260
+Not found means ask the user to check the ID.
+
+00:00:47.260 --> 00:00:49.704
+Say nothing, and the model improvises.
+
+00:00:51.034 --> 00:00:54.284
+One purpose per tool also makes permissions possible.
+
+00:00:54.284 --> 00:00:56.492
+A single manage tool can't be split.
+
+00:00:57.167 --> 00:00:59.134
+Split it, and you can let anyone read,
+
+00:00:59.800 --> 00:01:01.984
+and only some people propose changes.
+
+00:01:03.300 --> 00:01:05.740
+Before: one tool that does everything.
+
+00:01:05.740 --> 00:01:07.923
+What does action equals handle do?
+
+00:01:07.923 --> 00:01:08.886
+Nobody can say.
+
+00:01:09.567 --> 00:01:10.580
+After: two tools.
+
+00:01:10.580 --> 00:01:14.871
+Lookup ticket's docstring says what it returns, that it changes nothing,
+
+00:01:14.871 --> 00:01:16.420
+and what each error means.
+
+00:01:17.100 --> 00:01:19.693
+Propose update allows only four fields,
+
+00:01:19.693 --> 00:01:23.548
+and says a person must approve before anything is applied.
+
+00:01:23.548 --> 00:01:29.864
+The same models validate every call before it runs, and produce the JSON schema a client reads.
+
+00:01:31.167 --> 00:01:37.359
+Four calls, validated against the new Pydantic models: a lookup, a proposal to close T-104,
+
+00:01:37.359 --> 00:01:42.053
+a proposal to change everything, and a proposal with no field at all.
+
+00:01:42.734 --> 00:01:44.398
+Which are rejected, and why?
+
+00:01:44.398 --> 00:01:45.528
+Pause, and predict.
+
+00:01:46.834 --> 00:01:47.641
+Four calls.
+
+00:01:47.641 --> 00:01:51.749
+A lookup, and a proposal to close T-104, are both valid.
+
+00:01:52.400 --> 00:01:56.655
+A proposal to change everything, and a proposal with no field at all,
+
+00:01:56.655 --> 00:01:58.751
+are rejected before any code runs.
+
+00:01:59.434 --> 00:02:02.772
+The vague tool accepts anything, so it can't reject anything.
+
+00:02:04.100 --> 00:02:04.589
+Practice.
+
+00:02:04.589 --> 00:02:06.490
+Create the tool specs and run them.
+
+00:02:07.167 --> 00:02:10.772
+Write a call the old tool would have accepted, but the new ones reject.
+
+00:02:11.434 --> 00:02:16.735
+And improve one description, so a model would know exactly what to do with a not found error.
+
+00:02:17.400 --> 00:02:22.350
+Self-check: each tool has one clear purpose, required inputs, a described result,
+
+00:02:22.350 --> 00:02:23.450
+and an error rule.
+
+00:02:24.767 --> 00:02:25.349
+To recap.
+
+00:02:25.349 --> 00:02:29.357
+A model chooses tools from name, description and inputs alone.
+
+00:02:30.034 --> 00:02:34.752
+Every tool needs a purpose, typed inputs, a described result, and an error rule.
+
+00:02:35.434 --> 00:02:38.138
+One purpose per tool makes permissions possible.

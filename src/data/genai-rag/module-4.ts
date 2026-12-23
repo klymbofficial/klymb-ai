@@ -3,7 +3,7 @@ import type { Section } from "./types";
 export const sections: Section[] = [
   {
     slug: "overview",
-    title: "Module overview",
+    title: "What you will build in this module",
     duration: "1:39",
     blocks: [
       {
@@ -85,31 +85,31 @@ export const sections: Section[] = [
         rows: [
           [
             "4.1",
-            "RAG end to end",
+            "Build a complete RAG pipeline, end to end",
             "A script that answers questions from your knowledge base",
             "day-16/rag.py"
           ],
           [
             "4.2",
-            "Grounding and citations",
+            "Make every answer cite its source or admit it doesn't know",
             "Test 10 questions, 3 of them not in your documents",
             "day-17/answers.md"
           ],
           [
             "4.3",
-            "Follow-up questions",
+            "Add chat that understands follow-up questions",
             "A chat loop that rewrites follow-ups before it searches",
             "day-18/chat.py"
           ],
           [
             "4.4",
-            "A simple app",
+            "Build a Perplexity-style app for your own documents",
             "A small Streamlit web app on top of your RAG",
             "day-19/app.py"
           ],
           [
             "4.5",
-            "Cost and speed",
+            "Cut the cost and response time of every answer",
             "Cost and time for 20 questions at two settings",
             "day-20/cost.md"
           ]
@@ -153,7 +153,7 @@ GEMINI_MODEL=gemini-2.5-flash`
   },
   {
     slug: "4-1",
-    title: "RAG end to end",
+    title: "Build a complete RAG pipeline, end to end",
     duration: "4:09",
     blocks: [
       {
@@ -399,7 +399,7 @@ Tokens: 387 in, 24 out`
   },
   {
     slug: "4-2",
-    title: "Grounding and citations",
+    title: "Make every answer cite its source or admit it doesn't know",
     duration: "5:33",
     blocks: [
       {
@@ -745,7 +745,7 @@ Check: not found`
   },
   {
     slug: "4-3",
-    title: "Follow-up questions",
+    title: "Add chat that understands follow-up questions",
     duration: "3:31",
     blocks: [
       {
@@ -933,7 +933,7 @@ Assistant: Yes. Return postage is free for Brightline Plus members, and for faul
   },
   {
     slug: "4-4",
-    title: "A simple app",
+    title: "Build a Perplexity-style app for your own documents",
     duration: "3:04",
     blocks: [
       {
@@ -1096,7 +1096,7 @@ if question:
   },
   {
     slug: "4-5",
-    title: "Cost and speed",
+    title: "Cut the cost and response time of every answer",
     duration: "3:43",
     blocks: [
       {
@@ -1319,7 +1319,7 @@ if __name__ == "__main__":
   },
   {
     slug: "summary",
-    title: "Module summary",
+    title: "Key takeaways and quick reference",
     duration: "2:53",
     blocks: [
       {

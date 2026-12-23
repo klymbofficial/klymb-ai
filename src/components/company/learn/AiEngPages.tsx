@@ -53,7 +53,7 @@ function AssignedMeta({ company, required, due }: { company: string; required: b
 }
 
 /** The repos to choose from after an install with several, only for the person the state names. */
-async function pickList(member: CompanyMember, sp: Search): Promise<{ repos: InstallationRepo[]; state: string; installation: number } | null> {
+export async function pickList(member: CompanyMember, sp: Search): Promise<{ repos: InstallationRepo[]; state: string; installation: number } | null> {
   if (one(sp.github) !== "pick" || !githubConfigured()) return null;
   const state = one(sp.state) ?? "";
   const installation = Number(one(sp.installation));
@@ -114,7 +114,12 @@ export async function AiEngCoursePage({ member, sp }: { member: CompanyMember; s
 
   return (
     <>
-      <OrgPageHead crumbs={crumbs} title={AI_ENG_TITLE} meta={<><span>{AI_ENG_DAYS.length} {AI_ENG_DAYS.length === 1 ? "day" : "days"} out now</span><span>Self-paced · each day is checked from the person&apos;s GitHub repository</span></>} actions={assignBtn()} />
+      <OrgPageHead crumbs={crumbs} title={AI_ENG_TITLE} meta={<><span>{AI_ENG_DAYS.length} {AI_ENG_DAYS.length === 1 ? "day" : "days"} out now</span><span>Self-paced · each day is checked from the person&apos;s GitHub repository</span></>} actions={
+        <>
+          <Link href={aiEngDayHref(member.companySlug, 1)} className="inline-flex min-h-10 items-center px-2 text-sm font-semibold text-[#1f4fd1] underline-offset-4 hover:underline">Preview course</Link>
+          {assignBtn()}
+        </>
+      } />
       {assigned.length === 0 ? (
         <EmptyPanel title="Nobody has this course yet" action={assignBtn("Assign it to your first people") || undefined}>
           Assign it to a few people, a team or everyone. Each person connects their own GitHub repository, and a day is complete when the files they push pass its check. They go at their own pace; the videos are optional.
@@ -219,7 +224,7 @@ export async function AiEngAdminCard({ member, people: loaded }: { member: Compa
                 {people === null ? "Progress couldn't be read just now." : assigned.length === 0 ? <span className="text-muted">Not assigned to anyone yet.</span> : <><strong className="tabular-nums">{assigned.length}</strong> assigned · <strong className="tabular-nums">{started}</strong> started · <strong className="tabular-nums">{done}</strong> finished every day so far</>}
               </p>
               {/* The whole card is one link, so this one sits above its cover. */}
-              <Link href={`${href}/days/1`} className="relative z-10 self-start font-semibold text-[#1f4fd1] hover:underline">Preview Day 1</Link>
+              <Link href={`${href}/days/1`} className="relative z-10 self-start font-semibold text-[#1f4fd1] hover:underline">Preview course</Link>
             </div>
           ),
         }}

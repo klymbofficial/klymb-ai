@@ -1,4 +1,5 @@
 import clsx from "clsx";
+import { LessonPlayer } from "@/components/company/learn/LessonPlayer";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -140,7 +141,7 @@ export default async function CustomCoursePage({ params }: { params: Promise<{ s
                       </div>
                       {l.video_url && (
                         <div className="border-t border-line/20 p-5">
-                          <video controls preload="metadata" src={l.video_url} className="aspect-video w-full rounded-md bg-night" />
+                          <div className="overflow-hidden rounded-md"><LessonPlayer key={l.video_url} src={l.video_url} title={l.title} /></div>
                           <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">
                             <a href={l.video_url} download className="font-bold underline underline-offset-4 hover:text-red-deep">Download MP4</a>
                             {l.srt_url && <a href={l.srt_url} download className="font-bold underline underline-offset-4 hover:text-red-deep">Subtitles</a>}

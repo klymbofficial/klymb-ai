@@ -1,8 +1,9 @@
 import "server-only";
-import type { GENAI } from "@/data/genai-rag/catalog";
-type ModuleCourse = typeof GENAI | "content-integrity";
+import type { EngineeringCourse } from "@/data/genai-rag/catalog";
+type ModuleCourse = EngineeringCourse | "content-integrity";
 import { ASSESSMENT_NO, FINAL_NO, TRUST_OPS_COURSE, TRUST_OPS_LABS, TRUST_OPS_MODULES, type Attempt } from "@/data/trust-ops/course";
 import { scopeFor, type CompanyMember } from "@/lib/company/access";
+import type { CLAUDE_COURSE } from "@/lib/company/upskill-course";
 import type { Db } from "@/lib/db/client";
 
 /**
@@ -22,7 +23,7 @@ export interface TrustOpsPerson {
   assignedAt: string | null;
 }
 
-export async function loadTrustOpsPeople(sql: Db, member: CompanyMember, course: ModuleCourse = TRUST_OPS_COURSE): Promise<TrustOpsPerson[] | null> {
+export async function loadTrustOpsPeople(sql: Db, member: CompanyMember, course: ModuleCourse | typeof CLAUDE_COURSE = TRUST_OPS_COURSE): Promise<TrustOpsPerson[] | null> {
   const scope = scopeFor(member);
   const { data, error } = await sql.rows<{ email: string; name: string | null; team_name: string | null; requirement: "required" | "recommended" | null; due_on: string | null; added_at: string | null }>`
     select m.email, m.name, t.name as team_name, a.requirement, a.due_on, a.added_at
@@ -50,7 +51,7 @@ export async function loadTrustOpsPeople(sql: Db, member: CompanyMember, course:
 }
 
 /** This member's own assignment, or null when the company hasn't given them the course. Undefined when it can't be read. */
-export async function myTrustOpsAssignment(sql: Db, member: CompanyMember, course: ModuleCourse = TRUST_OPS_COURSE): Promise<TrustOpsPerson | null | undefined> {
+export async function myTrustOpsAssignment(sql: Db, member: CompanyMember, course: ModuleCourse | typeof CLAUDE_COURSE = TRUST_OPS_COURSE): Promise<TrustOpsPerson | null | undefined> {
   const { data, error } = await sql.rows<{ requirement: "required" | "recommended"; due_on: string | null; added_at: string }>`
     select n.requirement, n.due_on::text as due_on, r.added_at
       from course.company_assignment_recipients r

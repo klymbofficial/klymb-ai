@@ -1,99 +1,99 @@
-import Link from "next/link";
-import { BTN_PRIMARY, OrgPageHead, PANEL } from "@/components/company/HiringParts";
+import clsx from "clsx";
+import { OrgPageHead, PANEL } from "@/components/company/HiringParts";
+import { FinalCard, UpNextCard } from "@/components/company/learn/LearnerParts";
 import { CourseVideo } from "@/app/course-preview/genai-rag/CourseVideo";
-import { afterModule, courseTitle, home as previewHome, mediaSlug, moduleLabel, modules, sectionHref } from "@/app/course-preview/genai-rag/course";
-
+import { modulesFor } from "@/app/course-preview/genai-rag/course";
+import { GENAI, GENAI_FINAL, courseInfo, type EngineeringCourse } from "@/data/genai-rag/catalog";
+import { TOTAL_LESSONS, courseOutline, lessonsDone, nextUp, videoLeft } from "@/data/genai-rag/outline";
 import type { Progress } from "@/data/genai-rag/progress";
-import { GENAI_FINAL } from "@/data/genai-rag/catalog";
-import { ActivityLink } from "./Activity";
+import { durationText, pacePlan } from "@/lib/company/learner-plan";
+import { CourseSyllabus } from "./Outline";
 
-export function CourseHome({ home = previewHome, progress, due }: {
-  home?: string; progress?: Progress | null; due?: string;
+/** What a learner's page adds to the preview: where the course sits, who assigned it and by when. */
+export interface LearnerFacts { back: { href: string; label: string }; company: string; dueOn: string | null; assignedAt: string | null; meta: React.ReactNode }
+
+/**
+ * The Gen AI and Agentic AI course home, laid out like System Design's (user,
+ * 22 Dec): what's next, three numbers, the whole course as a checklist, and
+ * how it works beside it.
+ */
+export function CourseHome({ course = GENAI, home = courseInfo[course].preview, progress, learner }: {
+  course?: EngineeringCourse; home?: string; progress?: Progress | null; learner?: LearnerFacts;
 }) {
-  const next = progress?.checks.findIndex(check => !check.passedAt) ?? 0;
-  const current = String(next + 1);
-  const missing = next >= 0 && progress ? progress.missing(next + 1) : [];
-  const started = progress?.steps.some(step => step.module === next + 1);
-  const resume = next < 0 ? afterModule(modules.length, home, progress)
-    : !started ? { href: sectionHref(current, "overview", home), label: "Start with Module " + current }
-    : missing.length ? { href: sectionHref(current, missing[0].replace(".", "-"), home), label: "Continue lesson " + missing[0] }
-    : { href: home + "/labs/check-" + current, label: "Open Module " + current + " assignment" };
+  const modules = modulesFor(course);
+  const { title, duration, lead, overview } = courseInfo[course];
+  const passed = progress ? lessonsDone(modules, progress) : 0;
+  const scores = progress?.checks.flatMap(c => c.best === null ? [] : [c.best]) ?? [];
+  const triesLeft = GENAI_FINAL.tries - (progress?.final.tries ?? 0);
+  const allLessons = passed >= TOTAL_LESSONS;
   return (
     <>
-      <OrgPageHead title={courseTitle} meta={<><span>6 modules · Final assessment</span><span>Self-paced</span>{due && <span>{due}</span>}</>} />
-      <section aria-label="Course introduction" className={`${PANEL} grid items-center gap-6 p-5 sm:p-6 lg:grid-cols-2 lg:gap-10`}>
-        <div>
-          <h2 className="text-xs font-bold uppercase tracking-wide text-red-strong">Course introduction · 2:25</h2>
-          <p className="mt-3 text-lg font-semibold text-balance">Build an assistant that answers from your own documents and shows where each answer came from.</p>
-          <p className="mt-3 leading-6 text-muted">
-            Start with a support question a model gets wrong. Then use retrieval-augmented generation (RAG) to find the right passage, answer from it and test the result.
-          </p>
-          <p className="mt-3 text-sm leading-6">Submit all five answers in each ungraded lab. Pass each module assignment with 7 of 10 to open the next module.</p>
-          {progress && <div className="mt-4 text-sm font-semibold">
-            {progress.done} of 6 modules completed
-            <progress aria-label="Modules completed" max={6} value={progress.done} className="mt-1 block h-2 w-full accent-green-700" />
-          </div>}
-          {resume && <Link href={resume.href} className={`${BTN_PRIMARY} mt-5 min-h-11`}>{resume.label} <span aria-hidden="true">→</span></Link>}
-        </div>
-        <div className="overflow-hidden rounded-md border border-line/30">
-          <CourseVideo base={home} slug="introduction" title="Course introduction" />
-        </div>
-      </section>
-      <h2 className="mb-4 mt-9 text-lg font-semibold">What’s in it</h2>
-      <ol className={`${PANEL} divide-y divide-line/20`}>
-        {modules.map(({ id, sections, title, summary }, index) => {
-          const score = progress?.checks[index];
-          const no = index + 1;
-          const locked = progress && !progress.open(no);
-          const seconds = sections.reduce((total, section) => {
-            if (!section.duration) return total;
-            const [min, sec] = section.duration.split(":").map(Number);
-            return total + min * 60 + sec;
-          }, 0);
-          const count = sections.length - 2;
-          if (locked) return (
-            <li key={id} className="flex flex-wrap items-center justify-between gap-2 p-5 text-muted">
-              <p className="font-semibold">{moduleLabel(id)} · {title}</p>
-              <span className="text-sm">Locked · Pass Module {index} first</span>
-            </li>
-          );
-          return (
-            <li key={id}>
-              <Link href={sectionHref(id, "overview", home)} className="group flex items-center gap-4 p-5 hover:bg-slate-50">
-                {seconds > 0 ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- local preview thumbnail
-                  <img alt="" src={`${home}/media/${mediaSlug(id, "overview")}.jpg`} width={128} height={72} className="hidden rounded border border-line/30 sm:block" />
-                ) : (
-                  <span aria-hidden="true" className="hidden h-[72px] w-32 place-items-center rounded border border-line/30 bg-slate-50 text-sm font-semibold text-muted sm:grid">
-                    Reading
-                  </span>
-                )}
-                <div className="min-w-0 flex-1">
-                  <p className="text-xs font-bold uppercase tracking-wide text-muted">
-                    {moduleLabel(id)} · {seconds ? Math.round(seconds / 60) + " min video" : "Video coming soon"} · {count} lessons · {count} labs
-                  </p>
-                  <h3 className="mt-1 font-semibold group-hover:underline">{title}</h3>
-                  <p className="mt-1 text-sm text-muted">{summary}</p>
-                  {progress && score && <p className="mt-2 text-sm font-medium">
-                    {count - progress.missing(no).length}/{count} labs submitted
-                    {seconds > 0 && ` · ${sections.filter(s => progress.has(no, "video:" + s.slug)).length}/${sections.length} videos watched`}
-                    {score.best !== null && ` · Assignment best ${score.best}% · ${score.tries} attempts`}
-                  </p>}
-                </div>
-                <span className="text-sm font-semibold text-[#1f4fd1]"><span className="hidden sm:inline">{!progress ? "Preview" : score?.passedAt ? "✓ Passed" : "Open"} </span>→</span>
-              </Link>
-            </li>
-          );
-        })}
-      </ol>
-      {progress?.certified ? (
-        <Link className={`${BTN_PRIMARY} mt-5`} href={home + "/certificate"}>View certificate · Final {progress.final.best}% →</Link>
-      ) : !progress || progress.canAttempt(6, "final") ? (
-        <ActivityLink title="Final assessment" href={home + "/labs/final"} score={progress?.final}
-          note={`30 questions · 70% to pass · ${GENAI_FINAL.tries - (progress?.final.tries ?? 0)} attempts remaining`} />
-      ) : (
-        <p className={`${PANEL} mt-5 p-5 text-sm`}>{progress.ready ? `Final assessment · Best ${progress.final.best}%. All three attempts used. Contact your company admin.` : "Final assessment · Pass all six module assignments to unlock."}</p>
+      <OrgPageHead
+        crumbs={learner && [learner.back, { label: title }]} title={title}
+        meta={learner?.meta ?? <><span>{TOTAL_LESSONS} lessons · {modules.length} modules</span><span>Self-paced</span></>}
+      />
+      <UpNextCard
+        step={nextUp(course, home, progress)} passed={passed} total={TOTAL_LESSONS} done={!!progress?.certified} preview={!progress}
+        note={!progress ? "" : progress.certified ? "Course complete." : allLessons ? "All lessons done. Finish the assignments, then the final." : `About ${durationText(videoLeft(modules, progress))} of video left, plus the labs.`}
+        plan={progress && learner && !allLessons ? pacePlan({ total: TOTAL_LESSONS, passed, dueOn: learner.dueOn, assignedAt: learner.assignedAt, now: new Date() }) : null}
+      />
+
+      {progress && (
+        <dl className="mt-4 grid grid-cols-3 gap-3">
+          {[
+            ["Lessons done", `${passed} / ${TOTAL_LESSONS}`],
+            ["Average assignment score", scores.length ? `${Math.round(scores.reduce((a, b) => a + b, 0) / scores.length)}%` : "—"],
+            ["Final assessment", progress.final.best !== null ? `${progress.final.best}%` : progress.ready ? "Ready" : "Locked"],
+          ].map(([k, v]) => (
+            <div key={k} className={clsx(PANEL, "px-4 py-3")}>
+              <dt className="text-xs font-semibold text-muted">{k}</dt>
+              <dd className="mt-1 text-xl font-bold tabular-nums">{v}</dd>
+            </div>
+          ))}
+        </dl>
       )}
+
+      <div className="mt-8 grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
+        <section aria-labelledby="content-title" className="flex min-w-0 flex-col gap-4">
+          <h2 id="content-title" className="text-lg font-bold">Course content</h2>
+          <details className={clsx(PANEL, "overflow-hidden")}>
+            <summary className="flex min-h-14 cursor-pointer items-center gap-3 px-4 py-2 hover:bg-slate-50">
+              <span aria-hidden="true" className="flex size-7 shrink-0 items-center justify-center rounded-full border border-line/50 text-xs font-bold">▶</span>
+              <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Course introduction</span><span className="block text-xs text-muted">{duration} video</span></span>
+              <span className="text-sm text-muted">Watch</span>
+            </summary>
+            <CourseVideo base={home} slug="introduction" title="Course introduction" autoStart={false} />
+            <div className="p-5"><p className="font-semibold">{lead}</p><p className="mt-2 text-sm leading-6 text-muted">{overview}</p></div>
+          </details>
+          <CourseSyllabus outline={courseOutline(course, home, progress)} />
+          <FinalCard
+            state={progress?.certified ? "done" : !progress || (progress.ready && triesLeft > 0) ? "now" : "closed"}
+            note={<>30 questions · {GENAI_FINAL.mark}% to pass · {GENAI_FINAL.tries} attempts, your best score counts{progress && progress.final.best !== null && <> · best {progress.final.best}% in {progress.final.tries} {progress.final.tries === 1 ? "try" : "tries"}</>}</>}
+            action={progress?.certified ? { href: `${home}/certificate`, label: "View certificate" }
+              : !progress ? { href: `${home}/labs/final`, label: "Preview the final" }
+              : !progress.ready ? "Unlocks after all 6 assignments"
+              : triesLeft > 0 ? { href: `${home}/labs/final`, label: progress.final.tries ? "Retake the final" : "Start the final" }
+              : "All three attempts are used"}
+          />
+        </section>
+        <aside aria-labelledby="how-title" className={clsx(PANEL, "p-5 text-sm lg:sticky lg:top-6")}>
+          <h2 id="how-title" className="font-bold">How this course works</h2>
+          <ol className="mt-3 flex flex-col gap-3">
+            {[
+              ["Watch and read", "Each lesson is a short video with notes under it."],
+              ["Do its lab", "A hands-on exercise, then five ungraded questions. Submitting them finishes the lesson."],
+              ["Pass the module assignment", "7 of 10 to pass. The next module opens straight away."],
+              ["Take the final", `After all six modules: ${GENAI_FINAL.mark}% to pass, and a certificate with your name.`],
+            ].map(([t, b], i) => (
+              <li key={t} className="flex gap-3">
+                <span aria-hidden="true" className="flex size-6 shrink-0 items-center justify-center rounded-full bg-red-tint text-xs font-bold text-red-strong">{i + 1}</span>
+                <span><strong className="block font-semibold">{t}</strong><span className="text-muted">{b}</span></span>
+              </li>
+            ))}
+          </ol>
+          {learner && <p className="mt-4 border-t border-line/25 pt-4 text-muted">{learner.company} can see the lessons you finish, your scores and when you were last active.</p>}
+        </aside>
+      </div>
     </>
   );
 }

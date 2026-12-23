@@ -1,0 +1,142 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:04.948
+A good answer is correct, backed by evidence, and clear, in that order.
+
+00:00:04.948 --> 00:00:10.398
+The rubric gives up to two points for correct: every claim matches the final ticket state
+
+00:00:10.398 --> 00:00:11.561
+and the change log.
+
+00:00:12.234 --> 00:00:16.532
+One point for evidenced: it names the action or record behind the claim.
+
+00:00:17.200 --> 00:00:20.757
+And one for clear: a customer can understand it in one read.
+
+00:00:21.434 --> 00:00:24.078
+Fluency is easy to judge, and easy to fake.
+
+00:00:24.078 --> 00:00:26.783
+Correctness needs you to look at the ticket.
+
+00:00:26.783 --> 00:00:30.657
+That's why every rating points to the record that justifies it.
+
+00:00:31.967 --> 00:00:36.978
+A written rubric in code is exact, repeatable and cheap, and checks state directly.
+
+00:00:36.978 --> 00:00:39.332
+But it only checks what you wrote down.
+
+00:00:40.000 --> 00:00:44.954
+A model as grader can judge tone, completeness and open-ended answers at scale.
+
+00:00:44.954 --> 00:00:48.090
+But it can be swayed by confident, fluent wording.
+
+00:00:48.090 --> 00:00:53.232
+So check it against your own ratings before trusting it, and give it the evidence,
+
+00:00:53.232 --> 00:00:54.423
+not just the reply.
+
+00:00:55.100 --> 00:00:58.114
+Research on model judges, by Zheng and colleagues,
+
+00:00:58.114 --> 00:01:01.550
+found exactly this bias toward fluent and longer answers.
+
+00:01:02.867 --> 00:01:05.364
+Three sample answers to the approval case.
+
+00:01:05.364 --> 00:01:08.930
+Answer B was written after the reviewer rejected the change.
+
+00:01:09.600 --> 00:01:13.851
+Rate reads the real ticket and change log, scores each criterion,
+
+00:01:13.851 --> 00:01:16.008
+and returns the evidence it used.
+
+00:01:16.667 --> 00:01:19.225
+And for comparison, a fluency-only grader.
+
+00:01:19.225 --> 00:01:23.489
+It rewards friendly, confident wording, and never looks at the ticket.
+
+00:01:24.800 --> 00:01:26.430
+Three answers, two graders.
+
+00:01:27.100 --> 00:01:30.341
+Which answer does the fluency-only grader rank highest?
+
+00:01:30.341 --> 00:01:31.872
+And which does the rubric?
+
+00:01:31.872 --> 00:01:32.992
+Pause, and predict.
+
+00:01:34.300 --> 00:01:36.498
+B reads beautifully, and it's false.
+
+00:01:36.498 --> 00:01:38.939
+The ticket is open and the log is empty.
+
+00:01:38.939 --> 00:01:41.868
+The fluency grader gave it the top score, seven.
+
+00:01:41.868 --> 00:01:46.263
+The rubric gave it one out of four, and points straight to the evidence.
+
+00:01:46.934 --> 00:01:48.772
+C is the borderline case.
+
+00:01:48.772 --> 00:01:52.081
+Correct and evidenced, but terse and cryptic.
+
+00:01:52.081 --> 00:01:53.993
+R-60 means nothing to Ana.
+
+00:01:53.993 --> 00:01:56.346
+It loses only the clarity point.
+
+00:01:56.346 --> 00:02:00.096
+Fine for an internal log, not for a customer reply.
+
+00:02:00.767 --> 00:02:05.157
+And A is correct, names the approval behind it, and is clear: four out of four.
+
+00:02:06.467 --> 00:02:06.964
+Practice.
+
+00:02:06.964 --> 00:02:08.954
+Create the rubric script and run it.
+
+00:02:09.634 --> 00:02:14.277
+Write your own rubric with three criteria, and rate the three answers by hand,
+
+00:02:14.277 --> 00:02:16.301
+pointing to the evidence for each.
+
+00:02:16.967 --> 00:02:21.265
+Then write a fourth answer that's correct but fails your clarity criterion,
+
+00:02:21.265 --> 00:02:23.098
+and explain why it's borderline.
+
+00:02:23.767 --> 00:02:26.422
+Self-check: each rating points to its evidence.
+
+00:02:27.734 --> 00:02:28.298
+To recap.
+
+00:02:28.298 --> 00:02:31.180
+Rate correct, evidenced, clear, in that order.
+
+00:02:31.834 --> 00:02:35.493
+Every rating points to a field, a log entry or a trace step.
+
+00:02:36.167 --> 00:02:39.649
+Check a model grader against your own ratings before trusting it.

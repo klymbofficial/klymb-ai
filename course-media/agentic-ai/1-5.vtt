@@ -1,0 +1,172 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:03.896
+The prototype handles one kind of request end to end.
+
+00:00:03.896 --> 00:00:05.762
+What's the status of ticket X?
+
+00:00:05.762 --> 00:00:09.742
+The agent looks it up, and a separate function drafts the reply.
+
+00:00:10.400 --> 00:00:12.028
+Three choices make it safe.
+
+00:00:12.028 --> 00:00:13.898
+The draft is a separate object.
+
+00:00:13.898 --> 00:00:19.267
+It describes the ticket and never edits it, so it can be thrown away without consequence.
+
+00:00:19.933 --> 00:00:22.513
+A missing ticket is handled explicitly.
+
+00:00:22.513 --> 00:00:25.821
+Not found leads to a clear request for a valid ID,
+
+00:00:25.821 --> 00:00:28.996
+never a reply about a ticket that doesn't exist.
+
+00:00:29.666 --> 00:00:33.515
+And every draft says what it's based on, and that's checked against the trace.
+
+00:00:34.833 --> 00:00:38.871
+Models can write your ticket is closed without ever looking the ticket up.
+
+00:00:38.871 --> 00:00:42.582
+It sounds right, because it's the kind of thing support replies say.
+
+00:00:43.233 --> 00:00:44.580
+The defence is simple.
+
+00:00:44.580 --> 00:00:47.765
+Every draft records the tool result it was based on.
+
+00:00:48.433 --> 00:00:52.243
+And a verified check searches this run's trace for that exact call.
+
+00:00:52.900 --> 00:00:54.187
+No matching call?
+
+00:00:54.187 --> 00:00:54.869
+No reply.
+
+00:00:56.200 --> 00:00:58.855
+The draft function handles failure first.
+
+00:00:58.855 --> 00:01:01.445
+Not found asks the user to check the ID.
+
+00:01:01.445 --> 00:01:03.194
+Anything else asks for one.
+
+00:01:03.194 --> 00:01:06.367
+Either way, it records the error it was based on.
+
+00:01:07.033 --> 00:01:12.645
+On success, it states the real status and owner, and records the exact lookup it came from.
+
+00:01:13.300 --> 00:01:18.058
+And verified checks that this lookup, or this error, really appears in the run's trace.
+
+00:01:18.733 --> 00:01:20.750
+The check is deliberately strict.
+
+00:01:20.750 --> 00:01:23.928
+It matches the exact call, with the exact ticket ID.
+
+00:01:23.928 --> 00:01:26.678
+A lookup of a different ticket doesn't count.
+
+00:01:28.000 --> 00:01:32.145
+The handler runs the loop with a lookup, drafts a reply from the result,
+
+00:01:32.145 --> 00:01:34.103
+and verifies it against the trace.
+
+00:01:34.766 --> 00:01:39.035
+The main script takes a fingerprint, handles a known ticket and an unknown one,
+
+00:01:39.035 --> 00:01:40.764
+and takes the fingerprint again.
+
+00:01:41.433 --> 00:01:46.951
+Then it saves the full sequence of calls to runs, slash, prototype calls dot json.
+
+00:01:46.951 --> 00:01:48.567
+That's your first trace.
+
+00:01:49.900 --> 00:01:55.613
+The prototype handles a known ticket and an unknown one, taking a fingerprint before and after.
+
+00:01:55.613 --> 00:01:58.741
+Then it checks a reply that has no lookup behind it.
+
+00:01:59.400 --> 00:02:01.027
+Is the fingerprint the same?
+
+00:02:01.027 --> 00:02:02.945
+And does the unbacked reply pass?
+
+00:02:02.945 --> 00:02:04.050
+Pause, and predict.
+
+00:02:05.366 --> 00:02:10.492
+The known ticket gets its real status and owner, verified against the lookup in the trace.
+
+00:02:11.166 --> 00:02:14.360
+The unknown ticket gets a request for a valid ID.
+
+00:02:14.360 --> 00:02:15.599
+Nothing is created.
+
+00:02:16.266 --> 00:02:20.262
+The fingerprint of all six tickets is identical before and after.
+
+00:02:20.262 --> 00:02:22.351
+No ticket changed during a lookup.
+
+00:02:23.033 --> 00:02:27.378
+And the unbacked claim, ticket T-104 is closed, fails verification,
+
+00:02:27.378 --> 00:02:29.907
+because no lookup appears in its trace.
+
+00:02:29.907 --> 00:02:35.743
+In module five, you'll use traces like this to find the first wrong step in a failing run.
+
+00:02:37.066 --> 00:02:37.603
+Practice.
+
+00:02:37.603 --> 00:02:40.762
+Create the drafts file and the prototype, and run it.
+
+00:02:41.433 --> 00:02:45.592
+Open the saved trace, and find the arguments and the result for each call.
+
+00:02:46.266 --> 00:02:50.083
+Add a request with an empty ID, and check the draft asks for one.
+
+00:02:50.733 --> 00:02:55.159
+Then try the outline's example: T-104 should come back open,
+
+00:02:55.159 --> 00:02:57.814
+and T-999 should ask for a valid ID.
+
+00:02:58.466 --> 00:03:02.124
+Self-check: the fingerprint is identical before and after.
+
+00:03:02.124 --> 00:03:04.268
+No ticket changes during a lookup.
+
+00:03:05.600 --> 00:03:06.203
+To recap.
+
+00:03:06.203 --> 00:03:08.081
+Keep drafts apart from data.
+
+00:03:08.733 --> 00:03:11.920
+Handle missing tickets explicitly; never invent one.
+
+00:03:12.600 --> 00:03:15.151
+A reply must be backed by a call in the trace.

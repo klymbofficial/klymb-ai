@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { markModuleStep } from "@/app/org/[slug]/(workspace)/learning/[course]/module-actions";
+import { LessonPlayer } from "@/components/company/learn/LessonPlayer";
 import type { CourseWhere } from "@/lib/trust-ops/where";
 
 /**
@@ -35,19 +36,12 @@ export function ModuleVideo({ at, module, src, poster, title, done, record, next
   const mark = useMark(at, module, "video", done, record, () => setJustDone(true));
   return (
     <>
-      <video
+      <LessonPlayer
+        key={src}
         src={src}
         poster={poster}
-        controls
-        controlsList="nodownload"
-        preload="metadata"
-        playsInline
-        className="aspect-video w-full bg-black"
-        aria-label={title}
-        onTimeUpdate={(e) => {
-          const v = e.currentTarget;
-          if (v.duration && v.currentTime / v.duration >= 0.9) mark();
-        }}
+        title={title}
+        onTime={(v) => { if (v.duration && v.currentTime / v.duration >= 0.9) mark(); }}
         onEnded={mark}
       />
       {justDone && next && (

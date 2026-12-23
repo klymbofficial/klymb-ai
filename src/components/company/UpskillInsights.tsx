@@ -134,7 +134,7 @@ function SegmentBar({ parts, label }: { parts: { label: string; value: number; c
 export function OverviewSection({ course, o, final, checks }: { course: InsightCourse; o: Overview; final: FinalResults | null; checks: CheckResults | null }) {
   const unit = unitWord(course.unit, 2);
   return (
-    <Section id="overview" title="Course overview" note={`Where the ${o.assigned === 1 ? "1 person assigned stands" : `${o.assigned} people assigned stand`}, and how ${final ? "the final assessment" : course.unit === "module" ? "their module checks" : "their GitHub checks"} went.`}>
+    <Section id="overview" title="Course overview" note={`Where the ${o.assigned === 1 ? "1 person assigned stands" : `${o.assigned} people assigned stand`}, ${final || checks ? `and how ${final ? "the final assessment" : course.unit === "module" ? "their module checks" : "their GitHub checks"} went.` : "from the days they have submitted."}`}>
       <div className="grid gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className={clsx(PANEL, "overflow-hidden")}>
           <dl className="grid grid-cols-2 gap-px bg-line/20 sm:grid-cols-4">

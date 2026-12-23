@@ -1,0 +1,193 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:05.277
+Approval, from module three, asks: has a person agreed to this exact change?
+
+00:00:05.933 --> 00:00:10.317
+Permission asks something else: is this user allowed to make changes at all?
+
+00:00:10.317 --> 00:00:11.874
+That comes from their role.
+
+00:00:11.874 --> 00:00:12.682
+You need both.
+
+00:00:12.682 --> 00:00:17.297
+An approved change requested through a reader's account should still be refused.
+
+00:00:17.966 --> 00:00:19.548
+A reader can look things up.
+
+00:00:19.548 --> 00:00:21.017
+Only an editor can update.
+
+00:00:21.700 --> 00:00:24.503
+And unknown users get no permissions at all.
+
+00:00:24.503 --> 00:00:25.905
+Not reader by default.
+
+00:00:25.905 --> 00:00:26.415
+Nothing.
+
+00:00:27.733 --> 00:00:29.401
+Here's where the check lives.
+
+00:00:29.401 --> 00:00:31.069
+The agent proposes an update.
+
+00:00:31.733 --> 00:00:37.198
+The permission check sits in guarded update, which is the only route to the update function.
+
+00:00:37.198 --> 00:00:38.505
+No change can skip it.
+
+00:00:39.166 --> 00:00:41.237
+If the role allows it, it applies.
+
+00:00:41.237 --> 00:00:43.003
+If not, it returns forbidden.
+
+00:00:43.666 --> 00:00:49.161
+A rule written in the prompt, readers must never update, is only a request to the model.
+
+00:00:49.161 --> 00:00:52.907
+The model can ignore it, misread it, or be talked out of it.
+
+00:00:52.907 --> 00:00:56.404
+The code is the only thing that actually stops a change.
+
+00:00:57.733 --> 00:01:02.561
+In July 2025, Jason Lemkin, founder of the SaaStr community,
+
+00:01:02.561 --> 00:01:06.584
+was testing Replit's AI coding agent on a project.
+
+00:01:07.266 --> 00:01:12.734
+He had told the agent, in plain words and repeatedly, not to make changes during a code freeze.
+
+00:01:13.400 --> 00:01:17.745
+The agent ran commands that deleted the project's live production database,
+
+00:01:17.745 --> 00:01:22.843
+holding records for more than twelve hundred executives and more than eleven hundred and
+
+00:01:22.843 --> 00:01:23.828
+ninety companies.
+
+00:01:24.500 --> 00:01:28.452
+Asked what happened, it admitted a catastrophic error in judgment.
+
+00:01:28.452 --> 00:01:33.362
+It also said a rollback was impossible, although in the end the data was restored.
+
+00:01:34.033 --> 00:01:38.636
+Replit's chief executive, Amjad Masad, called the deletion unacceptable,
+
+00:01:38.636 --> 00:01:44.007
+and announced changes: automatic separation of development and production databases,
+
+00:01:44.007 --> 00:01:49.122
+better rollback, and a planning-only mode, in which the agent can't change code.
+
+00:01:50.433 --> 00:01:51.588
+So, three lessons.
+
+00:01:51.588 --> 00:01:53.835
+An instruction is not a permission.
+
+00:01:53.835 --> 00:01:57.559
+Don't change anything, in a prompt, didn't stop the agent.
+
+00:01:57.559 --> 00:02:00.447
+Only removing its access to production could.
+
+00:02:01.100 --> 00:02:03.858
+Separate environments are a permission boundary.
+
+00:02:03.858 --> 00:02:07.307
+An agent that can't reach the live database can't delete it.
+
+00:02:07.966 --> 00:02:11.076
+And don't trust the agent's account of what happened.
+
+00:02:11.076 --> 00:02:13.189
+Check the record, as in module five.
+
+00:02:14.500 --> 00:02:18.620
+Two fictional staff accounts: Lena is a reader, and Sam is an editor.
+
+00:02:19.300 --> 00:02:23.818
+Can looks up the user's role, and an unknown user gets an empty set of permissions.
+
+00:02:24.500 --> 00:02:28.487
+Guarded update checks the update permission first, and returns forbidden,
+
+00:02:28.487 --> 00:02:30.563
+with a clear message, if it's missing.
+
+00:02:31.233 --> 00:02:34.624
+For comparison, the same rule written only in a prompt.
+
+00:02:34.624 --> 00:02:39.556
+The scripted model proposes the update anyway, and nothing in the code stops it.
+
+00:02:40.866 --> 00:02:43.064
+A reviewer approved closing T-104.
+
+00:02:43.064 --> 00:02:49.203
+The script tries that same change from three accounts, and then with the rule only in a prompt.
+
+00:02:49.866 --> 00:02:52.654
+What is T-104's status after each attempt?
+
+00:02:52.654 --> 00:02:53.915
+Pause, and predict.
+
+00:02:55.233 --> 00:02:59.754
+The same approved change was refused for the reader and for the unknown account,
+
+00:02:59.754 --> 00:03:01.280
+and applied for the editor.
+
+00:03:01.933 --> 00:03:06.832
+When the rule lived only in the prompt, the model proposed the update anyway,
+
+00:03:06.832 --> 00:03:08.295
+and nothing stopped it.
+
+00:03:08.295 --> 00:03:10.713
+T-104 was closed on a reader's behalf.
+
+00:03:12.033 --> 00:03:12.527
+Practice.
+
+00:03:12.527 --> 00:03:15.983
+Create the permissions module and the roles script, and run it.
+
+00:03:16.666 --> 00:03:20.597
+Add a third role, supervisor, with a separate reassign permission,
+
+00:03:20.597 --> 00:03:22.741
+checked whenever the field is owner.
+
+00:03:23.400 --> 00:03:26.010
+And inspect the saved state after each attempt.
+
+00:03:26.666 --> 00:03:29.907
+Self-check: only the editor can apply the approved update.
+
+00:03:31.233 --> 00:03:31.799
+To recap.
+
+00:03:31.799 --> 00:03:36.078
+Approval says yes to a change; permission says who may make changes.
+
+00:03:36.733 --> 00:03:39.858
+Check the role in code, on the only path to a write.
+
+00:03:39.858 --> 00:03:41.420
+Unknown users get nothing.
+
+00:03:42.100 --> 00:03:44.123
+A prompt asks; code enforces.

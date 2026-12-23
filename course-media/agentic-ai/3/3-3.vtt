@@ -1,0 +1,133 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:02.181
+Three ideas in LangGraph.
+
+00:00:02.181 --> 00:00:05.722
+State is a dictionary that travels through the workflow.
+
+00:00:05.722 --> 00:00:08.251
+Each step reads it, and returns updates.
+
+00:00:08.933 --> 00:00:13.007
+A node is one step: a plain Python function from state to updates.
+
+00:00:13.666 --> 00:00:15.589
+And an edge says what runs next.
+
+00:00:15.589 --> 00:00:19.615
+A conditional edge picks the next node from the state, at run time.
+
+00:00:20.933 --> 00:00:23.637
+Here's the lookup from module one as a graph.
+
+00:00:23.637 --> 00:00:27.303
+Start, parse the ticket ID from the request, then look it up.
+
+00:00:27.966 --> 00:00:30.952
+After the lookup, a conditional edge decides.
+
+00:00:30.952 --> 00:00:31.814
+Ticket found?
+
+00:00:31.814 --> 00:00:32.676
+Go to answer.
+
+00:00:32.676 --> 00:00:33.340
+Not found?
+
+00:00:33.340 --> 00:00:34.667
+Go to ask for an ID.
+
+00:00:35.333 --> 00:00:36.257
+Both end there.
+
+00:00:36.933 --> 00:00:42.330
+Same lookup, but now every decision is on show: which nodes ran, in what order, and why.
+
+00:00:43.633 --> 00:00:49.178
+The state is a typed dictionary: the request, the ticket ID, the lookup result, the draft,
+
+00:00:49.178 --> 00:00:51.642
+and a path that records which nodes ran.
+
+00:00:52.300 --> 00:00:54.171
+Each node is a plain function.
+
+00:00:54.171 --> 00:00:58.725
+Parse finds the ticket ID with a regular expression, and starts the path.
+
+00:00:59.400 --> 00:01:04.705
+Lookup and answer reuse your module one functions, and each adds its own name to the path.
+
+00:01:06.033 --> 00:01:07.863
+Decide is the conditional edge.
+
+00:01:07.863 --> 00:01:11.759
+It reads the lookup result, and returns the name of the next node.
+
+00:01:12.433 --> 00:01:17.380
+Build the graph: add the four nodes, then the fixed edges, start to parse, parse to lookup.
+
+00:01:18.033 --> 00:01:23.793
+After lookup, add conditional edges, using decide to choose between answer and ask for ID.
+
+00:01:24.466 --> 00:01:25.598
+Both end the graph.
+
+00:01:25.598 --> 00:01:27.801
+Compile it, and it's ready to invoke.
+
+00:01:29.133 --> 00:01:34.733
+The demo runs the graph on the same requests as the module one prototype.
+
+00:01:34.733 --> 00:01:41.100
+The path shows exactly which way each went: answer for T-104, ask for ID for T-999.
+
+00:01:41.766 --> 00:01:45.338
+And both drafts are identical to the ones the prototype saved.
+
+00:01:46.000 --> 00:01:47.775
+That's the point of comparing.
+
+00:01:47.775 --> 00:01:51.265
+Moving to a graph changed the structure, not the behaviour.
+
+00:01:51.265 --> 00:01:54.637
+Every refactor should be checked against earlier results.
+
+00:01:55.966 --> 00:01:56.524
+Practice.
+
+00:01:56.524 --> 00:02:01.415
+Create the graph and the demo, and run the demo after the module one prototype,
+
+00:02:01.415 --> 00:02:03.396
+which saves the earlier results.
+
+00:02:04.066 --> 00:02:06.459
+Add a request with no ticket ID at all.
+
+00:02:06.459 --> 00:02:09.403
+Which path does it take, and is the draft right?
+
+00:02:10.066 --> 00:02:13.162
+Then add a log request node between parse and lookup,
+
+00:02:13.162 --> 00:02:15.732
+and confirm the outputs are still identical.
+
+00:02:16.400 --> 00:02:20.066
+Self-check: both outputs match the 1.5 prototype.
+
+00:02:21.366 --> 00:02:21.977
+To recap.
+
+00:02:21.977 --> 00:02:26.047
+State travels; nodes are steps; edges decide what runs next.
+
+00:02:26.700 --> 00:02:29.515
+A conditional edge picks the next node from the state.
+
+00:02:30.166 --> 00:02:34.838
+After a refactor, compare with earlier results: same behaviour, new structure.

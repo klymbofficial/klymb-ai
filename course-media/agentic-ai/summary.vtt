@@ -1,0 +1,121 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:01.879
+Three traps to avoid.
+
+00:00:01.879 --> 00:00:04.801
+Giving an agent freedom a workflow could handle.
+
+00:00:04.801 --> 00:00:07.176
+If you know the steps, write them down.
+
+00:00:07.834 --> 00:00:09.062
+A loop with no limit.
+
+00:00:09.062 --> 00:00:12.339
+A stuck model will repeat itself until something breaks.
+
+00:00:13.000 --> 00:00:15.577
+And trusting the reply instead of the trace.
+
+00:00:15.577 --> 00:00:17.041
+The trace shows what ran.
+
+00:00:17.041 --> 00:00:19.091
+The reply only shows what was said.
+
+00:00:20.400 --> 00:00:21.814
+Seven things to remember.
+
+00:00:21.814 --> 00:00:24.075
+Use the least freedom that does the job.
+
+00:00:24.734 --> 00:00:26.014
+A tool call is data.
+
+00:00:26.014 --> 00:00:29.534
+The model asks, and your code checks, runs and returns.
+
+00:00:30.200 --> 00:00:32.193
+Give every outcome a distinct result.
+
+00:00:32.867 --> 00:00:35.901
+Check structured output twice: format, then meaning.
+
+00:00:36.567 --> 00:00:40.379
+Every loop has a step limit, and every trace records why it stopped.
+
+00:00:41.034 --> 00:00:45.044
+Keep drafts apart from data, and handle missing tickets explicitly.
+
+00:00:45.700 --> 00:00:47.866
+And a plausible reply is not proof.
+
+00:00:47.866 --> 00:00:48.856
+Check the trace.
+
+00:00:50.167 --> 00:00:50.903
+Five myths.
+
+00:00:50.903 --> 00:00:53.579
+Agents are always better than workflows?
+
+00:00:53.579 --> 00:00:53.780
+No.
+
+00:00:53.780 --> 00:00:58.195
+For known steps, a workflow is cheaper, faster and easier to test.
+
+00:00:58.867 --> 00:01:00.435
+The model calls the tool?
+
+00:01:00.435 --> 00:01:01.690
+The model only asks.
+
+00:01:01.690 --> 00:01:02.819
+Your code decides.
+
+00:01:03.500 --> 00:01:05.478
+Valid JSON means correct data?
+
+00:01:05.478 --> 00:01:08.709
+Our third reply was valid, and invented an owner.
+
+00:01:09.367 --> 00:01:11.245
+The model will stop when it's done?
+
+00:01:11.245 --> 00:01:14.788
+A stuck model repeated the same lookup until the limit stopped it.
+
+00:01:15.467 --> 00:01:18.283
+And if the reply says the ticket is closed, it is?
+
+00:01:18.283 --> 00:01:21.268
+Only the trace, and the ticket itself, can show that.
+
+00:01:22.600 --> 00:01:24.036
+Module one in one page.
+
+00:01:24.036 --> 00:01:28.344
+You build a Python loop that looks up a ticket and drafts a response.
+
+00:01:29.000 --> 00:01:32.782
+Your self-check: try a missing ID and a repeated action.
+
+00:01:32.782 --> 00:01:36.092
+Look for a clear stop, and no unintended changes.
+
+00:01:36.767 --> 00:01:41.065
+The common mistake: treating a plausible reply as proof that a tool ran.
+
+00:01:41.734 --> 00:01:46.359
+And the reference for this module is Anthropic's guide, Building effective agents.
+
+00:01:47.667 --> 00:01:52.307
+You now have a loop that reads a ticket, stops on time, and can prove what it did.
+
+00:01:52.967 --> 00:01:57.684
+Next, in module two, you'll make your tools precise, make writes safe to repeat,
+
+00:01:57.684 --> 00:02:00.632
+and offer them through the Model Context Protocol.

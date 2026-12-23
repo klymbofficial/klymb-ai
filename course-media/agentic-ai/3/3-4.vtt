@@ -1,0 +1,124 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:05.144
+A checkpointer saves the workflow's state after every step, under a thread ID.
+
+00:00:05.800 --> 00:00:08.357
+Calling interrupt pauses the workflow on purpose,
+
+00:00:09.034 --> 00:00:10.220
+with its state saved.
+
+00:00:10.900 --> 00:00:13.949
+Later, invoking it with a resume command carries on.
+
+00:00:14.600 --> 00:00:18.872
+So a workflow can stop for a person's decision, a crash, or a restart,
+
+00:00:18.872 --> 00:00:20.764
+and carry on from where it was.
+
+00:00:22.067 --> 00:00:23.062
+Here's the catch.
+
+00:00:23.062 --> 00:00:26.456
+In the first run, the node applies an update, then pauses.
+
+00:00:27.134 --> 00:00:31.196
+When you resume, LangGraph doesn't jump to the line after the pause.
+
+00:00:31.196 --> 00:00:36.812
+It runs the whole node again from the start, and this time interrupt returns the resume value.
+
+00:00:36.812 --> 00:00:38.305
+So the update runs again.
+
+00:00:38.967 --> 00:00:42.161
+LangGraph's documentation warns about exactly this.
+
+00:00:42.161 --> 00:00:45.480
+Anything the node did before the pause is done again.
+
+00:00:45.480 --> 00:00:49.989
+If that was a write, you get two writes, unless the write is idempotent.
+
+00:00:50.667 --> 00:00:56.337
+So, the rule: any write inside a node that can pause must use a request ID that stays the
+
+00:00:56.337 --> 00:00:59.268
+same across runs, or be moved after the pause.
+
+00:01:00.600 --> 00:01:03.066
+The node applies a note to T-104.
+
+00:01:03.066 --> 00:01:05.905
+With a fixed request ID, it uses R-20.
+
+00:01:05.905 --> 00:01:10.761
+In the naive version, it makes a new ID every time the node runs.
+
+00:01:11.434 --> 00:01:14.459
+Then it pauses, to ask whether to notify the customer.
+
+00:01:15.134 --> 00:01:19.751
+The graph compiles with an in-memory saver, so progress is saved at every step.
+
+00:01:20.434 --> 00:01:26.327
+The script runs until the pause, under the thread ID ticket T-104, then resumes with yes.
+
+00:01:27.634 --> 00:01:31.360
+Both versions pause and resume, so the node runs twice in each.
+
+00:01:32.034 --> 00:01:36.468
+How many copies of the note does T-104 end up with, in each version?
+
+00:01:36.468 --> 00:01:37.706
+Pause, and predict.
+
+00:01:39.034 --> 00:01:41.283
+Look at the apply and pause lines.
+
+00:01:41.283 --> 00:01:43.267
+The node really did run twice.
+
+00:01:43.267 --> 00:01:48.030
+With the fixed request ID, the second run was recognised as a duplicate,
+
+00:01:48.030 --> 00:01:49.749
+and the note appears once.
+
+00:01:50.400 --> 00:01:55.901
+With a new ID each run, the second run looked like a new request, and the note appears twice.
+
+00:01:56.567 --> 00:02:02.094
+This is exactly why the course built idempotent writes in module two, before using checkpoints.
+
+00:02:03.400 --> 00:02:03.936
+Practice.
+
+00:02:03.936 --> 00:02:08.398
+Create the pause and resume script, run it, and fill in the first two rows.
+
+00:02:09.067 --> 00:02:13.638
+Then move the write after the interrupt in the naive version, and count the notes again.
+
+00:02:14.300 --> 00:02:18.209
+Try resuming the same thread a second time, and explain what happens.
+
+00:02:18.867 --> 00:02:23.049
+Self-check: with the same request ID, the update takes effect once,
+
+00:02:23.049 --> 00:02:24.984
+even though the node ran twice.
+
+00:02:26.300 --> 00:02:26.863
+To recap.
+
+00:02:26.863 --> 00:02:31.494
+A checkpointer saves state per thread, so a workflow can pause and resume.
+
+00:02:32.167 --> 00:02:34.465
+A resumed node runs again from its start.
+
+00:02:35.134 --> 00:02:39.696
+Writes inside it need a stable request ID, or must move after the pause.

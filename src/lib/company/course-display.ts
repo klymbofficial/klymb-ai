@@ -10,7 +10,7 @@
  *
  * Pure, so it can be tested; the Upskill page and the admin action read it.
  */
-import { GENAI, GENAI_TITLE } from "@/data/genai-rag/catalog";
+import { AGENTIC, AGENTIC_TITLE, GENAI, GENAI_TITLE } from "@/data/genai-rag/catalog";
 import { COMPANY_COURSES, GRANT_ONLY_COURSES } from "@/data/company-courses";
 import { LIVE_COURSES, TOP_COURSE, libraryCourses, type LibraryCourse } from "@/data/course-cards";
 import { AI_ENGINEERING_COURSE, trackedCourse } from "@/lib/company/upskill-course";
@@ -42,6 +42,7 @@ export const UPSKILL_COURSES: readonly { slug: string; name: string }[] = [
   { slug: AI_ENGINEERING_COURSE, name: "AI Engineering for Beginners" },
   { slug: TRUST_OPS_COURSE, name: TRUST_OPS_TITLE },
   { slug: GENAI, name: GENAI_TITLE },
+  { slug: AGENTIC, name: AGENTIC_TITLE },
   ...UNTRACKED.map((c) => ({ slug: c.slug, name: c.name })),
 ];
 const KNOWN = new Set(UPSKILL_COURSES.map((c) => c.slug));
@@ -50,7 +51,10 @@ const KNOWN = new Set(UPSKILL_COURSES.map((c) => c.slug));
  * The courses that exist today (user, 14 Dec): the admin's "Unbuilt as
  * coming soon" shortcut leaves these showing. Nothing else uses this list.
  */
-export const BUILT_COURSES: readonly string[] = [...TRACKED.map((c) => c.slug), AI_ENGINEERING_COURSE, TRUST_OPS_COURSE, GENAI, "claude", "data-analyst"];
+export const BUILT_COURSES: readonly string[] = [...TRACKED.map((c) => c.slug), AI_ENGINEERING_COURSE, TRUST_OPS_COURSE, GENAI, AGENTIC, "claude", "data-analyst"];
+
+/** Where a shown course's "Preview course" goes: a public course's own page, or a company-only one's outline in the workspace. */
+export const previewHref = (c: LibraryCourse, companySlug: string): string => c.href ?? `/org/${companySlug}/learning/${c.slug}`;
 
 // ── Reading and saving ──────────────────────────────────────────────────
 

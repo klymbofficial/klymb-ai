@@ -4,8 +4,8 @@ import { logCompany } from "@/lib/company/audit";
 import { csvCell, istDay } from "@/lib/company/journey";
 import { detailCsvRows, paceVsDue, type CsvPerson } from "@/lib/company/person-detail";
 import { courseRoster, loadDetails } from "@/lib/company/person-detail-data";
-import { AI_ENGINEERING_COURSE } from "@/lib/company/upskill-course";
-import { GENAI } from "@/data/genai-rag/catalog";
+import { AI_ENGINEERING_COURSE, CLAUDE_COURSE } from "@/lib/company/upskill-course";
+import { isEngineeringCourse } from "@/data/genai-rag/catalog";
 import { TRUST_OPS_COURSE } from "@/data/trust-ops/course";
 import { db } from "@/lib/db/client";
 
@@ -33,7 +33,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
     return [{ name: p.name, email: p.email, team: p.teamName, requirement: p.requirement, dueOn: p.dueOn, assignedAt: p.assignedAt, pace, detail }];
   });
   await logCompany(member, "company.upskill_export", { course, people: people.length });
-  const csv = detailCsvRows(people, course === AI_ENGINEERING_COURSE ? "day" : course === TRUST_OPS_COURSE || course === GENAI ? "module" : "lesson").map((r) => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
+  const csv = detailCsvRows(people, course === AI_ENGINEERING_COURSE || course === CLAUDE_COURSE ? "day" : course === TRUST_OPS_COURSE || isEngineeringCourse(course) ? "module" : "lesson").map((r) => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
   // A byte-order mark, so Excel reads names in any script correctly.
   return new Response(`﻿${csv}`, {
     headers: {

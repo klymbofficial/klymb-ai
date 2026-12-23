@@ -6,41 +6,23 @@ import { QuickCheckSheet, Toast } from "@/components/course-app/Overlays";
 import { Notes, Video } from "@/components/course-app/screens/Player";
 import { VideoBar, canSubtitle, useMenu, usePlayerKeys } from "@/components/course-app/screens/PlayerControls";
 import type { Act } from "@/components/course-app/useCourseApp";
-import { CourseUserProvider } from "@/components/course-app/user";
+import { SETTINGS, readPlayer, writePlayer } from "@/components/company/learn/player-store";
 import { defaultState, hasQuickCheck, lesson, setLessons, tick, type CourseState, type LessonContent } from "@/lib/course-app";
 
 /**
  * The public course's own lesson player, in the workspace (user, 26 Nov):
  * the same video, controls bar (play, ±10s, volume, speed, voice-over,
  * subtitles by language and size, full screen), keyboard shortcuts, the
- * paused-midway quick check, notes pinned to the video time and the viewer's
- * email on the picture. Only the player: none of the public course's screens.
+ * paused-midway quick check and notes pinned to the video time, without the
+ * viewer's email on the picture (user, 22 Dec). Only the player: none of the public course's screens.
  * Settings, notes and where each lesson was left are kept in this browser,
  * apart from the public course's own saved state.
  */
 
-const KEY = "klymb.org-player.v1";
-const SETTINGS = ["speed", "subs", "subLang", "subSize", "audio", "volume", "muted"] as const;
-
-interface Saved {
-  settings?: Partial<Pick<CourseState, (typeof SETTINGS)[number]>>;
-  notes?: CourseState["notes"];
-  qcDone?: string[];
-  /** Lessons whose video was watched to the end (or most of the way). */
-  watched?: string[];
-  /** Where each lesson's video was left, in seconds. */
-  at?: Record<string, number>;
-}
-
-const read = (): Saved => {
-  try { const v = JSON.parse(window.localStorage.getItem(KEY) ?? "null"); return v && typeof v === "object" ? v : {}; } catch { return {}; }
-};
-const write = (v: Saved) => { try { window.localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* private mode: nothing kept */ } };
-
 const noop = () => () => {};
 
 interface PlayerProps {
-  lessonId: string; content: LessonContent; email: string; name: string | null;
+  lessonId: string; content: LessonContent;
   /** False while the check has the stage: the video pauses and the shortcuts rest. */
   active: boolean;
   /** Watched most of the way (or on an earlier visit): the check may open. */
@@ -56,10 +38,10 @@ export function WorkspacePlayer(props: PlayerProps) {
   return <Player {...props} />;
 }
 
-function Player({ lessonId, content, email, name, active, onWatched, onEnded }: PlayerProps) {
+function Player({ lessonId, content, active, onWatched, onEnded }: PlayerProps) {
   const [s, setS] = useState<CourseState>(() => {
     setLessons({ [lessonId]: content });
-    const saved = read();
+    const saved = readPlayer();
     const base = defaultState();
     return {
       ...base,
@@ -90,8 +72,8 @@ function Player({ lessonId, content, email, name, active, onWatched, onEnded }: 
 
   // Keep settings, notes and the place in this lesson for next time (at most about once a second, as the clock ticks).
   useEffect(() => {
-    const saved = read();
-    write({
+    const saved = readPlayer();
+    writePlayer({
       settings: Object.fromEntries(SETTINGS.map((k) => [k, s[k]])),
       notes: s.notes,
       qcDone: s.qcDone,
@@ -102,19 +84,17 @@ function Player({ lessonId, content, email, name, active, onWatched, onEnded }: 
 
   const notes = (s.notes[lessonId] ?? []).length;
   return (
-    <CourseUserProvider value={{ email, name }}>
-      <div className="sd-app flex flex-col gap-3 bg-transparent!">
-        <div className="overflow-hidden rounded-lg">
-          <Video s={s} act={act} subs={s.subs && canSubtitle(s)} hold={!!menu.menu} bar={<VideoBar s={s} act={act} ui={menu} />} />
-        </div>
-        <details className="rounded-lg border border-line/30 bg-white text-sm">
-          <summary className="cursor-pointer px-4 py-3 font-semibold">Your notes ({notes})<span className="ml-2 font-normal text-muted">pinned to the video time, kept in this browser</span></summary>
-          <Notes s={s} act={act} />
-        </details>
-        <p className="text-xs text-muted">Shortcuts: K play/pause · J/L back or forward 10s · &lt; &gt; speed · C captions · M mute · F full screen</p>
-        {s.qcOpen && hasQuickCheck(s.cur) && <QuickCheckSheet s={s} act={act} />}
-        {s.toast && <Toast text={s.toast} />}
+    <div className="sd-app flex flex-col gap-3 bg-transparent!">
+      <div className="overflow-hidden rounded-lg">
+        <Video s={s} act={act} subs={s.subs && canSubtitle(s)} hold={!!menu.menu} bar={<VideoBar s={s} act={act} ui={menu} />} />
       </div>
-    </CourseUserProvider>
+      <details className="rounded-lg border border-line/30 bg-white text-sm">
+        <summary className="cursor-pointer px-4 py-3 font-semibold">Your notes ({notes})<span className="ml-2 font-normal text-muted">pinned to the video time, kept in this browser</span></summary>
+        <Notes s={s} act={act} />
+      </details>
+      <p className="text-xs text-muted">Shortcuts: K play/pause · J/L back or forward 10s · &lt; &gt; speed · C captions · M mute · F full screen</p>
+      {s.qcOpen && hasQuickCheck(s.cur) && <QuickCheckSheet s={s} act={act} />}
+      {s.toast && <Toast text={s.toast} />}
+    </div>
   );
 }

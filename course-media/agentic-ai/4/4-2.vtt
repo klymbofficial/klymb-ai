@@ -1,0 +1,133 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:02.519
+There are two kinds of memory.
+
+00:00:02.519 --> 00:00:07.893
+Work in progress belongs to one conversation, like waiting for the courier on T-104.
+
+00:00:07.893 --> 00:00:11.028
+It lives in the workflow's state and checkpoints.
+
+00:00:11.700 --> 00:00:17.200
+A preference is reused across conversations, like contact me by email, not phone.
+
+00:00:17.200 --> 00:00:20.256
+It lives in a long-term store, keyed by user.
+
+00:00:20.256 --> 00:00:26.165
+LangGraph's documentation draws the same line: short-term memory is scoped to a thread,
+
+00:00:26.165 --> 00:00:28.745
+and long-term memory lives in a store.
+
+00:00:29.400 --> 00:00:31.175
+Mixing them is a common bug.
+
+00:00:31.175 --> 00:00:34.661
+Either yesterday's half-finished task leaks into today,
+
+00:00:34.661 --> 00:00:38.211
+or a real preference is lost when the conversation ends.
+
+00:00:39.533 --> 00:00:44.688
+Every user gets their own namespace: users, then the user ID, then preferences.
+
+00:00:45.366 --> 00:00:49.111
+A lookup for one user can only search that user's namespace.
+
+00:00:49.111 --> 00:00:52.855
+So another user's preference can't appear, even by accident.
+
+00:00:53.533 --> 00:00:56.103
+And when a user asks you to forget something, delete it.
+
+00:00:56.766 --> 00:01:02.886
+One real gotcha, found while testing: LangGraph's store rejects namespace labels that
+
+00:01:02.886 --> 00:01:04.325
+contain a full stop.
+
+00:01:04.325 --> 00:01:09.941
+A user ID like ana dot lima raised an error, so the course uses ana dash lima.
+
+00:01:11.266 --> 00:01:13.870
+The store is LangGraph's in-memory store.
+
+00:01:13.870 --> 00:01:18.316
+In production, you'd use a persistent one, such as its Postgres store.
+
+00:01:18.966 --> 00:01:22.090
+The namespace function builds one namespace per user.
+
+00:01:22.766 --> 00:01:28.021
+Remember puts a value, recall searches only that user's namespace, and forget deletes.
+
+00:01:28.700 --> 00:01:34.017
+The demo saves Ana's contact preference, and deliberately does not save the work in progress.
+
+00:01:35.333 --> 00:01:36.300
+Three sessions.
+
+00:01:36.300 --> 00:01:37.783
+Ana saves a preference.
+
+00:01:37.783 --> 00:01:39.524
+Then Ravi starts a session.
+
+00:01:39.524 --> 00:01:42.491
+Then Ana comes back, and asks us to forget it.
+
+00:01:43.166 --> 00:01:44.228
+What does Ravi see?
+
+00:01:44.228 --> 00:01:46.072
+And what does Ana see at the end?
+
+00:01:46.072 --> 00:01:47.133
+Pause, and predict.
+
+00:01:48.466 --> 00:01:52.516
+Ana's preference is saved, and the work in progress is deliberately not.
+
+00:01:53.166 --> 00:01:54.958
+Ravi's session sees nothing.
+
+00:01:54.958 --> 00:01:56.429
+His namespace is empty.
+
+00:01:57.100 --> 00:01:59.804
+Ana sees her preference again in session three.
+
+00:01:59.804 --> 00:02:02.451
+And after she asks us to forget it, it's gone.
+
+00:02:03.766 --> 00:02:04.297
+Practice.
+
+00:02:04.297 --> 00:02:07.248
+Create the memory module and the demo, and run it.
+
+00:02:07.900 --> 00:02:12.411
+Save a second preference for Ravi, and confirm Ana still sees only her own.
+
+00:02:13.066 --> 00:02:18.202
+Then write one sentence: which facts from a helpdesk conversation should never be saved
+
+00:02:18.202 --> 00:02:19.088
+as preferences?
+
+00:02:19.766 --> 00:02:24.350
+Self-check: the other user never sees the preference, and it's gone after removal.
+
+00:02:25.666 --> 00:02:26.242
+To recap.
+
+00:02:26.242 --> 00:02:30.145
+Work in progress lives per thread; preferences live per user.
+
+00:02:30.800 --> 00:02:33.990
+One namespace per user, so lookups can't cross users.
+
+00:02:34.666 --> 00:02:36.813
+When a user asks you to forget, delete it.

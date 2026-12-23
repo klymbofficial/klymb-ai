@@ -75,8 +75,6 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
           lessonId={lesson.id}
           day={content.day}
           content={content}
-          email={member.email}
-          name={me.name}
           best={check ? { score: check.bestScore, attempts: check.attempts, passed: !!check.passedAt } : null}
           courseHref={base}
           lessonHrefBase={`${base}/lessons`}

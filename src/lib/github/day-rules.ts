@@ -28,6 +28,12 @@ export interface FileRule {
   /** Fewest characters of text, after trimming. Stops an empty file passing. */
   minChars?: number;
   contains?: ContentRule[];
+  /**
+   * Patterns the file must no longer have, e.g. a starter file's
+   * `raise NotImplementedError("Finish TODO 1")` (user, 21 Dec: the Claude
+   * bootcamp's starter kit). minCount is not used here: any match fails.
+   */
+  lacks?: ContentRule[];
 }
 
 export interface DayRules {

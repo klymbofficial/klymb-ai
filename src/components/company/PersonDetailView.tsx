@@ -61,6 +61,8 @@ export function DetailStats({ detail, pace, lastActive, assignedAt }: { detail: 
       <Stat label="Last active" value={<span className="text-base">{lastActive}</span>} note={started ? `Started: ${started.toLowerCase()} after assigning` : "Hasn't started yet"} />
       {detail.final ? (
         <Stat label="Final assessment" value={best === null ? "—" : `${best}%`} note={best === null ? `Not taken · ${detail.final.mark}% to pass` : `${best >= detail.final.mark ? "Passed" : "Not passed yet"} · ${detail.final.attempts.length} of ${detail.final.tries} tries`} />
+      ) : detail.submitted ? (
+        <Stat label="Left to do" value={total - done} note={total - done ? unitWord(detail.unit, total - done) : "Every open day is done"} />
       ) : (
         <Stat label={detail.unit === "module" ? "Tries to pass a module check" : `Checks to pass a ${detail.unit}`} value={tries === null ? "—" : tries} note={tries === null ? "None passed yet" : detail.unit === "module" ? "Average attempts until it passed" : "Average pushes until it passed"} />
       )}
@@ -199,8 +201,8 @@ export function DayCards({ detail }: { detail: PersonDetail }) {
               <h4 className="mr-auto text-sm font-semibold">Day {u.no} · {u.title}</h4>
               <Badge tone={badge.tone}>{badge.text}</Badge>
             </header>
-            <dl className="grid grid-cols-3 gap-3 border-b border-line/15 px-4 py-3 text-xs">
-              <div><dt className="text-muted">Video</dt><dd className="mt-0.5 font-semibold">{u.watchedAt ? dayText(u.watchedAt) : <span className="font-normal text-muted">Not watched (optional)</span>}</dd></div>
+            <dl className={clsx("grid gap-3 border-b border-line/15 px-4 py-3 text-xs", detail.videos === false ? "grid-cols-2" : "grid-cols-3")}>
+              {detail.videos !== false && <div><dt className="text-muted">Video</dt><dd className="mt-0.5 font-semibold">{u.watchedAt ? dayText(u.watchedAt) : <span className="font-normal text-muted">Not watched (optional)</span>}</dd></div>}
               <div><dt className="text-muted">Checks</dt><dd className="mt-0.5 font-semibold tabular-nums">{u.tries || <span className="font-normal text-muted">None yet</span>}</dd></div>
               <div><dt className="text-muted">Completed</dt><dd className="mt-0.5 font-semibold">{u.doneAt ? stamp(u.doneAt) : <span className="font-normal text-muted">—</span>}</dd></div>
             </dl>
@@ -236,6 +238,24 @@ export function DayCards({ detail }: { detail: PersonDetail }) {
           </article>
         );
       })}
+    </section>
+  );
+}
+
+/** The Claude bootcamp: each open day, and when its work was submitted. */
+export function SubmittedDays({ detail }: { detail: PersonDetail }) {
+  return (
+    <section aria-labelledby="pd-days" className="flex flex-col gap-3">
+      <h3 id="pd-days" className={H2}>Day by day</h3>
+      <ol className="overflow-hidden rounded-lg border border-line/30">
+        {detail.units.map((u) => (
+          <li key={u.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line/15 px-4 py-2.5 text-sm last:border-0">
+            <span className="mr-auto font-semibold">Day {u.no} · {u.title}</span>
+            {u.doneAt ? <span className="text-xs text-muted">Submitted {stamp(u.doneAt)}</span> : null}
+            <Badge tone={u.doneAt ? "green" : "grey"}>{u.doneAt ? "Complete" : "Not submitted"}</Badge>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }
