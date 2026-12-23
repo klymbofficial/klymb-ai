@@ -297,10 +297,14 @@ export const libraryCourses: LibraryCourse[] = [claude, agenticAi, aiCohort, dat
  * locally, while a production build (the live site, and Vercel previews) lists
  * only these. Add a course's slug here once its content is final.
  *
- * This only decides what the library and the dashboard's rows offer. A
- * course's own page and its sign-up link still work for anyone who has them.
+ * It also opens the course: on the live site a course not listed here has its
+ * own page and its sign-up (/register?track=…) send people to /courses.
+ *
+ * ai-product-manager: the first 30-day career track on the live site (user,
+ * 24 Dec). Its own page, sign-up, library card, footer link and sitemap entry
+ * open; the career-tracks area stays off (see careerAreaListed).
  */
-export const LIVE_COURSES: readonly string[] = ["claude", "system-design", "data-analyst", "ai-for-hr", ...ROADMAP_COURSES.filter(ownCard).map((u) => u.slug)];
+export const LIVE_COURSES: readonly string[] = ["claude", "system-design", "data-analyst", "ai-for-hr", "ai-product-manager", ...ROADMAP_COURSES.filter(ownCard).map((u) => u.slug)];
 
 /** Whether the library lists a course: all of them in development, only the live ones in a production build. */
 export const isListed = (slug: string) => process.env.NODE_ENV === "development" || LIVE_COURSES.includes(slug);
@@ -310,3 +314,12 @@ export const listedCourses = libraryCourses.filter((c) => isListed(c.slug));
 
 /** Any list of courses or tracks (each with a slug), kept to the ones this build lists, in their order. */
 export const listed = <T extends { slug: string }>(items: readonly T[]): T[] => items.filter((i) => isListed(i.slug));
+
+/**
+ * Whether the career-tracks area shows: /tracks, /program, the home page's
+ * tracks section and film, and About's tracks card. It is written for the five
+ * original tracks (all of them side by side, "Five roles"), so it opens only
+ * once one of those is listed, not for AI Product Manager alone (user, 24 Dec).
+ * Always on in development, like the rest.
+ */
+export const careerAreaListed = ["qa-engineer", "l1-l2-support", "project-manager", "junior-developer", "reporting-analyst"].some(isListed);

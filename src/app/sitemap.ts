@@ -3,7 +3,7 @@ import type { MetadataRoute } from "next";
 import { availablePrograms, industries, roles } from "@/data/catalog";
 import { site } from "@/data/config";
 import { challenges, tracks } from "@/data/tracks";
-import { isListed, listed } from "@/data/course-cards";
+import { careerAreaListed, isListed, listed } from "@/data/course-cards";
 
 /** Every public page. Signed-in areas are deliberately absent. */
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -16,8 +16,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   return [
     page("", 1, "weekly"),
-    ...(listed(tracks).length ? [page("/program", 0.8, "monthly")] : []),
-    ...(listed(tracks).length ? [page("/tracks", 0.8, "monthly")] : []),
+    ...(careerAreaListed ? [page("/program", 0.8, "monthly")] : []),
+    ...(careerAreaListed ? [page("/tracks", 0.8, "monthly")] : []),
     ...listed(tracks).map((t) => page(`/tracks/${t.slug}`, t.available ? 0.9 : 0.6, "monthly")),
     page("/courses", 0.8, "monthly"),
     ...roles.map((r) => page(`/courses/roles/${r.slug}`, 0.5, "monthly")),
