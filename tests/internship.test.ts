@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { INTERNSHIP, INTERNSHIP_PAY, internshipApplicationOf, internshipProblems } from "../src/lib/internship";
+import { INTERNSHIP, INTERNSHIP_COMMITMENT, INTERNSHIP_PAY, internshipApplicationOf, internshipProblems } from "../src/lib/internship";
 
-const good = { name: " Rohan  Sharma ", email: "Rohan@Gmail.com", dial: "91", phone: "98765 43210", role: "student", commits: true, why: "I talk to people all day and love selling things I use.", linkedin: "", instagram: "@rohan", city: " Pune ", org: "DTU, 3rd year", experience: "" };
+const good = { name: " Rohan  Sharma ", email: "Rohan@Gmail.com", dial: "91", phone: "98765 43210", role: "student", why: "I talk to people all day and love selling things I use.", linkedin: "", instagram: "@rohan", city: " Pune ", org: "DTU, 3rd year", experience: "" };
 
 test("the internship starts on 28 Dec 2026, for 3 months, 6 to 8 hours a day, with fixed pay and commission", () => {
   assert.equal(INTERNSHIP.startsLabel, "28 December 2026");
@@ -42,15 +42,16 @@ test("a full application becomes a clean row", () => {
   assert.equal(r.row.hours, "over20");
 });
 
-test("name, email, phone, role, time and a reason are needed; a bad LinkedIn link is caught", () => {
-  const missing = internshipProblems({ name: "", email: "x", dial: "91", phone: "12", city: " ", role: "", commits: false, why: "short", linkedin: "not a link" });
-  assert.equal(missing.length, 8);
+test("name, email, phone, city, role and a reason are needed; a bad LinkedIn link is caught", () => {
+  const missing = internshipProblems({ name: "", email: "x", dial: "91", phone: "12", city: " ", role: "", why: "short", linkedin: "not a link" });
+  assert.equal(missing.length, 7);
   assert.ok(missing.includes("your city"));
-  // Without a clear yes to the daily hours there is no application, from an old form or a new one.
-  for (const body of [{ ...good, commits: false }, { ...good, commits: "yes" }, { ...good, commits: undefined, hours: "over20" }]) {
-    const r = internshipApplicationOf(body);
-    assert.ok(!r.ok && r.missing.join() === "your yes to 6 to 8 hours a day");
-  }
+});
+
+test("the time commitment is a step under How it works, and the form doesn't ask for it", () => {
+  assert.equal(INTERNSHIP_COMMITMENT, "You give 6 to 8 hours a day for 3 months, from 28 December 2026.");
+  assert.match(readFileSync("src/app/(register)/internship/page.tsx", "utf8"), /\["Give your time", `\$\{INTERNSHIP_COMMITMENT\}/);
+  assert.doesNotMatch(readFileSync("src/components/internship/InternshipForm.tsx", "utf8"), /checkbox|COMMITMENT|commits/);
 });
 
 test("the applications table keeps emails lowercase, one per email per intake", () => {
