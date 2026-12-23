@@ -48,6 +48,8 @@ const csp = [
     "https://*.supabase.co",
     "wss://*.supabase.co",
     "https://www.google-analytics.com",
+    // The wildcard covers only subdomains; Google Analytics also posts to the bare host.
+    "https://analytics.google.com",
     "https://*.analytics.google.com",
     "https://*.googletagmanager.com",
     "https://stats.g.doubleclick.net",
@@ -67,12 +69,13 @@ const csp = [
   ]
     .filter(Boolean)
     .join(" "),
-  "frame-src 'self' https://accounts.google.com https://api.razorpay.com https://checkout.razorpay.com https://td.doubleclick.net https://www.googletagmanager.com",
+  "frame-src 'self' https://accounts.google.com https://api.razorpay.com https://checkout.razorpay.com https://td.doubleclick.net https://www.googletagmanager.com https://www.facebook.com/tr/",
   // Clickjacking: nothing may embed this site.
   "frame-ancestors 'none'",
   "base-uri 'self'",
-  // Sign-in posts to Google; nothing else may be a form target.
-  "form-action 'self' https://accounts.google.com",
+  // Sign-in posts to Google, and the Meta Pixel posts longer events as a form
+  // into a hidden frame (allowed above). Nothing else may be a form target.
+  "form-action 'self' https://accounts.google.com https://www.facebook.com/tr/",
   "object-src 'none'",
   // Production is HTTPS already; on http://localhost it would break same-origin redirects.
   isDev ? "" : "upgrade-insecure-requests",

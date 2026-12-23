@@ -96,7 +96,7 @@ export const SKILL_STATEMENT =
 export const PAGE = {
   heroLine: "Find jobs that fit your CV",
   heroAccent: "with Claude Free.",
-  heroLede: "Two jobs. One CV. Which would you apply for? Learn RCTF prompting, build a custom Claude Skill and practise the interview for your top pick. We provide the sample CV and job descriptions.",
+  heroLede: "Stop guessing which jobs to apply for. In one free live hour, use Claude to compare two sample job descriptions with a sample CV, spot the missing skills and practise an interview answer. No coding needed.",
   closeLine: "Pick your next role",
   closeAccent: "and make your case.",
   metaTitle: "Claude Masterclass | Find jobs that fit your CV with Claude Free",

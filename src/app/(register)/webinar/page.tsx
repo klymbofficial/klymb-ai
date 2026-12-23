@@ -66,16 +66,17 @@ export default function WebinarPage() {
 
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
           {/* Hero and the ticket. */}
-          <section className="grid items-start gap-x-[clamp(2rem,5vw,5rem)] gap-y-12 py-[clamp(2rem,6vh,4.5rem)] lg:grid-cols-2">
-            <div className="flex flex-col items-start gap-7">
+          <section className="grid items-start gap-x-[clamp(2rem,5vw,5rem)] gap-y-7 py-[clamp(1.5rem,6vh,4.5rem)] sm:gap-y-12 lg:grid-cols-2">
+            <div className="flex flex-col items-start gap-5 sm:gap-7">
               <span className="rounded-full bg-red-tint px-3.5 py-1.5 text-[13px] font-semibold uppercase tracking-[0.08em] text-red-strong">{webinarFee()} · Live · 60 minutes</span>
               <h1 className="text-[clamp(2.5rem,6vw,5.25rem)] font-extrabold leading-[0.98] tracking-[-0.045em]">
                 {PAGE.heroLine}
                 <span className="block italic text-red-strong">{PAGE.heroAccent}</span>
               </h1>
               <p className="max-w-[560px] text-[clamp(1.0625rem,1.5vw,1.25rem)] leading-normal text-ink/80">{PAGE.heroLede}</p>
-              <p className="-mt-3 text-[15px] text-ink/70">{WEBINAR.dateLabel} · {WEBINAR.timeLabel} ({WEBINAR.otherZones})</p>
-              <dl className="grid w-full grid-cols-2 border-y-2 border-line/30 sm:grid-cols-4">
+              <p className="-mt-3 text-[15px] text-ink/70">{WEBINAR.dateLabel} · {WEBINAR.timeLabel}<span className="hidden sm:inline"> ({WEBINAR.otherZones})</span></p>
+              {/* Hidden on phones: the line above and the ticket say the same, and the form needs to be close. */}
+              <dl className="hidden w-full border-y-2 border-line/30 sm:grid sm:grid-cols-4">
                 {FACTS.map(([k, v]) => (
                   <div key={k} className="grid gap-1 py-4 pr-4">
                     <dt className="text-xs uppercase tracking-[0.12em] text-ink/65">{k}</dt>
