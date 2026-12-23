@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { CalendarDays, IndianRupee, Laptop, Timer } from "lucide-react";
+import { CalendarDays, Clock, IndianRupee, Laptop, Timer } from "lucide-react";
 import presenting from "@/assets/track-page/presenting.jpg";
 import { CookieBanner } from "@/components/legal/CookieBanner";
 import { InternshipForm } from "@/components/internship/InternshipForm";
-import { INTERNSHIP } from "@/lib/internship";
+import { INTERNSHIP, INTERNSHIP_PAY } from "@/lib/internship";
+import { SUBSCRIPTION_NAME } from "@/lib/subscription";
 
 const title = "Growth & Community Intern at Klymb.ai";
-const description = `Build connections. Help others upskill. Grow with Klymb.ai. A remote, ${INTERNSHIP.months}-month internship from ${INTERNSHIP.startsLabel}: earn ${INTERNSHIP.commissionPct}% on every paid enrollment through your personal link.`;
+const description = `Build connections. Help others upskill. Grow with Klymb.ai. A remote, ${INTERNSHIP.months}-month sales internship from ${INTERNSHIP.startsLabel}, ${INTERNSHIP.dailyHours}: ${INTERNSHIP_PAY}.`;
 
 export const metadata: Metadata = {
   title, description,
@@ -20,15 +21,22 @@ export const metadata: Metadata = {
 const FACTS = [
   { Icon: Laptop, text: "Remote" },
   { Icon: Timer, text: `${INTERNSHIP.months} months` },
-  { Icon: IndianRupee, text: "Performance-based earnings" },
+  { Icon: Clock, text: INTERNSHIP.dailyHours },
+  { Icon: IndianRupee, text: `${INTERNSHIP.fixedPay} a month + performance-based earnings` },
   { Icon: CalendarDays, text: `Starts ${INTERNSHIP.startsLabel}` },
+] as const;
+
+const WORK = [
+  "Reach out to people every day and tell them about Klymb.ai.",
+  `Promote and sell our courses and the ${SUBSCRIPTION_NAME} subscription.`,
+  "Help each person choose what fits their goal, and follow up with them.",
 ] as const;
 
 const STEPS: [string, string][] = [
   ["Apply", "Two minutes. Tell us who you are and why you'd be good at this."],
   ["A short call", "We call the people we shortlist for a quick chat, usually within a few days."],
-  ["Your own link", "Once you're in, you get a personal link for our courses. Every purchase through it is counted as yours, and you can see your sales as they happen."],
-  [`Earn ${INTERNSHIP.commissionPct}% on every paid enrollment`, `${INTERNSHIP.commissionPct}% of what each buyer actually pays, added up and paid to you after the end of each month. A buyer's refund doesn't reduce what you've earned.`],
+  ["Your own link", "Once you're in, you get a personal link to share. Sales through it are counted as yours, and you can see them as they happen."],
+  ["Get paid every month", `${INTERNSHIP.fixedPay} is fixed. The rest depends on your performance: the more you sell, the more you earn. Those earnings are added up and paid after the end of each month, and a buyer's refund doesn't reduce them.`],
 ];
 
 /** The internship, laid out like /webinar: what it is on the left, the application beside it (under it on a phone). */
@@ -46,7 +54,7 @@ export default function InternshipPage() {
               Build connections. Help others upskill. <span className="text-red-soft">Grow with Klymb.ai</span>
             </h1>
             <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-white/80">
-              Connect learners with relevant courses, grow your network, and gain practical experience in outreach and business development. Earn {INTERNSHIP.commissionPct}% on every paid enrollment through your personal link.
+              A sales and outreach internship. You reach out to people, tell them about Klymb.ai, and help them find the right course. You get {INTERNSHIP_PAY}.
             </p>
             <ul className="mt-5 flex flex-wrap gap-2" aria-label="The role at a glance">
               {FACTS.map(({ Icon, text }) => (
@@ -58,6 +66,15 @@ export default function InternshipPage() {
             <a href="#apply" className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white px-5 py-3.5 text-base font-bold text-red-strong no-underline transition-transform duration-150 active:scale-[0.98] lg:hidden">
               Apply now <span aria-hidden="true">↓</span>
             </a>
+
+            <h2 className="mt-9 text-xs font-extrabold uppercase tracking-[0.16em] text-white/60">What you&apos;ll do</h2>
+            <ul className="mt-3 flex flex-col gap-2.5">
+              {WORK.map((w) => (
+                <li key={w} className="flex gap-3 text-[15px] leading-relaxed text-white/85">
+                  <span aria-hidden="true" className="mt-[9px] size-1.5 flex-none rounded-full bg-red-soft" />{w}
+                </li>
+              ))}
+            </ul>
 
             <h2 className="mt-9 text-xs font-extrabold uppercase tracking-[0.16em] text-white/60">How it works</h2>
             <ol className="mt-3 flex flex-col">
@@ -72,7 +89,7 @@ export default function InternshipPage() {
               ))}
             </ol>
             <p className="mt-5 text-sm leading-relaxed text-white/70">
-              This is a commission-based opportunity with no fixed stipend.
+              This needs {INTERNSHIP.dailyHours}. Please apply only if you can commit to that.
             </p>
           </div>
         </section>

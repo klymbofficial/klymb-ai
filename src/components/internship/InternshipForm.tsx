@@ -3,7 +3,7 @@
 import clsx from "clsx";
 import { ChevronDown } from "lucide-react";
 import { useState } from "react";
-import { HOURS, INTERNSHIP, INTERNSHIP_LIMITS, internshipProblems, type Hours } from "@/lib/internship";
+import { INTERNSHIP, INTERNSHIP_COMMITMENT, INTERNSHIP_LIMITS, internshipProblems } from "@/lib/internship";
 import { DIAL_CODES, INDIA_DIAL, phoneProblem, type SdRole } from "@/lib/sd-offer";
 import { keepPhoneChars } from "@/lib/phone-input";
 
@@ -54,7 +54,7 @@ export function InternshipForm() {
   const [org, setOrg] = useState("");
   const [linkedin, setLinkedin] = useState("");
   const [instagram, setInstagram] = useState("");
-  const [hours, setHours] = useState<Hours | "">("");
+  const [commits, setCommits] = useState(false);
   const [experience, setExperience] = useState("");
   const [why, setWhy] = useState("");
   const [website, setWebsite] = useState("");
@@ -63,7 +63,7 @@ export function InternshipForm() {
   const [error, setError] = useState("");
   const [done, setDone] = useState<{ emailed: boolean } | null>(null);
 
-  const missing = internshipProblems({ name, email, dial, phone, city, role, hours, why, linkedin });
+  const missing = internshipProblems({ name, email, dial, phone, city, role, commits, why, linkedin });
   const wrong = (what: string) => tried && missing.includes(what);
   const india = dial === INDIA_DIAL;
 
@@ -89,7 +89,7 @@ export function InternshipForm() {
     const res = await fetch("/api/internship/apply", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, email, dial, phone, city, role, org, linkedin, instagram, hours, experience, why, website }),
+      body: JSON.stringify({ name, email, dial, phone, city, role, org, linkedin, instagram, commits, experience, why, website }),
     }).catch(() => null);
     const out = await res?.json().catch(() => null);
     setBusy(false);
@@ -101,7 +101,7 @@ export function InternshipForm() {
     <form noValidate onSubmit={submit} className="flex flex-col gap-5">
       <div>
         <h2 className="display text-2xl sm:text-3xl">Apply to join the team</h2>
-        <p className="mt-1 text-sm text-muted">Takes about two minutes. Starts {INTERNSHIP.startsLabel}.</p>
+        <p className="mt-1 text-sm text-muted">Takes about two minutes. Starts {INTERNSHIP.startsLabel}, {INTERNSHIP.dailyHours}.</p>
       </div>
 
       {/* Hidden from people; bots fill it in. */}
@@ -147,8 +147,6 @@ export function InternshipForm() {
         </div>
       )}
 
-      <Pills label="Time you can give" value={hours} options={HOURS} onPick={setHours} invalid={tried && !hours} />
-
       <div>
         <label htmlFor="i-linkedin" className="text-[13px] font-bold">LinkedIn profile {optional}</label>
         <input id="i-linkedin" type="url" inputMode="url" value={linkedin} onChange={(e) => setLinkedin(e.target.value)} autoCapitalize="none" spellCheck={false} placeholder="linkedin.com/in/your-name" maxLength={INTERNSHIP_LIMITS.linkedin} aria-invalid={wrong("a LinkedIn profile link, or leave it blank")} className={clsx(input, wrong("a LinkedIn profile link, or leave it blank") ? bad : ok)} />
@@ -168,6 +166,11 @@ export function InternshipForm() {
         <label htmlFor="i-why" className="text-[13px] font-bold">Why do you want this, and why would you be good at it?</label>
         <textarea id="i-why" value={why} onChange={(e) => setWhy(e.target.value)} rows={4} placeholder="A few lines is enough." maxLength={INTERNSHIP_LIMITS.why} aria-invalid={wrong("a few lines on why you want this")} className={clsx(input, wrong("a few lines on why you want this") ? bad : ok, "resize-y")} />
       </div>
+
+      <label className={clsx("flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-3.5", tried && !commits ? "border-error/60" : "border-line/40")}>
+        <input type="checkbox" checked={commits} onChange={(e) => setCommits(e.target.checked)} aria-invalid={tried && !commits} className="mt-0.5 size-5 flex-none accent-red-strong" />
+        <span className="text-sm font-semibold leading-relaxed">{INTERNSHIP_COMMITMENT}</span>
+      </label>
 
       {tried && missing.length > 0 && <p role="alert" className="rounded-xl bg-error-tint px-4 py-3 text-sm font-medium text-error">Add {missing.join(", ")}.</p>}
       {error && <p role="alert" className="rounded-xl bg-error-tint px-4 py-3 text-sm font-medium text-error">{error}</p>}

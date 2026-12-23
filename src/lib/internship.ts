@@ -2,20 +2,36 @@ import { normaliseEmail } from "@/lib/email";
 import { INDIA_DIAL, linkedInProblem, phoneOf, phoneProblem, type SdRole } from "@/lib/sd-offer";
 
 /**
- * The sales internship on /internship: three months, commission only, 20% of
- * what each buyer actually pays, credited through the intern's personal link.
+ * The sales internship on /internship: three months, 6 to 8 hours a day, a
+ * fixed amount every month plus commission on what each buyer actually pays,
+ * credited through the intern's personal link. The public page and the emails
+ * say "performance-based earnings", never the rate: `commissionPct` is for the
+ * sums and for signed-in pages.
  * The next intake gets a new `batch`, so its applications sit apart. The
- * start moved from 1 to 15 December 2026; the batch id stayed "2026-12" so
- * everyone who applied before the move stays in the same list.
+ * start moved from 1 to 15 to 28 December 2026; the batch id stayed "2026-12"
+ * so everyone who applied before the moves stays in the same list.
  */
 export const INTERNSHIP = {
   batch: "2026-12",
-  startsAt: "2026-12-15T00:00:00+05:30",
-  startsLabel: "15 December 2026",
+  startsAt: "2026-12-28T00:00:00+05:30",
+  startsLabel: "28 December 2026",
   months: 3,
+  fixedPay: "₹5,000",
+  dailyHours: "6 to 8 hours a day",
   commissionPct: 20,
 } as const;
 
+/** The pay in one line, as the page and the emails say it. */
+export const INTERNSHIP_PAY = `${INTERNSHIP.fixedPay} fixed every month, plus performance-based earnings`;
+
+/** What someone applying has to agree to. */
+export const INTERNSHIP_COMMITMENT = `I can give ${INTERNSHIP.dailyHours} for ${INTERNSHIP.months} months, from ${INTERNSHIP.startsLabel}.`;
+
+/**
+ * How applications store their time. Everyone who applied before 23 December
+ * 2026 picked one of these; now the form asks for the daily commitment above
+ * instead, which is saved as "over20".
+ */
 export const HOURS = [
   { key: "under10", label: "Under 10 hours a week" },
   { key: "10to20", label: "10 to 20 hours a week" },
@@ -36,18 +52,18 @@ export const INTERNSHIP_LIMITS = { name: 120, city: 80, org: 160, linkedin: 200,
 
 export interface InternshipForm {
   name: string; email: string; dial: string; phone: string; city: string; role: SdRole | ""; org: string;
-  linkedin: string; instagram: string; hours: Hours | ""; experience: string; why: string;
+  linkedin: string; instagram: string; commits: boolean; experience: string; why: string;
 }
 
 /** What is still missing, as the words for "Add …". Empty when the form can be sent. */
-export function internshipProblems(f: Pick<InternshipForm, "name" | "email" | "dial" | "phone" | "city" | "role" | "hours" | "why" | "linkedin">) {
+export function internshipProblems(f: Pick<InternshipForm, "name" | "email" | "dial" | "phone" | "city" | "role" | "commits" | "why" | "linkedin">) {
   const missing: string[] = [];
   if (f.name.trim().length < 2) missing.push("your name");
   if (!normaliseEmail(f.email)) missing.push("a valid email");
   if (!phoneOf(f.dial || INDIA_DIAL, f.phone)) missing.push(phoneProblem(f.dial || INDIA_DIAL));
   if (f.city.trim().length < 2) missing.push("your city");
   if (f.role !== "student" && f.role !== "working") missing.push("student or working professional");
-  if (!HOURS.some((h) => h.key === f.hours)) missing.push("how much time you can give");
+  if (!f.commits) missing.push(`your yes to ${INTERNSHIP.dailyHours}`);
   if (f.why.trim().length < INTERNSHIP_LIMITS.whyMin) missing.push("a few lines on why you want this");
   if (f.linkedin.trim() && linkedInProblem(f.linkedin)) missing.push("a LinkedIn profile link, or leave it blank");
   return missing;
@@ -68,7 +84,7 @@ export function internshipApplicationOf(body: unknown): { ok: true; row: Interns
     name: line(b.name, INTERNSHIP_LIMITS.name), email: String(b.email ?? ""), dial: String(b.dial ?? INDIA_DIAL), phone: String(b.phone ?? ""),
     city: line(b.city, INTERNSHIP_LIMITS.city),
     role: (b.role === "student" || b.role === "working" ? b.role : "") as SdRole | "",
-    hours: (HOURS.some((h) => h.key === b.hours) ? b.hours : "") as Hours | "",
+    commits: b.commits === true,
     why: para(b.why, INTERNSHIP_LIMITS.why), linkedin: line(b.linkedin, INTERNSHIP_LIMITS.linkedin),
   };
   const missing = internshipProblems(f);
@@ -77,7 +93,7 @@ export function internshipApplicationOf(body: unknown): { ok: true; row: Interns
   return {
     ok: true,
     row: {
-      name: f.name, email: normaliseEmail(f.email)!, phone: phoneOf(f.dial, f.phone)!, role: f.role as SdRole, hours: f.hours as Hours, why: f.why,
+      name: f.name, email: normaliseEmail(f.email)!, phone: phoneOf(f.dial, f.phone)!, role: f.role as SdRole, hours: "over20", why: f.why,
       city: f.city, org: line(b.org, INTERNSHIP_LIMITS.org) || null,
       linkedin: f.linkedin || null, instagram: instagram || null,
       sales_experience: para(b.experience, INTERNSHIP_LIMITS.experience) || null,
