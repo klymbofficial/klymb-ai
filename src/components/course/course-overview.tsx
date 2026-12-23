@@ -57,7 +57,7 @@ export async function CourseOverview({ slug, cta, aboveModules }: { slug: string
             tagline={course.tagline}
             meta={course.level}
             orbit={course.hero}
-            cta={cta}
+            cta={cta ?? (course.app ? { href: course.app, label: progress.done.length ? `Continue the course` : `Start ${unit} 1` } : undefined)}
           />
           <p>{course.description}</p>
 
@@ -84,7 +84,7 @@ export async function CourseOverview({ slug, cta, aboveModules }: { slug: string
               );
               return (
                 <li key={m.slug} className="crs-frame" style={{ margin: "12px 0" }}>
-                  {s.state === "open" ? <Link href={`/learn/courses/${course.slug}/${m.slug}`} style={{ textDecoration: "none" }}>{body}</Link> : <div aria-disabled="true">{body}</div>}
+                  {s.state === "open" ? <Link href={course.app ?? `/learn/courses/${course.slug}/${m.slug}`} style={{ textDecoration: "none" }}>{body}</Link> : <div aria-disabled="true">{body}</div>}
                 </li>
               );
             })}

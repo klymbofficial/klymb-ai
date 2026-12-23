@@ -47,6 +47,8 @@ export default async function CourseModulePage({ params }: RouteParams) {
   const email = verifiedEmailFrom(session);
   if (!email) redirect("/learn/login");
   const { course, idx, mod } = r;
+  // A course with its own app is taken there.
+  if (course.app) redirect(course.app);
   // A course sold by enrolment: enrolling (free) opens the start of Module 1;
   // the rest needs the fee. The join page handles both steps.
   let preview = false;

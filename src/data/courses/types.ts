@@ -254,4 +254,6 @@ export type Course = {
   unit?: string;
   /** Titles of the days or modules still being made, listed as coming soon, in order. */
   upcoming?: string[];
+  /** The course's own app (as System Design's), where its lessons are taken. Its module pages send learners there. */
+  app?: string;
 };
