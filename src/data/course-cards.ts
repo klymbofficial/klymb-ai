@@ -152,7 +152,7 @@ const dataAnalyst: LibraryCourse = {
 
 /**
  * AI for HR Practitioners: a free, day-by-day video course read by its own app
- * (src/data/courses/ai-for-hr). Day 1 is out; the other eleven are coming soon.
+ * (src/data/courses/ai-for-hr). Days 1 and 2 are out; the other ten are coming soon.
  * Reading it needs a signed-in account only.
  */
 const aiForHr: LibraryCourse = {

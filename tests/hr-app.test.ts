@@ -28,11 +28,38 @@ test("the day list has every day, and the one to do now is Day 1 until it's done
   const fresh = dayRows(aiForHrCourse, { done: [], quiz: {} }, {}, "Asia/Kolkata");
   assert.equal(fresh.length, 12);
   assert.equal(heroDay(fresh).n, 1);
-  assert.equal(fresh[1].state.state, "soon");
+  assert.equal(fresh[1].state.state, "locked");
+  assert.equal(fresh[2].state.state, "soon");
   assert.match(paceLine(fresh, "Day").title, /Day 1 is ready/);
-  const done = dayRows(aiForHrCourse, { done: [day1.slug], quiz: { [day1.slug]: { score: 6, total: 6 } } }, { [day1.slug]: new Date().toISOString() }, "Asia/Kolkata");
-  assert.equal(heroDay(done).n, 1);
-  assert.match(paceLine(done, "Day").title, /Day 2 is coming soon/);
+  const now = new Date("2026-12-24T09:00:00Z");
+  const one = { done: [day1.slug], quiz: { [day1.slug]: { score: 6, total: 6 } } };
+  // Day 1 done this morning: Day 2 opens tomorrow, in the learner's time zone.
+  const today = dayRows(aiForHrCourse, one, { [day1.slug]: "2026-12-24T05:00:00Z" }, "Asia/Kolkata", now);
+  assert.equal(heroDay(today).n, 1);
+  assert.match(paceLine(today, "Day").title, /Day 2 opens Friday 25 December/);
+  // Done yesterday: Day 2 is open today.
+  const yesterday = dayRows(aiForHrCourse, one, { [day1.slug]: "2026-12-23T05:00:00Z" }, "Asia/Kolkata", now);
+  assert.equal(heroDay(yesterday).n, 2);
+  assert.match(paceLine(yesterday, "Day").title, /Day 2 is open today/);
+  // Both done: Day 3 is coming soon.
+  const day2 = aiForHrCourse.modules[1];
+  const both = dayRows(aiForHrCourse, { done: [day1.slug, day2.slug], quiz: {} }, { [day1.slug]: "2026-12-22T05:00:00Z", [day2.slug]: "2026-12-23T05:00:00Z" }, "Asia/Kolkata", now);
+  assert.match(paceLine(both, "Day").title, /Day 3 is coming soon/);
+});
+
+test("Day 2 has a video, notes, the sorting practice and a pass-4-of-6 quiz", () => {
+  const day2 = aiForHrCourse.modules[1];
+  assert.equal(day2.number, 2);
+  const v = day2.blocks.find((b) => b.type === "video");
+  assert.ok(v && v.type === "video" && v.file === "day-02.mp4");
+  const q = day2.blocks.find((b) => b.type === "quiz");
+  assert.ok(q && q.type === "quiz" && q.questions.length === 6 && q.passMark === 4);
+  const practice = day2.blocks.find((b) => b.type === "visual");
+  assert.ok(practice && practice.type === "visual" && practice.visual.kind === "classify");
+  if (practice.visual.kind === "classify") {
+    const ids = new Set(practice.visual.buckets.map((b) => b.id));
+    assert.ok(practice.visual.items.every((i) => ids.has(i.bucket)));
+  }
 });
 
 test("a link opens the overview until this person enrolls or has saved progress", () => {
