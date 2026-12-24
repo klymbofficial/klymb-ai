@@ -9,7 +9,7 @@ import { Icon, type IconName } from "@/components/course-app/icons";
 import { KlymbLogo } from "@/components/layout/KlymbLogo";
 import type { Course } from "@/data/courses/types";
 import { Commitment, useStoredCommitment, type Signed } from "./Commitment";
-import { dayRows, quizOf, streak, type PlayerTab, type Progress, type Screen, type Tab } from "./model";
+import { dayRows, needsPromises, quizOf, streak, type PlayerTab, type Progress, type Screen, type Tab } from "./model";
 import { Home, ProgressScreen } from "./screens/Home";
 import { Player } from "./screens/Player";
 import { QuizQuestion, Results, type QuizRun } from "./screens/Quiz";
@@ -41,7 +41,7 @@ export interface App {
 /**
  * AI for HR Practitioners in the System Design course app's look: the same
  * sidebar and tab bar, home card, player with a side panel, one question at a
- * time and the promises before Day 1. Its own code, on the System Design app's
+ * time and the promises when Day 1 is started. Its own code, on the System Design app's
  * styles, so that course is never touched. Under 1024px it is the mobile app.
  */
 export function HrApp({ course, user, initial, initialDoneAt, timeZone }: { course: Course; user: HrUser; initial: Progress; initialDoneAt: Record<string, string>; timeZone: string }) {
@@ -53,6 +53,8 @@ export function HrApp({ course, user, initial, initialDoneAt, timeZone }: { cour
   const [doneAt, setDoneAt] = useState(initialDoneAt);
   const [run, setRun] = useState<QuizRun | null>(null);
   const [signedNow, setSigned] = useState<Signed | null>(null);
+  // The day being started while the promises are on screen.
+  const [starting, setStarting] = useState<number | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
 
   // The promises are kept on this device, as System Design keeps them.
@@ -74,11 +76,16 @@ export function HrApp({ course, user, initial, initialDoneAt, timeZone }: { cour
   const rows = useMemo(() => dayRows(course, progress, doneAt, timeZone), [course, progress, doneAt, timeZone]);
   const st = useMemo(() => streak(doneAt, timeZone), [doneAt, timeZone]);
 
-  const go: App["go"] = (to, patch) => {
+  const show: App["go"] = (to, patch) => {
     if (patch?.cur !== undefined) setCur(patch.cur);
     if (patch?.ptab) setPtab(patch.ptab);
     if (to === "home" || to === "progress") setTab(to);
     setScreen(to);
+  };
+  // Starting the first day asks for the promises; signing them opens it.
+  const go: App["go"] = (to, patch) => {
+    if (to === "player" && needsPromises(!!signed, progress)) return setStarting(patch?.cur ?? cur);
+    show(to, patch);
   };
 
   const mod = course.modules[cur];
@@ -114,8 +121,6 @@ export function HrApp({ course, user, initial, initialDoneAt, timeZone }: { cour
   if (!ready) return <div className="sd-app h-dvh" />;
 
   const showTabs = screen === "home" || screen === "progress";
-  // The promises come first, once, before anything is done.
-  const commit = !signed && progress.done.length === 0;
 
   return (
     <div className="sd-app relative flex h-dvh flex-col overflow-hidden lg:grid lg:grid-cols-[232px_minmax(0,1fr)]">
@@ -131,7 +136,13 @@ export function HrApp({ course, user, initial, initialDoneAt, timeZone }: { cour
         </main>
       </div>
       {showTabs && <TabBar tab={tab} go={go} />}
-      {commit && <Commitment user={user} onSigned={(sg) => { setSigned(sg); go("player", { cur: 0, ptab: "lessons" }); }} />}
+      {starting !== null && (
+        <Commitment
+          user={user}
+          onBack={() => setStarting(null)}
+          onSigned={(sg) => { setSigned(sg); setStarting(null); show("player", { cur: starting, ptab: "lessons" }); }}
+        />
+      )}
     </div>
   );
 }

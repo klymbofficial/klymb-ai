@@ -1,0 +1,174 @@
+/*
+ * The AI for HR overview: an HR desk. Paper cards, the two rubber stamps
+ * (blue ink for AI, red ink for a person), and folders that file themselves
+ * as the page scrolls. Scoped to .hro, on the course app's tokens.
+ */
+@layer components {
+  .hro {
+    --blue: #2b3a94;
+    --blue-soft: #dde2f6;
+    --paper: #fff;
+    overflow-x: clip;
+  }
+  .hro-hero { background: var(--sd-accent); color: #fff; }
+  .hro-hero :focus-visible, .hro-close :focus-visible { outline-color: #fff; }
+  .hro-desk :focus-visible { outline-color: var(--sd-accent); }
+  .hro-headline { font-weight: 900; font-size: clamp(40px, 11.6vw, 76px); line-height: 1; letter-spacing: -0.045em; }
+  .hro-headline > span { display: block; }
+  @media (min-width: 1024px) { .hro-headline { font-size: clamp(52px, 5.2vw, 80px); } }
+
+  /* — enroll — */
+  .hro-enroll {
+    display: inline-flex; min-height: 56px; cursor: pointer; align-items: center; justify-content: space-between; gap: 28px;
+    border-radius: 10px; padding: 0 22px; font-size: 18px; font-weight: 800; white-space: nowrap;
+  }
+  .hro-enroll svg { transition: transform 0.25s cubic-bezier(.2, .8, .2, 1); }
+  .hro-enroll:hover svg { transform: translateX(5px); }
+  .hro-enroll:disabled { cursor: progress; opacity: 0.75; }
+  .hro-enroll-paper { background: #fff; color: var(--sd-accent); }
+  .hro-enroll-paper:hover { background: var(--sd-accent-100); }
+  .hro-enroll-red { min-height: 50px; background: var(--sd-accent); color: #fff; font-size: 16px; }
+  .hro-enroll-red:hover { background: var(--sd-accent-600); }
+
+  /* — the desk — */
+  .hro-desk { display: flex; min-height: 500px; min-width: 0; flex-direction: column; gap: 18px; border-radius: 20px; background: var(--sd-bg); padding: 20px; color: var(--sd-ink); }
+  @media (min-width: 1024px) { .hro-desk { min-height: 540px; padding: 28px; } }
+  .hro-stack { position: relative; display: grid; flex: 1; min-height: 230px; margin: 10px 6px 4px; }
+  .hro-card { grid-area: 1 / 1; border-radius: 6px; background: var(--paper); box-shadow: 0 1px 2px rgba(32, 30, 29, .14), 0 10px 24px -10px rgba(32, 30, 29, .3); }
+  .hro-card-under { transform: rotate(calc(var(--n) * 2.4deg - 0.8deg)) translateY(calc(var(--n) * 5px)); }
+  .hro-card-top {
+    position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 20px; padding: 34px 22px 20px;
+    touch-action: pan-y; user-select: none; cursor: grab;
+    transform: translateX(var(--dx)) rotate(calc(var(--lean) * 5deg - 1deg));
+    transition: transform 0.35s cubic-bezier(.2, 1.2, .4, 1);
+    animation: hro-deal 0.45s cubic-bezier(.2, .8, .2, 1) backwards;
+  }
+  .hro-card-top.is-dragged { cursor: grabbing; transition: none; }
+  .hro-card-top.is-answered { cursor: default; }
+  .hro-hint-ai { color: color-mix(in srgb, var(--blue) calc(max(0, var(--lean) * -1) * 100%), var(--sd-n-600)); }
+  .hro-hint-person { color: color-mix(in srgb, var(--sd-accent) calc(max(0, var(--lean)) * 100%), var(--sd-n-600)); }
+  @keyframes hro-deal { from { opacity: 0; transform: translateY(26px) rotate(4deg) scale(.97) } }
+  /* A paper clip over the top edge. */
+  .hro-clip { position: absolute; top: -10px; left: 26px; width: 15px; height: 38px; border: 2.5px solid var(--sd-n-500); border-radius: 9px; }
+  .hro-clip::after { content: ""; position: absolute; inset: 5px 2px 7px; border: 2.5px solid var(--sd-n-500); border-top: 0; border-radius: 0 0 6px 6px; }
+
+  .hro-choice { display: flex; min-height: 56px; cursor: pointer; align-items: center; justify-content: center; gap: 10px; border-radius: 10px; padding: 8px 12px; font-size: 16px; line-height: 1.15; font-weight: 800; color: #fff; }
+  .hro-choice-ai { background: var(--blue); }
+  .hro-choice-ai:hover { background: #212d78; }
+  .hro-choice-person { background: var(--sd-accent); }
+  .hro-choice-person:hover { background: var(--sd-accent-600); }
+  .hro-next { justify-content: space-between; padding-inline: 18px; background: var(--sd-ink); }
+  .hro-next:hover { background: #000; }
+
+  .hro-tray { display: flex; flex-direction: column; gap: 10px; border-radius: 10px; padding: 12px; }
+  .hro-ai { background: var(--blue-soft); color: var(--blue); }
+  .hro-person { background: var(--sd-accent-100); color: var(--sd-accent); }
+
+  /* — rubber stamps — */
+  .hro-stamp {
+    display: inline-block; transform: rotate(-7deg); border: 3px solid currentColor; border-radius: 6px; padding: 7px 12px 6px;
+    font-size: 19px; line-height: 1; font-weight: 900; letter-spacing: 0.01em; text-transform: uppercase; mix-blend-mode: multiply;
+    box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 3px currentColor;
+    /* Uneven ink. */
+    -webkit-mask-image: radial-gradient(circle at 22% 30%, #000b 0, #000 26%), radial-gradient(circle at 82% 78%, #000b 0, #000 22%); -webkit-mask-composite: source-in;
+    mask-image: radial-gradient(circle at 22% 30%, #000b 0, #000 26%), radial-gradient(circle at 82% 78%, #000b 0, #000 22%); mask-composite: intersect;
+  }
+  .hro-stamp-ai { color: var(--blue); }
+  .hro-stamp-person { color: #a3080f; }
+  .hro-stamp-in { font-size: 23px; animation: hro-stamp 0.32s cubic-bezier(.3, 1.4, .5, 1) backwards; }
+  @keyframes hro-stamp { from { opacity: 0; transform: rotate(-16deg) scale(2.3) } }
+
+  /* — the rule, in four scenes — */
+  .hro-panel { display: flex; flex-direction: column; gap: 20px; border-radius: 20px; background: var(--paper); padding: 20px; }
+  @media (min-width: 1024px) { .hro-panel { padding: 24px; } }
+  .hro-stage { display: grid; height: 240px; align-items: center; overflow: hidden; border-radius: 12px; background: var(--blue-soft); padding: 18px; }
+
+  .hro-letter { display: flex; flex-direction: column; gap: 5px; border-radius: 4px; background: var(--paper); padding: 34px 18px 16px; font-size: 15px; line-height: 1.45; font-weight: 500; white-space: nowrap; }
+  .hro-type { display: block; clip-path: inset(0 0 0 0); }
+  .hro-strike { position: absolute; top: 52%; left: -3px; right: -3px; height: 2.5px; transform: rotate(-1.5deg); transform-origin: left; background: #a3080f; }
+  .hro-pen { position: absolute; bottom: calc(100% - 1px); left: 14px; transform: rotate(-3deg); font-size: 17px; font-weight: 800; color: #a3080f; }
+  .is-armed .hro-type { clip-path: inset(0 100% 0 0); }
+  .is-armed .hro-strike { transform: rotate(-1.5deg) scaleX(0); }
+  .is-armed .hro-pen { opacity: 0; }
+  .is-on .hro-type { transition: clip-path 0.5s steps(22) calc(var(--i) * 0.42s); }
+  .is-on .hro-strike { transition: transform 0.3s ease-out 2.5s; }
+  .is-on .hro-pen { transition: opacity 0.2s 2.9s; }
+
+  .hro-rows { position: relative; height: 204px; }
+  .hro-row { position: absolute; inset-inline: 0; top: 0; display: grid; height: 36px; grid-template-columns: 58px 1fr; align-items: center; border-radius: 6px; background: var(--paper); padding-inline: 12px; font-size: 14px; transform: translateY(calc(var(--to) * 42px)); }
+  .hro-row i { height: 8px; width: var(--w); border-radius: 4px; background: color-mix(in srgb, var(--blue) 30%, transparent); }
+  .is-armed .hro-row { transform: translateY(calc(var(--at) * 42px)); }
+  .is-on .hro-row { transition: transform 0.75s cubic-bezier(.5, 0, .1, 1) calc(0.35s + var(--to) * 0.16s); }
+
+  .hro-dots { width: 100%; height: auto; overflow: visible; }
+  .hro-dots text { font-size: 14px; font-weight: 700; fill: var(--blue); }
+  .hro-dots rect { transform: translate(var(--x1), var(--y1)); fill: var(--blue); }
+  .hro-dots .hro-t1 { fill: #5767c4; }
+  .hro-dots .hro-t2 { fill: #83050b; }
+  .hro-dots .hro-t3 { fill: #c2575c; }
+  .hro-dots .hro-t4 { fill: #201e1d; }
+  .is-armed .hro-dots rect { transform: translate(var(--x0), var(--y0)) rotate(var(--r0)); }
+  .is-armed .hro-dots text { opacity: 0; }
+  .is-on .hro-dots rect { transition: transform 0.8s cubic-bezier(.5, 0, .1, 1) calc(0.45s + var(--i) * 0.018s); }
+  .is-on .hro-dots text { transition: opacity 0.3s calc(1.2s + var(--i) * 0.1s); }
+
+  .hro-approve { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; border-radius: 20px; background: var(--sd-accent); padding: 24px 20px; color: #fff; }
+  @media (min-width: 1024px) { .hro-approve { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; gap: 56px; padding: 48px; } }
+  .hro-request { display: flex; flex-direction: column; gap: 9px; border-radius: 6px; background: var(--paper); padding: 22px; color: var(--sd-ink); }
+  @media (min-width: 1024px) { .hro-request { padding: 28px; } }
+  .hro-greek { height: 8px; border-radius: 4px; background: var(--sd-n-200); }
+  .hro-sign { width: 100%; max-width: 132px; }
+  .hro-sign path { fill: none; stroke: var(--sd-ink); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+  .hro-stamp-scene { flex: none; max-width: 128px; text-align: center; font-size: 15px; line-height: 1.05; }
+  @media (min-width: 640px) { .hro-stamp-scene { max-width: 168px; font-size: 18px; } }
+  .is-armed .hro-sign path { stroke-dashoffset: 1; }
+  .is-armed .hro-stamp-scene { opacity: 0; transform: rotate(-16deg) scale(2.3); }
+  .is-on .hro-sign path { transition: stroke-dashoffset 1.3s ease-in-out 0.3s; }
+  .is-on .hro-stamp-scene { transition: transform 0.3s cubic-bezier(.3, 1.4, .5, 1) 1.8s, opacity 0.1s 1.8s; }
+
+  /* — folders: each sticks a tab's height below the last, so they file up as the page scrolls — */
+  .hro-cabinet { --tab: 38px; display: flex; flex-direction: column; gap: 20px; }
+  .hro-folder { position: sticky; top: calc(12px + var(--i) * var(--tab)); }
+  .hro-tab { display: flex; width: max-content; height: var(--tab); align-items: center; margin-left: calc(var(--i) * 15%); border-radius: 10px 10px 0 0; background: var(--f); padding: 2px 18px 0; font-size: 15px; font-weight: 800; }
+  .hro-folder-body { display: flex; min-height: 400px; flex-direction: column; justify-content: space-between; gap: 24px; border-radius: 14px; background: var(--f); padding: 40px 18px 12px; box-shadow: 0 -10px 24px -18px rgba(32, 30, 29, .5); }
+  .hro-folder:first-child .hro-folder-body { border-top-left-radius: 0; }
+  .hro-folder, .hro-tab { color: var(--c); }
+  .hro-folder-0 { --f: #83050b; --c: #fff; }
+  .hro-folder-1 { --f: #ecd29c; --c: #201e1d; }
+  .hro-folder-2 { --f: #c5cff0; --c: #201e1d; }
+  .hro-folder-3 { --f: #f0bfc1; --c: #201e1d; }
+  .hro-folder-4 { --f: #201e1d; --c: #fff; }
+  .hro-day { display: grid; min-height: 50px; grid-template-columns: 58px 1fr auto; align-items: center; gap: 10px; border-top: 1px solid color-mix(in srgb, currentColor 30%, transparent); padding-block: 9px; }
+  @media (min-width: 1024px) {
+    .hro-cabinet { --tab: 44px; }
+    .hro-folder-body { min-height: 400px; padding: 46px 32px 16px; }
+    .hro-day { grid-template-columns: 84px 1fr auto; min-height: 56px; }
+  }
+  /* A short window can't hold the whole pile: let it scroll as a plain list. */
+  @media (max-height: 640px) { .hro-folder { position: static; } }
+
+  /* — Day 1, minute by minute — */
+  .hro-minutes { display: flex; height: 88px; align-items: flex-end; gap: clamp(2px, 0.5vw, 7px); }
+  .hro-minutes span { height: 60%; flex: 1; border-radius: 3px; background: var(--sd-ink); }
+  .hro-minutes .is-video { height: 100%; background: var(--sd-accent); }
+  .is-armed .hro-minutes span { transform: scaleY(0.06); transform-origin: bottom; }
+  .is-on .hro-minutes span { transform-origin: bottom; transition: transform 0.5s cubic-bezier(.2, 1.2, .4, 1) calc(var(--i) * 0.03s); }
+  @media (min-width: 1024px) { .hro-minutes { height: 128px; } }
+
+  /* — the review form — */
+  .hro-form { display: flex; flex-direction: column; gap: 22px; border-radius: 20px; background: var(--paper); padding: 26px 20px; }
+  @media (min-width: 1024px) { .hro-form { gap: 28px; padding: 44px; } }
+  .hro-fields { display: grid; margin: 0; gap: 12px 24px; }
+  .hro-fields div { display: flex; flex-direction: column; border-bottom: 1.5px solid var(--sd-ink); padding-bottom: 4px; }
+  .hro-fields dt { font-size: 13px; color: var(--sd-n-700); }
+  .hro-fields dd { margin: 0; font-size: 18px; font-weight: 800; }
+  @media (min-width: 640px) { .hro-fields { grid-template-columns: repeat(3, 1fr); } }
+  .hro-goal { display: grid; grid-template-columns: 28px 1fr; gap: 14px; border-top: 1px solid var(--sd-n-300); padding-block: 13px; font-size: 16px; line-height: 1.4; }
+  .hro-goal svg { width: 28px; overflow: visible; }
+  .hro-goal rect { fill: none; stroke: var(--sd-n-500); stroke-width: 1.5; }
+  .hro-goal path { fill: none; stroke: #a3080f; stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+  .is-armed .hro-goal path { stroke-dashoffset: 1; }
+  .is-on .hro-goal path { transition: stroke-dashoffset 0.35s ease-out calc(0.3s + var(--i) * 0.28s); }
+  .hro-close { display: flex; min-height: 340px; flex-direction: column; justify-content: space-between; gap: 40px; border-radius: 20px; background: var(--sd-accent); padding: 26px 20px; color: #fff; }
+  @media (min-width: 1024px) { .hro-close { padding: 44px; } }
+}

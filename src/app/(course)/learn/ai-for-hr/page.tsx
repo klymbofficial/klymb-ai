@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next";
+import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { auth, verifiedEmailFrom } from "@/auth";
 import { HrApp } from "@/components/hr-app/HrApp";
-import { HrWelcome } from "@/components/hr-app/Welcome";
+import { HR_ENROLLED_COOKIE, isEnrolled } from "@/components/hr-app/model";
+import { HrOverview } from "@/components/hr-app/overview/Overview";
 import { getCourse } from "@/data/courses/registry";
 import { readCourseProgress, readDoneDates } from "@/lib/course-progress";
 import { IST } from "@/lib/timezone";
@@ -25,14 +27,17 @@ export const viewport: Viewport = { themeColor: "#f3f2f2", viewportFit: "cover" 
  * AI for HR Practitioners, in the System Design course app's look (user, 24
  * Dec): free with a sign-in, one day at a time. The library card, the
  * dashboard and /courses/ai-for-hr all open it.
+ *
+ * A link opens the overview first, signed in or not. "Enroll free" opens the
+ * course, and starting Day 1 asks for the two promises (user, 24 Dec).
  */
 export default async function AiForHrCoursePage() {
   const course = getCourse("ai-for-hr");
   if (!course) notFound();
   const session = await auth();
   const email = verifiedEmailFrom(session);
-  // Signed out, and link previews: the course and a Google button that comes back here, as System Design's page opens.
-  if (!email) return <HrWelcome course={course} />;
+  if (!email) return <HrOverview course={course} name={null} />;
   const [progress, doneAt, timeZone] = await Promise.all([readCourseProgress(email, course.slug), readDoneDates(email, course.slug), viewerTimeZone()]);
+  if (!isEnrolled((await cookies()).get(HR_ENROLLED_COOKIE)?.value, progress)) return <HrOverview course={course} name={session?.user?.name ?? ""} />;
   return <HrApp course={course} user={{ email, name: session?.user?.name ?? null }} initial={progress} initialDoneAt={doneAt} timeZone={timeZone ?? IST} />;
 }
