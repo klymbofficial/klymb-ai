@@ -2,11 +2,13 @@ import clsx from "clsx";
 import Link from "next/link";
 import { EmptyState } from "@/components/admin/EmptyState";
 import { ExportCsv } from "@/components/admin/ExportCsv";
+import { FreeAccessPanel, InternFreeAccess } from "@/components/admin/FreeAccess";
 import { InternActions } from "@/components/admin/InternActions";
 import { InternTabs } from "@/components/admin/InternTabs";
 import { PageTitle } from "@/components/admin/PageTitle";
 import { StatTile } from "@/components/admin/StatTile";
 import { requireSalesAdmin } from "@/lib/admin/auth";
+import { getFreeSeats } from "@/lib/admin/free-access";
 import { getInternApplications } from "@/lib/admin/internship";
 import { HOURS, INTERNSHIP, isInternStatus, STATUSES } from "@/lib/internship";
 
@@ -19,9 +21,10 @@ const TONE: Record<string, string> = { applied: "bg-surface text-ink", shortlist
 
 /** Applications from /internship, for owners and sales managers: read, call, then accept or reject. */
 export default async function AdminInternshipPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
-  await requireSalesAdmin();
+  const { owner } = await requireSalesAdmin();
   const { status } = await searchParams;
-  const rows = await getInternApplications(INTERNSHIP.batch);
+  // Free courses are an owner's to give: a sales manager sees none of it.
+  const [rows, free] = await Promise.all([getInternApplications(INTERNSHIP.batch), owner ? getFreeSeats() : null]);
   const all = rows ?? [];
   const show = isInternStatus(status) ? status : null;
   const list = show ? all.filter((r) => r.status === show) : all;
@@ -47,6 +50,9 @@ export default async function AdminInternshipPage({ searchParams }: { searchPara
         actions={<div className="flex items-center gap-2"><Link href="/internship" className="rounded-lg border border-line/50 px-3 py-1.5 text-xs font-bold hover:bg-ink hover:text-paper">Open page</Link><ExportCsv rows={csv} filename="klymb-internship" /></div>}
       />
       <InternTabs current="applications" />
+      {owner && (free
+        ? <FreeAccessPanel seats={free} />
+        : <p role="alert" className="mb-6 text-sm font-semibold text-error">Free course access can&apos;t be read right now. Reload to try again.</p>)}
       {rows === null ? (
         <EmptyState title="Can't read applications" body="The internship_applications table isn't there yet. Run db/migrations/0044_internship_applications.sql in the Neon SQL editor." />
       ) : (
@@ -88,6 +94,7 @@ export default async function AdminInternshipPage({ searchParams }: { searchPara
                   </div>
                   <div className="min-w-0">
                     <InternActions id={r.id} status={r.status} note={r.call_note} />
+                    {free && r.status === "accepted" && <InternFreeAccess email={r.email} seats={free.filter((f) => f.email === r.email)} />}
                     {r.status_changed_at && <p className="mt-1 text-[11px] text-muted">{r.status} {when(r.status_changed_at)}{r.status_by ? ` by ${r.status_by.split("@")[0]}` : ""}</p>}
                   </div>
                 </li>

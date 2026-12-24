@@ -94,6 +94,8 @@ export type AuditAction =
   | "internship.status"
   | "internship.payout"
   | "internship.code"
+  | "course.free_grant"
+  | "course.free_revoke"
   | "webinar.meet_link"
   | "webinar.meet_link_test"
   | "b2b.deal_delete"

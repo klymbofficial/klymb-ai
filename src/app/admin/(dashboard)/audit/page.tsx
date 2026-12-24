@@ -12,6 +12,8 @@ const LABELS: Record<string, string> = {
   "learner.device_reset": "Reset a learner's device",
   "payment.refund": "Refunded a payment",
   "payment.manual_add": "Added a payment made outside Razorpay, and opened the course",
+  "course.free_grant": "Gave someone a course for free",
+  "course.free_revoke": "Took back a free course",
   "admin.add": "Added an admin",
   "admin.remove": "Removed an admin",
   "ticket.status": "Updated a support request",
