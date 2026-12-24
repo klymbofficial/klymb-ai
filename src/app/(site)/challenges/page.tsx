@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { shareTags } from "@/lib/share-card";
 import { redirect } from "next/navigation";
 import { opensLater, releaseDay } from "@/lib/release";
 import { listed } from "@/data/course-cards";
@@ -10,10 +11,9 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { trackImages } from "@/data/track-images";
 import { challenges } from "@/data/tracks";
 
-export const metadata: Metadata = {
-  title: "60-day challenges",
-  description: "One scoped task a day for 60 days, built in public on GitHub and LinkedIn, with a quiz every week.",
-};
+const about = { title: "60-day challenges", description: "One scoped task a day for 60 days, built in public on GitHub and LinkedIn, with a quiz every week." };
+
+export const metadata: Metadata = { ...about, ...shareTags("challenges", about) };
 
 // Rebuilt every five minutes, so the "starts" wording goes away by itself on the release day.
 export const revalidate = 300;

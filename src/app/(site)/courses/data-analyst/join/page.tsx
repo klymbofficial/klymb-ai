@@ -17,11 +17,11 @@ import { ANALYST_COURSE, ANALYST_PATH, ANALYST_PRICE, freePreview } from "@/lib/
 import { readRegistration } from "@/lib/analyst-registration";
 import { formatINR } from "@/lib/format";
 import { INDIA_DIAL, inAppBrowser, splitPhone } from "@/lib/sd-offer";
+import { shareTags } from "@/lib/share-card";
 
-export const metadata: Metadata = {
-  title: "Join the Data Analyst course",
-  description: `${analystOffer.promise} 16 modules on data analysis, privacy and security.`,
-};
+const about = { title: "Join the Data Analyst course", description: `${analystOffer.promise} 16 modules on data analysis, privacy and security.` };
+
+export const metadata: Metadata = { ...about, ...shareTags(ANALYST_COURSE, about) };
 
 const eyebrow = "text-xs uppercase tracking-[0.12em] text-ink/70";
 const check = (

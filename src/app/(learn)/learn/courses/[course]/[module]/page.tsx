@@ -16,6 +16,7 @@ import { readRegistration } from "@/lib/analyst-registration";
 import { dayState, passingQuiz } from "@/lib/course-pace";
 import { readCourseProgress, readDoneDates } from "@/lib/course-progress";
 import { frameModules } from "@/lib/course-frame";
+import { shareTags } from "@/lib/share-card";
 import { IST } from "@/lib/timezone";
 import { viewerTimeZone } from "@/lib/viewer-tz";
 
@@ -36,7 +37,9 @@ async function resolve(params: RouteParams["params"]) {
 
 export async function generateMetadata({ params }: RouteParams): Promise<Metadata> {
   const r = await resolve(params);
-  return r ? { title: `${r.mod.title}, ${r.course.title}`, description: r.mod.summary, robots: { index: false, follow: false } } : {};
+  if (!r) return {};
+  const about = { title: `${r.mod.title}, ${r.course.title}`, description: r.mod.summary };
+  return { ...about, ...shareTags(r.course.slug, about), robots: { index: false, follow: false } };
 }
 
 /** One module of a self-paced course, for a signed-in learner, with their progress saved to their account. */
