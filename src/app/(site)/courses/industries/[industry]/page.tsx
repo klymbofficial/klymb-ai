@@ -7,6 +7,7 @@ import { ProgramGrid, ProgramGroups } from "@/components/catalog/ProgramGroups";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { availableIn, availablePrograms, getIndustry, industries, programsForIndustry } from "@/data/catalog";
 import { listed } from "@/data/course-cards";
+import { industryKey, shareTags } from "@/lib/share-card";
 
 export function generateStaticParams() {
   return industries.map((i) => ({ industry: i.slug }));
@@ -17,7 +18,8 @@ export const dynamicParams = false;
 export async function generateMetadata({ params }: { params: Promise<{ industry: string }> }): Promise<Metadata> {
   const industry = getIndustry((await params).industry);
   if (!industry) return {};
-  return { title: `${industry.name} courses`, description: `Klymb.ai courses for ${industry.name.toLowerCase()}: what is open for enrolment and what is not available.` };
+  const about = { title: `${industry.name} courses`, description: `Klymb.ai courses for ${industry.name.toLowerCase()}: what is open for enrolment and what is not available.` };
+  return { ...about, ...shareTags(industryKey(industry.slug), about) };
 }
 
 export default async function IndustryPage({ params }: { params: Promise<{ industry: string }> }) {

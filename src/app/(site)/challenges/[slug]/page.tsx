@@ -11,6 +11,7 @@ import { Eyebrow } from "@/components/ui/Eyebrow";
 import { getCurriculum } from "@/data/curricula";
 import { trackImages } from "@/data/track-images";
 import { challenges, getTrack } from "@/data/tracks";
+import { shareTags } from "@/lib/share-card";
 
 export function generateStaticParams() {
   return challenges.map((c) => ({ slug: c.slug }));
@@ -23,7 +24,9 @@ export const revalidate = 300;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const c = getTrack((await params).slug);
-  return c ? { title: `${c.name}: ${c.slug === "claude" ? 30 : 60}-day challenge`, description: c.description } : {};
+  if (!c) return {};
+  const about = { title: `${c.name}: ${c.slug === "claude" ? 30 : 60}-day challenge`, description: c.description };
+  return { ...about, ...shareTags(c.slug, about) };
 }
 
 const STEPS = [

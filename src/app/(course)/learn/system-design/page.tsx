@@ -12,11 +12,14 @@ import { SD_WHATSAPP_GROUP, hasPaidSeat } from "@/lib/sd-community";
 import { lessonContent } from "@/lib/sd-lessons";
 import { SD_COURSE, type ReferralStanding } from "@/lib/sd-offer";
 import { sdProgress, settleSdTimeZone } from "@/lib/sd-progress";
+import { shareTags } from "@/lib/share-card";
 import { viewerTimeZone } from "@/lib/viewer-tz";
 
+const about = { title: "System Design course", description: "System Design Essentials: 21 short Hinglish video lessons, from foundations to interview problems and AI system design, with daily practice and a final assessment." };
+
 export const metadata: Metadata = {
-  title: "System Design course",
-  description: "System Design Essentials: 21 short Hinglish video lessons, from foundations to interview problems and AI system design, with daily practice and a final assessment.",
+  ...about,
+  ...shareTags("system-design", about),
   // Public: the outline below is what search engines and AI assistants read. Lessons stay behind sign-in.
   alternates: { canonical: "/learn/system-design" },
   // Added to a home screen, this opens the course, not the cohort page.

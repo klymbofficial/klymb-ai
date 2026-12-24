@@ -1,8 +1,17 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { assigningCompanyBrand } from "@/lib/company/branding-data";
 import { companyCourseEmail } from "@/lib/company/auth";
 import { CLAUDE_COURSE } from "@/lib/company/upskill-course";
 import { db } from "@/lib/db/client";
+import { getTrack } from "@/data/tracks";
+import { shareTags } from "@/lib/share-card";
+
+/** A learner sharing their track or day page shares the course: its card and name, on every page under here. */
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const track = getTrack((await params).slug);
+  return track ? shareTags(track.slug, { title: track.name, description: track.description }) : {};
+}
 
 /** On the Claude bootcamp, someone whose company assigned it sees who did, and the way back to that workspace (user, 21 Dec). */
 export default async function TrackLayout({ children, params }: { children: React.ReactNode; params: Promise<{ slug: string }> }) {

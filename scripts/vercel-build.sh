@@ -11,6 +11,8 @@ set -e
 
 # Before anything else: a banned personal name must never reach the live site.
 node scripts/check-banned-names.mjs
+# A shared course link must show that course, not the site's own card.
+node scripts/check-share-cards.mjs
 
 case "$VERCEL_ENV" in
   production)
