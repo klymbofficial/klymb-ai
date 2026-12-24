@@ -13,6 +13,19 @@ export type PlayerTab = "lessons" | "notes";
 
 export interface Progress { done: string[]; quiz: Record<string, { score: number; total: number }> }
 
+/** Set by "Enroll free" (the course's actions.ts). */
+export const HR_ENROLLED_COOKIE = "hr_enrolled";
+
+/**
+ * Whether to open the course itself. Until then every link shows the overview,
+ * signed in or not. A learner with any saved progress is enrolled on every
+ * device, whether or not this browser has the cookie.
+ */
+export const isEnrolled = (cookie: string | undefined, progress: Progress) => cookie === "1" || progress.done.length > 0 || Object.keys(progress.quiz).length > 0;
+
+/** The promises come once, when the first day is started: never before, and never after a day is done. */
+export const needsPromises = (signed: boolean, progress: Progress) => !signed && progress.done.length === 0;
+
 /** One row of the day list: a day that is out (with its module), or one coming soon. */
 export interface DayRow {
   n: number;

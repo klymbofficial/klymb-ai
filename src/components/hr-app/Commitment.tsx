@@ -41,8 +41,8 @@ const PLEDGES: { icon: IconName; title: string; body: string }[] = [
 
 const HOLD_MS = 1200;
 
-/** "Make two promises", before Day 1: tick both, sign, and hold to commit. As System Design's. */
-export function Commitment({ user, onSigned }: { user: HrUser; onSigned: (s: Signed) => void }) {
+/** "Make two promises", when Day 1 is started: tick both, sign, and hold to commit. As System Design's, with a way back. */
+export function Commitment({ user, onSigned, onBack }: { user: HrUser; onSigned: (s: Signed) => void; onBack: () => void }) {
   const [pledge, setPledge] = useState([false, false]);
   const [name, setName] = useState(user.name ?? "");
   const [holding, setHolding] = useState(false);
@@ -72,14 +72,18 @@ export function Commitment({ user, onSigned }: { user: HrUser; onSigned: (s: Sig
     if (pressed.current) { pressed.current = false; setTapped((n) => n + 1); }
   };
   useEffect(() => () => window.clearTimeout(timer.current), []);
+  // Opened by a button, so it takes the keyboard, and Escape goes back while nothing is signed.
+  const dialog = useRef<HTMLDivElement>(null);
+  useEffect(() => { dialog.current?.focus(); }, []);
   const signedOn = done ? new Date(`${done.date}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "";
 
   return (
-    <div className="sd-a-screen fixed inset-0 z-[70] flex flex-col overflow-y-auto bg-sd-bg px-5 pt-14 pb-7 lg:items-center lg:justify-center lg:p-10" role="dialog" aria-modal="true" aria-label="Make a commitment">
+    <div ref={dialog} tabIndex={-1} onKeyDown={(e) => { if (e.key === "Escape" && !done) onBack(); }} className="sd-a-screen fixed inset-0 z-[70] flex flex-col overflow-y-auto bg-sd-bg px-5 pt-[max(16px,env(safe-area-inset-top))] pb-7 outline-none lg:items-center lg:justify-center lg:p-10" role="dialog" aria-modal="true" aria-label="Make a commitment">
       <div className="flex w-full flex-1 flex-col gap-4 lg:max-w-[560px] lg:flex-none">
         {!done ? (
           <>
-            <span className="sd-kicker text-sd-accent-700">Before you start</span>
+            <button type="button" onClick={onBack} className="sd-btn -ml-2 min-h-11 self-start pl-1"><Icon name="chevL" />Back to the course</button>
+            <span className="sd-kicker mt-2 text-sd-accent-700">Before you start</span>
             <h1 className="m-0 mb-1 text-[34px] leading-[.98] tracking-[-0.04em] text-balance lg:text-[52px]">Make two promises.</h1>
             <div className="flex flex-col gap-2.5" role="group" aria-label="Promises">
               {PLEDGES.map((pl, i) => {
