@@ -7,6 +7,7 @@ import { ProgramGroups } from "@/components/catalog/ProgramGroups";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { availableIn, getRole, programsForRole, roles } from "@/data/catalog";
 import { listed } from "@/data/course-cards";
+import { roleKey, shareTags } from "@/lib/share-card";
 
 export function generateStaticParams() {
   return roles.map((r) => ({ role: r.slug }));
@@ -17,7 +18,8 @@ export const dynamicParams = false;
 export async function generateMetadata({ params }: { params: Promise<{ role: string }> }): Promise<Metadata> {
   const role = getRole((await params).role);
   if (!role) return {};
-  return { title: `${role.name} courses`, description: `Klymb.ai courses for ${role.name.toLowerCase()}: what is open for enrolment and what is not available.` };
+  const about = { title: `${role.name} courses`, description: `Klymb.ai courses for ${role.name.toLowerCase()}: what is open for enrolment and what is not available.` };
+  return { ...about, ...shareTags(roleKey(role.slug), about) };
 }
 
 export default async function RolePage({ params }: { params: Promise<{ role: string }> }) {

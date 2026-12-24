@@ -15,6 +15,7 @@ import { ROADMAP_COURSES } from "@/data/upcoming-courses";
 import { ROADMAP_SAME_AS, isListed } from "@/data/course-cards";
 import { LESSON_COUNT } from "@/lib/course-app";
 import { SD_STATS } from "@/lib/sd-offer";
+import { shareTags } from "@/lib/share-card";
 
 /** The roadmap's courses (data/upcoming-courses: the climb's and MORE_COURSES) have their pages here too, beside the catalog's programs. */
 const roadmapCourse = (slug: string) => ROADMAP_COURSES.find((u) => u.slug === slug);
@@ -28,11 +29,15 @@ export const dynamicParams = false;
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const slug = (await params).slug;
   const r = roadmapCourse(slug);
-  if (r) return { title: r.name, description: `${r.area} · 10 days from ${r.start}. ${r.who} Capstone: ${r.capstone}` };
+  if (r) {
+    const about = { title: r.name, description: `${r.area} · 10 days from ${r.start}. ${r.who} Capstone: ${r.capstone}` };
+    // A roadmap course that is the same as a library one forwards there, so it has that course's card.
+    return { ...about, ...shareTags(ROADMAP_SAME_AS[slug]?.split("/").pop() ?? slug, about) };
+  }
   const p = getProgram(slug);
   if (!p) return {};
   // A program with no course behind it stays out of search results: a visitor arriving there from a search would find nothing to take.
-  return { title: p.name, description: p.summary, ...(p.status === "unavailable" && { robots: { index: false, follow: true } }) };
+  return { title: p.name, description: p.summary, ...shareTags(slug, { title: p.name, description: p.summary }), ...(p.status === "unavailable" && { robots: { index: false, follow: true } }) };
 }
 
 function Section({ id, eyebrow, title, children }: { id: string; eyebrow: string; title: string; children: React.ReactNode }) {

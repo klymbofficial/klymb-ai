@@ -9,6 +9,7 @@ import { getCourse } from "@/data/courses/registry";
 import { isListed } from "@/data/course-cards";
 import { readCourseProgress } from "@/lib/course-progress";
 import { frameModules } from "@/lib/course-frame";
+import { shareTags } from "@/lib/share-card";
 
 /**
  * A static route, not a /courses/[course] segment: /courses/[slug] is the
@@ -19,7 +20,9 @@ const SLUG = "agentic-ai";
 
 export function generateMetadata(): Metadata {
   const course = getCourse(SLUG);
-  return course ? { title: course.title, description: course.tagline } : {};
+  if (!course) return {};
+  const about = { title: course.title, description: course.tagline };
+  return { ...about, ...shareTags(SLUG, about) };
 }
 
 /**
