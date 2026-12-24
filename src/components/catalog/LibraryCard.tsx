@@ -8,6 +8,7 @@ import type { Level, LibraryCourse, MyCourse } from "@/data/course-cards";
 import { trackImages } from "@/data/track-images";
 import { opensLater, releaseDay } from "@/lib/release";
 import { HIDE_MONEY } from "@/lib/site-status";
+import { cardButton } from "./card-button";
 import { CourseArt, hasCourseArt } from "./CourseArt";
 import { TINTS } from "./tints";
 
@@ -87,7 +88,7 @@ export function LibraryCard({ course: c, mine, org }: { course: LibraryCourse; m
   const saved = parseSaved(useSyncExternalStore(subscribeSaved, readSaved, () => "[]")).includes(c.slug);
   const t = TINTS[c.tint];
   const opens = useSyncExternalStore(noChange, () => opensLater(c.slug), () => null);
-  // A roadmap course's card carries no date or "Running now" tag, and its button reads "Enroll now" (user, 12 Dec).
+  // A roadmap course's card carries no date or "Running now" tag (user, 12 Dec).
   const badge = opens ? `Starts ${releaseDay(opens)}` : c.badge;
   const d = c.card;
   // A career track keeps its photograph; the featured courses are drawn; the rest get their letters.
@@ -95,11 +96,7 @@ export function LibraryCard({ course: c, mine, org }: { course: LibraryCourse; m
   // A course the learner already has opens at their next step instead of offering to enrol.
   const href = org ? (org.href ?? null) : (mine?.href ?? c.href);
   const linked = href !== null;
-  const cta = org ? org.cta
-    : mine ? mine.label
-    : !c.open ? "How to ask about this"
-    : c.run ? "Enroll now"
-    : linked ? "Enroll" : "Coming soon";
+  const cta = org ? org.cta : mine ? mine.label : cardButton(c);
   return (
     <article className={clsx("group relative flex h-full flex-col overflow-hidden rounded-card border border-[#e2e0df] bg-card shadow-card transition-[box-shadow,transform] duration-200 hover:-translate-y-1 hover:shadow-float", linked && "cursor-pointer")}>
       <div
