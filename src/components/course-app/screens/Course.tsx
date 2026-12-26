@@ -8,6 +8,7 @@ import {
 } from "@/lib/course-app";
 import { SD_BONUS, SD_BONUS_URL } from "@/lib/sd-bonus";
 import { paceMessage, type Pace } from "@/lib/sd-pace";
+import { AdvancedCourse } from "../AdvancedCourse";
 import { CertificateCard, passedFinal } from "../Certificate";
 import { GroupCard, useExtraUnread } from "../Community";
 import { Icon } from "../icons";
@@ -135,7 +136,7 @@ function BonusCard({ s, signedIn }: { s: CourseState; signedIn: boolean }) {
  * with every lesson, the checks and the final. There is no separate course
  * dashboard: the Klymb.ai dashboard lists every course, and this page is the course.
  */
-export function Course({ s, act }: { s: CourseState; act: Act }) {
+export function Course({ s, act, company }: { s: CourseState; act: Act; company: boolean }) {
   const user = useCourseUser();
   const referral = useReferral();
   const pace = paceNow(s);
@@ -258,6 +259,9 @@ export function Course({ s, act }: { s: CourseState; act: Act }) {
           <AssessmentRow kind="final" s={s} act={act} />
           <BonusCard s={s} signedIn={!!user} />
         </div>
+
+        {/* On a laptop, beside the course intro; on a phone, after it. */}
+        <div className="order-4 mt-4 lg:order-none lg:col-start-1 lg:mt-2"><AdvancedCourse offer={!company} /></div>
 
         <section aria-labelledby="sd-intro" className="order-3 lg:col-start-2 lg:order-none">
           <h3 id="sd-intro" className="sd-h6 mb-2">Course intro</h3>

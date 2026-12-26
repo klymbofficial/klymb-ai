@@ -5,6 +5,7 @@ import { formatMoney, priceIn, type Market } from "@/lib/pricing";
 import { type PartnerOffer, withPartner } from "@/lib/partners";
 import { withCoupon } from "@/lib/sd-coupons";
 import { SD_OFFER, SD_STATS, type SdOfferState, type SdRole } from "@/lib/sd-offer";
+import { AdvancedBonus } from "./AdvancedBonus";
 import { ClaimCard } from "./ClaimCard";
 import { IntroVideo } from "./IntroVideo";
 import { ScrollTrack } from "./ScrollTrack";
@@ -52,6 +53,14 @@ export function OfferView({ offer, email, name, phone, linkedin, role, campaign,
             <span>Finish on schedule and get 100% back.</span>
             <span>Finish the course and get an interview call.*</span>
           </p>
+          {!english && (
+            <p className="m-0 flex flex-wrap items-center gap-2 text-sm text-[#d9cfc2]">
+              {["English", "Hinglish"].map((lang) => (
+                <span key={lang} className="rounded-md border border-[rgba(246,239,228,.3)] px-2 py-1 leading-none font-extrabold text-[#fbf6ee]">{lang}</span>
+              ))}
+              <span>All 21 lessons in both. Switch any time.</span>
+            </p>
+          )}
           {english && <p className="m-0 w-fit rounded-[10px] border border-[rgba(246,239,228,.3)] px-3 py-2 text-sm leading-[1.35] font-bold text-[#fbf6ee]">All 21 lessons in English: videos, reading and questions.</p>}
           <IntroVideo english={english} track={{ inApp, campaign, partner: partner?.code ?? null }} />
           <dl className="m-0 hidden grid-cols-3 gap-4 border-t border-[rgba(246,239,228,.18)] pt-[18px] lg:grid">
@@ -62,10 +71,11 @@ export function OfferView({ offer, email, name, phone, linkedin, role, campaign,
               </div>
             ))}
           </dl>
-          <div className="max-lg:order-2 max-lg:mt-5"><OfferProof english={english} /></div>
+          <div className="max-lg:order-2 max-lg:mt-5"><OfferProof english={english} advanced={offer.open} /></div>
         </div>
 
         <div id="claim" className="sd-offer-right flex scroll-mt-20 flex-col gap-4 max-lg:order-1 max-lg:mt-2">
+          {offer.open && <AdvancedBonus />}
           <ClaimCard key={referral?.code} offer={offer} email={email} name={name} phone={phone} linkedin={linkedin} role={role} campaign={campaign} referral={referral} coupon={coupon} partner={partner} market={market} resume={resume} signInFailed={signInFailed} inApp={inApp} english={english} />
           <p className="m-0 text-xs leading-[1.4] text-[#b9ad9f]">
             Sold by {entity.registeredName} ·{" "}
