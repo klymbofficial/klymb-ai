@@ -29,7 +29,8 @@ test("the day list has every day, and the one to do now is Day 1 until it's done
   assert.equal(fresh.length, 12);
   assert.equal(heroDay(fresh).n, 1);
   assert.equal(fresh[1].state.state, "locked");
-  assert.equal(fresh[2].state.state, "soon");
+  assert.equal(fresh[2].state.state, "locked");
+  assert.equal(fresh[3].state.state, "soon");
   assert.match(paceLine(fresh, "Day").title, /Day 1 is ready/);
   const now = new Date("2026-12-24T09:00:00Z");
   const one = { done: [day1.slug], quiz: { [day1.slug]: { score: 6, total: 6 } } };
@@ -41,20 +42,26 @@ test("the day list has every day, and the one to do now is Day 1 until it's done
   const yesterday = dayRows(aiForHrCourse, one, { [day1.slug]: "2026-12-23T05:00:00Z" }, "Asia/Kolkata", now);
   assert.equal(heroDay(yesterday).n, 2);
   assert.match(paceLine(yesterday, "Day").title, /Day 2 is open today/);
-  // Both done: Day 3 is coming soon.
+  // Both done, the second one yesterday: Day 3 is open today.
   const day2 = aiForHrCourse.modules[1];
-  const both = dayRows(aiForHrCourse, { done: [day1.slug, day2.slug], quiz: {} }, { [day1.slug]: "2026-12-22T05:00:00Z", [day2.slug]: "2026-12-23T05:00:00Z" }, "Asia/Kolkata", now);
-  assert.match(paceLine(both, "Day").title, /Day 3 is coming soon/);
+  const both = { [day1.slug]: "2026-12-22T05:00:00Z", [day2.slug]: "2026-12-23T05:00:00Z" };
+  const two = dayRows(aiForHrCourse, { done: [day1.slug, day2.slug], quiz: {} }, both, "Asia/Kolkata", now);
+  assert.equal(heroDay(two).n, 3);
+  assert.match(paceLine(two, "Day").title, /Day 3 is open today/);
+  // All three done: Day 4 is coming soon.
+  const day3 = aiForHrCourse.modules[2];
+  const three = dayRows(aiForHrCourse, { done: [day1.slug, day2.slug, day3.slug], quiz: {} }, { ...both, [day3.slug]: "2026-12-24T05:00:00Z" }, "Asia/Kolkata", now);
+  assert.match(paceLine(three, "Day").title, /Day 4 is coming soon/);
 });
 
-test("Day 2 has a video, notes, the sorting practice and a pass-4-of-6 quiz", () => {
-  const day2 = aiForHrCourse.modules[1];
-  assert.equal(day2.number, 2);
-  const v = day2.blocks.find((b) => b.type === "video");
-  assert.ok(v && v.type === "video" && v.file === "day-02.mp4");
-  const q = day2.blocks.find((b) => b.type === "quiz");
+for (const n of [2, 3]) test(`Day ${n} has a video, notes, the sorting practice and a pass-4-of-6 quiz`, () => {
+  const day = aiForHrCourse.modules[n - 1];
+  assert.equal(day.number, n);
+  const v = day.blocks.find((b) => b.type === "video");
+  assert.ok(v && v.type === "video" && v.file === `day-0${n}.mp4`);
+  const q = day.blocks.find((b) => b.type === "quiz");
   assert.ok(q && q.type === "quiz" && q.questions.length === 6 && q.passMark === 4);
-  const practice = day2.blocks.find((b) => b.type === "visual");
+  const practice = day.blocks.find((b) => b.type === "visual");
   assert.ok(practice && practice.type === "visual" && practice.visual.kind === "classify");
   if (practice.visual.kind === "classify") {
     const ids = new Set(practice.visual.buckets.map((b) => b.id));
