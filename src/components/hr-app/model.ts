@@ -1,9 +1,10 @@
 import type { Block, Course, CourseModule } from "@/data/courses/types";
 import { dayState, passingQuiz, type DayState } from "@/lib/course-pace";
+import type { MedalFamily, MedalIcon } from "@/lib/achievements";
 import { dayIn } from "@/lib/timezone";
 
 /**
- * What the AI for HR app draws from: the course, the learner's progress and
+ * What a daily course's app draws from: the course, the learner's progress and
  * their time zone. Pure, so the screens stay simple and the rules can be tested.
  */
 
@@ -13,8 +14,9 @@ export type PlayerTab = "lessons" | "notes";
 
 export interface Progress { done: string[]; quiz: Record<string, { score: number; total: number }> }
 
-/** Set by "Enroll free" (the course's actions.ts). */
+/** Set by "Enroll free" (each course's actions.ts). */
 export const HR_ENROLLED_COOKIE = "hr_enrolled";
+export const PM_ENROLLED_COOKIE = "pm_enrolled";
 
 /**
  * Whether to open the course itself. Until then every link shows the overview,
@@ -83,6 +85,70 @@ export function streak(doneAt: Record<string, string>, timeZone: string, now = n
   let n = 0;
   while (days.has(d)) { n++; d = prevDay(d); }
   return { current: n, today: days.has(today) };
+}
+
+/** The longest run of days in a row on which a day was completed. */
+export function longestStreak(doneAt: Record<string, string>, timeZone: string) {
+  const days = new Set(Object.values(doneAt).map((at) => dayIn(at, timeZone)));
+  let best = 0;
+  for (const day of days) {
+    let n = 0;
+    for (let d = day; days.has(d); d = prevDay(d)) n++;
+    best = Math.max(best, n);
+  }
+  return best;
+}
+
+export type Heat = "on" | "off" | "today" | "future";
+
+/** The last five weeks, Monday first, ending this Sunday: a day completed, none, or still ahead. As System Design's Progress screen. */
+export function heat(doneAt: Record<string, string>, timeZone: string, now = new Date()): Heat[] {
+  const days = new Set(Object.values(doneAt).map((at) => dayIn(at, timeZone)));
+  const today = dayIn(now, timeZone);
+  const start = new Date(`${today}T00:00:00Z`);
+  start.setUTCDate(start.getUTCDate() - ((start.getUTCDay() + 6) % 7) - 28);
+  return Array.from({ length: 35 }, (_, i) => {
+    const d = new Date(start);
+    d.setUTCDate(start.getUTCDate() + i);
+    const key = d.toISOString().slice(0, 10);
+    if (key > today) return "future";
+    return days.has(key) ? (key === today ? "today" : "on") : "off";
+  });
+}
+
+/** One of the course's modules, with its days. */
+export interface Group { n: number; title: string; rows: DayRow[]; done: number; minutes: number }
+
+export function groupsOf(course: Course, rows: DayRow[]): Group[] {
+  return (course.groups ?? []).map((g, i) => {
+    const own = rows.slice(g.from - 1, g.to);
+    return { n: i + 1, title: g.title, rows: own, done: own.filter((r) => r.done).length, minutes: own.reduce((sum, r) => sum + ((r.mod && videoOf(r.mod)?.minutes) || 0), 0) };
+  });
+}
+
+export const percent = (s: { score: number; total: number }) => Math.round((s.score / s.total) * 100);
+
+export interface DayBadge { name: string; description: string; family: MedalFamily; icon: MedalIcon; on: boolean }
+
+/** The course's badges, on System Design's rules: a first step, a good score, a habit, a module, the finish. */
+export function badgesOf(course: Course, rows: DayRow[], longest: number): DayBadge[] {
+  const name = course.appHome?.name ?? course.title;
+  const done = rows.filter((r) => r.done).length;
+  const perfect = rows.filter((r) => r.score && r.score.score === r.score.total).length;
+  const first = rows.slice(0, course.groups?.[0]?.to ?? 3);
+  const half = Math.ceil(rows.length / 2);
+  const list: DayBadge[] = [
+    { name: "First day", description: `Finished my first day of ${name}.`, family: "learn", icon: "play", on: done > 0 },
+    { name: "Perfect score", description: "Got every question right on a day's quiz.", family: "test", icon: "target", on: perfect > 0 },
+    { name: "7-day streak", description: "Learned seven days in a row.", family: "habit", icon: "flame", on: longest >= 7 },
+    { name: "Started right", description: `Finished the first ${first.length} days.`, family: "craft", icon: "zap", on: first.every((r) => r.done) },
+    { name: "Five perfect", description: "Got every question right on five quizzes.", family: "test", icon: "trending", on: perfect >= 5 },
+    { name: "Halfway there", description: `Finished ${half} of ${rows.length} days.`, family: "craft", icon: "check", on: done >= half },
+    { name: "14-day streak", description: "Learned fourteen days in a row.", family: "habit", icon: "flame", on: longest >= 14 },
+    { name: "Course complete", description: `Finished all ${rows.length} days.`, family: "learn", icon: "award", on: done === rows.length },
+  ];
+  // A streak longer than the course can't be earned.
+  return list.filter((b) => b.name !== "14-day streak" || rows.length >= 14);
 }
 
 /** "Friday 25 December". */

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { dayRows, heroDay, isEnrolled, needsPromises, notesOf, paceLine, streak } from "../src/components/hr-app/model";
+import { badgesOf, dayRows, groupsOf, heat, heroDay, isEnrolled, longestStreak, needsPromises, notesOf, paceLine, streak } from "../src/components/hr-app/model";
 import { DESK, FOLDERS } from "../src/components/hr-app/overview/content";
 import { aiForHrCourse } from "../src/data/courses/ai-for-hr/course";
 
@@ -97,4 +97,25 @@ test("the desk game follows Day 1's rule and gives none of its practice away", (
   const practice = day1.blocks.flatMap((b) => (b.type === "visual" && b.visual.kind === "classify" ? b.visual.items.map((i) => i.text) : []));
   assert.ok(practice.length > 0);
   for (const t of DESK) assert.ok(!practice.includes(t.text), t.text);
+});
+
+test("the longest streak and the last five weeks come from the days completed", () => {
+  const at = (d: string) => `${d}T06:00:00.000Z`;
+  const done = { a: at("2026-12-10"), b: at("2026-12-11"), c: at("2026-12-12"), d: at("2026-12-24"), e: at("2026-12-26") };
+  assert.equal(longestStreak(done, "Asia/Kolkata"), 3);
+  assert.equal(longestStreak({}, "Asia/Kolkata"), 0);
+  // Saturday 26 December: the week is Monday first, so Sunday is still ahead.
+  const weeks = heat(done, "Asia/Kolkata", new Date("2026-12-26T09:00:00Z"));
+  assert.equal(weeks.length, 35);
+  assert.deepEqual(weeks.slice(28), ["off", "off", "off", "on", "off", "today", "future"]);
+  assert.equal(weeks.filter((h) => h === "on" || h === "today").length, 5);
+});
+
+test("badges follow the days done, and a course without modules stays one list", () => {
+  const rows = dayRows(aiForHrCourse, { done: [day1.slug], quiz: { [day1.slug]: { score: 6, total: 6 } } }, { [day1.slug]: "2026-12-24T05:00:00Z" }, "Asia/Kolkata");
+  assert.deepEqual(groupsOf(aiForHrCourse, rows), []);
+  const badges = badgesOf(aiForHrCourse, rows, 1);
+  assert.deepEqual(badges.filter((b) => b.on).map((b) => b.name), ["First day", "Perfect score"]);
+  // Twelve days can't hold a 14-day streak.
+  assert.ok(!badges.some((b) => b.name === "14-day streak"));
 });

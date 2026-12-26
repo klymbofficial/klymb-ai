@@ -256,4 +256,8 @@ export type Course = {
   upcoming?: string[];
   /** The course's own app (as System Design's), where its lessons are taken. Its module pages send learners there. */
   app?: string;
+  /** Shorter wording for the app's home screen, where the full title and level don't fit well. */
+  appHome?: { name: string; level: string };
+  /** The app's modules: each a title over a run of days, first and last. Without them the days are one list. */
+  groups?: { title: string; from: number; to: number }[];
 };

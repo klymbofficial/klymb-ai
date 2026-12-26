@@ -1,0 +1,613 @@
+WEBVTT
+
+00:00:00.350 --> 00:00:01.780
+You did everything right.
+
+00:00:02.330 --> 00:00:07.940
+You used AI to sum up a long document, and
+then you had a second AI tool check it.
+
+00:00:08.370 --> 00:00:10.200
+Two tools, no errors.
+
+00:00:10.830 --> 00:00:13.620
+And in three weeks,
+your crew's going to break the law.
+
+00:00:14.110 --> 00:00:16.700
+You're renovating an old town hall.
+
+00:00:17.350 --> 00:00:19.940
+The building permit is sixty pages long.
+
+00:00:20.490 --> 00:00:22.040
+You turned it into one page.
+
+00:00:23.170 --> 00:00:27.820
+Then you gave that page to another tool,
+and you asked for a careful review.
+
+00:00:28.350 --> 00:00:30.120
+It said, clear, consistent,
+
+00:00:30.530 --> 00:00:31.620
+no errors found.
+
+00:00:31.890 --> 00:00:35.880
+You printed it, and you hung it
+on the wall of the site office.
+
+00:00:37.317 --> 00:00:40.617
+Your page says that work
+may start on March third.
+
+00:00:40.617 --> 00:00:44.647
+So the crew's booked, and on March third,
+they'll break up the old concrete.
+
+00:00:45.457 --> 00:00:46.907
+It's going to be loud.
+
+00:00:48.037 --> 00:00:51.867
+Then somebody opens the real permit,
+looking for something else.
+
+00:00:52.517 --> 00:00:55.227
+And on page forty-one,
+there's one sentence.
+
+00:00:55.797 --> 00:01:00.427
+No loud work before June first,
+because of nesting birds.
+
+00:01:01.137 --> 00:01:04.087
+That sentence isn't in your summary.
+
+00:01:04.517 --> 00:01:07.447
+And the second tool said
+that everything was fine.
+
+00:01:08.417 --> 00:01:10.187
+What went wrong with that check?
+
+00:01:10.997 --> 00:01:12.987
+And how would you set it up next time?
+
+00:01:23.317 --> 00:01:25.427
+The second tool never saw the permit.
+
+00:01:26.617 --> 00:01:30.167
+You gave it the summary,
+and you asked if the summary was good.
+
+00:01:30.717 --> 00:01:31.587
+And it was.
+
+00:01:32.037 --> 00:01:36.307
+Every sentence in it was clear,
+and nothing contradicted anything else.
+
+00:01:36.917 --> 00:01:39.017
+But the problem was a missing line.
+
+00:01:39.017 --> 00:01:42.327
+And a line that isn't
+there can't look wrong.
+
+00:01:43.177 --> 00:01:45.647
+So first, move the loud work.
+
+00:01:46.217 --> 00:01:47.567
+That's today's job.
+
+00:01:48.657 --> 00:01:53.187
+And next time, give the checker the permit
+itself, and a much smaller question.
+
+00:01:53.937 --> 00:01:58.407
+List every date, every limit,
+and every condition, with the page number.
+
+00:01:59.097 --> 00:02:01.307
+Then you hold that list
+next to the summary.
+
+00:02:02.457 --> 00:02:06.117
+And for anything that could stop
+your project, you open the page,
+
+00:02:06.117 --> 00:02:08.567
+and you look at it with your own eyes.
+
+00:02:10.983 --> 00:02:13.813
+So why did two tools
+feel like two opinions?
+
+00:02:15.083 --> 00:02:16.813
+Because when we say second opinion,
+
+00:02:17.263 --> 00:02:18.583
+we think of a second doctor.
+
+00:02:18.583 --> 00:02:21.493
+And a second doctor looks at you.
+
+00:02:21.683 --> 00:02:25.713
+She doesn't look at the first
+doctor's letter and say, nice letter.
+
+00:02:26.663 --> 00:02:28.773
+Your second tool looked at the letter.
+
+00:02:29.323 --> 00:02:30.953
+It compared the page with itself.
+
+00:02:31.803 --> 00:02:33.693
+Does line three fit with line eight?
+
+00:02:34.703 --> 00:02:35.813
+Is the spelling right?
+
+00:02:36.563 --> 00:02:37.933
+Is it easy to read?
+
+00:02:38.723 --> 00:02:40.993
+It answered all of those very well.
+
+00:02:41.683 --> 00:02:43.953
+But the mistake wasn't in the page.
+
+00:02:44.503 --> 00:02:47.613
+It was in the space between
+the page and the permit.
+
+00:02:48.043 --> 00:02:49.833
+And nobody was looking there.
+
+00:02:50.743 --> 00:02:54.673
+Two checks are only worth more than
+one if they look at different things.
+
+00:02:57.050 --> 00:02:59.410
+Your partner calls from the supermarket.
+
+00:02:59.790 --> 00:03:01.720
+You read out the list, from memory.
+
+00:03:02.090 --> 00:03:04.730
+Milk, bread, apples, cheese.
+
+00:03:05.730 --> 00:03:08.690
+Then your partner reads it back to you.
+
+00:03:09.070 --> 00:03:10.870
+Milk, bread, apples, cheese.
+
+00:03:11.790 --> 00:03:12.380
+Right?
+
+00:03:12.760 --> 00:03:14.470
+Right.
+
+00:03:14.930 --> 00:03:16.570
+You both feel good.
+
+00:03:17.500 --> 00:03:18.560
+That's a check, isn't it?
+
+00:03:18.560 --> 00:03:20.220
+And that evening, there's no toothpaste.
+
+00:03:20.600 --> 00:03:23.860
+It was on the piece of paper
+that's still stuck to the fridge.
+
+00:03:24.860 --> 00:03:28.360
+You could've read those four
+words to each other ten times.
+
+00:03:28.750 --> 00:03:30.960
+You could've brought in a third person.
+
+00:03:31.340 --> 00:03:34.860
+It wouldn't have helped, because all
+of you were checking the phone call.
+
+00:03:35.250 --> 00:03:37.620
+Nobody had walked over to the fridge.
+
+00:03:39.750 --> 00:03:42.820
+The people who fall into this
+one are the careful ones.
+
+00:03:43.430 --> 00:03:45.900
+A careless manager wouldn't
+have checked at all.
+
+00:03:46.930 --> 00:03:48.320
+You've got a clean page.
+
+00:03:48.830 --> 00:03:51.640
+You've got a second tool saying,
+no errors found.
+
+00:03:51.990 --> 00:03:53.620
+That's a strong sentence.
+
+00:03:54.410 --> 00:03:56.520
+It sounds like an engineer said it.
+
+00:03:57.290 --> 00:03:59.500
+But listen to what it really means.
+
+00:04:00.070 --> 00:04:02.000
+No errors found in this page.
+
+00:04:02.550 --> 00:04:04.840
+It doesn't mean that nothing's missing.
+
+00:04:05.310 --> 00:04:07.680
+It doesn't even mean
+that the page is true.
+
+00:04:08.350 --> 00:04:09.560
+Try this.
+
+00:04:10.150 --> 00:04:13.300
+Take a perfect summary,
+and cut out any line you like.
+
+00:04:13.790 --> 00:04:15.120
+Give it to a checker.
+
+00:04:15.470 --> 00:04:17.480
+It'll say, no errors found.
+
+00:04:17.870 --> 00:04:21.300
+And now you know how much
+that sentence is worth.
+
+00:04:21.830 --> 00:04:24.080
+It would've said the
+same thing either way.
+
+00:04:26.417 --> 00:04:27.547
+Let's do it properly.
+
+00:04:28.237 --> 00:04:30.787
+Grace runs a street market for a city.
+
+00:04:31.297 --> 00:04:35.987
+She's got a contract with the electricity
+company, and it's thirty-eight pages.
+
+00:04:36.717 --> 00:04:38.807
+AI has summed it up for her.
+
+00:04:39.817 --> 00:04:43.597
+Step one, she opens a fresh chat,
+and she gives it the contract,
+
+00:04:43.597 --> 00:04:45.227
+and not the summary.
+
+00:04:45.857 --> 00:04:48.407
+And she doesn't ask, is my summary right?
+
+00:04:48.537 --> 00:04:51.847
+If she did, it'd be tempted to say yes.
+
+00:04:52.717 --> 00:04:56.187
+She asks, list everything
+in here that we have to do,
+
+00:04:56.237 --> 00:04:59.227
+everything we're not allowed to do,
+and every date.
+
+00:04:59.877 --> 00:05:03.677
+Give me the page and the exact words.
+
+00:05:03.677 --> 00:05:05.347
+Twenty-three items come back.
+
+00:05:05.857 --> 00:05:07.287
+Her summary has nineteen.
+
+00:05:08.097 --> 00:05:10.607
+So there are four that didn't make it.
+
+00:05:11.017 --> 00:05:12.787
+How does she find out if they matter?
+
+00:05:17.117 --> 00:05:19.227
+Step two, she only
+looks at the difference.
+
+00:05:19.937 --> 00:05:21.927
+She doesn't read all twenty-three again.
+
+00:05:22.797 --> 00:05:24.317
+Nineteen match.
+
+00:05:24.317 --> 00:05:25.327
+Four don't.
+
+00:05:25.717 --> 00:05:27.647
+So she opens those four pages.
+
+00:05:29.177 --> 00:05:29.887
+Page nine.
+
+00:05:30.497 --> 00:05:32.287
+Send invoices by email.
+
+00:05:33.117 --> 00:05:34.547
+Fine, no harm done.
+
+00:05:35.377 --> 00:05:36.227
+Page twenty.
+
+00:05:37.057 --> 00:05:38.927
+The company may visit without calling.
+
+00:05:39.777 --> 00:05:40.507
+Good to know.
+
+00:05:41.117 --> 00:05:41.627
+Page twenty-six.
+
+00:05:41.627 --> 00:05:44.747
+Cables must be covered at night.
+
+00:05:45.397 --> 00:05:47.067
+That one goes on the list.
+
+00:05:48.157 --> 00:05:49.957
+And page thirty-one.
+
+00:05:49.957 --> 00:05:52.507
+If the market uses more
+than eighty kilowatts,
+
+00:05:52.657 --> 00:05:54.767
+the power's switched off automatically.
+
+00:05:55.957 --> 00:05:59.767
+She's got sixty stalls,
+and twelve of them sell hot food.
+
+00:06:00.337 --> 00:06:02.447
+She does the sum, and she's at ninety.
+
+00:06:03.197 --> 00:06:04.947
+That took her six minutes.
+
+00:06:05.737 --> 00:06:09.387
+And it saved her from sixty
+dark stalls on a Saturday night.
+
+00:06:11.683 --> 00:06:15.483
+Step three, she decides which lines
+she'll check herself, on paper,
+
+00:06:15.483 --> 00:06:17.173
+with her own eyes.
+
+00:06:18.243 --> 00:06:21.013
+She can't do all of them,
+and she doesn't need to.
+
+00:06:21.683 --> 00:06:24.033
+She asks, which of these
+could stop the market?
+
+00:06:24.843 --> 00:06:25.793
+The power limit.
+
+00:06:26.003 --> 00:06:27.213
+The start date.
+
+00:06:27.583 --> 00:06:28.393
+The insurance.
+
+00:06:29.023 --> 00:06:30.193
+Three lines.
+
+00:06:30.603 --> 00:06:33.303
+She opens those three pages,
+
+00:06:33.303 --> 00:06:36.733
+and she reads the whole
+paragraph around each one.
+
+00:06:37.083 --> 00:06:40.673
+Because the line after it sometimes says,
+except when.
+
+00:06:40.723 --> 00:06:43.453
+And on page thirty-one, it does.
+
+00:06:43.923 --> 00:06:46.853
+The limit's higher if you
+ask thirty days before.
+
+00:06:47.563 --> 00:06:48.853
+So she asks.
+
+00:06:50.023 --> 00:06:52.293
+The AI found the sentence for her.
+
+00:06:52.403 --> 00:06:55.633
+But it was her own reading
+that found the way out.
+
+00:06:57.950 --> 00:06:59.520
+Now, a harder one.
+
+00:07:00.440 --> 00:07:04.320
+Grace has recorded twelve long
+talks with market traders.
+
+00:07:04.800 --> 00:07:05.780
+What do they need?
+
+00:07:06.460 --> 00:07:07.720
+What makes them angry?
+
+00:07:08.470 --> 00:07:10.270
+It's nine hours of sound.
+
+00:07:10.670 --> 00:07:12.920
+AI sums it up in one page.
+
+00:07:13.830 --> 00:07:15.320
+There's no contract here.
+
+00:07:15.690 --> 00:07:18.820
+There aren't any dates,
+or limits, or conditions.
+
+00:07:19.280 --> 00:07:23.710
+She can't ask for a list of rules,
+because people don't talk in rules.
+
+00:07:24.620 --> 00:07:27.020
+And she can't listen to nine hours again.
+
+00:07:27.470 --> 00:07:29.190
+That's why she used the tool.
+
+00:07:30.110 --> 00:07:34.690
+The page says, traders are mostly happy,
+and they'd like more parking.
+
+00:07:35.700 --> 00:07:37.750
+How would you check something like that?
+
+00:07:46.883 --> 00:07:48.313
+You can't check all of it.
+
+00:07:48.823 --> 00:07:51.973
+So check a small piece,
+all the way down to the source.
+
+00:07:53.023 --> 00:07:57.743
+She picks one talk at random,
+and she listens to the whole thing.
+
+00:07:57.743 --> 00:07:59.733
+Forty-five minutes, on her way home.
+
+00:08:00.283 --> 00:08:03.473
+Then she looks at the page,
+and she asks, is he in there?
+
+00:08:03.623 --> 00:08:05.293
+He isn't.
+
+00:08:05.763 --> 00:08:09.673
+He talked for ten minutes about feeling
+unsafe when he packs up at night.
+
+00:08:10.223 --> 00:08:12.553
+The page says, mostly happy.
+
+00:08:13.103 --> 00:08:16.473
+So now she knows what
+kind of thing gets lost.
+
+00:08:17.183 --> 00:08:19.913
+And she goes back to the
+tool with a sharp question.
+
+00:08:20.563 --> 00:08:23.333
+Who talked about safety,
+or about the night?
+
+00:08:24.103 --> 00:08:25.693
+Give me the exact words.
+
+00:08:26.903 --> 00:08:27.993
+Five of the twelve.
+
+00:08:28.823 --> 00:08:31.053
+One talk, checked properly,
+
+00:08:31.403 --> 00:08:35.193
+told her more than a second tool
+reading that page a hundred times.
+
+00:08:37.583 --> 00:08:39.453
+You don't have to do this for everything.
+
+00:08:40.583 --> 00:08:44.553
+If it's a summary of a newsletter,
+and a mistake costs you nothing,
+
+00:08:44.563 --> 00:08:46.313
+just read it and move on.
+
+00:08:47.443 --> 00:08:49.473
+And the checker can miss something, too.
+
+00:08:49.963 --> 00:08:52.993
+It's reading sixty pages,
+and it's not perfect.
+
+00:08:53.723 --> 00:08:57.513
+So if it finds nothing, that's a
+good sign, but it isn't a guarantee.
+
+00:08:58.463 --> 00:09:02.453
+And there are documents where you
+shouldn't start from a summary at all.
+
+00:09:02.823 --> 00:09:06.093
+If somebody could get hurt,
+or you're the one who signs,
+
+00:09:06.503 --> 00:09:07.913
+read the real thing.
+
+00:09:08.523 --> 00:09:09.133
+Slowly.
+
+00:09:09.723 --> 00:09:12.653
+It's sixty pages,
+and it's your name at the bottom.
+
+00:09:15.017 --> 00:09:16.907
+So here's your practice for today.
+
+00:09:17.637 --> 00:09:20.927
+Take one AI summary that
+you're using right now.
+
+00:09:21.537 --> 00:09:25.487
+Open a new chat, and give it the source,
+and not the summary.
+
+00:09:25.897 --> 00:09:29.867
+Ask for every date, limit,
+and condition, with the page.
+
+00:09:30.417 --> 00:09:31.777
+Look only at what's missing.
+
+00:09:31.777 --> 00:09:35.407
+And open the three pages
+that could stop you.
+
+00:09:35.837 --> 00:09:37.667
+No errors found.
+
+00:09:38.037 --> 00:09:40.647
+It's a lovely sentence, and it was true.
+
+00:09:41.137 --> 00:09:42.967
+There were no errors on that page.
+
+00:09:43.257 --> 00:09:46.087
+They were all on page forty-one.
+

@@ -7,7 +7,7 @@ import type { HrUser } from "./HrApp";
 
 export interface Signed { name: string; date: string }
 
-const key = (email: string) => `ai-for-hr-commitment:${email}`;
+const key = (course: string, email: string) => `${course}-commitment:${email}`;
 
 function parse(raw: string): Signed | null {
   try {
@@ -21,14 +21,14 @@ function parse(raw: string): Signed | null {
 const noSubscribe = () => () => {};
 
 /**
- * The promises this learner signed on this device: undefined until the
+ * The promises this learner signed for this course on this device: undefined until the
  * browser has been read (on the server, and during hydration), then the
  * promises or null.
  */
-export function useStoredCommitment(email: string): Signed | null | undefined {
+export function useStoredCommitment(course: string, email: string): Signed | null | undefined {
   const raw = useSyncExternalStore(
     noSubscribe,
-    () => { try { return localStorage.getItem(key(email)) ?? ""; } catch { return ""; } },
+    () => { try { return localStorage.getItem(key(course, email)) ?? ""; } catch { return ""; } },
     () => null,
   );
   return raw === null ? undefined : parse(raw);
@@ -42,7 +42,7 @@ const PLEDGES: { icon: IconName; title: string; body: string }[] = [
 const HOLD_MS = 1200;
 
 /** "Make two promises", when Day 1 is started: tick both, sign, and hold to commit. As System Design's, with a way back. */
-export function Commitment({ user, onSigned, onBack }: { user: HrUser; onSigned: (s: Signed) => void; onBack: () => void }) {
+export function Commitment({ course, user, onSigned, onBack }: { course: string; user: HrUser; onSigned: (s: Signed) => void; onBack: () => void }) {
   const [pledge, setPledge] = useState([false, false]);
   const [name, setName] = useState(user.name ?? "");
   const [holding, setHolding] = useState(false);
@@ -61,7 +61,7 @@ export function Commitment({ user, onSigned, onBack }: { user: HrUser; onSigned:
       pressed.current = false;
       setHolding(false);
       const s = { name: name.trim(), date: new Date().toLocaleDateString("en-CA") };
-      try { localStorage.setItem(key(user.email), JSON.stringify(s)); } catch {}
+      try { localStorage.setItem(key(course, user.email), JSON.stringify(s)); } catch {}
       setDone(s);
     }, HOLD_MS);
   };
