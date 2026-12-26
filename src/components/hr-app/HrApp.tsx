@@ -10,8 +10,9 @@ import { KlymbLogo } from "@/components/layout/KlymbLogo";
 import type { Course } from "@/data/courses/types";
 import { Commitment, useStoredCommitment, type Signed } from "./Commitment";
 import { dayRows, needsPromises, quizOf, streak, type PlayerTab, type Progress, type Screen, type Tab } from "./model";
-import { Home, ProgressScreen } from "./screens/Home";
+import { Home } from "./screens/Home";
 import { Player } from "./screens/Player";
+import { ProgressScreen } from "./screens/Progress";
 import { QuizQuestion, Results, type QuizRun } from "./screens/Quiz";
 
 export interface HrUser { email: string; name: string | null }
@@ -33,13 +34,18 @@ export interface App {
   signed: Signed | null;
   go: (screen: Screen, patch?: { cur?: number; ptab?: PlayerTab }) => void;
   setPtab: (t: PlayerTab) => void;
+  /** The quiz's opening card is on screen, in place of the day's video. */
+  asking: boolean;
+  openQuiz: () => void;
   startQuiz: () => void;
   answer: (i: number) => void;
   next: () => void;
+  prev: () => void;
 }
 
 /**
- * AI for HR Practitioners in the System Design course app's look: the same
+ * A daily video course (AI for HR Practitioners, AI for Project Managers) in the
+ * System Design course app's look: the same
  * sidebar and tab bar, home card, player with a side panel, one question at a
  * time and the promises when Day 1 is started. Its own code, on the System Design app's
  * styles, so that course is never touched. Under 1024px it is the mobile app.
@@ -52,13 +58,14 @@ export function HrApp({ course, user, initial, initialDoneAt, timeZone }: { cour
   const [progress, setProgress] = useState(initial);
   const [doneAt, setDoneAt] = useState(initialDoneAt);
   const [run, setRun] = useState<QuizRun | null>(null);
+  const [asking, setAsking] = useState(false);
   const [signedNow, setSigned] = useState<Signed | null>(null);
   // The day being started while the promises are on screen.
   const [starting, setStarting] = useState<number | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
 
   // The promises are kept on this device, as System Design keeps them.
-  const stored = useStoredCommitment(user.email);
+  const stored = useStoredCommitment(course.slug, user.email);
   const ready = stored !== undefined;
   const signed = signedNow ?? stored ?? null;
 
@@ -70,8 +77,10 @@ export function HrApp({ course, user, initial, initialDoneAt, timeZone }: { cour
   }, []);
 
   useEffect(() => {
-    scroller.current?.scrollTo({ top: 0 });
-  }, [screen, cur, run?.idx]);
+    const el = scroller.current;
+    el?.scrollTo({ top: 0 });
+    el?.style.setProperty("--sy", "0");
+  }, [screen, cur, run?.idx, asking]);
 
   const rows = useMemo(() => dayRows(course, progress, doneAt, timeZone), [course, progress, doneAt, timeZone]);
   const st = useMemo(() => streak(doneAt, timeZone), [doneAt, timeZone]);
@@ -80,6 +89,7 @@ export function HrApp({ course, user, initial, initialDoneAt, timeZone }: { cour
     if (patch?.cur !== undefined) setCur(patch.cur);
     if (patch?.ptab) setPtab(patch.ptab);
     if (to === "home" || to === "progress") setTab(to);
+    setAsking(false);
     setScreen(to);
   };
   // Starting the first day asks for the promises; signing them opens it.
@@ -92,7 +102,8 @@ export function HrApp({ course, user, initial, initialDoneAt, timeZone }: { cour
   const quiz = mod ? quizOf(mod) : null;
 
   const app: App = {
-    course, user, timeZone, progress, doneAt, rows, streak: st, cur, ptab, run, signed, go, setPtab,
+    course, user, timeZone, progress, doneAt, rows, streak: st, cur, ptab, run, signed, go, setPtab, asking,
+    openQuiz: () => setAsking(true),
     startQuiz: () => {
       if (!quiz) return;
       setRun({ idx: 0, answers: quiz.questions.map(() => null), stage: "q" });
@@ -116,6 +127,7 @@ export function HrApp({ course, user, initial, initialDoneAt, timeZone }: { cour
       void saveCourseProgress(course.slug, mod.slug, { quiz: { score, total } }).catch(() => {});
       setScreen("results");
     },
+    prev: () => setRun((r) => (r && r.idx > 0 ? { ...r, idx: r.idx - 1 } : r)),
   };
 
   if (!ready) return <div className="sd-app h-dvh" />;
@@ -126,7 +138,7 @@ export function HrApp({ course, user, initial, initialDoneAt, timeZone }: { cour
     <div className="sd-app relative flex h-dvh flex-col overflow-hidden lg:grid lg:grid-cols-[232px_minmax(0,1fr)]">
       <Sidebar app={app} tab={tab} />
       {showTabs && <MobileBar app={app} />}
-      <div ref={scroller} className={clsx("flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-y-contain lg:h-dvh lg:px-10 lg:pt-7 lg:pb-10", showTabs ? "pt-3" : "pt-[max(8px,env(safe-area-inset-top))]")}>
+      <div ref={scroller} onScroll={(e) => e.currentTarget.style.setProperty("--sy", String(Math.round(e.currentTarget.scrollTop)))} className={clsx("flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-y-contain lg:h-dvh lg:px-10 lg:pt-7 lg:pb-10", showTabs ? "pt-3" : "pt-[max(8px,env(safe-area-inset-top))]")}>
         <main className="flex flex-1 flex-col">
           {screen === "home" && <Home app={app} />}
           {screen === "progress" && <ProgressScreen app={app} />}
@@ -138,6 +150,7 @@ export function HrApp({ course, user, initial, initialDoneAt, timeZone }: { cour
       {showTabs && <TabBar tab={tab} go={go} />}
       {starting !== null && (
         <Commitment
+          course={course.slug}
           user={user}
           onBack={() => setStarting(null)}
           onSigned={(sg) => { setSigned(sg); setStarting(null); show("player", { cur: starting, ptab: "lessons" }); }}
@@ -176,7 +189,7 @@ function Sidebar({ app, tab }: { app: App; tab: Tab }) {
       </nav>
       <button type="button" onClick={() => app.go("progress")} className="mx-6 mt-auto flex cursor-pointer flex-col gap-0.5 rounded-xl bg-sd-accent p-3.5 text-left text-sd-bg hover:bg-sd-accent-600">
         <span className="flex items-start justify-between"><span className="text-[44px] leading-[0.9] font-extrabold tracking-[-0.04em]">{app.streak.current}</span><Icon name="flame" /></span>
-        <span className="mt-1.5 text-sm font-extrabold">{app.streak.current ? (app.streak.current === 1 ? "day streak" : "days streak") : "Start your streak today"}</span>
+        <span className="mt-1.5 text-sm font-extrabold">{app.streak.current ? "day streak" : "Start your streak today"}</span>
       </button>
     </aside>
   );

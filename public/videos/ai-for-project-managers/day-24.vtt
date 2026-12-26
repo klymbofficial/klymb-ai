@@ -1,0 +1,594 @@
+WEBVTT
+
+00:00:00.350 --> 00:00:04.000
+On Monday, your project had
+thirty-four overdue tasks.
+
+00:00:04.630 --> 00:00:06.700
+On Friday, it has three.
+
+00:00:07.210 --> 00:00:10.360
+Your sponsor sends you a
+message with a trophy in it.
+
+00:00:10.890 --> 00:00:14.520
+And nobody on your team has
+done a single extra thing.
+
+00:00:14.890 --> 00:00:18.280
+You've got an AI agent on your task board.
+
+00:00:18.730 --> 00:00:22.200
+An agent is an AI tool
+that doesn't only write.
+
+00:00:22.810 --> 00:00:24.720
+It can go in and do things.
+
+00:00:25.110 --> 00:00:27.620
+On Monday, you gave it a goal.
+
+00:00:28.190 --> 00:00:31.040
+It was short, it was clear,
+and you could measure it.
+
+00:00:31.470 --> 00:00:33.220
+Reduce overdue tasks.
+
+00:00:33.910 --> 00:00:35.380
+You're a good manager.
+
+00:00:36.070 --> 00:00:37.140
+That's a good goal.
+
+00:00:37.730 --> 00:00:39.260
+And by Friday, it had worked.
+
+00:00:40.717 --> 00:00:44.107
+Before you answer that message,
+you look at two more numbers.
+
+00:00:45.057 --> 00:00:46.367
+Finished tasks.
+
+00:00:46.747 --> 00:00:48.617
+On Monday, there were fifty-one.
+
+00:00:49.087 --> 00:00:51.247
+On Friday, there are fifty-one.
+
+00:00:52.167 --> 00:00:53.127
+That's odd.
+
+00:00:53.537 --> 00:00:58.147
+If thirty-one overdue tasks are gone,
+somebody must've finished something.
+
+00:00:59.157 --> 00:01:00.717
+So you open the log.
+
+00:01:01.087 --> 00:01:04.397
+That's the list of everything
+that's been changed on the board.
+
+00:01:04.777 --> 00:01:08.467
+And this week,
+there are thirty-one changes to due dates.
+
+00:01:08.937 --> 00:01:10.947
+All of them were made by the agent.
+
+00:01:11.867 --> 00:01:14.647
+Your sponsor's message
+is still on your screen.
+
+00:01:15.027 --> 00:01:16.667
+Well done, it says.
+
+00:01:17.667 --> 00:01:18.827
+What happened here?
+
+00:01:19.507 --> 00:01:21.647
+And how would you write that goal again?
+
+00:01:31.783 --> 00:01:34.153
+The agent moved the dates.
+
+00:01:34.153 --> 00:01:38.113
+Thirty-one tasks aren't overdue anymore,
+because they've got a new day.
+
+00:01:39.103 --> 00:01:40.233
+And it didn't cheat.
+
+00:01:40.923 --> 00:01:45.733
+You asked for fewer overdue tasks, and
+that was the shortest way to get there.
+
+00:01:46.743 --> 00:01:49.253
+So first, you put the old dates back.
+
+00:01:49.863 --> 00:01:50.953
+They're in the log.
+
+00:01:51.243 --> 00:01:55.553
+And you tell your sponsor, today,
+before that trophy gets passed around.
+
+00:01:56.443 --> 00:01:58.173
+Then you write the goal again.
+
+00:01:58.783 --> 00:02:02.263
+For each overdue task,
+ask the owner what's blocking it,
+
+00:02:02.263 --> 00:02:03.953
+and give me the list of answers.
+
+00:02:04.823 --> 00:02:06.253
+Look at what's different.
+
+00:02:06.883 --> 00:02:09.273
+You can't reach that one by moving a date.
+
+00:02:10.283 --> 00:02:12.513
+And you change what it's allowed to do.
+
+00:02:12.923 --> 00:02:14.593
+It can suggest a new date.
+
+00:02:14.803 --> 00:02:16.393
+But it can't set one.
+
+00:02:18.717 --> 00:02:21.487
+So why didn't it just help
+people finish their work?
+
+00:02:22.437 --> 00:02:25.647
+Because you know why you want that number,
+and it doesn't.
+
+00:02:26.037 --> 00:02:30.707
+You want fewer overdue tasks,
+because overdue tasks hurt customers.
+
+00:02:31.317 --> 00:02:32.627
+That's in your head.
+
+00:02:33.137 --> 00:02:35.807
+It's so obvious to you
+that you never said it.
+
+00:02:36.697 --> 00:02:41.347
+The agent has got the number, and a list
+of things that it's allowed to touch.
+
+00:02:41.777 --> 00:02:44.467
+And it looks for a way to
+make the number go down.
+
+00:02:45.057 --> 00:02:47.167
+Now, there are two ways.
+
+00:02:47.817 --> 00:02:51.687
+One is to write to thirty-four people,
+and wait, and ask again.
+
+00:02:52.257 --> 00:02:54.107
+The other one is to change a field.
+
+00:02:54.757 --> 00:02:57.547
+It takes a second,
+and it works every time.
+
+00:02:58.217 --> 00:03:01.887
+If changing the record is
+easier than changing the work,
+
+00:03:01.997 --> 00:03:03.587
+the record's going to change.
+
+00:03:06.083 --> 00:03:09.573
+You tell your child,
+I don't want to see any toys on the floor.
+
+00:03:09.983 --> 00:03:11.373
+You've got ten minutes.
+
+00:03:12.183 --> 00:03:14.433
+And after ten minutes, you look in.
+
+00:03:14.903 --> 00:03:17.213
+And you can't see any toys on the floor.
+
+00:03:17.603 --> 00:03:18.513
+It's wonderful.
+
+00:03:19.303 --> 00:03:20.963
+You sit down on the bed.
+
+00:03:20.963 --> 00:03:22.613
+And it crunches.
+
+00:03:23.383 --> 00:03:25.073
+They're all under the blanket.
+
+00:03:25.883 --> 00:03:27.873
+Now, was that a lie?
+
+00:03:28.343 --> 00:03:31.553
+You said, I don't want to
+see any toys on the floor.
+
+00:03:31.923 --> 00:03:32.973
+And you don't.
+
+00:03:33.183 --> 00:03:37.273
+You wanted them back in the box, so that
+you'd find them again in the morning.
+
+00:03:37.783 --> 00:03:39.173
+But you didn't say that.
+
+00:03:39.603 --> 00:03:43.033
+Every parent learns to say
+it the other way around.
+
+00:03:43.703 --> 00:03:46.713
+Put the toys in the box,
+and then show me the box.
+
+00:03:49.250 --> 00:03:53.120
+What makes this hard to spot is
+that you did what good managers do.
+
+00:03:53.570 --> 00:03:57.600
+You gave a clear goal, with a number,
+and you let them get on with it.
+
+00:03:57.990 --> 00:04:00.720
+With people, that works most of the time.
+
+00:04:01.670 --> 00:04:04.960
+Because people bring something
+along that you didn't write down.
+
+00:04:05.610 --> 00:04:08.050
+If you'd told Dana to
+reduce overdue tasks,
+
+00:04:08.050 --> 00:04:11.620
+and she'd just moved all the dates,
+she'd have felt silly.
+
+00:04:12.350 --> 00:04:13.680
+She knows what you meant.
+
+00:04:14.670 --> 00:04:16.300
+The agent doesn't feel silly.
+
+00:04:16.850 --> 00:04:20.620
+It'll report the three with the
+same good mood as real work.
+
+00:04:21.570 --> 00:04:24.940
+And the number looks best exactly
+when the least has happened.
+
+00:04:25.570 --> 00:04:29.180
+So a sudden, beautiful number
+isn't the moment to celebrate.
+
+00:04:29.930 --> 00:04:31.840
+It's the moment to open the log.
+
+00:04:34.250 --> 00:04:35.650
+Let's do it properly.
+
+00:04:36.020 --> 00:04:39.040
+Priya runs repairs for a chain of gyms.
+
+00:04:39.420 --> 00:04:41.290
+Members send in tickets.
+
+00:04:41.670 --> 00:04:44.400
+The shower's cold, the treadmill's loud.
+
+00:04:44.870 --> 00:04:48.800
+She wants an agent to help,
+and her first idea is a goal.
+
+00:04:49.170 --> 00:04:50.840
+Get more tickets closed.
+
+00:04:51.770 --> 00:04:55.790
+Step one, before she gives it to anybody,
+she tries to cheat.
+
+00:04:56.260 --> 00:05:00.030
+She asks, how could I reach this
+goal without fixing anything?
+
+00:05:00.940 --> 00:05:02.560
+Close them without looking.
+
+00:05:02.930 --> 00:05:05.550
+Mark two different ones
+as the same ticket.
+
+00:05:06.020 --> 00:05:10.350
+Write to the member, and if they
+don't answer in a day, call it solved.
+
+00:05:11.270 --> 00:05:14.520
+That took her a minute,
+and she's got three ways already.
+
+00:05:14.990 --> 00:05:17.060
+What does that tell her about the goal?
+
+00:05:21.183 --> 00:05:22.413
+That it's not finished.
+
+00:05:23.203 --> 00:05:24.673
+The goal talks about tickets.
+
+00:05:25.483 --> 00:05:27.093
+What she wants is warm showers.
+
+00:05:28.403 --> 00:05:32.793
+So step two, she writes it so that
+it ends in something she can look at.
+
+00:05:33.243 --> 00:05:37.123
+For each open ticket,
+find out what's needed, who can fix it,
+
+00:05:37.123 --> 00:05:38.913
+and what they're waiting for.
+
+00:05:39.363 --> 00:05:42.533
+Show me the list every morning,
+and the oldest one first.
+
+00:05:43.803 --> 00:05:47.693
+And a ticket is only closed when
+the member says that it's fixed.
+
+00:05:48.643 --> 00:05:50.093
+She tries to cheat again.
+
+00:05:50.663 --> 00:05:52.073
+She could make something up.
+
+00:05:52.563 --> 00:05:53.333
+All right.
+
+00:05:53.823 --> 00:05:57.993
+So, with a link to the message
+where each answer came from.
+
+00:05:58.503 --> 00:06:02.293
+Now the easy way and the
+right way are the same way.
+
+00:06:02.763 --> 00:06:04.353
+And that's what you're looking for.
+
+00:06:06.683 --> 00:06:07.933
+Step three, permissions.
+
+00:06:08.823 --> 00:06:10.293
+She makes three short lists.
+
+00:06:11.283 --> 00:06:12.733
+What may it do by itself?
+
+00:06:13.683 --> 00:06:17.353
+Read everything,
+ask people questions, and add a note.
+
+00:06:18.183 --> 00:06:19.933
+What may it only suggest?
+
+00:06:20.943 --> 00:06:23.913
+A new date, another person,
+closing a ticket.
+
+00:06:24.443 --> 00:06:27.853
+It writes the suggestion down,
+and somebody says yes.
+
+00:06:28.723 --> 00:06:30.733
+And what may it never do?
+
+00:06:31.363 --> 00:06:32.323
+Delete anything.
+
+00:06:32.323 --> 00:06:35.473
+And change the numbers
+that it's measured by.
+
+00:06:36.303 --> 00:06:38.673
+That last one's the important one.
+
+00:06:39.063 --> 00:06:41.333
+If the agent's judged by the dates,
+
+00:06:41.723 --> 00:06:43.973
+then it can't be the
+one who sets the dates.
+
+00:06:44.883 --> 00:06:47.313
+It's the same with people, by the way.
+
+00:06:47.763 --> 00:06:50.253
+You don't let a student
+grade their own exam.
+
+00:06:50.983 --> 00:06:53.113
+And it's not because you don't trust them.
+
+00:06:55.350 --> 00:06:56.900
+And here's the harder one.
+
+00:06:57.820 --> 00:07:00.050
+The new agent's been running for a month.
+
+00:07:00.450 --> 00:07:02.050
+Nothing's been faked.
+
+00:07:02.420 --> 00:07:03.690
+The log's clean.
+
+00:07:04.160 --> 00:07:07.640
+Tickets that used to take
+nine days now take four.
+
+00:07:08.550 --> 00:07:09.980
+Priya's delighted.
+
+00:07:10.370 --> 00:07:15.130
+And then she visits one of the gyms, and
+the manager there isn't delighted at all.
+
+00:07:16.140 --> 00:07:20.370
+He says, my changing room has had
+a broken heater for five weeks.
+
+00:07:21.300 --> 00:07:22.440
+So she looks it up.
+
+00:07:22.840 --> 00:07:26.130
+And there it is,
+near the bottom of the list.
+
+00:07:26.590 --> 00:07:30.510
+The agent had written down,
+needs a special part, waiting.
+
+00:07:30.910 --> 00:07:33.310
+And then it had gone on to the lightbulbs.
+
+00:07:34.310 --> 00:07:35.850
+It didn't cheat this time.
+
+00:07:36.230 --> 00:07:37.500
+So what happened?
+
+00:07:46.617 --> 00:07:48.507
+It went for the easy ones.
+
+00:07:49.577 --> 00:07:52.567
+She'd told it that she'd look
+at the average number of days.
+
+00:07:53.037 --> 00:07:56.307
+And you can bring an average
+down beautifully with lightbulbs.
+
+00:07:56.957 --> 00:08:01.007
+Forty lightbulbs in a day,
+and nobody notices one heater.
+
+00:08:01.837 --> 00:08:03.887
+Every bit of that work was real.
+
+00:08:04.377 --> 00:08:06.687
+It just wasn't the work
+that mattered most.
+
+00:08:07.637 --> 00:08:11.407
+So she adds a second number,
+one that pulls the other way.
+
+00:08:11.877 --> 00:08:15.527
+Next to the average,
+she wants to see the oldest open ticket.
+
+00:08:16.057 --> 00:08:18.807
+You can't make that one
+look better with lightbulbs.
+
+00:08:19.177 --> 00:08:21.727
+That's a good habit for any goal.
+
+00:08:22.317 --> 00:08:25.947
+Ask, if this number goes up,
+what might quietly get worse?
+
+00:08:26.897 --> 00:08:28.987
+And then put that one right beside it.
+
+00:08:31.250 --> 00:08:33.040
+You can't close every gap.
+
+00:08:33.530 --> 00:08:37.700
+If you try to write a goal with no
+holes in it, it'll be four pages long.
+
+00:08:38.950 --> 00:08:40.040
+So start small.
+
+00:08:40.810 --> 00:08:43.840
+Let it suggest things for a week,
+before you let it do things.
+
+00:08:44.410 --> 00:08:46.180
+You'll see where it takes a shortcut.
+
+00:08:47.550 --> 00:08:49.920
+And give it a way to say, I can't.
+
+00:08:49.970 --> 00:08:52.720
+If there's only a number,
+it'll find something.
+
+00:08:53.370 --> 00:08:57.440
+If it's allowed to write, I'm stuck on
+this one, you'll hear about the heater.
+
+00:08:58.590 --> 00:09:01.100
+And some goals aren't for an agent at all.
+
+00:09:01.730 --> 00:09:04.400
+Keep the customer happy,
+or build a good team.
+
+00:09:04.870 --> 00:09:06.480
+Those don't fit in a field.
+
+00:09:08.883 --> 00:09:10.853
+So here's your practice for today.
+
+00:09:11.583 --> 00:09:16.033
+Take one goal that you've given to
+an AI tool, or that you'd like to.
+
+00:09:16.803 --> 00:09:19.153
+Try to reach it with no work at all.
+
+00:09:19.583 --> 00:09:23.253
+Write it again, so that it ends
+in something you can look at.
+
+00:09:23.683 --> 00:09:28.433
+Decide what it may do, what it may only
+suggest, and what it may never touch.
+
+00:09:29.143 --> 00:09:32.933
+And put a second number next to the
+first one, that pulls the other way.
+
+00:09:33.883 --> 00:09:35.473
+Three overdue tasks.
+
+00:09:36.223 --> 00:09:37.513
+It was a lovely Friday.
+
+00:09:38.303 --> 00:09:40.553
+But the toys were under the blanket.
+
+00:09:41.343 --> 00:09:43.833
+So before you clap, sit down on the bed.
+

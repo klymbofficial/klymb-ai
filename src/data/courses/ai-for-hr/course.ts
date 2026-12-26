@@ -42,6 +42,7 @@ export const aiForHrCourse: Course = {
   modules: [day01, day02, day03],
   pacing: "daily",
   app: "/learn/ai-for-hr",
+  appHome: { name: "AI for HR", level: "Beginner · no technical background" },
   unit: "Day",
   upcoming: [
     "Shortlisting candidates: apply a fixed rule",

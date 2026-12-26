@@ -48,5 +48,6 @@ CLAUDE.md
 # Company brand files saved locally in development (src/lib/company/brand-storage.ts)
 /.data/
 
-# AI for HR lesson videos play from R2 (ai-for-hr/<file>); a local copy here is for development only.
+# The daily courses' lesson videos play from R2 (<course>/<file>); a local copy here is for development only.
 /public/videos/ai-for-hr/*.mp4
+/public/videos/ai-for-project-managers/*.mp4

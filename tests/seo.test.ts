@@ -21,7 +21,7 @@ test("the sitemap contains unique clean public URLs and no synthetic modificatio
     assert.equal(parsed.search + parsed.hash, "");
     assert.equal(lastModified, undefined);
     assert.doesNotMatch(parsed.pathname, /^\/(admin|api|sales|org|assessment|dashboard|register|pay|join|offline|workshop)(\/|$)/);
-    if (parsed.pathname.startsWith("/learn/")) assert.ok(["/learn/system-design", "/learn/ai-for-hr"].includes(parsed.pathname));
+    if (parsed.pathname.startsWith("/learn/")) assert.ok(["/learn/system-design", "/learn/ai-for-hr", "/learn/ai-for-project-managers"].includes(parsed.pathname));
   }
   for (const path of ["/", "/courses", "/system-design", "/learn/system-design", "/organizations", "/refund-policy", "/webinar"]) {
     assert.ok(paths.has(path), path);

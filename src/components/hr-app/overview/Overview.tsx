@@ -158,7 +158,7 @@ export function HrOverview({ course, name }: { course: Course; name: string | nu
   );
 }
 
-function Panel({ title, body, children }: { title: string; body: string; children: ReactNode }) {
+export function Panel({ title, body, children }: { title: string; body: string; children: ReactNode }) {
   return (
     <Scene className="hro-panel">
       <div className="hro-stage" aria-hidden="true">{children}</div>
@@ -170,7 +170,7 @@ function Panel({ title, body, children }: { title: string; body: string; childre
   );
 }
 
-function Minutes({ n, title, body, red }: { n: number; title: string; body: string; red?: boolean }) {
+export function Minutes({ n, title, body, red }: { n: number; title: string; body: string; red?: boolean }) {
   return (
     <div className="flex flex-col gap-1 pr-8">
       <span className={clsx("text-[28px] leading-none font-extrabold tracking-[-0.03em] lg:text-[36px]", red && "text-sd-accent")}>{n} min</span>

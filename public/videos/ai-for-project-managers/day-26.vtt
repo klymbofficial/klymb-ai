@@ -1,0 +1,633 @@
+WEBVTT
+
+00:00:00.350 --> 00:00:01.390
+It's nine in the morning,
+
+00:00:01.390 --> 00:00:05.440
+and forty suppliers have got the
+wrong delivery date from you.
+
+00:00:05.810 --> 00:00:09.160
+You've looked for the mistake,
+and here's the annoying part.
+
+00:00:09.770 --> 00:00:12.080
+Every tool in the chain worked perfectly.
+
+00:00:13.070 --> 00:00:15.300
+You've got three AI agents.
+
+00:00:15.990 --> 00:00:17.560
+The first one reads your schedule.
+
+00:00:18.270 --> 00:00:20.450
+The second one updates
+the delivery calendar.
+
+00:00:20.450 --> 00:00:23.520
+And the third one writes to the suppliers.
+
+00:00:24.410 --> 00:00:26.940
+You tested each of them for a week.
+
+00:00:27.430 --> 00:00:28.260
+They're good.
+
+00:00:28.750 --> 00:00:33.920
+On a normal day, about two dates change,
+and two suppliers get a friendly email.
+
+00:00:34.430 --> 00:00:35.860
+And you don't have to do anything.
+
+00:00:37.350 --> 00:00:40.580
+Last night, one of your planners
+was trying something out.
+
+00:00:41.090 --> 00:00:43.180
+What if we moved everything by a month?
+
+00:00:43.970 --> 00:00:47.060
+She saved it as a test,
+in the same folder.
+
+00:00:47.770 --> 00:00:48.800
+And she went to bed.
+
+00:00:49.870 --> 00:00:51.540
+Agent one found a new schedule.
+
+00:00:52.230 --> 00:00:53.180
+That's its job.
+
+00:00:53.810 --> 00:00:57.520
+Agent two saw forty new dates,
+and it updated all forty.
+
+00:00:58.090 --> 00:00:59.300
+That's its job.
+
+00:00:59.910 --> 00:01:02.540
+Agent three wrote forty lovely emails.
+
+00:01:03.010 --> 00:01:05.580
+By the time you'd made your coffee,
+
+00:01:05.790 --> 00:01:08.920
+the first supplier had
+already sent his driver home.
+
+00:01:09.830 --> 00:01:12.700
+You're allowed to add one
+human check to this chain.
+
+00:01:13.250 --> 00:01:13.980
+Just one.
+
+00:01:14.250 --> 00:01:15.540
+Where do you put it?
+
+00:01:16.150 --> 00:01:17.920
+And what should that person see?
+
+00:01:28.317 --> 00:01:30.227
+Between the calendar and the emails.
+
+00:01:31.317 --> 00:01:34.587
+Everything before that point
+stays in your own building.
+
+00:01:35.037 --> 00:01:37.847
+If the calendar's wrong,
+you fix the calendar.
+
+00:01:38.537 --> 00:01:42.227
+But once forty people have read it,
+all you can do is say sorry.
+
+00:01:42.977 --> 00:01:46.767
+You may have thought of the start,
+where the test file came in.
+
+00:01:47.117 --> 00:01:51.467
+But a person there would've seen a
+file called schedule, with dates in it.
+
+00:01:51.497 --> 00:01:53.487
+It looked like every other file.
+
+00:01:54.417 --> 00:01:56.087
+And what should the check show?
+
+00:01:56.297 --> 00:02:01.207
+If it only says, send forty emails,
+yes or no, you'd click yes.
+
+00:02:01.597 --> 00:02:03.207
+So it should tell you what's odd.
+
+00:02:03.817 --> 00:02:06.147
+Forty deliveries are moving by a month.
+
+00:02:06.457 --> 00:02:08.227
+On a normal day, it's two.
+
+00:02:08.997 --> 00:02:11.447
+And you add an automatic stop, too.
+
+00:02:11.737 --> 00:02:15.927
+If it's more than five,
+nothing goes out until somebody's looked.
+
+00:02:18.317 --> 00:02:20.867
+Now, how would this
+have gone ten years ago?
+
+00:02:21.817 --> 00:02:24.847
+The planner would've put
+her test on a shared drive.
+
+00:02:25.397 --> 00:02:30.507
+The next morning, David opens it, and he
+starts to update the calendar by hand.
+
+00:02:31.137 --> 00:02:33.547
+And after the third one, he frowns.
+
+00:02:33.977 --> 00:02:34.707
+All of them?
+
+00:02:35.377 --> 00:02:36.307
+By a month?
+
+00:02:37.097 --> 00:02:38.647
+He walks over to her desk.
+
+00:02:39.717 --> 00:02:41.867
+Nobody had asked David to check anything.
+
+00:02:42.457 --> 00:02:46.967
+He's just a person who was doing it
+slowly, and he got a funny feeling.
+
+00:02:47.537 --> 00:02:51.607
+When you hand the work to a chain,
+you get rid of the slow part.
+
+00:02:52.257 --> 00:02:53.207
+That's wonderful.
+
+00:02:53.837 --> 00:02:56.607
+But the funny feeling
+was in the slow part.
+
+00:02:57.297 --> 00:03:01.507
+A chain moves a mistake just
+as well as it moves good work.
+
+00:03:02.057 --> 00:03:04.487
+It's just as quick, and just as polite.
+
+00:03:06.983 --> 00:03:09.353
+You're inviting people
+to a birthday party.
+
+00:03:09.883 --> 00:03:12.913
+In the old days,
+you wrote thirty cards by hand.
+
+00:03:13.523 --> 00:03:15.733
+And on card number four, you'd stop.
+
+00:03:16.363 --> 00:03:18.553
+Hold on, the twelfth is a Tuesday.
+
+00:03:19.603 --> 00:03:23.613
+You'd made three mistakes, and they
+were all still on your kitchen table.
+
+00:03:24.703 --> 00:03:27.373
+Now you type it once, and you press send.
+
+00:03:27.963 --> 00:03:31.693
+And thirty people have the wrong day,
+before you've put your phone down.
+
+00:03:32.503 --> 00:03:34.153
+It's the same mistake.
+
+00:03:34.723 --> 00:03:36.073
+You're the same person.
+
+00:03:36.643 --> 00:03:40.913
+The only thing that's changed is how
+far it got before somebody noticed.
+
+00:03:41.843 --> 00:03:44.393
+So you've learned a
+little habit, I'm sure.
+
+00:03:44.903 --> 00:03:48.473
+Right before you press that button,
+you look at it one more time.
+
+00:03:49.163 --> 00:03:50.353
+Not while you're writing.
+
+00:03:50.883 --> 00:03:51.733
+Right before.
+
+00:03:54.217 --> 00:03:57.557
+Careful people get caught by this,
+because they did test.
+
+00:03:57.937 --> 00:04:00.437
+Agent one reads the schedule correctly.
+
+00:04:00.807 --> 00:04:01.427
+Tick.
+
+00:04:01.917 --> 00:04:04.637
+Agent two updates the calendar correctly.
+
+00:04:05.027 --> 00:04:05.647
+Tick.
+
+00:04:06.027 --> 00:04:08.167
+Agent three writes a good email.
+
+00:04:08.537 --> 00:04:09.137
+Tick.
+
+00:04:10.057 --> 00:04:12.887
+Three ticks, so the chain must be fine.
+
+00:04:13.887 --> 00:04:16.867
+But none of them ever asked,
+should I be doing this?
+
+00:04:17.547 --> 00:04:19.607
+Agent two trusts agent one.
+
+00:04:19.977 --> 00:04:22.077
+Agent three trusts agent two.
+
+00:04:22.537 --> 00:04:24.857
+And agent one trusts a folder.
+
+00:04:25.787 --> 00:04:29.257
+The mistake doesn't sit
+inside any of the three boxes.
+
+00:04:29.647 --> 00:04:31.647
+It travels along the arrows.
+
+00:04:32.107 --> 00:04:34.417
+And nobody had tested the arrows.
+
+00:04:35.347 --> 00:04:40.047
+So test the chain with something bad
+at the front, and see how far it gets.
+
+00:04:42.183 --> 00:04:43.333
+Let's do it properly.
+
+00:04:44.143 --> 00:04:47.173
+Elena runs renovations
+for a chain of apartments.
+
+00:04:47.963 --> 00:04:52.213
+Her agents take a photo of a finished
+room, compare it with the plan,
+
+00:04:52.443 --> 00:04:54.073
+and mark the room as done.
+
+00:04:54.663 --> 00:04:58.793
+Then they pay the builder, and they tell
+the new tenant to come and get the keys.
+
+00:05:00.003 --> 00:05:02.093
+Step one, she draws the chain.
+
+00:05:02.783 --> 00:05:05.013
+Five boxes, from left to right.
+
+00:05:05.443 --> 00:05:07.993
+And under each one,
+she writes, who sees this?
+
+00:05:08.963 --> 00:05:11.413
+The photo, the comparison, the mark.
+
+00:05:12.083 --> 00:05:13.093
+Only her team.
+
+00:05:14.163 --> 00:05:14.893
+The payment.
+
+00:05:15.483 --> 00:05:17.073
+The builder's bank.
+
+00:05:17.323 --> 00:05:18.773
+And the message about the keys.
+
+00:05:19.463 --> 00:05:21.193
+A family with a moving van.
+
+00:05:22.003 --> 00:05:23.753
+So where does it leave the house?
+
+00:05:28.150 --> 00:05:29.100
+Before the payment.
+
+00:05:29.350 --> 00:05:32.380
+That's the front door,
+so that's where the person goes.
+
+00:05:33.630 --> 00:05:34.440
+Step two.
+
+00:05:34.870 --> 00:05:36.440
+What does that person see?
+
+00:05:37.290 --> 00:05:40.710
+Elena could show them the whole list,
+thirty rooms a week,
+
+00:05:40.710 --> 00:05:42.580
+with a green tick on each.
+
+00:05:42.830 --> 00:05:44.840
+But then they'd do what we all do.
+
+00:05:45.450 --> 00:05:46.560
+Tick, tick, tick.
+
+00:05:47.290 --> 00:05:49.860
+So she asks the agent for something else.
+
+00:05:50.430 --> 00:05:51.660
+What's different from normal?
+
+00:05:52.650 --> 00:05:54.660
+On Thursday, it says this.
+
+00:05:55.170 --> 00:05:57.640
+Room twelve was finished in one day.
+
+00:05:58.010 --> 00:05:59.980
+Bathrooms usually take six.
+
+00:06:00.550 --> 00:06:02.710
+Somebody opens the photo.
+
+00:06:02.710 --> 00:06:05.160
+And it's a beautiful bathroom.
+
+00:06:05.730 --> 00:06:07.880
+It's just in the building next door.
+
+00:06:08.750 --> 00:06:11.800
+She'd never have found that
+among thirty green ticks.
+
+00:06:12.210 --> 00:06:14.380
+The question wasn't, is this right?
+
+00:06:15.010 --> 00:06:17.060
+The question was, what's strange?
+
+00:06:19.650 --> 00:06:22.900
+Step three, a brake that
+works when nobody's there.
+
+00:06:23.470 --> 00:06:26.020
+Because one day,
+it'll be eleven at night again.
+
+00:06:27.110 --> 00:06:29.000
+She looks at the last three months.
+
+00:06:29.570 --> 00:06:32.060
+On a normal day,
+one to three rooms are paid.
+
+00:06:32.610 --> 00:06:34.300
+The most it's ever been is five.
+
+00:06:35.530 --> 00:06:38.780
+So she writes,
+if it's more than six in a day, stop.
+
+00:06:39.310 --> 00:06:41.810
+If one payment's over
+eight thousand, stop.
+
+00:06:41.810 --> 00:06:43.940
+And wait for a person.
+
+00:06:44.950 --> 00:06:46.120
+It's not clever.
+
+00:06:46.630 --> 00:06:48.320
+It doesn't understand anything.
+
+00:06:48.790 --> 00:06:51.480
+It just knows what a
+normal day looks like.
+
+00:06:51.810 --> 00:06:53.680
+And then she tests it.
+
+00:06:54.090 --> 00:06:57.040
+She puts ten fake rooms in at the front,
+and she watches.
+
+00:06:57.750 --> 00:06:59.500
+Photo, compare, mark.
+
+00:07:00.190 --> 00:07:00.660
+Stop.
+
+00:07:01.190 --> 00:07:02.900
+And she breathes out.
+
+00:07:03.250 --> 00:07:04.800
+She knows now that it holds.
+
+00:07:07.250 --> 00:07:08.520
+Here's a harder one.
+
+00:07:08.950 --> 00:07:10.800
+Let's go back to your forty emails.
+
+00:07:11.990 --> 00:07:13.620
+It's ten past nine.
+
+00:07:13.970 --> 00:07:15.020
+They're all out.
+
+00:07:15.430 --> 00:07:18.840
+The planner's in tears,
+and somebody suggests a quick fix.
+
+00:07:19.490 --> 00:07:23.340
+We let agent three send forty new emails,
+with the right dates.
+
+00:07:23.830 --> 00:07:25.060
+It'd take a minute.
+
+00:07:25.470 --> 00:07:26.840
+It's tempting.
+
+00:07:27.510 --> 00:07:30.000
+It's the same tool, and the right data.
+
+00:07:30.830 --> 00:07:33.600
+But six suppliers have already answered.
+
+00:07:34.350 --> 00:07:35.750
+Two of them have moved their drivers.
+
+00:07:35.750 --> 00:07:39.440
+And one's asking whether
+the project's in trouble.
+
+00:07:40.390 --> 00:07:42.280
+Do you let the agent fix it?
+
+00:07:43.010 --> 00:07:45.060
+And what do you do in the first half hour?
+
+00:07:54.383 --> 00:07:55.193
+Not yet.
+
+00:07:55.663 --> 00:07:57.573
+First, you switch the chain off.
+
+00:07:58.103 --> 00:08:01.633
+The test file's still in that folder,
+and it might run again.
+
+00:08:02.763 --> 00:08:04.073
+Then you sort the forty.
+
+00:08:04.303 --> 00:08:06.953
+Who's already done
+something because of us?
+
+00:08:07.483 --> 00:08:09.353
+Those are the ones that hurt.
+
+00:08:10.023 --> 00:08:12.293
+Two moved their drivers,
+and one's worried.
+
+00:08:13.023 --> 00:08:16.473
+So three people get a phone call,
+from you, right now.
+
+00:08:16.943 --> 00:08:19.753
+And the other thirty-seven get one email.
+
+00:08:20.343 --> 00:08:23.033
+A person writes it,
+and it says three things.
+
+00:08:23.743 --> 00:08:25.593
+The date from last night was wrong.
+
+00:08:26.263 --> 00:08:27.773
+Your old date still counts.
+
+00:08:28.403 --> 00:08:29.433
+Here's my number.
+
+00:08:30.403 --> 00:08:32.213
+You can let the tool send that.
+
+00:08:32.723 --> 00:08:35.113
+But you've read it,
+and you've checked the list.
+
+00:08:36.043 --> 00:08:37.493
+Speed made the mess.
+
+00:08:37.983 --> 00:08:40.233
+So the first thing you
+need isn't more speed.
+
+00:08:42.750 --> 00:08:46.140
+One check is a good start,
+but it isn't always enough.
+
+00:08:47.150 --> 00:08:50.800
+If your chain has two front doors,
+say it pays people,
+
+00:08:50.830 --> 00:08:54.680
+and it also writes to customers,
+then you may need one at each.
+
+00:08:55.770 --> 00:08:58.920
+And a stop for big jumps
+doesn't catch a small mistake.
+
+00:08:59.650 --> 00:09:02.900
+One wrong date, to one supplier,
+will slip through.
+
+00:09:03.510 --> 00:09:06.640
+You accept that,
+or you look at a few every week.
+
+00:09:07.030 --> 00:09:10.240
+And some chains don't
+need a person at all.
+
+00:09:10.750 --> 00:09:14.880
+If everything stays inside,
+and you can undo it, then let it run.
+
+00:09:15.530 --> 00:09:18.920
+You've got better things to do
+than to guard a list of tags.
+
+00:09:21.417 --> 00:09:23.287
+So here's your practice for today.
+
+00:09:23.897 --> 00:09:27.087
+Draw one chain where work
+goes from tool to tool.
+
+00:09:27.237 --> 00:09:30.087
+Even if it's just a form
+that sends an email.
+
+00:09:31.377 --> 00:09:33.767
+Under each box, write who sees it.
+
+00:09:34.137 --> 00:09:36.747
+Put one person right
+before it leaves the house.
+
+00:09:37.297 --> 00:09:40.807
+Show that person what's strange,
+and what normal looks like.
+
+00:09:41.337 --> 00:09:44.087
+And add a stop for the
+night when nobody's looking.
+
+00:09:45.077 --> 00:09:46.867
+Forty emails by nine.
+
+00:09:47.437 --> 00:09:49.427
+All three agents did their job.
+
+00:09:49.737 --> 00:09:54.547
+There just wasn't anybody in the
+chain whose job it was to frown.
+
