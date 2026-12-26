@@ -263,10 +263,10 @@ export const TOP_COURSE = "forward-deployed-engineer";
 
 export const roadmapCourses: LibraryCourse[] = ROADMAP_COURSES.filter(ownCard).map(fromRoadmap);
 
-/** Featured, in the order shown: Forward Deployed Engineer first (user, 12 Dec), then Claude and the rest; the roadmap courses follow System Design, in calendar order. */
+/** Featured, in the order shown: Forward Deployed Engineer first (user, 12 Dec), then Claude and the rest; AI for Project Managers follows System Design (user, 26 Dec), then the roadmap courses, in calendar order. */
 export const FEATURED = [
   TOP_COURSE,
-  ...["claude", "agentic-ai", "ai-cohort", "system-design", ...ROADMAP_COURSES.filter(ownCard).map((u) => u.slug)].filter((slug) => slug !== TOP_COURSE),
+  ...["claude", "agentic-ai", "ai-cohort", "system-design", "ai-for-project-managers", ...ROADMAP_COURSES.filter(ownCard).map((u) => u.slug)].filter((slug) => slug !== TOP_COURSE),
 ];
 
 /** Per catalog program: what the catalog does not say. */
