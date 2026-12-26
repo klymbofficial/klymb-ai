@@ -1,9 +1,10 @@
 "use client";
 
 import clsx from "clsx";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { submitJoin, type JoinResult } from "@/app/(register)/join/actions";
-import { EXPERIENCE, STATUSES, YEARS, type JoinErrors, type Status } from "@/lib/join";
+import { EXPERIENCE, STATUSES, YEARS, joinNext, type JoinErrors, type Status } from "@/lib/join";
 import { keepPhoneChars } from "@/lib/phone-input";
 
 // 16px text: anything smaller makes iPhones zoom the page when a field is tapped.
@@ -46,6 +47,7 @@ export function JoinForm({ from }: { from: string }) {
   const [level, setLevel] = useState("");
   const [errors, setErrors] = useState<JoinErrors>({});
   const [message, setMessage] = useState("");
+  const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<string | null>(null);
 
@@ -55,9 +57,9 @@ export function JoinForm({ from }: { from: string }) {
         <div aria-hidden="true" className="mx-auto grid size-16 place-items-center rounded-full bg-emerald-50 text-3xl ring-1 ring-emerald-200">✓</div>
         <h2 className="display mt-5 text-3xl">{done ? `Done, ${done}!` : "Done!"}</h2>
         <p className="mx-auto mt-3 max-w-sm text-[15px] leading-relaxed text-muted">
-          We&apos;ll WhatsApp you the course details soon. Keep an eye on your chats.
+          Taking you to the System Design course. We&apos;ll WhatsApp you the details too.
         </p>
-        <p className="mt-6 text-sm text-muted">{/^(ig|insta|story)/i.test(from) ? "You can close this page and go back to Instagram." : "You can close this page now."}</p>
+        <a href={joinNext(from)} className="mt-6 inline-block text-sm font-bold underline underline-offset-4">Not moving? Open the course page</a>
       </div>
     );
   }
@@ -77,7 +79,10 @@ export function JoinForm({ from }: { from: string }) {
           String(f.get("website") ?? ""),
         ).catch((): JoinResult => ({ ok: false, message: "Something went wrong. Check your connection and try again." }));
         setBusy(false);
-        if (r.ok) return setDone(r.firstName);
+        if (r.ok) {
+          setDone(r.firstName);
+          return router.push(joinNext(from));
+        }
         setErrors(r.errors ?? {});
         setMessage(r.message ?? (r.errors ? "A couple of things to fix above." : ""));
       }}
