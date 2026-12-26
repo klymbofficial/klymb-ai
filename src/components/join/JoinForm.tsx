@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { submitJoin, type JoinResult } from "@/app/(register)/join/actions";
 import { EXPERIENCE, STATUSES, YEARS, joinNext, type JoinErrors, type Status } from "@/lib/join";
+import { keepJoinPrefill } from "@/lib/join-prefill";
 import { keepPhoneChars } from "@/lib/phone-input";
 
 // 16px text: anything smaller makes iPhones zoom the page when a field is tapped.
@@ -80,6 +81,7 @@ export function JoinForm({ from }: { from: string }) {
         ).catch((): JoinResult => ({ ok: false, message: "Something went wrong. Check your connection and try again." }));
         setBusy(false);
         if (r.ok) {
+          keepJoinPrefill({ name: f.get("name"), phone: f.get("phone"), status });
           setDone(r.firstName);
           return router.push(joinNext(from));
         }

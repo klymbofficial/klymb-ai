@@ -17,6 +17,7 @@ import { openInBrowser } from "./OpenInBrowser";
 import { type PartnerOffer, partnerPriceLabel, withPartner } from "@/lib/partners";
 import { couponCodeProblem, withCoupon } from "@/lib/sd-coupons";
 import { DIAL_CODES, INDIA_DIAL, SD_OFFER, claimProblems, courseHome, phoneProblem, splitPhone, countdownParts, linkedInProblem, offPercent, referralCodeProblem, type SdOfferState, type SdRole } from "@/lib/sd-offer";
+import { readJoinPrefill } from "@/lib/join-prefill";
 import { keepPhoneChars } from "@/lib/phone-input";
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -212,7 +213,15 @@ export function ClaimCard({ offer, email, name: startName, phone: startPhone, li
   const restore = useEffectEvent(() => {
     step("view");
     const draft = takeDraft();
-    if (!draft) return;
+    if (!draft) {
+      // Straight from /join: fill in what they typed there, only where this form is still empty.
+      const joined = readJoinPrefill();
+      if (!joined) return;
+      if (!name) setName(joined.name);
+      if (!phone && joined.phone) { setDial(joined.dial); setPhone(joined.phone); }
+      if (!role) setRole(joined.role);
+      return;
+    }
     setName(draft.name);
     setDial(draft.dial ?? INDIA_DIAL);
     setPhone(draft.phone);
