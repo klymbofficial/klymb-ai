@@ -1,0 +1,991 @@
+WEBVTT
+
+00:00:00.380 --> 00:00:03.740
+Nora was about to lose an
+interview by two points.
+
+00:00:04.100 --> 00:00:06.990
+Ten minutes later, she was ahead by five.
+
+00:00:07.350 --> 00:00:09.500
+But nothing about her had changed.
+
+00:00:10.480 --> 00:00:11.850
+Here’s what happened.
+
+00:00:12.210 --> 00:00:14.900
+Leo is hiring a training coordinator.
+
+00:00:15.260 --> 00:00:18.860
+He’s down to six resumes
+and two interview slots.
+
+00:00:19.300 --> 00:00:23.680
+So he asks his approved chat tool to
+score each person out of one hundred.
+
+00:00:24.570 --> 00:00:26.370
+Grace gets ninety-one.
+
+00:00:26.730 --> 00:00:27.630
+She’s in.
+
+00:00:28.070 --> 00:00:31.450
+Tom gets eighty-four,
+and Nora gets eighty-two.
+
+00:00:31.810 --> 00:00:36.170
+So the second slot goes to Tom,
+and Leo starts writing the email.
+
+00:00:37.150 --> 00:00:40.600
+Then his laptop restarts,
+and the chat is gone.
+
+00:00:40.960 --> 00:00:44.120
+He needs the scores for his notes,
+so he asks again.
+
+00:00:44.560 --> 00:00:46.300
+Same six resumes.
+
+00:00:46.660 --> 00:00:47.870
+Same question.
+
+00:00:48.770 --> 00:00:51.160
+This time, Tom gets seventy-eight.
+
+00:00:51.520 --> 00:00:53.280
+And Nora gets eighty-three.
+
+00:00:55.480 --> 00:00:57.510
+Nobody edited a resume.
+
+00:00:57.870 --> 00:00:59.750
+Nobody changed the job.
+
+00:01:00.110 --> 00:01:03.010
+The only new thing is
+that Leo asked again.
+
+00:01:03.910 --> 00:01:06.020
+So he does what most of us would do.
+
+00:01:06.460 --> 00:01:08.900
+He asks a third time, to settle it.
+
+00:01:09.260 --> 00:01:13.720
+He opens a new chat, with the same
+six people and the same question.
+
+00:01:14.160 --> 00:01:16.980
+He only shuffles the order of the resumes.
+
+00:01:17.880 --> 00:01:19.710
+There’s one more name you need.
+
+00:01:20.070 --> 00:01:22.290
+Mark is right behind those two.
+
+00:01:22.730 --> 00:01:26.210
+He got seventy-nine the first time,
+and eighty the second.
+
+00:01:27.110 --> 00:01:28.820
+So think about those three.
+
+00:01:29.180 --> 00:01:31.380
+Tom, Nora or Mark.
+
+00:01:31.820 --> 00:01:34.050
+Who do you think comes
+out ahead this time?
+
+00:01:34.710 --> 00:01:36.500
+Pick one before you go on.
+
+00:01:42.680 --> 00:01:44.290
+This time, it’s Mark.
+
+00:01:44.650 --> 00:01:45.960
+He gets eighty-one.
+
+00:01:46.320 --> 00:01:49.970
+Tom gets seventy-nine,
+and Nora gets seventy-seven.
+
+00:01:50.870 --> 00:01:52.800
+So look at what Leo has now.
+
+00:01:53.240 --> 00:01:56.820
+He asked three times,
+and he got three different winners.
+
+00:01:57.180 --> 00:01:58.650
+Tom won the first.
+
+00:01:59.010 --> 00:02:00.440
+Nora won the second.
+
+00:02:00.800 --> 00:02:02.190
+Mark won the third.
+
+00:02:03.170 --> 00:02:05.170
+If you picked wrong, don’t worry.
+
+00:02:05.530 --> 00:02:08.070
+There was no way to know,
+and that’s the point.
+
+00:02:08.970 --> 00:02:12.300
+It’s natural to ask which of
+the three tries was right.
+
+00:02:12.740 --> 00:02:15.130
+But that question has no good answer.
+
+00:02:15.490 --> 00:02:18.360
+The tool can’t tell
+these three people apart.
+
+00:02:18.720 --> 00:02:21.430
+Each time, it wrote down a number anyway.
+
+00:02:23.613 --> 00:02:25.333
+Think about a bathroom scale.
+
+00:02:25.693 --> 00:02:28.763
+You step on,
+and it says one hundred fifty pounds.
+
+00:02:29.123 --> 00:02:33.033
+You step off, step back on,
+and it says one fifty-two.
+
+00:02:34.013 --> 00:02:37.563
+You don’t think, wow,
+I gained two pounds in ten seconds.
+
+00:02:37.923 --> 00:02:40.813
+You think, okay, this scale wobbles a bit.
+
+00:02:41.793 --> 00:02:44.443
+And from then on, you read it differently.
+
+00:02:44.803 --> 00:02:47.653
+If it moves by ten pounds, you believe it.
+
+00:02:48.013 --> 00:02:50.223
+If it moves by two, you shrug.
+
+00:02:51.203 --> 00:02:53.383
+That’s how to read an AI score.
+
+00:02:53.743 --> 00:02:56.293
+But there’s one place
+where the scale is better.
+
+00:02:56.653 --> 00:02:58.843
+It’s wobbling around something real.
+
+00:02:59.283 --> 00:03:00.593
+You do have a weight.
+
+00:03:00.953 --> 00:03:03.993
+There’s no true number
+hiding inside a resume.
+
+00:03:04.353 --> 00:03:08.163
+A score is closer to an opinion,
+written as a number.
+
+00:03:10.347 --> 00:03:12.197
+So why does it move at all?
+
+00:03:12.857 --> 00:03:15.157
+You’ve probably seen the reason already.
+
+00:03:16.057 --> 00:03:18.787
+Ask a chat tool to
+write a thank-you email.
+
+00:03:19.227 --> 00:03:20.497
+Then ask again.
+
+00:03:20.857 --> 00:03:22.307
+You get a different email.
+
+00:03:22.667 --> 00:03:25.967
+Both are fine, and nobody is surprised.
+
+00:03:26.327 --> 00:03:30.287
+It writes a likely answer each time,
+not the one true answer.
+
+00:03:31.267 --> 00:03:34.527
+Now, a score comes from
+the very same place.
+
+00:03:34.887 --> 00:03:38.047
+The tool isn’t running a
+calculator behind the screen.
+
+00:03:38.407 --> 00:03:41.927
+It writes eighty-four the
+way it writes, dear team.
+
+00:03:42.907 --> 00:03:44.897
+And small things can nudge it.
+
+00:03:45.257 --> 00:03:47.217
+Which resume came first.
+
+00:03:47.577 --> 00:03:49.247
+How you worded the question.
+
+00:03:49.607 --> 00:03:51.717
+What was said earlier in the chat.
+
+00:03:52.157 --> 00:03:54.047
+None of that is about Nora.
+
+00:03:54.947 --> 00:03:56.837
+And here’s what makes it risky.
+
+00:03:57.197 --> 00:03:59.817
+When an email changes, you can see it.
+
+00:04:00.177 --> 00:04:03.137
+A single number just sits
+there and looks certain.
+
+00:04:05.313 --> 00:04:07.663
+Now go back to that first email.
+
+00:04:08.023 --> 00:04:09.873
+Leo wasn’t being lazy.
+
+00:04:10.233 --> 00:04:11.713
+He was trying to be fair.
+
+00:04:12.613 --> 00:04:15.593
+He knows his own opinion
+can play favorites.
+
+00:04:16.033 --> 00:04:17.833
+A number doesn’t know anyone.
+
+00:04:18.193 --> 00:04:22.003
+So picking the highest score
+feels like the honest choice.
+
+00:04:22.363 --> 00:04:26.593
+Eighty-four beats eighty-two,
+and nobody can say he had a favorite.
+
+00:04:27.573 --> 00:04:28.743
+That’s the trap.
+
+00:04:29.103 --> 00:04:33.863
+The number looks more objective than a
+person, so fair people trust it most.
+
+00:04:34.763 --> 00:04:39.223
+But if the winner changes each time
+you ask, then the winner is luck.
+
+00:04:39.663 --> 00:04:43.733
+Nora would’ve lost to a coin toss,
+and she’d never have known.
+
+00:04:44.093 --> 00:04:45.553
+Neither would Leo.
+
+00:04:45.913 --> 00:04:48.913
+He only found out because
+his laptop restarted.
+
+00:04:51.113 --> 00:04:52.943
+So let’s do this properly.
+
+00:04:53.303 --> 00:04:55.513
+Leo doesn’t throw the scores away.
+
+00:04:55.873 --> 00:04:59.873
+He finds out how far they wobble,
+and then he knows how to read them.
+
+00:05:00.853 --> 00:05:01.843
+Step one.
+
+00:05:02.203 --> 00:05:04.433
+Ask three times, on purpose.
+
+00:05:04.793 --> 00:05:06.613
+Not until you like the result.
+
+00:05:06.973 --> 00:05:10.083
+Three times,
+and you decide that before you start.
+
+00:05:11.063 --> 00:05:13.443
+Each time, he opens a new chat.
+
+00:05:13.803 --> 00:05:14.943
+That matters.
+
+00:05:15.303 --> 00:05:19.153
+In the same chat,
+the tool can see the score it just gave,
+
+00:05:19.153 --> 00:05:21.343
+and it may simply agree with itself.
+
+00:05:22.323 --> 00:05:27.003
+Then he keeps one thing exactly the same,
+and he changes one thing.
+
+00:05:27.903 --> 00:05:29.233
+So which is which?
+
+00:05:29.893 --> 00:05:34.243
+There’s the wording of the question,
+and there’s the order of the resumes.
+
+00:05:34.603 --> 00:05:36.363
+Which one should stay the same?
+
+00:05:40.547 --> 00:05:42.227
+Keep the wording the same.
+
+00:05:42.587 --> 00:05:46.277
+If you ask a different question,
+you should expect a different answer,
+
+00:05:46.277 --> 00:05:47.757
+and you’ve learned nothing.
+
+00:05:48.197 --> 00:05:50.847
+Change the order,
+because the order shouldn’t matter.
+
+00:05:51.207 --> 00:05:53.297
+If the scores move, that’s wobble.
+
+00:05:54.197 --> 00:05:55.247
+Step two.
+
+00:05:55.607 --> 00:05:58.377
+For each person, write down two numbers.
+
+00:05:58.817 --> 00:06:01.017
+The lowest score and the highest.
+
+00:06:01.917 --> 00:06:05.217
+Leo already has his three tries,
+so he fills it in.
+
+00:06:05.577 --> 00:06:08.377
+Grace goes from
+eighty-eight to ninety-one.
+
+00:06:08.817 --> 00:06:11.567
+Tom, from seventy-eight to eighty-four.
+
+00:06:11.927 --> 00:06:14.797
+Nora, from seventy-seven to eighty-three.
+
+00:06:15.157 --> 00:06:17.947
+Mark, from seventy-nine to eighty-one.
+
+00:06:18.927 --> 00:06:20.657
+Then there are the last two.
+
+00:06:21.017 --> 00:06:23.437
+Paul, from fifty-five to sixty-one.
+
+00:06:23.797 --> 00:06:26.437
+And Jane, from forty-four to fifty.
+
+00:06:27.417 --> 00:06:30.157
+Now look at how far one person can move.
+
+00:06:30.517 --> 00:06:32.747
+For Tom, it’s six points.
+
+00:06:33.107 --> 00:06:35.857
+And the gap that nearly
+decided this was two.
+
+00:06:38.047 --> 00:06:39.057
+Step three.
+
+00:06:39.417 --> 00:06:42.797
+Compare people,
+but compare the whole bar, not one number.
+
+00:06:43.157 --> 00:06:45.457
+And ask, do the bars overlap?
+
+00:06:46.437 --> 00:06:47.777
+Start with Grace.
+
+00:06:48.147 --> 00:06:50.077
+Her worst score is eighty-eight.
+
+00:06:50.397 --> 00:06:53.547
+The best score anyone else
+ever got is eighty-four.
+
+00:06:53.987 --> 00:06:57.717
+So even on her bad day,
+she beats everyone on their good day.
+
+00:06:58.077 --> 00:06:59.437
+That gap is real.
+
+00:07:00.337 --> 00:07:02.557
+Now Tom, Nora and Mark.
+
+00:07:02.997 --> 00:07:05.807
+Their bars sit almost
+on top of each other.
+
+00:07:06.167 --> 00:07:09.187
+That’s a tie,
+whatever the last screen said.
+
+00:07:10.087 --> 00:07:13.617
+And Paul and Jane sit far below,
+on every try.
+
+00:07:14.597 --> 00:07:17.427
+So Leo doesn’t have a
+ranking from one to six.
+
+00:07:17.787 --> 00:07:19.067
+He has three groups.
+
+00:07:19.427 --> 00:07:22.297
+A clear yes, a tie, and a clear no.
+
+00:07:22.737 --> 00:07:25.387
+That’s less than the
+tool seemed to promise.
+
+00:07:25.747 --> 00:07:27.547
+But it’s the part he can trust.
+
+00:07:29.747 --> 00:07:34.637
+Leo stops at the clear no for a moment,
+because he remembers the first day.
+
+00:07:34.997 --> 00:07:38.417
+The tool never tells you what
+it got wrong in the no pile.
+
+00:07:39.397 --> 00:07:42.547
+It’s only two resumes, so he opens both.
+
+00:07:42.877 --> 00:07:45.337
+He asks the same question as before.
+
+00:07:45.677 --> 00:07:47.307
+Why did the tool say no?
+
+00:07:48.287 --> 00:07:52.247
+Paul has managed projects,
+but he’s never worked in training.
+
+00:07:52.607 --> 00:07:56.897
+Jane is a strong accountant,
+and this isn’t an accounting job.
+
+00:07:57.337 --> 00:08:01.257
+So those are fair answers,
+and it took him five minutes.
+
+00:08:02.157 --> 00:08:04.317
+Now he’s left with the hard part.
+
+00:08:04.677 --> 00:08:08.507
+He has one slot,
+and three people the tool can’t separate.
+
+00:08:08.947 --> 00:08:11.167
+Asking a fourth time won’t help.
+
+00:08:11.527 --> 00:08:13.637
+It would only pick a new lucky winner.
+
+00:08:14.813 --> 00:08:15.883
+Step four.
+
+00:08:16.243 --> 00:08:19.053
+When the scores tie, let the job decide.
+
+00:08:19.953 --> 00:08:23.123
+So Leo closes the tool
+and calls the manager.
+
+00:08:23.483 --> 00:08:27.203
+Yesterday’s question was,
+can the job start without it?
+
+00:08:27.943 --> 00:08:29.923
+Today’s is close to that.
+
+00:08:30.283 --> 00:08:34.553
+What will this person do in the first
+month that would go badly if they’d never
+
+00:08:34.553 --> 00:08:35.853
+done it before?
+
+00:08:36.833 --> 00:08:38.773
+She doesn’t even stop to think.
+
+00:08:39.133 --> 00:08:41.133
+The Monday welcome session.
+
+00:08:41.493 --> 00:08:45.593
+Twenty new people in a room,
+and the coordinator runs it alone.
+
+00:08:46.573 --> 00:08:48.623
+Leo writes that down first.
+
+00:08:48.983 --> 00:08:51.463
+Then he opens the three resumes.
+
+00:08:51.823 --> 00:08:53.173
+The order matters.
+
+00:08:53.533 --> 00:08:55.883
+If he reads them first,
+he’ll find a favorite,
+
+00:08:55.883 --> 00:08:58.533
+and then he’ll find a reason to match.
+
+00:08:59.513 --> 00:09:02.003
+Tom has built online courses.
+
+00:09:02.363 --> 00:09:05.553
+Nora has booked rooms
+and tracked attendance.
+
+00:09:05.913 --> 00:09:10.173
+Mark has led a live session for
+new staff every week for two years.
+
+00:09:11.073 --> 00:09:12.943
+So the slot goes to Mark.
+
+00:09:15.147 --> 00:09:18.177
+On the first try,
+Mark was behind the other two.
+
+00:09:18.537 --> 00:09:20.287
+Leo would never have called him.
+
+00:09:21.187 --> 00:09:22.887
+So here’s what came back.
+
+00:09:23.327 --> 00:09:27.477
+Grace and Mark both interview well,
+and Leo hires Grace.
+
+00:09:28.377 --> 00:09:30.277
+So was all that work for nothing?
+
+00:09:30.937 --> 00:09:31.967
+Not at all.
+
+00:09:32.407 --> 00:09:36.077
+Leo wasn’t trying to prove that
+Mark was secretly the best.
+
+00:09:36.437 --> 00:09:40.447
+He was making sure that the last
+slot went to someone for a reason.
+
+00:09:41.427 --> 00:09:44.347
+Say Nora calls and asks, why not me?
+
+00:09:45.007 --> 00:09:48.017
+If Leo had gone by the score,
+what could he tell her?
+
+00:09:48.677 --> 00:09:51.887
+That she was two points behind,
+for about ten minutes?
+
+00:09:52.627 --> 00:09:54.707
+Now he has a real reason.
+
+00:09:55.067 --> 00:10:00.067
+The job runs a live session every Monday,
+and he chose someone who has done that.
+
+00:10:01.047 --> 00:10:03.257
+He can say that to her honestly.
+
+00:10:03.617 --> 00:10:05.787
+And he writes it down, with the date.
+
+00:10:07.980 --> 00:10:10.270
+This isn’t only about resumes.
+
+00:10:10.630 --> 00:10:14.890
+It happens whenever you ask a chat
+tool to turn a person, or a comment,
+
+00:10:14.890 --> 00:10:16.290
+into a number.
+
+00:10:17.270 --> 00:10:20.930
+You ask it to rate a performance
+review from one to five.
+
+00:10:21.290 --> 00:10:25.280
+You ask how unhappy a survey
+comment sounds, out of ten.
+
+00:10:25.720 --> 00:10:28.630
+You ask it to rank four
+training companies.
+
+00:10:29.530 --> 00:10:34.410
+You’ll get an answer every time, and it
+will look just as certain as the last one.
+
+00:10:35.390 --> 00:10:36.960
+So try this thought.
+
+00:10:37.320 --> 00:10:40.610
+If you asked again tomorrow,
+would you get the same number?
+
+00:10:41.270 --> 00:10:44.410
+If you don’t know, then you don’t
+know what the number means yet.
+
+00:10:45.390 --> 00:10:48.250
+Now think of one number
+like that in your own work.
+
+00:10:48.610 --> 00:10:51.780
+It could be a score,
+a rating or a ranking.
+
+00:10:52.140 --> 00:10:53.410
+Keep it in mind.
+
+00:10:53.770 --> 00:10:55.090
+We’ll come back to it.
+
+00:10:59.280 --> 00:11:00.800
+Now you take one.
+
+00:11:01.160 --> 00:11:04.710
+An HR generalist is
+hiring an office manager.
+
+00:11:05.070 --> 00:11:08.770
+She asks an approved chat
+tool to score three resumes.
+
+00:11:09.210 --> 00:11:14.410
+Ana gets eighty-two, Ben gets
+seventy-nine, and Cho gets seventy-seven.
+
+00:11:15.690 --> 00:11:19.460
+She asks again, with the same
+resumes in a different order.
+
+00:11:19.900 --> 00:11:24.600
+Now Ana gets seventy-eight,
+Ben gets eighty-one, and Cho gets eighty.
+
+00:11:25.500 --> 00:11:27.610
+There’s one interview slot left.
+
+00:11:28.590 --> 00:11:30.060
+Here’s what else you know.
+
+00:11:30.420 --> 00:11:33.180
+The company moves to
+a new building in May,
+
+00:11:33.180 --> 00:11:35.640
+and the office manager will run the move.
+
+00:11:36.080 --> 00:11:38.340
+Cho has run two office moves.
+
+00:11:38.700 --> 00:11:40.570
+Ana and Ben haven’t run any.
+
+00:11:41.470 --> 00:11:43.000
+So who gets the slot?
+
+00:11:43.660 --> 00:11:46.170
+And what would you say
+if someone asked you why?
+
+00:11:46.830 --> 00:11:48.540
+Decide before you go on.
+
+00:11:58.747 --> 00:12:00.447
+Give the slot to Cho.
+
+00:12:01.347 --> 00:12:03.247
+First, look at the scores.
+
+00:12:03.607 --> 00:12:07.257
+The ranking changed,
+and nothing about the people had changed.
+
+00:12:07.697 --> 00:12:10.147
+So the tool can’t separate these three.
+
+00:12:10.507 --> 00:12:11.517
+It’s a tie.
+
+00:12:12.417 --> 00:12:15.637
+Now, maybe you took the
+average of the two tries.
+
+00:12:16.077 --> 00:12:19.247
+It feels careful,
+and lots of careful people do it.
+
+00:12:19.607 --> 00:12:20.637
+But work it out.
+
+00:12:20.997 --> 00:12:22.357
+Ana gets eighty.
+
+00:12:22.717 --> 00:12:24.207
+Ben gets eighty.
+
+00:12:24.647 --> 00:12:26.877
+Cho gets seventy-eight and a half.
+
+00:12:27.237 --> 00:12:30.657
+That’s still a tie,
+and now it puts Cho last.
+
+00:12:31.017 --> 00:12:34.887
+Averaging two wobbly numbers
+gave you a tidier wobbly number.
+
+00:12:35.867 --> 00:12:37.727
+So let the job decide.
+
+00:12:38.087 --> 00:12:41.927
+It needs an office move in May,
+and only Cho has done one.
+
+00:12:42.827 --> 00:12:44.427
+Here’s the rule to keep.
+
+00:12:44.867 --> 00:12:48.057
+Use scores to split a
+clear yes from a clear no.
+
+00:12:48.417 --> 00:12:51.427
+Use a job reason to
+choose between close ones.
+
+00:12:53.613 --> 00:12:54.943
+Here’s a harder one.
+
+00:12:55.303 --> 00:12:57.623
+Same three people, same job.
+
+00:12:57.983 --> 00:13:02.993
+But this time, she uses a different tool,
+one that her company bought for screening.
+
+00:13:03.973 --> 00:13:05.883
+She runs it five times.
+
+00:13:06.243 --> 00:13:07.873
+And the scores never move.
+
+00:13:08.233 --> 00:13:12.973
+Ana gets eighty-four, Ben gets eighty,
+and Cho gets seventy-six.
+
+00:13:13.413 --> 00:13:16.353
+It’s the same every single time,
+in any order.
+
+00:13:17.253 --> 00:13:19.023
+So there’s no wobble at all.
+
+00:13:19.383 --> 00:13:22.743
+Her manager says, great,
+now we can trust it.
+
+00:13:23.183 --> 00:13:24.813
+Ana gets the slot.
+
+00:13:25.713 --> 00:13:26.593
+Is he right?
+
+00:13:27.253 --> 00:13:28.863
+What would you want to know first?
+
+00:13:37.047 --> 00:13:38.217
+He’s half right.
+
+00:13:38.577 --> 00:13:40.307
+The gap isn’t luck this time.
+
+00:13:40.667 --> 00:13:44.297
+The tool really does put Ana first,
+and it always will.
+
+00:13:45.277 --> 00:13:47.537
+But steady isn’t the same as right.
+
+00:13:47.897 --> 00:13:50.307
+Think of a clock that’s ten minutes fast.
+
+00:13:50.667 --> 00:13:51.917
+It’s very steady.
+
+00:13:52.277 --> 00:13:53.877
+You’ll still miss the train.
+
+00:13:54.857 --> 00:13:57.857
+So the thing to ask is,
+what is it scoring?
+
+00:13:58.517 --> 00:14:02.027
+She opens the job description
+that the tool was given.
+
+00:14:02.387 --> 00:14:05.797
+It lists supplies,
+budgets and front desk work.
+
+00:14:06.237 --> 00:14:08.217
+The move in May isn’t there.
+
+00:14:08.577 --> 00:14:09.967
+Nobody added it.
+
+00:14:10.867 --> 00:14:14.837
+So the tool scored all three people
+for a job without a move in it.
+
+00:14:15.277 --> 00:14:17.657
+Cho’s best reason was invisible.
+
+00:14:18.557 --> 00:14:23.127
+She adds the move to the job description,
+and runs all three again.
+
+00:14:23.567 --> 00:14:25.237
+It’s just like the first day.
+
+00:14:25.597 --> 00:14:27.087
+You don’t fix the person.
+
+00:14:27.447 --> 00:14:28.707
+You fix the rule.
+
+00:14:30.913 --> 00:14:32.893
+So when can you trust a score?
+
+00:14:33.553 --> 00:14:38.653
+It works when the tool knows the whole
+job, and the gap is big, and it stays big.
+
+00:14:39.093 --> 00:14:42.903
+Ninety against fifty,
+every time, tells you something.
+
+00:14:43.803 --> 00:14:45.863
+It doesn’t work as a tiebreaker.
+
+00:14:46.223 --> 00:14:48.663
+And it isn’t worth it
+for a handful of people.
+
+00:14:49.103 --> 00:14:52.693
+If you have three resumes,
+read three resumes.
+
+00:14:53.593 --> 00:14:55.403
+Watch out for one more thing.
+
+00:14:55.763 --> 00:14:58.413
+Don’t keep asking until
+your favorite wins.
+
+00:14:58.853 --> 00:15:00.223
+That isn’t a test.
+
+00:15:00.583 --> 00:15:01.643
+It’s shopping.
+
+00:15:02.543 --> 00:15:03.903
+And tools differ.
+
+00:15:04.263 --> 00:15:07.183
+Some give the same score twice,
+and some don’t.
+
+00:15:07.543 --> 00:15:08.763
+So check your own.
+
+00:15:09.203 --> 00:15:14.153
+Take five old resumes, run them twice
+in a tool your company has approved,
+
+00:15:14.153 --> 00:15:15.623
+and see what moves.
+
+00:15:17.813 --> 00:15:23.743
+So tomorrow, before you use an AI score
+to choose between two people, ask again.
+
+00:15:24.103 --> 00:15:27.723
+Use a new chat, the same question,
+and a different order.
+
+00:15:28.703 --> 00:15:31.353
+If the winner changes,
+you don’t have a winner.
+
+00:15:31.713 --> 00:15:32.863
+You have a tie.
+
+00:15:33.223 --> 00:15:36.753
+So write down what the job needs,
+and let that decide.
+
+00:15:37.733 --> 00:15:40.223
+And that number you thought of,
+from your own work?
+
+00:15:40.883 --> 00:15:43.913
+Ask for it twice,
+and see if it holds still.
+
+00:15:44.813 --> 00:15:47.663
+Nora was never two points worse than Tom.
+
+00:15:48.103 --> 00:15:51.093
+She was just second on
+the day somebody asked.
+
+00:15:51.993 --> 00:15:56.143
+If a gap disappears when you ask again,
+it was never really there.
+

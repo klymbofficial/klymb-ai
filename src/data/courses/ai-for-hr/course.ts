@@ -1,13 +1,14 @@
 import type { Course } from "../types";
 import { day01 } from "./day-01";
 import { day02 } from "./day-02";
+import { day03 } from "./day-03";
 
 /**
  * AI for HR Practitioners: a free B2C course, one day at a time (user, 24 Dec).
  * Each day is a narrated video with notes, practice and a quiz; passing the
  * quiz completes the day, and the next one opens the following calendar day.
  *
- * Days 1 and 2 are out. The other ten are listed as coming soon by their
+ * Days 1 to 3 are out. The other nine are listed as coming soon by their
  * lesson titles until their videos are made and their quizzes written. Videos are
  * served by /api/course-video from the R2 bucket under ai-for-hr/.
  */
@@ -25,8 +26,9 @@ export const aiForHrCourse: Course = {
     "Identify one suitable HR task for AI and explain why it fits",
     "Follow the data habits before using an AI tool: allowed tools only, share only what the task needs",
     "Test each must-have in a job ad with one question, and count how many good people a stack of rules turns away",
+    "Read an AI score: ask again, compare the low and the high, and let the job decide a tie",
   ],
-  skills: ["AI in HR", "Task selection for AI", "Human review of AI output", "HR data privacy", "Fair screening criteria"],
+  skills: ["AI in HR", "Task selection for AI", "Human review of AI output", "HR data privacy", "Fair screening criteria", "Reading AI scores"],
   hero: {
     kind: "orbit",
     center: "HR task",
@@ -37,12 +39,11 @@ export const aiForHrCourse: Course = {
       { label: "Decide", detail: "Who does what, and how a person checks the result." },
     ],
   },
-  modules: [day01, day02],
+  modules: [day01, day02, day03],
   pacing: "daily",
   app: "/learn/ai-for-hr",
   unit: "Day",
   upcoming: [
-    "Resume screening: use AI to sort candidates",
     "Shortlisting candidates: apply a fixed rule",
     "Fair selection: check for bias before deciding",
     "Onboarding: draft a first-week plan with AI",
