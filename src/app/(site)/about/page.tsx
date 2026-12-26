@@ -12,8 +12,8 @@ import { LESSON_COUNT } from "@/lib/course-app";
 import { aboutFacts, principles, trackCount } from "@/data/public-story";
 
 export const metadata: Metadata = {
-  title: "About and mission",
-  description: "What Klymb.ai is for, what it offers today and how to reach the team.",
+  title: "About Klymb",
+  description: "Learn how Klymb.ai helps people build practical skills through workplace problems, system design lessons and interview practice.",
 };
 
 export default function AboutPage() {
@@ -21,7 +21,7 @@ export default function AboutPage() {
     <>
       <PageHeader eyebrow="About and mission" title="Help people prove what they can do." intro={`${brand.tagline} ${statement}`}>
         <div className="flex flex-col gap-3 sm:flex-row">
-          <ButtonLink href="/tracks" soft arrow>Choose my career track</ButtonLink>
+          <ButtonLink href="/courses" soft arrow>Explore courses</ButtonLink>
           <ButtonLink href="/why-klymb" variant="secondary" soft>Why Klymb</ButtonLink>
         </div>
       </PageHeader>

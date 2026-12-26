@@ -9,7 +9,7 @@ import { getLearnerState } from "@/lib/learner/data";
 import { inAppBrowser } from "@/lib/sd-offer";
 import type { TrackSlug } from "@/types/program";
 
-export const metadata: Metadata = { title: "Register" };
+export const metadata: Metadata = { title: "Register", robots: { index: false, follow: true } };
 
 export default async function RegisterPage({ searchParams }: { searchParams: Promise<{ track?: string; signin?: string }> }) {
   const { track, signin } = await searchParams;

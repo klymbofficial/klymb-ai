@@ -24,26 +24,19 @@ const gaId = process.env.NEXT_PUBLIC_GA_ID;
 const PRELOAD_FONTS = ["/fonts/archivo-v25-latin.woff2", "/fonts/inter-v20-latin.woff2"];
 
 const description =
-  "Klymb.ai helps working professionals become job-ready with real, reviewed work and interview preparation.";
+  "Build AI and system design skills with short lessons, hands-on practice and assessments. Prepare for technical interviews or train your team with Klymb.ai.";
 
 export const metadata: Metadata = {
   // Makes every relative URL in metadata, the preview image above all, absolute on the real domain.
   metadataBase: new URL(site.url),
-  title: { default: "Klymb.ai | Become Job-Ready in 30 Days", template: "%s | Klymb.ai" },
+  title: { default: "AI Skills & System Design Courses | Klymb.ai", template: "%s | Klymb.ai" },
   description,
   applicationName: "Klymb.ai",
-  openGraph: {
-    type: "website",
-    siteName: "Klymb.ai",
-    locale: "en_IN",
-    title: "Klymb.ai | Become Job-Ready in 30 Days",
-    description,
-  },
+  // Next fills social titles and descriptions from each page's metadata.
+  openGraph: { type: "website", siteName: "Klymb.ai", locale: "en_IN" },
   twitter: {
     card: "summary_large_image",
     site: "@KlymbAI",
-    title: "Klymb.ai | Become Job-Ready in 30 Days",
-    description,
   },
 };
 

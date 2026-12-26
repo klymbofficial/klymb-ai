@@ -60,7 +60,7 @@ export function shareTags(slug: string, { title, description }: { title: string;
   const full = `${title} | Klymb.ai`;
   const images = [{ url: `/share-card/${slug}`, width: 1200, height: 630, type: "image/png", alt: full }];
   return {
-    openGraph: { type: "website", siteName: "Klymb.ai", locale: "en_IN", title: full, description, images },
+    openGraph: { type: "website", siteName: "Klymb.ai", locale: "en_IN", url: "./", title: full, description, images },
     twitter: { card: "summary_large_image", site: "@KlymbAI", title: full, description, images },
   };
 }

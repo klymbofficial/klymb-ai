@@ -7,15 +7,14 @@ import { CookieBanner } from "@/components/legal/CookieBanner";
 import { InternshipForm } from "@/components/internship/InternshipForm";
 import { INTERNSHIP, INTERNSHIP_COMMITMENT, INTERNSHIP_PAY } from "@/lib/internship";
 import { SUBSCRIPTION_NAME } from "@/lib/subscription";
+import { publicMetadata } from "@/lib/seo";
 
-const title = "Growth & Community Intern at Klymb.ai";
+const title = "Remote Growth & Community Internship";
 const description = `Build connections. Help others upskill. Grow with Klymb.ai. A remote, ${INTERNSHIP.months}-month sales internship from ${INTERNSHIP.startsLabel}, ${INTERNSHIP.dailyHours}: ${INTERNSHIP_PAY}.`;
 
 export const metadata: Metadata = {
   title, description,
-  alternates: { canonical: "/internship" },
-  openGraph: { title, description },
-  twitter: { title, description },
+  ...publicMetadata("/internship"),
 };
 
 const FACTS = [

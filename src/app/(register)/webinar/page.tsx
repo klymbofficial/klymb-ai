@@ -9,6 +9,8 @@ import {
   AUDIENCES, FAQ, NOT_FOR, PAGE,
 } from "@/data/workshop";
 import { WEBINAR, webinarClock, webinarFee } from "@/lib/webinar";
+import { JsonLd } from "@/components/JsonLd";
+import { organization, publicMetadata } from "@/lib/seo";
 
 const kind = WEBINAR.price ? `A ${WEBINAR.price.label} live webinar` : "A free live webinar";
 const title = `${PAGE.metaTitle}. ${kind}`;
@@ -16,9 +18,7 @@ const description = `${WEBINAR.title}: ${WEBINAR.dateLabel}, ${WEBINAR.timeLabel
 
 export const metadata: Metadata = {
   title, description,
-  alternates: { canonical: "/webinar" },
-  openGraph: { title, description },
-  twitter: { title, description },
+  ...publicMetadata("/webinar"),
 };
 
 /** Read at request time, so the countdown and "registration closed" follow the real clock. */
@@ -43,7 +43,7 @@ const section = "scroll-mt-24 border-t-2 border-line/30 py-[clamp(3rem,8vh,6rem)
  * the plain sign-up page at /workshop: same endpoint, same list of registrations.
  */
 export default function WebinarPage() {
-  const { now } = webinarClock();
+  const { now, open } = webinarClock();
   return (
     <WorkshopProvider serverNow={now}>
       <div className="overflow-x-clip bg-paper pb-28 text-ink">
@@ -168,7 +168,7 @@ export default function WebinarPage() {
         <StickyBar />
       </div>
       <CookieBanner />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(eventJsonLd()).replace(/</g, "\\u003c") }} />
+      {open && <JsonLd data={eventJsonLd()} />}
     </WorkshopProvider>
   );
 }
@@ -176,7 +176,6 @@ export default function WebinarPage() {
 /** The webinar as structured data, for search engines. */
 function eventJsonLd() {
   return {
-    "@context": "https://schema.org",
     "@type": "Event",
     name: `${WEBINAR.title}: ${kind.charAt(0).toLowerCase()}${kind.slice(1)}`,
     description,
@@ -185,7 +184,7 @@ function eventJsonLd() {
     eventAttendanceMode: "https://schema.org/OnlineEventAttendanceMode",
     eventStatus: "https://schema.org/EventScheduled",
     location: { "@type": "VirtualLocation", url: `${site.url}/webinar` },
-    organizer: { "@type": "Organization", name: "Klymb.ai", url: site.url },
+    organizer: organization,
     offers: { "@type": "Offer", price: WEBINAR.price ? WEBINAR.price.amount / 100 : 0, priceCurrency: WEBINAR.price?.currency ?? "INR", url: `${site.url}/webinar`, availability: "https://schema.org/InStock" },
   };
 }
