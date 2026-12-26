@@ -14,7 +14,7 @@ import { couponOf, couponProblem, findCoupon, withCoupon } from "@/lib/sd-coupon
 import { findInternCode } from "@/lib/intern-codes";
 import { internCodeOf } from "@/lib/internship";
 import { findPartner } from "@/lib/partner-db";
-import { PARTNER_COOKIE, partnerCodeOf, withPartner } from "@/lib/partners";
+import { PARTNER_COOKIE, partnerCodes, withPartner } from "@/lib/partners";
 import { marketOf, visitorCountry } from "@/lib/local-price";
 import { MODULES } from "@/data/system-design/course-app";
 import { site } from "@/data/config";
@@ -79,9 +79,9 @@ export async function OfferPage({ searchParams, english = false }: { searchParam
   // A creator's code typed as a coupon (and carried back from Google sign-in) counts as their link.
   const typedPartner = couponCode && !found && sql ? (await findPartner(sql, couponCode).catch(() => null))?.data ?? null : null;
   const coupon = couponCode && !typedPartner ? { code: couponCode, price: found && !couponProblem(found) ? found.price : null } : null;
-  // A creator's or faculty link (?p=CODE, from klymb.ai/p/CODE, or the cookie that link left for 30 days):
-  // their name and price, kept only if they're active.
-  const partnerCode = typedPartner?.code ?? partnerCodeOf(params.p) ?? partnerCodeOf((await cookies()).get(PARTNER_COOKIE)?.value);
+  // A creator's or faculty link (?p=CODE, from klymb.ai/p/CODE): their name and price, kept only if they're active.
+  // The cookie that link left never fills in the coupon; it only says who to credit.
+  const { applied: partnerCode, credited } = partnerCodes(typedPartner?.code ?? params.p, (await cookies()).get(PARTNER_COOKIE)?.value);
   const partnerRow = partnerCode && sql ? (await findPartner(sql, partnerCode).catch(() => null))?.data ?? null : null;
   const partner = partnerRow ? { code: partnerRow.code, name: partnerRow.name, price: partnerRow.price } : null;
 
@@ -107,6 +107,7 @@ export async function OfferPage({ searchParams, english = false }: { searchParam
         coupon={coupon}
         intern={intern}
         partner={partner}
+        sentBy={partner?.code ?? credited}
         market={market}
         resume={params.claim === "1"}
         signInFailed={params.signin === "failed"}

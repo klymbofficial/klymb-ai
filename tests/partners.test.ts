@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
-import { monthOfIST, partnerCodeOf, partnerCommissionOf, partnerPriceLabel, partnerProblem, partnerTotals, stepRate, withPartner, type PartnerSale } from "../src/lib/partners";
+import { monthOfIST, partnerCodeOf, partnerCodes, partnerCommissionOf, partnerPriceLabel, partnerProblem, partnerTotals, stepRate, withPartner, type PartnerSale } from "../src/lib/partners";
 
 test("link codes are 3 to 20 letters or digits, upper-cased", () => {
   assert.equal(partnerCodeOf(" pratham "), "PRATHAM");
@@ -72,4 +72,11 @@ test("Creators & faculty is for the Klymb account only", async () => {
   assert.equal(isKlymbAccount("dev-admin@klymb.test"), false);
   assert.equal(isKlymbAccount("dev-admin@klymb.test", true), true);
   assert.equal(isKlymbAccount(null), false);
+});
+
+test("a partner's code is applied only from their link; the cookie only credits them", () => {
+  assert.deepEqual(partnerCodes("UPASANA75", undefined), { applied: "UPASANA75", credited: "UPASANA75" });
+  assert.deepEqual(partnerCodes(undefined, "UPASANA75"), { applied: null, credited: "UPASANA75" });
+  assert.deepEqual(partnerCodes("PRATHAM", "UPASANA75"), { applied: "PRATHAM", credited: "PRATHAM" });
+  assert.deepEqual(partnerCodes(undefined, undefined), { applied: null, credited: null });
 });

@@ -6,8 +6,8 @@ import { clickDeviceOf, clickSourceOf, isLinkBot, PARTNER_COOKIE, PARTNER_KEEP_D
 /**
  * A creator's or faculty member's link, klymb.ai/p/PRATHAM: counts the open,
  * then shows the System Design page at their price. The code is kept in a
- * cookie for 30 days, so a buyer who comes back without the link still gets
- * the price and still counts for them; a newer partner link replaces it.
+ * cookie for 30 days, so a buyer who comes back without the link still counts
+ * for them, at the normal price; a newer partner link replaces it.
  * An old code still works; an unknown or paused code opens the normal page.
  */
 export async function GET(req: Request, { params }: RouteContext<"/p/[code]">) {

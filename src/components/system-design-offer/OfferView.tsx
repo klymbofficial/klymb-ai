@@ -21,9 +21,9 @@ import { RememberReferral } from "./RememberReferral";
  * column dissolves into the page, so the form can sit right under the video
  * with the details after it; the top bar is the way back up.
  */
-export function OfferView({ offer, email, name, phone, linkedin, role, campaign, referral, coupon, intern, partner, market, resume, signInFailed, inApp, english = false }: {
+export function OfferView({ offer, email, name, phone, linkedin, role, campaign, referral, coupon, intern, partner, sentBy, market, resume, signInFailed, inApp, english = false }: {
   english?: boolean; offer: SdOfferState; email: string | null; name: string; phone: string; linkedin: string; role: SdRole | ""; campaign: string | null;
-  referral: { code: string; invitedBy: string } | null; coupon: { code: string; price: number | null } | null; intern: string | null; partner: PartnerOffer | null; market: Market; resume: boolean; signInFailed: boolean; inApp: boolean;
+  referral: { code: string; invitedBy: string } | null; coupon: { code: string; price: number | null } | null; intern: string | null; partner: PartnerOffer | null; /** The partner whose link brought them, now or in the last 30 days: for counting only. */ sentBy: string | null; market: Market; resume: boolean; signInFailed: boolean; inApp: boolean;
 }) {
   const money = (inr: number) => formatMoney(priceIn(market, inr), market.currency);
   // The offer line only shows where the offer changes the price: the US pays $20 either way.
@@ -32,9 +32,9 @@ export function OfferView({ offer, email, name, phone, linkedin, role, campaign,
     <OfferBackdrop>
       <RememberReferral live={referral?.code ?? null} />
       <RememberIntern live={intern} />
-      <ScrollTrack inApp={inApp} campaign={campaign} partner={partner?.code ?? null} />
+      <ScrollTrack inApp={inApp} campaign={campaign} partner={sentBy} />
       <main className="relative mx-auto box-border grid min-h-dvh w-full max-w-[1240px] grid-cols-[minmax(0,1fr)] items-center gap-4 px-[18px] pt-0 pb-7 lg:grid-cols-[minmax(0,1.3fr)_minmax(380px,.8fr)] lg:items-start lg:gap-12 lg:px-10 lg:py-16">
-        {inApp && !email && <OpenInBrowser campaign={campaign} partner={partner?.code ?? null} />}
+        {inApp && !email && <OpenInBrowser campaign={campaign} partner={sentBy} />}
         <div className="sd-offer-left contents lg:flex lg:flex-col lg:gap-6">
           <div className="sticky top-0 z-20 -mx-[18px] flex items-center justify-between gap-3 bg-[rgba(26,23,22,.88)] px-[18px] py-2.5 backdrop-blur-md lg:static lg:mx-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
             <Link href="/" aria-label="Klymb.ai home" className="inline-flex py-2">
@@ -62,7 +62,7 @@ export function OfferView({ offer, email, name, phone, linkedin, role, campaign,
             </p>
           )}
           {english && <p className="m-0 w-fit rounded-[10px] border border-[rgba(246,239,228,.3)] px-3 py-2 text-sm leading-[1.35] font-bold text-[#fbf6ee]">All 21 lessons in English: videos, reading and questions.</p>}
-          <IntroVideo english={english} track={{ inApp, campaign, partner: partner?.code ?? null }} />
+          <IntroVideo english={english} track={{ inApp, campaign, partner: sentBy }} />
           <dl className="m-0 hidden grid-cols-3 gap-4 border-t border-[rgba(246,239,228,.18)] pt-[18px] lg:grid">
             {SD_STATS.map(([value, label]) => (
               <div key={label} className="flex flex-col gap-0.5">
@@ -76,7 +76,7 @@ export function OfferView({ offer, email, name, phone, linkedin, role, campaign,
 
         <div id="claim" className="sd-offer-right flex scroll-mt-20 flex-col gap-4 max-lg:order-1 max-lg:mt-2">
           {offer.open && <AdvancedBonus />}
-          <ClaimCard key={referral?.code} offer={offer} email={email} name={name} phone={phone} linkedin={linkedin} role={role} campaign={campaign} referral={referral} coupon={coupon} partner={partner} market={market} resume={resume} signInFailed={signInFailed} inApp={inApp} english={english} />
+          <ClaimCard key={referral?.code} offer={offer} email={email} name={name} phone={phone} linkedin={linkedin} role={role} campaign={campaign} referral={referral} coupon={coupon} partner={partner} sentBy={sentBy} market={market} resume={resume} signInFailed={signInFailed} inApp={inApp} english={english} />
           <p className="m-0 text-xs leading-[1.4] text-[#b9ad9f]">
             Sold by {entity.registeredName} ·{" "}
             <Link href="/terms" className="underline underline-offset-2">Terms</Link> ·{" "}

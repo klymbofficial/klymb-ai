@@ -80,9 +80,9 @@ function Countdown({ endsAt, serverNow, onEnd }: { endsAt: number; serverNow: nu
  * first, for the email, and comes back here with the form as they left it.
  * Signed in, it saves their answers and opens Razorpay.
  */
-export function ClaimCard({ offer, email, name: startName, phone: startPhone, linkedin: startLinkedin, role: startRole, campaign, referral, coupon: startCoupon, partner: linkPartner, market, resume, signInFailed, inApp, english }: {
+export function ClaimCard({ offer, email, name: startName, phone: startPhone, linkedin: startLinkedin, role: startRole, campaign, referral, coupon: startCoupon, partner: linkPartner, sentBy, market, resume, signInFailed, inApp, english }: {
   english: boolean; offer: SdOfferState; email: string | null; name: string; phone: string; linkedin: string; role: SdRole | ""; campaign: string | null;
-  referral: { code: string; invitedBy: string } | null; coupon: { code: string; price: number | null } | null; partner: PartnerOffer | null; market: Market; resume: boolean; signInFailed: boolean; inApp: boolean;
+  referral: { code: string; invitedBy: string } | null; coupon: { code: string; price: number | null } | null; partner: PartnerOffer | null; sentBy: string | null; market: Market; resume: boolean; signInFailed: boolean; inApp: boolean;
 }) {
   const router = useRouter();
   const signIn = useRef<HTMLFormElement>(null);
@@ -147,10 +147,10 @@ export function ClaimCard({ offer, email, name: startName, phone: startPhone, li
       setTypedPartner(p);
       setApplied({ code: p.code, price: p.price ?? offer.price, partner: true });
       trackOffer("coupon", { inApp, campaign, coupon: p.code, intern: keptIntern(), partner: p.code, ...who() });
-    } else if (res?.ok && typeof out?.price === "number") { setApplied({ code, price: out.price }); trackOffer("coupon", { inApp, campaign, coupon: code, intern: keptIntern(), partner: partner?.code ?? null, ...who() }); }
+    } else if (res?.ok && typeof out?.price === "number") { setApplied({ code, price: out.price }); trackOffer("coupon", { inApp, campaign, coupon: code, intern: keptIntern(), partner: partner?.code ?? sentBy, ...who() }); }
     else setCouponError(out?.error ?? "We couldn't check that code. Check your connection and try again.");
   }
-  const step = (s: OfferStep) => trackOffer(s, { inApp, campaign, coupon: applied?.code ?? startCoupon?.code ?? null, intern: keptIntern(), partner: partner?.code ?? null, ...who() });
+  const step = (s: OfferStep) => trackOffer(s, { inApp, campaign, coupon: applied?.code ?? startCoupon?.code ?? null, intern: keptIntern(), partner: partner?.code ?? sentBy, ...who() });
   const [started, setStarted] = useState(false);
   const startForm = () => { if (!started) { setStarted(true); step("form_start"); } };
   // Name and phone as typed so far, sent once more each time they leave a field
@@ -377,7 +377,7 @@ export function ClaimCard({ offer, email, name: startName, phone: startPhone, li
             {blocked && (
               <div role="alert" className="flex flex-col gap-2 rounded-[10px] bg-[rgba(131,5,11,.08)] p-3 text-[13px] leading-[1.4] font-semibold text-[#83050b]">
                 Google sign-in doesn&apos;t work inside this app. Open this page in Chrome or Safari to buy.
-                <button type="button" onClick={() => openInBrowser(campaign, partner?.code ?? null)} className="min-h-11 cursor-pointer self-stretch rounded-[10px] border-0 bg-[#83050b] px-4 text-sm font-extrabold text-[#fbf6ee]">Open in browser</button>
+                <button type="button" onClick={() => openInBrowser(campaign, partner?.code ?? sentBy)} className="min-h-11 cursor-pointer self-stretch rounded-[10px] border-0 bg-[#83050b] px-4 text-sm font-extrabold text-[#fbf6ee]">Open in browser</button>
                 <span>Didn&apos;t open? Tap the ⋯ menu at the top and choose Open in browser, or <button type="button" onClick={copyLink} className="cursor-pointer border-0 bg-transparent p-0 font-semibold text-[#83050b] underline underline-offset-2">{copied ? "link copied" : "copy the link"}</button>.</span>
               </div>
             )}

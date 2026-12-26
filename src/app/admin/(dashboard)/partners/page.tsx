@@ -84,7 +84,7 @@ export default async function PartnersPage({ searchParams }: { searchParams: Pro
       <PageTitle
         eyebrow="System Design"
         title="Creators & faculty"
-        intro={`Each partner gets a link, klymb.ai/p/CODE, that opens System Design at their price with nothing to type. Anyone who buys within ${PARTNER_KEEP_DAYS} days of opening it counts as their sale. They earn their own % of what the buyer paid, on paid sales only (a refunded sale earns nothing), so pay after the month and the refund window close. Changing a % applies to new sales only.`}
+        intro={`Each partner gets a link, klymb.ai/p/CODE, that opens System Design at their price with nothing to type. Anyone who buys within ${PARTNER_KEEP_DAYS} days of opening it counts as their sale, but the price only applies on the link itself. They earn their own % of what the buyer paid, on paid sales only (a refunded sale earns nothing), so pay after the month and the refund window close. Changing a % applies to new sales only.`}
         actions={rows.length ? <ExportCsv rows={csv} filename={`klymb-partners-${month}`} /> : undefined}
       />
       {board === null ? (
