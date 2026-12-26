@@ -1,7 +1,10 @@
+import { publicMetadata } from "@/lib/seo";
 import { Footer } from "@/components/layout/Footer";
 import { CookieBanner } from "@/components/legal/CookieBanner";
 import { LandingNav } from "@/components/landing/LandingNav";
 import "@/components/landing/landing.css";
+
+export const metadata = publicMetadata();
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (

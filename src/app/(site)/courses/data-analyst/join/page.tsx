@@ -21,7 +21,7 @@ import { shareTags } from "@/lib/share-card";
 
 const about = { title: "Join the Data Analyst course", description: `${analystOffer.promise} 16 modules on data analysis, privacy and security.` };
 
-export const metadata: Metadata = { ...about, ...shareTags(ANALYST_COURSE, about) };
+export const metadata: Metadata = { ...about, ...shareTags(ANALYST_COURSE, about), robots: { index: false, follow: true } };
 
 const eyebrow = "text-xs uppercase tracking-[0.12em] text-ink/70";
 const check = (

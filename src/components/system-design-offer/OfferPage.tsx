@@ -3,23 +3,26 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { auth, verifiedEmailFrom } from "@/auth";
+import { JsonLd } from "@/components/JsonLd";
 import { CookieBanner } from "@/components/legal/CookieBanner";
+import { priceIn, type Market } from "@/lib/pricing";
+import { organization } from "@/lib/seo";
 import { hasCourseAccess } from "@/lib/access";
 import { db } from "@/lib/db/client";
 import { inviterFor } from "@/lib/referrals";
-import { couponOf, couponProblem, findCoupon } from "@/lib/sd-coupons";
+import { couponOf, couponProblem, findCoupon, withCoupon } from "@/lib/sd-coupons";
 import { findInternCode } from "@/lib/intern-codes";
 import { internCodeOf } from "@/lib/internship";
 import { findPartner } from "@/lib/partner-db";
-import { PARTNER_COOKIE, partnerCodeOf } from "@/lib/partners";
+import { PARTNER_COOKIE, partnerCodeOf, withPartner } from "@/lib/partners";
 import { marketOf, visitorCountry } from "@/lib/local-price";
 import { MODULES } from "@/data/system-design/course-app";
 import { site } from "@/data/config";
-import { ENGLISH_CAMPAIGN, SD_COURSE, campaignOf, courseHome, inAppBrowser, offerPage, refOf, sdOfferState, sdPriceNow, type SdRole } from "@/lib/sd-offer";
+import { ENGLISH_CAMPAIGN, SD_COURSE, campaignOf, courseHome, inAppBrowser, offerPage, refOf, sdOfferState, type SdRole } from "@/lib/sd-offer";
 import { OfferView } from "./OfferView";
 
-const description = "System design, explained with real examples. Built for interviews.";
-const englishDescription = "System design in English, explained with real examples. Built for interviews.";
+const description = "Prepare for system design interviews in 15 minutes a day. Practice designing chat apps, ticket booking systems and AI assistants with short Hinglish lessons.";
+const englishDescription = "Learn system design in English through 21 short lessons. Practice caching, load balancing and common interview problems with real examples.";
 
 export type OfferParams = { utm_campaign?: string; signin?: string; claim?: string; ref?: string; coupon?: string; country?: string; by?: string; p?: string };
 
@@ -29,10 +32,17 @@ const invitedByOf = cache(async (ref: string | null) => (ref ? inviterFor(ref) :
 /** What a shared link says before it's opened: who sent it, and the course. */
 export async function offerMetadata(searchParams: Promise<OfferParams>, english = false): Promise<Metadata> {
   const invitedBy = await invitedByOf(refOf((await searchParams).ref));
-  const title = invitedBy ? `${invitedBy} invited you to System Design` : english ? "System Design in English" : "System Design";
+  const title = invitedBy ? `${invitedBy} invited you to System Design` : english ? "System Design Interview Course in English" : "System Design Interview Course in Hinglish";
   const about = english ? englishDescription : description;
   // One URL for search, whatever ?ref or ?utm_campaign the link carried.
-  return { title, description: about, alternates: { canonical: offerPage(english) }, openGraph: { title, description: about }, twitter: { title, description: about } };
+  const canonical = offerPage(english);
+  return {
+    title,
+    description: about,
+    alternates: { canonical },
+    // Each language has a dedicated opengraph-image route.
+    openGraph: { type: "website", siteName: "Klymb.ai", locale: "en_IN", url: canonical, title, description: about },
+  };
 }
 
 /**
@@ -79,10 +89,13 @@ export async function OfferPage({ searchParams, english = false }: { searchParam
   const h = await headers();
   const market = await marketOf(await visitorCountry(params.country));
 
+  const offer = sdOfferState(lead?.locked_price);
+  const price = withPartner(withCoupon(offer.price, coupon?.price != null ? { price: coupon.price } : null), partner);
+
   return (
     <>
       <OfferView
-        offer={sdOfferState(lead?.locked_price)}
+        offer={offer}
         email={email}
         name={lead?.name ?? session?.user?.name ?? ""}
         phone={lead?.phone ?? ""}
@@ -100,24 +113,23 @@ export async function OfferPage({ searchParams, english = false }: { searchParam
         inApp={inAppBrowser(h.get("user-agent") ?? "")}
       />
       <CookieBanner />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(courseJsonLd(english)).replace(/</g, "\\u003c") }} />
+      <JsonLd data={courseJsonLd(english, market, price)} />
     </>
   );
 }
 
 /** The course as structured data, for search engines and AI assistants. The price is today's, as on the page. */
-function courseJsonLd(english: boolean) {
+function courseJsonLd(english: boolean, market: Market, price: number) {
   const url = `${site.url}${offerPage(english)}`;
   let day = 0;
   return {
-    "@context": "https://schema.org",
     "@type": "Course",
     name: "System Design Essentials",
     description: `21 days, 15 minutes a day, in ${english ? "English" : "Hinglish"}: from what system design is to designing a chat app, a ticket booking system and an AI assistant, with daily practice and a final assessment.`,
     url,
     inLanguage: english ? ["en"] : ["hi", "en"],
-    provider: { "@type": "Organization", name: "Klymb.ai", url: site.url },
-    offers: { "@type": "Offer", category: "Paid", price: sdPriceNow(), priceCurrency: "INR", url },
+    provider: organization,
+    offers: { "@type": "Offer", category: "Paid", price: priceIn(market, price), priceCurrency: market.currency, url },
     hasCourseInstance: { "@type": "CourseInstance", courseMode: "Online", courseWorkload: "PT15M" },
     syllabusSections: MODULES.flatMap((m) => m.lessons.map(([name]) => ({ "@type": "Syllabus", name: `Day ${++day}: ${name}` }))),
   };

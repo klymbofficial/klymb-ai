@@ -6,8 +6,8 @@ import { OrgEnquiryForm } from "@/components/org/OrgEnquiryForm";
 import "./organizations.css";
 
 export const metadata: Metadata = {
-  title: "Klymb for organizations",
-  description: "Hire with proctored tests, then upskill your teams with System Design and follow their progress.",
+  title: "Employee Training & Skills Assessments",
+  description: "Assess candidates with proctored tests, assign System Design training to employees and track progress and assessment scores in your company workspace.",
 };
 
 /** The illustration's people: initials, team, and how far up they climb (percent). */

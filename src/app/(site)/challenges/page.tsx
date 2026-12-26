@@ -11,7 +11,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { trackImages } from "@/data/track-images";
 import { challenges } from "@/data/tracks";
 
-const about = { title: "60-day challenges", description: "One scoped task a day for 60 days, built in public on GitHub and LinkedIn, with a quiz every week." };
+const about = { title: "Daily Coding & AI Challenges", description: "Build practical AI skills with a task each day. Explore the Claude challenge, share your work and check your progress with weekly quizzes." };
 
 export const metadata: Metadata = { ...about, ...shareTags("challenges", about) };
 
@@ -25,13 +25,13 @@ export default function ChallengesPage() {
   return (
     <>
       <PageHeader
-        eyebrow="60-day challenges"
-        title="One task a day. Sixty days. In public."
+        eyebrow="Daily challenges"
+        title="One task a day. Build in public."
         intro="Pick a skill and build it every day: a scoped task, pushed to GitHub and posted on LinkedIn, with a quiz at the end of each week. Go at your own pace."
       />
       <section aria-label="All challenges" className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
         <ul className="grid gap-6 sm:grid-cols-2">
-          {challenges.map((c, i) => (
+          {listed(challenges).map((c, i) => (
             <li key={c.slug}>
               <Appear delay={0.05 * i} className="h-full">
                 <article className="card flex h-full flex-col overflow-hidden">

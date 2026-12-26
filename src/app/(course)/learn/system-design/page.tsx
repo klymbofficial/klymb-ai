@@ -15,7 +15,7 @@ import { sdProgress, settleSdTimeZone } from "@/lib/sd-progress";
 import { shareTags } from "@/lib/share-card";
 import { viewerTimeZone } from "@/lib/viewer-tz";
 
-const about = { title: "System Design course", description: "System Design Essentials: 21 short Hinglish video lessons, from foundations to interview problems and AI system design, with daily practice and a final assessment." };
+const about = { title: "System Design Essentials Lessons & Practice", description: "System Design Essentials: 21 short Hinglish video lessons, from foundations to interview problems and AI system design, with daily practice and a final assessment." };
 
 export const metadata: Metadata = {
   ...about,

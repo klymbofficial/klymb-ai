@@ -8,7 +8,10 @@ import { TrackGrid } from "@/components/track/TrackGrid";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { tracks } from "@/data/tracks";
 
-export const metadata: Metadata = { title: "Career Tracks" };
+export const metadata: Metadata = {
+  title: "30-Day Career Tracks",
+  description: "Compare career tracks by role and explore the workplace problems, hands-on projects and interview questions in each 30-day program.",
+};
 
 export default function TracksPage() {
   // On the live site no career track is listed yet, so the page goes to the course list. Local dev lists them all.

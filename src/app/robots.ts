@@ -4,9 +4,14 @@ import { site } from "@/data/config";
 /** Index the public site; keep the signed-in areas and the API out of search. */
 export default function robots(): MetadataRoute.Robots {
   return {
-    // The System Design course page is public (its outline is in the HTML); the rest of /learn is signed-in.
+    // System Design and AI for HR have public outlines. The rest of /learn is signed-in.
     // OpenAI's search, ads and user-fetch bots are named outright so ChatGPT's checks see them allowed; same paths as everyone.
-    rules: [{ userAgent: ["*", "OAI-SearchBot", "OAI-AdsBot", "ChatGPT-User"], allow: ["/", "/learn/system-design"], disallow: ["/admin", "/learn", "/dashboard", "/api/"] }],
+    rules: [{
+      userAgent: ["*", "OAI-SearchBot", "OAI-AdsBot", "ChatGPT-User"],
+      allow: ["/", "/learn/system-design", "/learn/ai-for-hr"],
+      // Match the workspace root and its children without blocking /organizations.
+      disallow: ["/admin", "/sales", "/org$", "/org/", "/assessment/", "/course-preview/", "/learn", "/dashboard", "/api/"],
+    }],
     sitemap: `${site.url}/sitemap.xml`,
     host: site.url,
   };

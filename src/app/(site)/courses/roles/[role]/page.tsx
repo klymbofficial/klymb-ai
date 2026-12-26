@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { JsonLd } from "@/components/JsonLd";
 import { AskUs } from "@/components/catalog/AskUs";
 import { Discovery } from "@/components/catalog/Discovery";
 import { ProgramGroups } from "@/components/catalog/ProgramGroups";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { availableIn, getRole, programsForRole, roles } from "@/data/catalog";
 import { listed } from "@/data/course-cards";
+import { categoryMetadata } from "@/lib/catalog-seo";
+import { breadcrumbs } from "@/lib/seo";
 import { roleKey, shareTags } from "@/lib/share-card";
 
 export function generateStaticParams() {
@@ -18,7 +21,7 @@ export const dynamicParams = false;
 export async function generateMetadata({ params }: { params: Promise<{ role: string }> }): Promise<Metadata> {
   const role = getRole((await params).role);
   if (!role) return {};
-  const about = { title: `${role.name} courses`, description: `Klymb.ai courses for ${role.name.toLowerCase()}: what is open for enrolment and what is not available.` };
+  const about = categoryMetadata(role, programsForRole(role.slug));
   return { ...about, ...shareTags(roleKey(role.slug), about) };
 }
 
@@ -30,6 +33,7 @@ export default async function RolePage({ params }: { params: Promise<{ role: str
 
   return (
     <>
+      <JsonLd data={breadcrumbs(["Courses", "/courses"], [role.name, `/courses/roles/${role.slug}`])} />
       <section aria-labelledby="role-title" className="mx-auto max-w-7xl px-4 pb-6 sm:px-6">
         <div className="card rounded-slab p-8 shadow-float sm:p-12">
           <nav aria-label="Breadcrumb" className="text-sm font-semibold text-muted">

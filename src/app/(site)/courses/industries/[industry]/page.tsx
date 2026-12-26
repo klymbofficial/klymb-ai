@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { JsonLd } from "@/components/JsonLd";
 import { AskUs } from "@/components/catalog/AskUs";
 import { Discovery } from "@/components/catalog/Discovery";
 import { ProgramGrid, ProgramGroups } from "@/components/catalog/ProgramGroups";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { availableIn, availablePrograms, getIndustry, industries, programsForIndustry } from "@/data/catalog";
 import { listed } from "@/data/course-cards";
+import { categoryMetadata } from "@/lib/catalog-seo";
+import { breadcrumbs } from "@/lib/seo";
 import { industryKey, shareTags } from "@/lib/share-card";
 
 export function generateStaticParams() {
@@ -18,7 +21,7 @@ export const dynamicParams = false;
 export async function generateMetadata({ params }: { params: Promise<{ industry: string }> }): Promise<Metadata> {
   const industry = getIndustry((await params).industry);
   if (!industry) return {};
-  const about = { title: `${industry.name} courses`, description: `Klymb.ai courses for ${industry.name.toLowerCase()}: what is open for enrolment and what is not available.` };
+  const about = categoryMetadata(industry, programsForIndustry(industry.slug));
   return { ...about, ...shareTags(industryKey(industry.slug), about) };
 }
 
@@ -33,6 +36,7 @@ export default async function IndustryPage({ params }: { params: Promise<{ indus
 
   return (
     <>
+      <JsonLd data={breadcrumbs(["Courses", "/courses"], [industry.name, `/courses/industries/${industry.slug}`])} />
       <section aria-labelledby="industry-title" className="mx-auto max-w-7xl px-4 pb-6 sm:px-6">
         <div className="card rounded-slab p-8 shadow-float sm:p-12">
           <nav aria-label="Breadcrumb" className="text-sm font-semibold text-muted">

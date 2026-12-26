@@ -5,18 +5,17 @@ import { CalendarDays, Clock, Video } from "lucide-react";
 import presenting from "@/assets/track-page/presenting.jpg";
 import { CookieBanner } from "@/components/legal/CookieBanner";
 import { WebinarForm } from "@/components/webinar/WebinarForm";
-import { site } from "@/data/config";
 import { PAGE } from "@/data/workshop";
 import { WEBINAR, webinarClock, webinarFee } from "@/lib/webinar";
+import { publicMetadata } from "@/lib/seo";
 
 const title = `${WEBINAR.price ? `${WEBINAR.price.label} live webinar` : "Free live webinar"}: ${WEBINAR.title}`;
 const description = `${WEBINAR.dateLabel}, ${WEBINAR.timeLabel}. ${PAGE.metaPitch} ${webinarFee()}.`;
 
 export const metadata: Metadata = {
   title, description,
-  alternates: { canonical: "/workshop" },
-  openGraph: { title, description },
-  twitter: { title, description },
+  // Both landing pages register people for the same event.
+  ...publicMetadata("/webinar"),
 };
 
 /** Read at request time, so "registration closed" follows the real clock. */
@@ -84,24 +83,6 @@ export default function WorkshopPage() {
         </section>
       </div>
       <CookieBanner />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(eventJsonLd()).replace(/</g, "\\u003c") }} />
     </>
   );
-}
-
-/** The webinar as structured data, for search engines. */
-function eventJsonLd() {
-  return {
-    "@context": "https://schema.org",
-    "@type": "Event",
-    name: `${WEBINAR.title}: ${WEBINAR.price ? `a ${WEBINAR.price.label}` : "a free"} live webinar`,
-    description,
-    startDate: WEBINAR.startsAt,
-    endDate: WEBINAR.endsAt,
-    eventAttendanceMode: "https://schema.org/OnlineEventAttendanceMode",
-    eventStatus: "https://schema.org/EventScheduled",
-    location: { "@type": "VirtualLocation", url: `${site.url}/workshop` },
-    organizer: { "@type": "Organization", name: "Klymb.ai", url: site.url },
-    offers: { "@type": "Offer", price: WEBINAR.price ? WEBINAR.price.amount / 100 : 0, priceCurrency: WEBINAR.price?.currency ?? "INR", url: `${site.url}/workshop`, availability: "https://schema.org/InStock" },
-  };
 }

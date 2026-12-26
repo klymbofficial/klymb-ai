@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { JsonLd } from "@/components/JsonLd";
 import { AskUs } from "@/components/catalog/AskUs";
 import { RoadmapCoursePage } from "@/components/catalog/RoadmapCoursePage";
 import { ProgramGrid } from "@/components/catalog/ProgramGroups";
@@ -15,6 +16,7 @@ import { ROADMAP_COURSES } from "@/data/upcoming-courses";
 import { ROADMAP_SAME_AS, isListed } from "@/data/course-cards";
 import { LESSON_COUNT } from "@/lib/course-app";
 import { SD_STATS } from "@/lib/sd-offer";
+import { breadcrumbs } from "@/lib/seo";
 import { shareTags } from "@/lib/share-card";
 
 /** The roadmap's courses (data/upcoming-courses: the climb's and MORE_COURSES) have their pages here too, beside the catalog's programs. */
@@ -37,7 +39,18 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const p = getProgram(slug);
   if (!p) return {};
   // A program with no course behind it stays out of search results: a visitor arriving there from a search would find nothing to take.
-  return { title: p.name, description: p.summary, ...shareTags(slug, { title: p.name, description: p.summary }), ...(p.status === "unavailable" && { robots: { index: false, follow: true } }) };
+  const about = slug === "system-design"
+    ? {
+        title: "System Design Syllabus & Lesson Availability",
+        description: "Browse the 21-day System Design syllabus, from load balancing and databases to interview problems and AI systems. See which lessons are live.",
+      }
+    : p.track
+      ? {
+          title: `${p.name} Course Overview`,
+          description: `Review the 30-day ${p.name} course, including role-specific projects, four weekly checkpoints and two days of interview practice.`,
+        }
+      : { title: p.name, description: p.summary };
+  return { ...about, ...shareTags(slug, about), ...(p.status === "unavailable" && { robots: { index: false, follow: true } }) };
 }
 
 function Section({ id, eyebrow, title, children }: { id: string; eyebrow: string; title: string; children: React.ReactNode }) {
@@ -269,11 +282,19 @@ export default async function ProgramPage({ params }: { params: Promise<{ slug: 
   const slug = (await params).slug;
   const r = roadmapCourse(slug);
   if (r && ROADMAP_SAME_AS[r.slug]) redirect(ROADMAP_SAME_AS[r.slug]);
-  if (r) return isListed(r.slug) ? <RoadmapCoursePage course={r} /> : redirect("/courses");
+  const trail = (name: string) => <JsonLd data={breadcrumbs(["Courses", "/courses"], [name, `/courses/${slug}`])} />;
+  if (r) {
+    if (!isListed(r.slug)) redirect("/courses");
+    return <>{trail(r.name)}<RoadmapCoursePage course={r} /></>;
+  }
   const p = getProgram(slug);
   if (!p) notFound();
-  // Not listed on the live site: the course list instead.
   if (!isListed(p.slug)) redirect("/courses");
   if (p.status === "unavailable") return <UnavailableProgram p={p} />;
-  return p.track ? <TrackProgram p={p} /> : <SystemDesignProgram p={p} />;
+  return (
+    <>
+      {trail(p.name)}
+      {p.track ? <TrackProgram p={p} /> : <SystemDesignProgram p={p} />}
+    </>
+  );
 }
