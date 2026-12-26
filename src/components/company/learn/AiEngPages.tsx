@@ -216,7 +216,7 @@ export async function AiEngAdminCard({ member, people: loaded }: { member: Compa
         course={AI_ENG_CARD}
         org={{
           href,
-          cta: "View progress",
+          cta: assigned.length ? "View progress" : "Preview course",
           extra: (
             <div className="mt-3 flex flex-col gap-2 border-t border-line/20 pt-3 text-sm">
               <p className="text-muted">{AI_ENG_DAYS.length} {AI_ENG_DAYS.length === 1 ? "day" : "days"} out now · Self-paced, checked from GitHub</p>
