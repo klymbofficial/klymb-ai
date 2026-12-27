@@ -1,13 +1,19 @@
 import Image from "next/image";
 import type { CSSProperties, ReactNode } from "react";
 import { Briefs } from "@/components/hackathon/Briefs";
+import { site } from "@/data/config";
 import { type HackathonConfig, type HackathonPhase } from "@/data/hackathon";
+import { announcementFor, storyFor } from "@/data/hackathon/winners";
 import type { myTeam, publishedResults } from "@/lib/hackathon";
 import type { PreviewStage } from "@/lib/hackathon-preview";
+import { points } from "@/lib/hackathon-results";
 import { FaqAccordion } from "./FaqAccordion";
 import { Hero } from "./Hero";
 import { PreviewStageBar } from "./PreviewStageBar";
+import { WinnersLessons, type Lesson } from "./WinnersLessons";
+import { WinnersReveal, type RevealWinner } from "./WinnersReveal";
 import "./hackathon.css";
+import "./hackathon-winners.css";
 
 /** Each timeline card's line drawing, sized as a share of the card's width. */
 const TIMELINE_ART = [
@@ -31,6 +37,8 @@ type Props = {
   hackathon: HackathonConfig;
   /** The preview stage switch, on previews and `next dev` only; null hides it. */
   preview?: { stage: PreviewStage | null } | null;
+  /** The signed-in person's team has a scorecard to see (once the winners are out). */
+  scorecard?: boolean;
 };
 
 /**
@@ -41,7 +49,7 @@ type Props = {
  * entry; from then on the page drops what only mattered before it (the
  * timeline, the credit pool), and after the deadline what to submit and the rules.
  */
-export function HackathonLanding({ phase, results, team, hackathon: h, inApp = false, middle, preview = null }: Props) {
+export function HackathonLanding({ phase, results, team, hackathon: h, inApp = false, middle, preview = null, scorecard = false }: Props) {
   const showBriefs = h.briefsVisibleDuringRegistration || phase === "live" || phase === "judging" || phase === "results";
   /** Before the build starts: the timeline and the credit pool still help people decide. */
   const beforeKickoff = phase === "coming-soon" || phase === "registration" || phase === "closed";
@@ -71,7 +79,9 @@ export function HackathonLanding({ phase, results, team, hackathon: h, inApp = f
 
   const more = showBriefs ? { href: "#problems", label: "See the problems" } : beforeKickoff ? { href: "#hk-timeline", label: "Learn more" } : null;
 
-  const message = team ? (
+  const message = team && scorecard ? (
+    <p><strong>Your scorecard is ready</strong><br />See how your entry scored, case by case, <a href="#your-scorecard">under the winners</a>.</p>
+  ) : team ? (
     <p><strong>You&rsquo;re registered</strong><br />Your team, its code and your entry are <a href="#your-team">just below</a>.</p>
   ) : phase === "registration" ? (
     <p><strong>Register to take part</strong><br />Free, no course needed. Solo or a team of up to three. {h.registrationClosesLabel}.</p>
@@ -80,6 +90,8 @@ export function HackathonLanding({ phase, results, team, hackathon: h, inApp = f
   ) : (
     <p><strong>Registration has closed</strong><br />{phase === "live" ? `Submissions close ${h.deadlineLabel}.` : "Follow along on this page."}</p>
   );
+
+  const winners = phase === "results" && <Winners results={results} hackathon={h} />;
 
   return (
     <div className={`hk hk--${h.brand}${inApp ? " hk--app" : ""}`}>
@@ -100,26 +112,7 @@ export function HackathonLanding({ phase, results, team, hackathon: h, inApp = f
         partner={h.partner}
       />
 
-      {middle}
-
-      {phase === "results" && (
-        <section id="winners" aria-labelledby="winners-title" className="hk-section">
-          <h2 id="winners-title" className="hk-h2">Winners</h2>
-          <ol className="hk-cards md:grid-cols-3">
-            {results.map((r) => (
-              <li key={r.place} className="hk-card">
-                <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-red-deep">#{r.place} · {r.title}</p>
-                <p className="mt-2 text-xl font-extrabold text-ink">{r.team}</p>
-                <p className="mt-1 text-sm text-muted">{r.members.join(", ")}</p>
-                <div className="mt-4 flex flex-wrap gap-4 text-sm font-bold">
-                  {r.liveUrl && <a href={r.liveUrl} target="_blank" rel="noopener noreferrer nofollow" className="underline underline-offset-4">See it live</a>}
-                  {r.repoUrl && <a href={r.repoUrl} target="_blank" rel="noopener noreferrer nofollow" className="underline underline-offset-4">Code</a>}
-                </div>
-              </li>
-            ))}
-          </ol>
-        </section>
-      )}
+      {phase === "results" ? <>{winners}{middle}</> : middle}
 
       {showBriefs && (
         <section className="hk-section" id="problems" aria-labelledby="briefs-title">
@@ -193,7 +186,7 @@ export function HackathonLanding({ phase, results, team, hackathon: h, inApp = f
 
       <section className="hk-section" id="hk-judging" aria-labelledby="hk-judging-title">
         <h2 className="hk-h2" id="hk-judging-title">How winners are chosen</h2>
-        <p className="hk-lede">{h.scoring} {h.resultsLabel}.</p>
+        <p className="hk-lede">{h.scoring}{phase === "results" ? "" : ` ${h.resultsLabel}.`}</p>
         <ol className="hk-cards md:grid-cols-3">
           {h.criteria.map((c) => (
             <li key={c.key} className="hk-card">
@@ -229,5 +222,64 @@ export function HackathonLanding({ phase, results, team, hackathon: h, inApp = f
         </section>
       )}
     </div>
+  );
+}
+
+/**
+ * The winners' announcement: the reveal (judging run, then the podium) and
+ * what each winner did differently. Stories and scores come from
+ * data/hackathon/winners, matched by team code here on the server: codes are
+ * never sent to the browser.
+ */
+function Winners({ results, hackathon: h }: { results: Props["results"]; hackathon: HackathonConfig }) {
+  const a = announcementFor(h.eventId);
+  const xpectrum = h.brand === "xpectrum";
+  const problem = (briefId: string | null) => h.briefs.find((b) => b.id === briefId)?.title ?? null;
+  const told = results.map((r) => ({ r, story: storyFor(h.eventId, r.code) }));
+
+  const winners: RevealWinner[] = told.map(({ r, story }) => ({
+    place: r.place,
+    title: r.title,
+    team: r.team,
+    members: r.members.length > 1 || (r.members[0] && r.members[0] !== r.team) ? r.members : [],
+    problem: problem(r.briefId),
+    score: story ? { total: points(story.total), tests: points(story.tests), judges: points(story.judges) } : null,
+    why: story?.why ?? null,
+    liveUrl: r.liveUrl,
+    repoUrl: r.repoUrl,
+    cardUrl: `/hackathons/${h.slug}/card/${r.place}`,
+  }));
+
+  const lessons: Lesson[] = told.flatMap(({ r, story }) => story ? [{
+    place: r.place,
+    team: r.team,
+    problem: problem(r.briefId),
+    title: story.move.title,
+    body: story.move.body,
+    href: a ? r[a.source.field] : null,
+  }] : []);
+
+  return (
+    <>
+      <section id="winners" aria-labelledby="winners-title" className="hk-section">
+        <p className="hk-win__kicker">The results are in</p>
+        <h2 id="winners-title" className="hk-h2">Winners</h2>
+        <WinnersReveal
+          run={a?.run ?? null}
+          rule={a?.rule ?? null}
+          winners={winners}
+          shareUrl={`${site.url}/hackathons/${h.slug}`}
+          liveLabel={xpectrum ? "Open the workflow" : "See it live"}
+          repoLabel={xpectrum ? "Build journal" : "Code"}
+        />
+      </section>
+      <WinnersLessons
+        lessons={lessons}
+        lede={xpectrum
+          ? "One move from each winner\u2019s build journal, told in our words. Worth borrowing for your next workflow."
+          : "One move from each winner\u2019s own AI-usage log, told in our words. Worth borrowing for your next build."}
+        linkLabel={a?.source.label ?? "Read more"}
+      />
+    </>
   );
 }

@@ -47,3 +47,7 @@ AGENTS.md
 CLAUDE.md
 # Company brand files saved locally in development (src/lib/company/brand-storage.ts)
 /.data/
+
+# hackathon test cases and their answers: the repo is public, so they are
+# generated here and uploaded on /admin/hackathon, never committed
+/private/

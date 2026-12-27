@@ -7,6 +7,7 @@ import { site } from "@/data/config";
 import { HACKATHON, HACKATHONS, hackathonBySlug } from "@/data/hackathon";
 import { requireAdmin } from "@/lib/admin/auth";
 import { adminDaily, adminLinks, adminTeams } from "@/lib/admin/hackathon";
+import { leaderboard } from "@/lib/admin/hackathon-eval-data";
 import { AdminTeamList } from "@/components/hackathon/AdminTeamList";
 import { DailyRegistrations } from "@/components/hackathon/DailyRegistrations";
 import { canManageCollegeLinks } from "@/lib/hackathon-validate";
@@ -24,11 +25,14 @@ export default async function AdminHackathonPage({ searchParams }: { searchParam
   // College links are for the Klymb company account only; other admins never get the data.
   const showLinks = canManageCollegeLinks(admin.email);
   // Email and phone, and the CSV with them, are for the same account.
-  const [{ teams, interest, published }, links, daily] = await Promise.all([
+  const [{ teams, interest, published }, links, daily, board] = await Promise.all([
     adminTeams(admin.email, h, showLinks),
     showLinks ? adminLinks() : Promise.resolve([]),
     showLinks ? adminDaily() : Promise.resolve([]),
+    leaderboard(h),
   ]);
+  // Winners are picked from the evaluation's ranking: test points plus the judges' average, out of 100.
+  const totals = new Map(board.rows.map((r) => [r.teamId, r.total]));
   const entries = teams.filter((t) => t.entry);
   const label = (t: (typeof teams)[number]) => t.name || t.members[0]?.name || t.code;
   const current = Object.fromEntries(teams.filter((t) => t.place).map((t) => [t.place!, t.id]));
@@ -43,6 +47,7 @@ export default async function AdminHackathonPage({ searchParams }: { searchParam
             {x.shortName}
           </Link>
         ))}
+        <Link href={`/admin/hackathon/evaluate?event=${h.slug}`} className="rounded-full border border-red-deep px-4 py-1.5 text-sm font-bold text-red-deep">Evaluate entries</Link>
         {showLinks && <a href="#college-links" className="rounded-full border border-line/50 px-4 py-1.5 text-sm font-bold">College links</a>}
       </nav>
       <div className="mb-8 grid gap-4 sm:grid-cols-4">
@@ -73,8 +78,12 @@ export default async function AdminHackathonPage({ searchParams }: { searchParam
       {entries.length > 0 && (
         <section className="mt-10 rounded-card border border-line/30 bg-card p-5">
           <h2 className="text-lg font-extrabold">Winners {published ? <span className="text-sm font-normal text-muted">· published</span> : null}</h2>
-          <p className="mt-1 mb-4 text-sm text-muted">Pick up to three. Publishing shows them on /hackathons and on each winner&apos;s team page.</p>
-          <ResultsForm eventSlug={h.slug} teams={entries.map((t) => ({ id: t.id, label: `${label(t)}${t.average != null ? ` (${t.average}/30)` : ""}` }))} current={current} />
+          <p className="mt-1 mb-4 text-sm text-muted">Pick up to three, listed by their total out of 100 from the <Link href={`/admin/hackathon/evaluate?event=${h.slug}`} className="underline">evaluation</Link>. Publishing shows them on /hackathons and on each winner&apos;s team page.</p>
+          <ResultsForm
+            eventSlug={h.slug}
+            teams={[...entries].sort((a, b) => (totals.get(b.id) ?? 0) - (totals.get(a.id) ?? 0)).map((t) => ({ id: t.id, label: `${label(t)} (${totals.get(t.id) ?? 0}/100)` }))}
+            current={current}
+          />
         </section>
       )}
 

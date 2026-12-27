@@ -6,7 +6,13 @@ import { createHackathonLink, scoreHackathonTeam, setHackathonResults } from "@/
 const CRITERIA = [["product", "Product"], ["prompting", "Prompting"], ["polish", "Polish"]] as const;
 
 /** One judge's marks for one team. */
-export function ScoreForm({ teamId, mine, labels }: { teamId: string; mine: { product: number; prompting: number; polish: number; comment: string | null } | null; labels?: Partial<Record<(typeof CRITERIA)[number][0], string>> }) {
+export function ScoreForm({ teamId, mine, labels, suggested }: {
+  teamId: string;
+  mine: { product: number; prompting: number; polish: number; comment: string | null } | null;
+  labels?: Partial<Record<(typeof CRITERIA)[number][0], string>>;
+  /** The AI's draft, filled in until this judge saves their own. */
+  suggested?: { product: number; prompting: number; polish: number } | null;
+}) {
   const [msg, setMsg] = useState("");
   const [pending, start] = useTransition();
   return (
@@ -21,7 +27,7 @@ export function ScoreForm({ teamId, mine, labels }: { teamId: string; mine: { pr
       {CRITERIA.map(([k, l]) => (
         <label key={k} className="text-xs font-bold">
           {labels?.[k] ?? l} <span className="font-normal text-muted">/10</span>
-          <input name={k} type="number" min={0} max={10} required defaultValue={mine?.[k] ?? ""} className="mt-1 block w-16 rounded-md border border-line/50 px-2 py-1.5 text-sm" />
+          <input name={k} type="number" min={0} max={10} required defaultValue={mine?.[k] ?? suggested?.[k] ?? ""} className="mt-1 block w-16 rounded-md border border-line/50 px-2 py-1.5 text-sm" />
         </label>
       ))}
       <label className="min-w-48 flex-1 text-xs font-bold">
