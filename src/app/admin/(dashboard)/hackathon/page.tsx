@@ -25,7 +25,7 @@ export default async function AdminHackathonPage({ searchParams }: { searchParam
   // College links are for the Klymb company account only; other admins never get the data.
   const showLinks = canManageCollegeLinks(admin.email);
   // Email and phone, and the CSV with them, are for the same account.
-  const [{ teams, interest, published }, links, daily, board] = await Promise.all([
+  const [{ teams, interest, published, titles }, links, daily, board] = await Promise.all([
     adminTeams(admin.email, h, showLinks),
     showLinks ? adminLinks() : Promise.resolve([]),
     showLinks ? adminDaily() : Promise.resolve([]),
@@ -83,6 +83,7 @@ export default async function AdminHackathonPage({ searchParams }: { searchParam
             eventSlug={h.slug}
             teams={[...entries].sort((a, b) => (totals.get(b.id) ?? 0) - (totals.get(a.id) ?? 0)).map((t) => ({ id: t.id, label: `${label(t)} (${totals.get(t.id) ?? 0}/100)` }))}
             current={current}
+            titles={titles}
           />
         </section>
       )}

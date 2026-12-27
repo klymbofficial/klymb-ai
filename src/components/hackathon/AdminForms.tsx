@@ -41,7 +41,7 @@ export function ScoreForm({ teamId, mine, labels, suggested }: {
 }
 
 /** Places 1 to 3, saved as a draft or published to the public page. */
-export function ResultsForm({ teams, current, eventSlug }: { teams: { id: string; label: string }[]; current: Record<number, string>; eventSlug: string }) {
+export function ResultsForm({ teams, current, titles, eventSlug }: { teams: { id: string; label: string }[]; current: Record<number, string>; titles: Record<number, string>; eventSlug: string }) {
   const [msg, setMsg] = useState("");
   const [pending, start] = useTransition();
   const submit = (form: HTMLFormElement, publish: boolean) => {
@@ -59,7 +59,7 @@ export function ResultsForm({ teams, current, eventSlug }: { teams: { id: string
             <option value="">No team</option>
             {teams.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
           </select>
-          <input name={`title-${place}`} placeholder={["Winner", "Runner-up", "Third place"][place - 1]} maxLength={60} className="rounded-md border border-line/50 px-2 py-1.5 text-sm" />
+          <input name={`title-${place}`} defaultValue={titles[place] ?? ""} placeholder={["Winner", "Runner-up", "Third place"][place - 1]} maxLength={60} className="rounded-md border border-line/50 px-2 py-1.5 text-sm" />
         </div>
       ))}
       <div className="flex flex-wrap items-center gap-3">
