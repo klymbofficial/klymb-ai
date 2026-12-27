@@ -4,6 +4,7 @@ import { HACKATHON, HACKATHONS, hackathonPhase, type HackathonConfig, type Hacka
 import { db } from "@/lib/db/client";
 import { PREVIEW_STAGE_COOKIE, previewStageFrom, type PreviewStage } from "@/lib/hackathon-preview";
 import { makeTeamCode, type EntryDetails, type MemberDetails } from "@/lib/hackathon-validate";
+import { displayName } from "@/lib/hackathon-results";
 
 /** Postgres: no such table. Code can go live before its migration. */
 const UNDEFINED_TABLE = "42P01";
@@ -169,16 +170,31 @@ export async function hasInterest(email: string, hackathon: HackathonConfig = HA
   return !!data;
 }
 
-export interface PublicResult { place: number; teamId: string; title: string; team: string; members: string[]; liveUrl: string | null; repoUrl: string | null }
+export interface PublicResult {
+  place: number;
+  teamId: string;
+  /** The team's code: for matching the announcement's stories on the server, never sent to the browser. */
+  code: string;
+  title: string;
+  team: string;
+  members: string[];
+  briefId: string | null;
+  liveUrl: string | null;
+  repoUrl: string | null;
+  aiLogUrl: string | null;
+}
 
-/** The published winners, best first. Empty until an admin publishes them. */
+/**
+ * The published winners, best first. Empty until an admin publishes them.
+ * Names typed all in lower or upper case get capitals for display.
+ */
 export async function publishedResults(hackathon: HackathonConfig = HACKATHON): Promise<PublicResult[]> {
   const sql = db();
   if (!sql) return [];
-  const { data, error } = await sql.rows<{ place: number; team_id: string; title: string; name: string | null; code: string; members: string[]; live_url: string | null; repo_url: string | null }>`
+  const { data, error } = await sql.rows<{ place: number; team_id: string; title: string; name: string | null; code: string; members: string[]; brief_id: string | null; live_url: string | null; repo_url: string | null; ai_log_url: string | null }>`
     select r.place, r.team_id, r.title, t.name, t.code,
            array(select m.name from course.hackathon_members m where m.team_id = t.id order by m.is_leader desc, m.created_at) as members,
-           e.live_url, e.repo_url
+           e.brief_id, e.live_url, e.repo_url, e.ai_log_url
       from course.hackathon_results r
       join course.hackathon_teams t on t.id = r.team_id
       left join course.hackathon_entries e on e.team_id = t.id
@@ -186,7 +202,13 @@ export async function publishedResults(hackathon: HackathonConfig = HACKATHON): 
      order by r.place
   `;
   warn("results read", error);
-  return (data ?? []).map((r) => ({ place: r.place, teamId: r.team_id, title: r.title, team: r.name || r.members[0] || r.code, members: r.members, liveUrl: r.live_url, repoUrl: r.repo_url }));
+  return (data ?? []).map((r) => {
+    const members = r.members.map(displayName);
+    return {
+      place: r.place, teamId: r.team_id, code: r.code, title: r.title, team: r.name || members[0] || r.code, members,
+      briefId: r.brief_id, liveUrl: r.live_url, repoUrl: r.repo_url, aiLogUrl: r.ai_log_url,
+    };
+  });
 }
 
 /** The stage this browser forced with the preview switch, or null (always null on production). */

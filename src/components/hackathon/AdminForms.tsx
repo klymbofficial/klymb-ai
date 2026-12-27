@@ -6,7 +6,13 @@ import { createHackathonLink, scoreHackathonTeam, setHackathonResults } from "@/
 const CRITERIA = [["product", "Product"], ["prompting", "Prompting"], ["polish", "Polish"]] as const;
 
 /** One judge's marks for one team. */
-export function ScoreForm({ teamId, mine, labels }: { teamId: string; mine: { product: number; prompting: number; polish: number; comment: string | null } | null; labels?: Partial<Record<(typeof CRITERIA)[number][0], string>> }) {
+export function ScoreForm({ teamId, mine, labels, suggested }: {
+  teamId: string;
+  mine: { product: number; prompting: number; polish: number; comment: string | null } | null;
+  labels?: Partial<Record<(typeof CRITERIA)[number][0], string>>;
+  /** The AI's draft, filled in until this judge saves their own. */
+  suggested?: { product: number; prompting: number; polish: number } | null;
+}) {
   const [msg, setMsg] = useState("");
   const [pending, start] = useTransition();
   return (
@@ -21,7 +27,7 @@ export function ScoreForm({ teamId, mine, labels }: { teamId: string; mine: { pr
       {CRITERIA.map(([k, l]) => (
         <label key={k} className="text-xs font-bold">
           {labels?.[k] ?? l} <span className="font-normal text-muted">/10</span>
-          <input name={k} type="number" min={0} max={10} required defaultValue={mine?.[k] ?? ""} className="mt-1 block w-16 rounded-md border border-line/50 px-2 py-1.5 text-sm" />
+          <input name={k} type="number" min={0} max={10} required defaultValue={mine?.[k] ?? suggested?.[k] ?? ""} className="mt-1 block w-16 rounded-md border border-line/50 px-2 py-1.5 text-sm" />
         </label>
       ))}
       <label className="min-w-48 flex-1 text-xs font-bold">
@@ -35,7 +41,7 @@ export function ScoreForm({ teamId, mine, labels }: { teamId: string; mine: { pr
 }
 
 /** Places 1 to 3, saved as a draft or published to the public page. */
-export function ResultsForm({ teams, current, eventSlug }: { teams: { id: string; label: string }[]; current: Record<number, string>; eventSlug: string }) {
+export function ResultsForm({ teams, current, titles, eventSlug }: { teams: { id: string; label: string }[]; current: Record<number, string>; titles: Record<number, string>; eventSlug: string }) {
   const [msg, setMsg] = useState("");
   const [pending, start] = useTransition();
   const submit = (form: HTMLFormElement, publish: boolean) => {
@@ -53,7 +59,7 @@ export function ResultsForm({ teams, current, eventSlug }: { teams: { id: string
             <option value="">No team</option>
             {teams.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
           </select>
-          <input name={`title-${place}`} placeholder={["Winner", "Runner-up", "Third place"][place - 1]} maxLength={60} className="rounded-md border border-line/50 px-2 py-1.5 text-sm" />
+          <input name={`title-${place}`} defaultValue={titles[place] ?? ""} placeholder={["Winner", "Runner-up", "Third place"][place - 1]} maxLength={60} className="rounded-md border border-line/50 px-2 py-1.5 text-sm" />
         </div>
       ))}
       <div className="flex flex-wrap items-center gap-3">

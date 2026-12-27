@@ -4,7 +4,9 @@ import { RegisterForm } from "@/components/hackathon/RegisterForm";
 import { TeamRoster } from "@/components/hackathon/TeamRoster";
 import { rosterOpen, type HackathonConfig, type HackathonPhase } from "@/data/hackathon";
 import type { myTeam, publishedResults } from "@/lib/hackathon";
+import type { Scorecard as Card } from "@/lib/hackathon-scorecard";
 import { HackathonSignIn } from "./HackathonSignIn";
+import { Scorecard } from "./Scorecard";
 
 type Props = {
   phase: HackathonPhase;
@@ -20,6 +22,8 @@ type Props = {
   /** Came back from Google without signing in. */
   signInFailed: boolean;
   hackathon: HackathonConfig;
+  /** The team's own scorecard, once the winners are out. */
+  scorecard?: Card | null;
 };
 
 /**
@@ -27,7 +31,7 @@ type Props = {
  * Google, then register (no course needed, any Google account); once in,
  * their team, its code and their entry. Shared by /hackathons and /learn/hackathon.
  */
-export function HackathonMine({ phase, results, team, email, interested, defaults, inAppBrowser, signInFailed, hackathon: h }: Props) {
+export function HackathonMine({ phase, results, team, email, interested, defaults, inAppBrowser, signInFailed, hackathon: h, scorecard = null }: Props) {
 
   if (!team) {
     return (
@@ -50,8 +54,12 @@ export function HackathonMine({ phase, results, team, email, interested, default
           </div>
         ) : (
           <div className="hk-card">
-            <h2 id="register-title" className="text-xl font-extrabold text-ink">Registration has closed</h2>
-            <p className="mt-1 text-sm text-muted">{email ? "You can still follow along on this page." : "Registered already? Sign in to see your team and entry."}</p>
+            <h2 id="register-title" className="text-xl font-extrabold text-ink">{phase === "results" ? "Took part?" : "Registration has closed"}</h2>
+            <p className="mt-1 text-sm text-muted">
+              {phase === "results"
+                ? email ? "This Google account isn\u2019t on a team for this hackathon. Sign in with the one you registered with to see your scorecard." : "Sign in with the Google account you registered with to see your team\u2019s scorecard: every test case and the judges\u2019 reasons."
+                : email ? "You can still follow along on this page." : "Registered already? Sign in to see your team and entry."}
+            </p>
             {!email && <div className="mt-5"><HackathonSignIn purpose="team" bare inAppBrowser={inAppBrowser} failed={signInFailed} hackathonSlug={h.slug} /></div>}
           </div>
         )}
@@ -120,7 +128,8 @@ export function HackathonMine({ phase, results, team, email, interested, default
           </a>
         </div>
       )}
-      <h2 id="team-title" className="hk-h2">{phase === "live" ? "Your entry and team" : "Your team"}</h2>
+      <h2 id="team-title" className="hk-h2">{phase === "live" ? "Your entry and team" : scorecard ? "Your results" : "Your team"}</h2>
+      {scorecard && <div className="mt-6"><Scorecard card={scorecard} /></div>}
       <div className="hk-cards lg:grid-cols-2">
         {phase === "live" ? <>{entryCard}{teamCard}</> : <>{teamCard}{entryCard}</>}
       </div>

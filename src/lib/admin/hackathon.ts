@@ -69,9 +69,9 @@ function toMember(m: MemberRow, withContact: boolean): AdminMember {
  * Every team of one event with its entry and scores, best average first. Admin only: the caller checks.
  * `withContact` adds each member's email and phone; only the Klymb company account gets them.
  */
-export async function adminTeams(judgeEmail: string, hackathon: HackathonConfig = HACKATHON, withContact = false): Promise<{ teams: AdminTeam[]; interest: number; published: boolean }> {
+export async function adminTeams(judgeEmail: string, hackathon: HackathonConfig = HACKATHON, withContact = false): Promise<{ teams: AdminTeam[]; interest: number; published: boolean; titles: Record<number, string> }> {
   const sql = db();
-  if (!sql) return { teams: [], interest: 0, published: false };
+  if (!sql) return { teams: [], interest: 0, published: false, titles: {} };
   const event = hackathon.eventId;
   const [teams, members, entries, scores, results, interest] = await Promise.all([
     sql.rows<{ id: string; code: string; name: string | null; created_at: string }>`select id, code, name, created_at from course.hackathon_teams where event_id = ${event} order by created_at`,
@@ -84,7 +84,7 @@ export async function adminTeams(judgeEmail: string, hackathon: HackathonConfig 
       select s.team_id, s.judge_email, s.product, s.prompting, s.polish, s.comment
         from course.hackathon_scores s join course.hackathon_teams t on t.id = s.team_id where t.event_id = ${event}
     `,
-    sql.rows<{ team_id: string; place: number; published_at: string | null }>`select team_id, place, published_at from course.hackathon_results where event_id = ${event}`,
+    sql.rows<{ team_id: string; place: number; title: string; published_at: string | null }>`select team_id, place, title, published_at from course.hackathon_results where event_id = ${event}`,
     sql.scalar<number>`select count(*)::int from course.hackathon_interest where event_id = ${event}`,
   ]);
   for (const r of [teams, members, entries, scores, results]) if (r.error && r.error.code !== UNDEFINED_TABLE) console.error("admin hackathon read failed:", r.error.code);
@@ -107,7 +107,9 @@ export async function adminTeams(judgeEmail: string, hackathon: HackathonConfig 
     };
   });
   list.sort((a, b) => (b.average ?? -1) - (a.average ?? -1));
-  return { teams: list, interest: interest.data ?? 0, published: (results.data ?? []).some((r) => r.published_at) };
+  // Each saved place's title, so the form opens with it: publishing saves the form afresh, and an empty title would become "Winner".
+  const titles = Object.fromEntries((results.data ?? []).map((r) => [r.place, r.title]));
+  return { teams: list, interest: interest.data ?? 0, published: (results.data ?? []).some((r) => r.published_at), titles };
 }
 
 export async function saveScore(judgeEmail: string, teamId: string, m: { product: number; prompting: number; polish: number; comment: string }) {
