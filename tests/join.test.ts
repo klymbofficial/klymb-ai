@@ -1,3 +1,4 @@
+import { joinPrefill } from "../src/lib/join-prefill";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { joinDetail, joinSource, joinSummary, validateJoin } from "../src/lib/join";
@@ -41,4 +42,11 @@ test("join: summary and detail read well", () => {
   assert.equal(joinSummary({ status: "working", level: "1–3 years", org: "TCS" }), "Working · 1–3 years · TCS");
   assert.equal(joinDetail("ig"), "Join form · ig");
   assert.equal(joinDetail(""), "Join form");
+});
+
+test("the offer form is filled from the join form: name, number with its country, and role", () => {
+  assert.deepEqual(joinPrefill({ name: " Asha Rao ", phone: "98765 43210", status: "student" }), { name: "Asha Rao", dial: "91", phone: "9876543210", role: "student" });
+  assert.deepEqual(joinPrefill({ name: "Asha", phone: "+44 7700 900123", status: "working" }), { name: "Asha", dial: "44", phone: "7700900123", role: "working" });
+  assert.deepEqual(joinPrefill({ name: "Asha", phone: "call me", status: "x" }), { name: "Asha", dial: "91", phone: "", role: "" });
+  assert.equal(joinPrefill({ name: "", phone: null, status: "" }), null);
 });

@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { currentEmail } from "@/auth";
 import { db } from "@/lib/db/client";
@@ -10,7 +11,7 @@ import { couponOf, couponProblem, findCoupon, withCoupon } from "@/lib/sd-coupon
 import { couponMakerInternCode, findInternCode } from "@/lib/intern-codes";
 import { internCodeOf } from "@/lib/internship";
 import { findPartner } from "@/lib/partner-db";
-import { partnerCodeOf, withPartner } from "@/lib/partners";
+import { PARTNER_COOKIE, partnerCodeOf, partnerCodes, withPartner } from "@/lib/partners";
 import { referrerOf } from "@/lib/referrals";
 import { SD_COURSE, campaignOf, claimProblems, linkedInProblem, phoneOf, refOf, referralProblem, sdPriceFor, sdPriceNow, type SdRole } from "@/lib/sd-offer";
 import { LIMITS, clamp } from "@/lib/validation";
@@ -106,10 +107,12 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Could not start the payment. Please try again." }, { status: 500 });
   }
 
-  // The creator or faculty member whose link they came through, if they're still active: their price, and the
-  // sale is theirs. A paused partner's link still sells at the normal price, credited to nobody.
-  const partnerTyped = partnerCodeOf(body?.partner);
-  const partnerHit = typedPartner ?? (partnerTyped ? (await findPartner(sql, partnerTyped).catch(() => null))?.data ?? null : null);
+  // The creator or faculty member whose link they are on, if they're still active: their price, and the sale is
+  // theirs. A paused partner's link still sells at the normal price, credited to nobody. Someone who opened a
+  // partner's link earlier and came back without it pays the normal price, and the sale still counts for the partner.
+  const codes = partnerCodes(typedPartner?.code ?? body?.partner, (await cookies()).get(PARTNER_COOKIE)?.value);
+  const creditHit = typedPartner ?? (codes.credited ? (await findPartner(sql, codes.credited).catch(() => null))?.data ?? null : null);
+  const partnerHit = codes.applied ? creditHit : null;
 
   // The intern this sale counts for, if any, never the buyer themself. A coupon an intern made credits that
   // intern, even when typed by hand; otherwise the intern whose link they came through. Never blocks the purchase.
@@ -118,7 +121,7 @@ export async function POST(req: Request) {
   const internHit = !couponIntern?.data && internTyped ? await findInternCode(sql, internTyped).catch(() => null) : null;
   const internFound = couponIntern?.data ?? internHit?.data ?? null;
   // One person is credited per sale: an intern's own coupon first, then the partner link, then an intern link.
-  const partner = partnerHit && !couponIntern?.data ? partnerHit : null;
+  const partner = creditHit && !couponIntern?.data ? creditHit : null;
   const internCode = internFound && internFound.email !== email && (couponIntern?.data || !partner) ? internFound.code : null;
 
   // Where they pay from. `country` from the form only counts on a local machine, for trying other currencies.

@@ -151,6 +151,51 @@ const dataAnalyst: LibraryCourse = {
 };
 
 /**
+ * AI for HR Practitioners: a free, day-by-day video course read by its own app
+ * (src/data/courses/ai-for-hr). Days 1 to 3 are out; the other nine are coming soon.
+ * Reading it needs a signed-in account only.
+ */
+const aiForHr: LibraryCourse = {
+  slug: "ai-for-hr",
+  name: "AI for HR Practitioners",
+  kind: "Short video course",
+  summary: "Use AI for the HR work it is good at (drafting, sorting, summarizing) and keep people on the decisions that need them.",
+  category: "HR",
+  badge: "New",
+  glyph: "HR",
+  tint: "teal",
+  roles: [],
+  industries: ["any-industry"],
+  open: true,
+  free: true,
+  // The course app itself, as System Design's card opens its app: no summary page in between (user, 24 Dec).
+  href: "/learn/ai-for-hr",
+  card: { level: "Beginner", hours: 6, unit: "days", lessons: 12 },
+};
+
+/**
+ * AI for Project Managers: a free, day-by-day video course in the same app as
+ * AI for HR (src/data/courses/ai-for-project-managers). All 30 days are out.
+ * Reading it needs a signed-in account only.
+ */
+const aiForProjectManagers: LibraryCourse = {
+  slug: "ai-for-project-managers",
+  name: "AI for Project Managers",
+  kind: "Short video course",
+  summary: "Find what AI guessed, missed or smoothed over in your plans, dates, budgets and reports, one short video a day.",
+  category: "Management",
+  badge: "New",
+  glyph: "PM",
+  tint: "rose",
+  roles: [],
+  industries: ["any-industry"],
+  open: true,
+  free: true,
+  href: "/learn/ai-for-project-managers",
+  card: { level: "Advanced", hours: 15, unit: "days", lessons: 30 },
+};
+
+/**
  * The roadmap courses (data/upcoming-courses: the climb's nine, then MORE_COURSES), as cards that
  * look like every other live course. Each opens its own page at
  * /courses/<slug>, with the plan and "Remind me".
@@ -218,10 +263,10 @@ export const TOP_COURSE = "forward-deployed-engineer";
 
 export const roadmapCourses: LibraryCourse[] = ROADMAP_COURSES.filter(ownCard).map(fromRoadmap);
 
-/** Featured, in the order shown: Forward Deployed Engineer first (user, 12 Dec), then Claude and the rest; the roadmap courses follow System Design, in calendar order. */
+/** Featured, in the order shown: Forward Deployed Engineer first (user, 12 Dec), then Claude and the rest; AI for Project Managers follows System Design (user, 26 Dec), then the roadmap courses, in calendar order. */
 export const FEATURED = [
   TOP_COURSE,
-  ...["claude", "agentic-ai", "ai-cohort", "system-design", ...ROADMAP_COURSES.filter(ownCard).map((u) => u.slug)].filter((slug) => slug !== TOP_COURSE),
+  ...["claude", "agentic-ai", "ai-cohort", "system-design", "ai-for-project-managers", ...ROADMAP_COURSES.filter(ownCard).map((u) => u.slug)].filter((slug) => slug !== TOP_COURSE),
 ];
 
 /** Per catalog program: what the catalog does not say. */
@@ -229,6 +274,7 @@ const extra: Record<string, Pick<LibraryCourse, "category" | "glyph" | "tint"> &
   "system-design": { category: "Development", glyph: "SD", tint: "green", card: { level: "Intermediate", hours: 5, lessons: SD_LESSONS, rating: 4.9, reviews: 640, learners: 3200 } },
   "qa-engineer": { category: "Testing", glyph: "QA", tint: "blue", card: { level: "Intermediate", rating: 4.7, reviews: 410, learners: 2600 } },
   "l1-l2-support": { category: "Operations", glyph: "L1", tint: "amber", card: { level: "Beginner", rating: 4.6, reviews: 320, learners: 2100 } },
+  "ai-product-manager": { category: "Product", glyph: "AP", tint: "violet", card: { level: "Advanced", rating: 4.7, reviews: 190, learners: 1200 } },
   "project-manager": { category: "Management", glyph: "PM", tint: "rose", card: { level: "Intermediate", rating: 4.7, reviews: 280, learners: 1800 } },
   "junior-developer": { category: "Development", glyph: "JD", tint: "blue", card: { level: "Beginner", rating: 4.8, reviews: 530, learners: 3400 } },
   "reporting-analyst": { category: "Analytics", glyph: "RA", tint: "green", card: { level: "Beginner", rating: 4.6, reviews: 240, learners: 1500 } },
@@ -265,7 +311,7 @@ function fromProgram(p: Program): LibraryCourse {
 }
 
 /** Every card the library can show: the featured ones first, then the rest in catalog order. */
-export const libraryCourses: LibraryCourse[] = [claude, agenticAi, aiCohort, dataAnalyst, ...roadmapCourses, ...programs.map(fromProgram)]
+export const libraryCourses: LibraryCourse[] = [claude, agenticAi, aiCohort, dataAnalyst, aiForHr, aiForProjectManagers, ...roadmapCourses, ...programs.map(fromProgram)]
   .sort((a, b) => Number(b.slug === TOP_COURSE) - Number(a.slug === TOP_COURSE));
 
 /**
@@ -274,10 +320,14 @@ export const libraryCourses: LibraryCourse[] = [claude, agenticAi, aiCohort, dat
  * locally, while a production build (the live site, and Vercel previews) lists
  * only these. Add a course's slug here once its content is final.
  *
- * This only decides what the library and the dashboard's rows offer. A
- * course's own page and its sign-up link still work for anyone who has them.
+ * It also opens the course: on the live site a course not listed here has its
+ * own page and its sign-up (/register?track=…) send people to /courses.
+ *
+ * ai-product-manager: the first 30-day career track on the live site (user,
+ * 24 Dec). Its own page, sign-up, library card, footer link and sitemap entry
+ * open; the career-tracks area stays off (see careerAreaListed).
  */
-export const LIVE_COURSES: readonly string[] = ["claude", "system-design", "data-analyst", ...ROADMAP_COURSES.filter(ownCard).map((u) => u.slug)];
+export const LIVE_COURSES: readonly string[] = ["claude", "system-design", "data-analyst", "ai-for-hr", "ai-for-project-managers", "ai-product-manager", ...ROADMAP_COURSES.filter(ownCard).map((u) => u.slug)];
 
 /** Whether the library lists a course: all of them in development, only the live ones in a production build. */
 export const isListed = (slug: string) => process.env.NODE_ENV === "development" || LIVE_COURSES.includes(slug);
@@ -287,3 +337,12 @@ export const listedCourses = libraryCourses.filter((c) => isListed(c.slug));
 
 /** Any list of courses or tracks (each with a slug), kept to the ones this build lists, in their order. */
 export const listed = <T extends { slug: string }>(items: readonly T[]): T[] => items.filter((i) => isListed(i.slug));
+
+/**
+ * Whether the career-tracks area shows: /tracks, /program, the home page's
+ * tracks section and film, and About's tracks card. It is written for the five
+ * original tracks (all of them side by side, "Five roles"), so it opens only
+ * once one of those is listed, not for AI Product Manager alone (user, 24 Dec).
+ * Always on in development, like the rest.
+ */
+export const careerAreaListed = ["qa-engineer", "l1-l2-support", "project-manager", "junior-developer", "reporting-analyst"].some(isListed);

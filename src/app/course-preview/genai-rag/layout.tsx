@@ -1,5 +1,5 @@
+import { devOnly } from "@/app/course-preview/dev-only";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { NavProgress } from "@/components/company/NavFeedback";
 import { KlymbLogo } from "@/components/layout/KlymbLogo";
 import { contact } from "@/data/config";
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 export default function PreviewLayout({ children }: { children: React.ReactNode }) {
-  if (process.env.NODE_ENV !== "development") notFound();
+  devOnly();
   return (
     <div className="min-h-screen bg-paper [html:has(&)]:scroll-auto!">
       <NavProgress />

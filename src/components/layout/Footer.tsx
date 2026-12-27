@@ -3,7 +3,7 @@ import { contact, socials } from "@/data/config";
 import { brand, footerLinks } from "@/data/program";
 import { entity } from "@/data/legal";
 import { challenges, tracks } from "@/data/tracks";
-import { isListed, listed } from "@/data/course-cards";
+import { careerAreaListed, isListed, listed } from "@/data/course-cards";
 
 function Column({ title, links }: { title: string; links: { label: string; href: string }[] }) {
   return (
@@ -53,7 +53,7 @@ export function Footer() {
               title="Programs"
               links={[
                 { label: "Courses", href: "/courses" },
-                ...(listed(challenges).length ? [{ label: "60-day challenges", href: "/challenges" }] : []),
+                ...(listed(challenges).length ? [{ label: "Daily challenges", href: "/challenges" }] : []),
                 ...listed(tracks).map((t) => ({ label: t.name, href: `/tracks/${t.slug}` })),
                 { label: "System Design", href: "/system-design" },
                 ...(isListed("agentic-ai") ? [{ label: "Agentic AI Systems", href: "/courses/agentic-ai" }] : []),
@@ -62,7 +62,7 @@ export function Footer() {
               ]}
             />
             <Column title="Organizations" links={footerLinks.organizations} />
-            <Column title="Klymb" links={footerLinks.klymb} />
+            <Column title="Klymb" links={footerLinks.klymb.filter((link) => careerAreaListed || link.href !== "/program")} />
             <Column title="Legal" links={footerLinks.legal} />
           </div>
         </div>

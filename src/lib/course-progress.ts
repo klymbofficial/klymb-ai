@@ -63,3 +63,15 @@ export async function courseProgressSummary(email: string): Promise<Record<strin
   for (const r of data ?? []) (out[r.course] ??= { done: [] }).done.push(...(r.done ? [r.module] : []));
   return out;
 }
+
+/** When each module of a course was completed, for a course paced one day at a time. Empty on any error. */
+export async function readDoneDates(email: string, course: string): Promise<Record<string, string>> {
+  const sql = db();
+  if (!sql) return {};
+  const { data, error } = await sql.rows<{ module: string; done_at: string }>`
+    select module, done_at from course.course_progress
+     where email = ${email} and course = ${course} and done_at is not null
+  `;
+  if (error && error.code !== UNDEFINED_TABLE) console.error("course progress read failed:", error.code);
+  return Object.fromEntries((data ?? []).map((r) => [r.module, new Date(r.done_at).toISOString()]));
+}

@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import type { AiEngDay } from "@/data/ai-engineering/course";
 import { checkAgain } from "@/app/org/[slug]/(workspace)/learning/[course]/github-actions";
 import { AiEngPlayer } from "@/components/company/learn/AiEngPlayer";
+import { LessonPlayer } from "@/components/company/learn/LessonPlayer";
 import { CopyText } from "@/components/company/learn/CopyText";
 import { GitHubMark } from "@/components/ui/BrandMarks";
 import type { DayProgress } from "@/lib/company/ai-eng-progress";
@@ -84,9 +85,9 @@ export function AiEngDayView({ slug, day, progress, lastCheck, repo, installHref
           )}
           {/* Keyed by the file, so a new language loads afresh and keeps its own place. */}
           {preview ? (
-            <div className="overflow-hidden rounded-lg bg-black"><video key={video.src} className="aspect-video w-full" controls playsInline preload="metadata" src={video.src} /></div>
+            <div className="overflow-hidden rounded-lg bg-black"><LessonPlayer key={video.src} src={video.src} title={day.title} captions={video.src === day.video.src ? day.video.captions : undefined} active={view === "video"} /></div>
           ) : (
-            <AiEngPlayer key={video.src} slug={slug} day={day.day} lang={video.lang} src={video.src} captions={video.src === day.video.src ? day.video.captions : undefined} watched={watched} onWatched={() => setWatched(true)} />
+            <AiEngPlayer key={video.src} slug={slug} day={day.day} title={day.title} active={view === "video"} lang={video.lang} src={video.src} captions={video.src === day.video.src ? day.video.captions : undefined} watched={watched} onWatched={() => setWatched(true)} />
           )}
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-muted">{day.video.standIn ? "This day's own video is on its way; a Klymb lesson stands in. " : ""}The video is optional.</p>

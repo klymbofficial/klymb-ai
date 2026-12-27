@@ -27,6 +27,17 @@ export function partnerCodeOf(value: unknown) {
 
 export const partnerLink = (siteUrl: string, code: string) => `${siteUrl}/p/${code}`;
 
+/**
+ * Whose price a visitor gets, and who a sale counts for. Only the link they
+ * are on, or a code they typed, fills in the coupon and sets the price. The
+ * cookie an earlier visit left only says who sent them, so the partner still
+ * earns their commission on a normal-price sale.
+ */
+export function partnerCodes(now: unknown, cookie: unknown) {
+  const applied = partnerCodeOf(now);
+  return { applied, credited: applied ?? partnerCodeOf(cookie) };
+}
+
 /** What a partner looks like to the buyer's page: enough to show "Pratham's price". */
 export interface PartnerOffer { code: string; name: string; price: number | null }
 

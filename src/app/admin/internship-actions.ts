@@ -6,7 +6,7 @@ import { logAdmin } from "@/lib/admin/audit";
 import { db } from "@/lib/db/client";
 import { ensureInternCode } from "@/lib/intern-codes";
 import { site } from "@/data/config";
-import { INTERNSHIP, INTERNSHIP_LIMITS, internLink, isInternStatus } from "@/lib/internship";
+import { INTERNSHIP, INTERNSHIP_LIMITS, INTERNSHIP_PAY, internLink, isInternStatus } from "@/lib/internship";
 import { internshipShortlistEmail, internshipWelcomeEmail, MAIL_SUPPORT, sendMail } from "@/lib/mail";
 
 type Result = { ok: true; rep?: boolean; code?: string | null; emailed?: boolean } | { ok: false; message: string };
@@ -50,8 +50,8 @@ export async function setInternStatus(id: string, status: string, note: string):
   if (before?.status !== status && (status === "shortlisted" || status === "accepted")) {
     const first = app.name.split(" ")[0] || "there";
     const mail = status === "shortlisted"
-      ? internshipShortlistEmail({ name: first, starts: INTERNSHIP.startsLabel, siteUrl: site.url, supportEmail: MAIL_SUPPORT })
-      : internshipWelcomeEmail({ name: first, email: app.email, link: code ? internLink(site.url, code) : null, starts: INTERNSHIP.startsLabel, months: INTERNSHIP.months, pct: INTERNSHIP.commissionPct, siteUrl: site.url, supportEmail: MAIL_SUPPORT });
+      ? internshipShortlistEmail({ name: first, starts: INTERNSHIP.startsLabel, hours: INTERNSHIP.dailyHours, siteUrl: site.url, supportEmail: MAIL_SUPPORT })
+      : internshipWelcomeEmail({ name: first, email: app.email, link: code ? internLink(site.url, code) : null, starts: INTERNSHIP.startsLabel, months: INTERNSHIP.months, hours: INTERNSHIP.dailyHours, pay: INTERNSHIP_PAY, siteUrl: site.url, supportEmail: MAIL_SUPPORT });
     const sent = await sendMail({ to: { email: app.email, name: app.name }, ...mail, kind: `internship.${status}`, idempotencyKey: `internship:${id}:${status}` });
     emailed = sent.ok;
     if (!sent.ok && !sent.skipped) console.error(`internship ${status} email failed:`, sent.reason);

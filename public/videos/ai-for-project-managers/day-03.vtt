@@ -1,0 +1,592 @@
+WEBVTT
+
+00:00:00.350 --> 00:00:03.820
+Here's a status summary where
+every single line is true.
+
+00:00:04.390 --> 00:00:07.280
+And if you send it as it is,
+you could lose your date.
+
+00:00:08.450 --> 00:00:10.380
+You're running a payroll rollout.
+
+00:00:11.110 --> 00:00:13.050
+Five team leads have
+sent you their updates,
+
+00:00:13.050 --> 00:00:16.900
+and your AI tool has turned
+them into one neat summary.
+
+00:00:17.970 --> 00:00:19.040
+Build on track.
+
+00:00:19.690 --> 00:00:21.440
+Testing seventy percent complete.
+
+00:00:21.950 --> 00:00:22.960
+Training ready.
+
+00:00:23.930 --> 00:00:24.960
+Strong team spirit.
+
+00:00:26.010 --> 00:00:29.740
+It's short, it's friendly,
+and your sponsor is waiting for it.
+
+00:00:30.210 --> 00:00:32.980
+You've got about two minutes
+before the meeting starts.
+
+00:00:34.417 --> 00:00:36.647
+Now, here's what's in the raw notes.
+
+00:00:37.697 --> 00:00:41.627
+The data lead wrote, still waiting
+on legal about the old records,
+
+00:00:41.857 --> 00:00:42.787
+should be fine.
+
+00:00:43.957 --> 00:00:45.107
+You scroll back.
+
+00:00:45.697 --> 00:00:48.827
+Two weeks ago,
+the same person wrote the same line.
+
+00:00:49.217 --> 00:00:53.607
+Those old records have to be
+loaded before the last test round.
+
+00:00:54.357 --> 00:00:56.507
+And that round starts in nine days.
+
+00:00:57.197 --> 00:00:58.967
+So do you send the summary?
+
+00:00:59.817 --> 00:01:02.627
+And whatever you decide,
+what's the first thing you do?
+
+00:01:12.983 --> 00:01:13.753
+Not yet.
+
+00:01:14.183 --> 00:01:17.133
+First, you call legal,
+and you ask for a date.
+
+00:01:18.143 --> 00:01:20.313
+Nothing has moved there in two weeks.
+
+00:01:20.883 --> 00:01:23.913
+The last test round can't
+start without those records.
+
+00:01:24.743 --> 00:01:26.473
+And should be fine is a hope.
+
+00:01:27.083 --> 00:01:27.913
+It isn't a date.
+
+00:01:28.863 --> 00:01:31.193
+Then you add one line to the summary.
+
+00:01:31.863 --> 00:01:33.673
+Old records are waiting on legal.
+
+00:01:34.463 --> 00:01:38.413
+We need an answer by Thursday,
+or the last test round moves.
+
+00:01:39.263 --> 00:01:42.033
+Your sponsor can do
+something with that line.
+
+00:01:42.583 --> 00:01:44.873
+They can pick up the phone and help you.
+
+00:01:45.463 --> 00:01:48.233
+The summary wasn't wrong, by the way.
+
+00:01:48.643 --> 00:01:53.533
+It kept what five people said, and it
+dropped what one person said softly.
+
+00:01:55.883 --> 00:01:59.033
+So why did the tool leave
+out the one line you needed?
+
+00:01:59.983 --> 00:02:01.993
+Think about what a summary is for.
+
+00:02:02.503 --> 00:02:05.293
+It has to make things shorter,
+so it has to pick.
+
+00:02:05.943 --> 00:02:09.632
+And it tends to keep what comes up a lot,
+and what sounds sure.
+
+00:02:09.632 --> 00:02:12.529
+All five leads talked about testing.
+
+00:02:12.529 --> 00:02:15.239
+Three of them mentioned training.
+
+00:02:15.239 --> 00:02:20.793
+One person mentioned legal, in half a
+sentence, and then said it should be fine.
+
+00:02:21.663 --> 00:02:25.093
+By those rules,
+the legal line isn't important.
+
+00:02:25.763 --> 00:02:27.513
+But look at what's different about it.
+
+00:02:27.883 --> 00:02:30.993
+It's the only line in there
+about something that's stuck.
+
+00:02:32.143 --> 00:02:35.793
+How often a thing is said tells
+you how many people it touches.
+
+00:02:36.443 --> 00:02:38.553
+It doesn't tell you how much it can hurt.
+
+00:02:40.917 --> 00:02:42.887
+But the tool is only half of it.
+
+00:02:43.297 --> 00:02:45.587
+Why did the data lead say it so quietly?
+
+00:02:46.637 --> 00:02:48.947
+Well, put yourself in that seat.
+
+00:02:49.577 --> 00:02:51.307
+You're waiting on another team.
+
+00:02:51.717 --> 00:02:54.167
+You don't want to blame
+them in front of everybody.
+
+00:02:54.737 --> 00:02:56.967
+And you honestly think it'll come through.
+
+00:02:57.557 --> 00:02:59.247
+So you write it politely.
+
+00:02:59.917 --> 00:03:01.007
+You make it small.
+
+00:03:01.677 --> 00:03:04.547
+And you add, should be fine,
+so that nobody worries.
+
+00:03:04.857 --> 00:03:07.127
+Nobody's hiding anything.
+
+00:03:07.697 --> 00:03:08.747
+They're being nice.
+
+00:03:09.877 --> 00:03:14.627
+So a warning often arrives short,
+polite, and a little off topic.
+
+00:03:15.197 --> 00:03:18.327
+And those are the three things
+that a summary cuts first.
+
+00:03:20.817 --> 00:03:22.597
+You're planning a dinner
+for eight friends,
+
+00:03:22.597 --> 00:03:25.247
+and you ask everyone what they'd like.
+
+00:03:25.897 --> 00:03:28.267
+Six of them write back about pizza.
+
+00:03:28.917 --> 00:03:30.507
+They've got a lot to say.
+
+00:03:31.057 --> 00:03:33.287
+Which place, which toppings, how many.
+
+00:03:33.897 --> 00:03:37.807
+One of them writes, pizza's great,
+I just can't have gluten,
+
+00:03:38.017 --> 00:03:39.387
+but don't worry about me.
+
+00:03:39.917 --> 00:03:44.747
+Now, sum that up in one line,
+and you get, everybody wants pizza.
+
+00:03:45.217 --> 00:03:46.307
+That's true.
+
+00:03:46.737 --> 00:03:50.367
+And one person sits there all
+evening with a glass of water.
+
+00:03:50.917 --> 00:03:53.807
+You'd have caught it,
+because you know your friend.
+
+00:03:54.337 --> 00:03:58.327
+The AI doesn't know who tends to say,
+don't worry about me.
+
+00:03:58.617 --> 00:04:00.567
+But you do know that about your team.
+
+00:04:02.950 --> 00:04:06.280
+This catches busy managers,
+and it's easy to see why.
+
+00:04:07.150 --> 00:04:08.460
+You check the summary.
+
+00:04:08.950 --> 00:04:10.240
+Is the build on track?
+
+00:04:10.710 --> 00:04:11.640
+Yes.
+
+00:04:12.250 --> 00:04:13.780
+Is testing at seventy percent?
+
+00:04:14.150 --> 00:04:15.620
+Yes.
+
+00:04:16.050 --> 00:04:17.840
+Every line you check is right.
+
+00:04:18.310 --> 00:04:20.520
+So you trust it, and you skip the notes.
+
+00:04:21.290 --> 00:04:23.320
+But you've checked the wrong thing.
+
+00:04:23.770 --> 00:04:25.620
+You asked, is what's here true?
+
+00:04:26.110 --> 00:04:28.340
+You never asked, what isn't here?
+
+00:04:29.130 --> 00:04:34.040
+And you can't spot that by reading the
+summary again, however carefully you read.
+
+00:04:34.730 --> 00:04:36.640
+A missing line doesn't leave a gap.
+
+00:04:37.030 --> 00:04:38.720
+The page just looks finished.
+
+00:04:41.217 --> 00:04:43.967
+So let's do it properly,
+on another project.
+
+00:04:44.697 --> 00:04:47.947
+Elena is opening a new
+kitchen for a chain of cafes.
+
+00:04:48.937 --> 00:04:51.207
+Six people send her notes every week.
+
+00:04:51.737 --> 00:04:54.007
+She still asks for the summary.
+
+00:04:54.657 --> 00:04:55.327
+It's useful.
+
+00:04:55.857 --> 00:04:59.007
+But step one,
+she always asks a second question.
+
+00:05:00.077 --> 00:05:02.587
+She types, now go back to the raw notes.
+
+00:05:03.397 --> 00:05:07.607
+List anything that's waiting,
+unclear, or repeated from last time.
+
+00:05:08.017 --> 00:05:10.907
+Quote the exact words,
+and say who wrote them.
+
+00:05:11.917 --> 00:05:13.467
+Back come seven quotes.
+
+00:05:14.017 --> 00:05:18.247
+One says, the oven people haven't
+confirmed, but I'm sure it's fine.
+
+00:05:18.837 --> 00:05:21.927
+Another says,
+not sure who's doing the fire check.
+
+00:05:22.737 --> 00:05:25.407
+Seven is more than she can chase today.
+
+00:05:25.877 --> 00:05:27.727
+Which ones would you pick up first?
+
+00:05:32.183 --> 00:05:35.153
+Step two, she puts one
+question to each quote.
+
+00:05:35.763 --> 00:05:38.393
+What can't start until this is sorted out?
+
+00:05:39.283 --> 00:05:42.493
+Five of the seven aren't
+holding up anything this month.
+
+00:05:42.943 --> 00:05:45.913
+One is about the menu boards,
+one's about parking.
+
+00:05:46.563 --> 00:05:48.353
+They can wait for the normal meeting.
+
+00:05:49.503 --> 00:05:50.913
+The oven can't wait.
+
+00:05:51.563 --> 00:05:55.913
+No oven, no test cooking,
+and the test cooking is in two weeks.
+
+00:05:56.543 --> 00:05:59.873
+And without a fire check,
+the kitchen can't open at all.
+
+00:06:00.483 --> 00:06:04.733
+So now she has two things,
+and they look nothing alike in the notes.
+
+00:06:05.323 --> 00:06:07.593
+One was cheerful, and one was a shrug.
+
+00:06:08.263 --> 00:06:12.413
+What they've got in common is that
+other work is standing behind them.
+
+00:06:14.683 --> 00:06:16.693
+Step three, she picks up the phone.
+
+00:06:17.183 --> 00:06:19.573
+And she doesn't ask,
+is it going to be okay?
+
+00:06:19.943 --> 00:06:22.173
+She knows the answer to that.
+
+00:06:22.743 --> 00:06:23.853
+Sure, should be.
+
+00:06:24.763 --> 00:06:28.733
+She asks Tom, when did they last
+answer you, and what did they say?
+
+00:06:29.583 --> 00:06:31.333
+And Tom stops for a second.
+
+00:06:31.923 --> 00:06:33.753
+Actually, he wrote to them twice.
+
+00:06:34.503 --> 00:06:36.733
+Nobody's replied in ten days.
+
+00:06:37.223 --> 00:06:39.333
+That's a different conversation.
+
+00:06:40.063 --> 00:06:43.753
+Now she calls the oven company herself,
+and she gets a day.
+
+00:06:44.783 --> 00:06:49.073
+So when you hear a soft word,
+like hopefully, or should be, or nearly,
+
+00:06:49.343 --> 00:06:51.593
+ask for the last thing
+that really happened.
+
+00:06:52.223 --> 00:06:54.313
+People can be vague about the future.
+
+00:06:54.803 --> 00:06:57.393
+They're usually very
+clear about last Tuesday.
+
+00:06:59.950 --> 00:07:01.260
+Here's a harder one.
+
+00:07:02.150 --> 00:07:05.480
+A month later,
+Elena asks her two questions again.
+
+00:07:06.010 --> 00:07:07.400
+The summary looks good.
+
+00:07:07.850 --> 00:07:10.480
+And this time, the second answer is short.
+
+00:07:11.570 --> 00:07:14.180
+Nothing is waiting, unclear or repeated.
+
+00:07:15.410 --> 00:07:18.020
+She checks the raw notes herself,
+and that's right.
+
+00:07:18.570 --> 00:07:20.180
+There really is nothing there.
+
+00:07:21.130 --> 00:07:24.300
+But one of the six people,
+the one who's getting the permits,
+
+00:07:24.650 --> 00:07:26.660
+hasn't sent any notes for two weeks.
+
+00:07:27.830 --> 00:07:29.800
+The AI didn't mention it.
+
+00:07:30.210 --> 00:07:31.140
+Should it have?
+
+00:07:31.830 --> 00:07:34.300
+And what does Elena do
+with an empty space?
+
+00:07:43.750 --> 00:07:44.760
+She calls him.
+
+00:07:44.990 --> 00:07:45.720
+Today.
+
+00:07:46.850 --> 00:07:49.100
+The tool worked with
+the notes it was given.
+
+00:07:49.650 --> 00:07:52.320
+No note came in,
+so there was nothing to list.
+
+00:07:53.030 --> 00:07:54.840
+It can find a quiet sentence.
+
+00:07:55.410 --> 00:07:58.140
+It can't find a sentence
+that nobody wrote.
+
+00:07:59.250 --> 00:08:01.900
+And there are two very
+different reasons for silence.
+
+00:08:02.710 --> 00:08:04.480
+Maybe there's nothing to report.
+
+00:08:04.930 --> 00:08:08.640
+Or maybe there's something he
+doesn't enjoy writing down.
+
+00:08:09.410 --> 00:08:10.520
+From the outside,
+
+00:08:11.030 --> 00:08:12.420
+those two look the same.
+
+00:08:13.110 --> 00:08:14.860
+So Elena makes a small rule.
+
+00:08:15.290 --> 00:08:20.200
+Everybody sends a line every week,
+even if the line is, nothing's changed.
+
+00:08:21.030 --> 00:08:24.860
+And she gives the tool the list of names,
+and asks, who's missing?
+
+00:08:26.010 --> 00:08:28.580
+Now the empty space shows up as a name.
+
+00:08:30.883 --> 00:08:33.013
+Now, don't go too far with this.
+
+00:08:33.943 --> 00:08:36.313
+Not every soft word is a warning.
+
+00:08:36.903 --> 00:08:38.853
+Some people just write that way.
+
+00:08:39.303 --> 00:08:43.203
+If you chase every should be fine,
+your team will stop writing it,
+
+00:08:43.203 --> 00:08:45.513
+and then you've lost
+the signal completely.
+
+00:08:46.763 --> 00:08:49.673
+So thank people when they
+raise something small.
+
+00:08:50.183 --> 00:08:51.713
+Don't make them pay for it.
+
+00:08:52.323 --> 00:08:57.153
+And if the notes are short, and there are
+only two or three of them, skip the tool.
+
+00:08:57.703 --> 00:08:58.913
+Just read them.
+
+00:08:59.263 --> 00:09:02.433
+It'll take you four minutes,
+and you'll hear the tone as well.
+
+00:09:04.783 --> 00:09:06.633
+So here's your practice for today.
+
+00:09:07.263 --> 00:09:11.193
+Take your last AI status summary,
+and the notes it came from.
+
+00:09:12.123 --> 00:09:16.933
+Ask the tool, what's waiting,
+unclear, or repeated from last time?
+
+00:09:17.743 --> 00:09:19.913
+Get the exact words, and the names.
+
+00:09:20.623 --> 00:09:23.173
+Pick the one that other
+work is standing behind.
+
+00:09:23.903 --> 00:09:27.243
+Then ask that person for the
+last thing that really happened,
+
+00:09:27.243 --> 00:09:29.393
+and swap the hope for a date.
+
+00:09:30.523 --> 00:09:32.593
+And check if anybody's missing.
+
+00:09:33.543 --> 00:09:36.393
+That payroll summary had four true lines.
+
+00:09:37.003 --> 00:09:38.673
+The fifth one was true, too.
+
+00:09:38.903 --> 00:09:41.173
+It was just said once, and quietly.
+

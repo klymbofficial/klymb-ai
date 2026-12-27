@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import { CourseLibrary } from "@/components/catalog/CourseLibrary";
+import { shareTags } from "@/lib/share-card";
 
-export const metadata: Metadata = {
-  title: "Courses",
-  description: "Every Klymb.ai course, by role and by industry, with what you can enrol in today and what is not available yet.",
+const about = {
+  title: "AI, Data & System Design Courses",
+  description: "Explore courses in AI, data analysis and system design. Compare practical lessons and projects for engineers, product managers and HR professionals.",
 };
+
+export const metadata: Metadata = { ...about, ...shareTags("courses", about) };
 
 export default function CoursesPage() {
   return <CourseLibrary />;

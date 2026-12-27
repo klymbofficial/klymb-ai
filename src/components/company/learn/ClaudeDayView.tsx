@@ -4,6 +4,7 @@ import clsx from "clsx";
 import Link from "next/link";
 import { useRef, useState, type ReactNode } from "react";
 import { checkClaudeAgain } from "@/app/org/[slug]/(workspace)/learning/claude-actions";
+import { LessonPlayer } from "@/components/company/learn/LessonPlayer";
 import { GitHubMark } from "@/components/ui/BrandMarks";
 import type { DayProgress } from "@/lib/company/ai-eng-progress";
 import type { LastCheck } from "@/lib/github/status";
@@ -68,9 +69,7 @@ export function ClaudeDayView({ slug, day, guide, progress, lastCheck, repo, ins
           <div className={clsx(view !== "video" && "hidden")}>
             <div className="overflow-hidden rounded-lg bg-black">
               {/* Signed links expire, so the browser asks the route each time it loads the video. */}
-              <video className="aspect-video w-full" controls playsInline preload="metadata" controlsList="nodownload" src={day.video} title={day.title}>
-                Your browser can&apos;t play this video.
-              </video>
+              <LessonPlayer key={day.video} src={day.video} title={day.title} active={view === "video"} />
             </div>
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm text-muted">The video is optional.</p>

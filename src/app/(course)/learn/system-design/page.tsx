@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { auth, verifiedEmailFrom } from "@/auth";
 import { CourseApp } from "@/components/course-app/CourseApp";
+import { ADVANCED_MODULES, ADVANCED_TITLE } from "@/data/system-design/advanced";
 import { MODULES } from "@/data/system-design/course-app";
 import { hasCourseAccess, lessonPasses } from "@/lib/access";
 import { certificateFor } from "@/lib/certificates";
@@ -12,11 +13,14 @@ import { SD_WHATSAPP_GROUP, hasPaidSeat } from "@/lib/sd-community";
 import { lessonContent } from "@/lib/sd-lessons";
 import { SD_COURSE, type ReferralStanding } from "@/lib/sd-offer";
 import { sdProgress, settleSdTimeZone } from "@/lib/sd-progress";
+import { shareTags } from "@/lib/share-card";
 import { viewerTimeZone } from "@/lib/viewer-tz";
 
+const about = { title: "System Design Essentials Lessons & Practice", description: "System Design Essentials: 21 short video lessons in English and Hinglish, from foundations to interview problems and AI system design, with daily practice and a final assessment." };
+
 export const metadata: Metadata = {
-  title: "System Design course",
-  description: "System Design Essentials: 21 short Hinglish video lessons, from foundations to interview problems and AI system design, with daily practice and a final assessment.",
+  ...about,
+  ...shareTags("system-design", about),
   // Public: the outline below is what search engines and AI assistants read. Lessons stay behind sign-in.
   alternates: { canonical: "/learn/system-design" },
   // Added to a home screen, this opens the course, not the cohort page.
@@ -57,7 +61,7 @@ function CourseOutline() {
     <section className="sr-only" aria-labelledby="sd-outline-title">
       <h1 id="sd-outline-title">System Design Essentials: 21 days, 15 minutes a day</h1>
       <p>
-        A Klymb.ai course in Hinglish. Each day is a short video lesson with practice, taking you from what system
+        A Klymb.ai course in English and Hinglish. Each day is a short video lesson with practice, taking you from what system
         design is to designing a chat app, a ticket booking system and an AI assistant, and ends with a final
         assessment. The introduction is open to everyone; <a href="/system-design">see the course and how to join</a>.
       </p>
@@ -69,6 +73,13 @@ function CourseOutline() {
               <li key={title}>Day {firstDay[mi] + li}: {title} ({length})</li>
             ))}
           </ol>
+        </div>
+      ))}
+      <h2>{ADVANCED_TITLE} (launching soon)</h2>
+      {ADVANCED_MODULES.map((m) => (
+        <div key={m.title}>
+          <h3>{m.title}</h3>
+          <ul>{m.lessons.map((title) => <li key={title}>{title}</li>)}</ul>
         </div>
       ))}
     </section>

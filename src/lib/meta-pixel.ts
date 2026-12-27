@@ -41,7 +41,7 @@ export function loadMetaPixel() {
 }
 
 /** Sends a standard event if the pixel is loaded; silently does nothing otherwise. */
-export function metaTrack(event: "PageView" | "ViewContent" | "InitiateCheckout" | "Purchase", params?: Record<string, string | number>) {
+export function metaTrack(event: "PageView" | "ViewContent" | "Lead" | "InitiateCheckout" | "Purchase", params?: Record<string, string | number>) {
   try {
     if (typeof window === "undefined" || readConsent()?.choice !== "all") return;
     loadMetaPixel();
@@ -49,4 +49,13 @@ export function metaTrack(event: "PageView" | "ViewContent" | "InitiateCheckout"
     if (params) window.fbq("track", event, params);
     else window.fbq("track", event);
   } catch { /* tracking never breaks the page */ }
+}
+
+/**
+ * A free webinar sign-up, as Meta's "Lead", so our ads can aim at people who
+ * register. Counts only a saved seat or waitlist place: a cancelled seat and
+ * the answer bots get don't count, and a paid seat is a Purchase instead.
+ */
+export function metaWebinarLead(state: unknown, webinar: string) {
+  if (state === "confirmed" || state === "waiting") metaTrack("Lead", { content_name: webinar });
 }

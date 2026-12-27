@@ -8,7 +8,7 @@ import { formatINR } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "Refund Policy",
-  description: "Finish the course, or get 3 friends to buy it, and we refund 100% of your fee. The conditions, in full.",
+  description: "Read the eligibility requirements, deadlines and process for System Design course refunds and referral rewards.",
 };
 
 /** The course on sale. It stands alone while HIDE_MONEY keeps the 30-day tracks' fees off the site. */

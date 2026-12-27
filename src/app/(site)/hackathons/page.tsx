@@ -5,8 +5,8 @@ import { HACKATHONS } from "@/data/hackathon";
 import { currentPhase, myTeam, publishedResults } from "@/lib/hackathon";
 
 export const metadata: Metadata = {
-  title: "Hackathons",
-  description: "Choose a live Klymb build sprint or the Klymb × Xpectrum workflow collaboration, then enroll solo or with a team.",
+  title: "AI Hackathons & Coding Challenges",
+  description: "Explore Klymb hackathons, from the Vibe Code competition to the Xpectrum workflow challenge. Find event dates, team rules and submission requirements.",
 };
 
 /**

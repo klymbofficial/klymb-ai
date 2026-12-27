@@ -1,3 +1,4 @@
+import { devOnly } from "@/app/course-preview/dev-only";
 import { notFound } from "next/navigation";
 import { modules } from "../../../../course";
 import { ModuleSection } from "../../../../ModuleSection";
@@ -5,6 +6,7 @@ import { ModuleSection } from "../../../../ModuleSection";
 type Props = { params: Promise<{ module: string; lesson: string }> };
 
 async function findLesson({ params }: Props) {
+  devOnly();
   const { module: id, lesson } = await params;
   const unit = modules.find(item => item.id === id);
   if (!unit) notFound();

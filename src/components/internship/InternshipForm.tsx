@@ -3,7 +3,7 @@
 import clsx from "clsx";
 import { ChevronDown } from "lucide-react";
 import { useState } from "react";
-import { HOURS, INTERNSHIP, INTERNSHIP_LIMITS, internshipProblems, type Hours } from "@/lib/internship";
+import { INTERNSHIP, INTERNSHIP_LIMITS, internshipProblems } from "@/lib/internship";
 import { DIAL_CODES, INDIA_DIAL, phoneProblem, type SdRole } from "@/lib/sd-offer";
 import { keepPhoneChars } from "@/lib/phone-input";
 
@@ -54,7 +54,6 @@ export function InternshipForm() {
   const [org, setOrg] = useState("");
   const [linkedin, setLinkedin] = useState("");
   const [instagram, setInstagram] = useState("");
-  const [hours, setHours] = useState<Hours | "">("");
   const [experience, setExperience] = useState("");
   const [why, setWhy] = useState("");
   const [website, setWebsite] = useState("");
@@ -63,7 +62,7 @@ export function InternshipForm() {
   const [error, setError] = useState("");
   const [done, setDone] = useState<{ emailed: boolean } | null>(null);
 
-  const missing = internshipProblems({ name, email, dial, phone, city, role, hours, why, linkedin });
+  const missing = internshipProblems({ name, email, dial, phone, city, role, why, linkedin });
   const wrong = (what: string) => tried && missing.includes(what);
   const india = dial === INDIA_DIAL;
 
@@ -89,7 +88,7 @@ export function InternshipForm() {
     const res = await fetch("/api/internship/apply", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, email, dial, phone, city, role, org, linkedin, instagram, hours, experience, why, website }),
+      body: JSON.stringify({ name, email, dial, phone, city, role, org, linkedin, instagram, experience, why, website }),
     }).catch(() => null);
     const out = await res?.json().catch(() => null);
     setBusy(false);
@@ -101,7 +100,7 @@ export function InternshipForm() {
     <form noValidate onSubmit={submit} className="flex flex-col gap-5">
       <div>
         <h2 className="display text-2xl sm:text-3xl">Apply to join the team</h2>
-        <p className="mt-1 text-sm text-muted">Takes about two minutes. Starts {INTERNSHIP.startsLabel}.</p>
+        <p className="mt-1 text-sm text-muted">Takes about two minutes. Starts {INTERNSHIP.startsLabel}, {INTERNSHIP.dailyHours}.</p>
       </div>
 
       {/* Hidden from people; bots fill it in. */}
@@ -146,8 +145,6 @@ export function InternshipForm() {
           <input id="i-org" value={org} onChange={(e) => setOrg(e.target.value)} placeholder={role === "working" ? "Swiggy, sales executive" : "DTU, 3rd year"} maxLength={INTERNSHIP_LIMITS.org} className={clsx(input, ok)} />
         </div>
       )}
-
-      <Pills label="Time you can give" value={hours} options={HOURS} onPick={setHours} invalid={tried && !hours} />
 
       <div>
         <label htmlFor="i-linkedin" className="text-[13px] font-bold">LinkedIn profile {optional}</label>

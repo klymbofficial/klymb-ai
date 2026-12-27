@@ -23,5 +23,5 @@ export async function GenaiPage({ course, member, id, lesson, lab }: {
   if (!unit || !section || lesson === "overview") notFound();
   if (progress && !progress.open(index + 1)) redirect(genaiHome(company, course));
   return <ModuleSection course={course} unit={unit} section={section} company={company} progress={progress}
-    scope={`${company}.${member.email}`} />;
+    scope={`${company}.${member.email}`} back={{ href: `/org/${company}/learning`, label: progress ? "My Upskill" : "Upskill" }} />;
 }

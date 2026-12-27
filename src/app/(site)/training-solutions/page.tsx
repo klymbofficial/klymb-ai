@@ -8,8 +8,8 @@ import { availableIn, contactMailto, industries, programsForIndustry, programsFo
 import { listed } from "@/data/course-cards";
 
 export const metadata: Metadata = {
-  title: "Training solutions for teams",
-  description: "What a company can do with Klymb.ai today, by industry and by role, and what is not available yet.",
+  title: "System Design Training for Teams",
+  description: "Explore training by role and industry. See how HR and team leads can assign System Design, track lessons and review assessment results.",
 };
 
 /** The one course a company can assign. Everything else a team takes, each person enrols in on their own. */

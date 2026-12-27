@@ -1,3 +1,4 @@
+import { campaignOf, offerPath } from "@/lib/sd-offer";
 import { phoneFromForm, type Source } from "@/lib/sales";
 
 /**
@@ -92,4 +93,13 @@ export function joinTagOf(pathAndQuery: string): string {
 
 export function joinDetail(tag: string): string {
   return tag ? `Join form · ${tag}` : "Join form";
+}
+
+/**
+ * Where a sent form goes: the System Design offer page. The ?from= tag goes
+ * along as the campaign, so a sale there can still be traced to its story or event.
+ */
+export function joinNext(from: unknown): string {
+  const { tag } = joinSource(from);
+  return offerPath(campaignOf(tag ? `join-${tag}` : "join"));
 }

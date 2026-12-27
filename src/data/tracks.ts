@@ -345,7 +345,6 @@ export const allTracks: Track[] = [
   },
   {
     slug: "ai-product-manager",
-    listed: false, // invite-only for now: shared by link, not shown on the site
     available: true,
     contentLive: true,
     price: 0,

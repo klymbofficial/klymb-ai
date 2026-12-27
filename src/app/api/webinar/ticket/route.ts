@@ -42,8 +42,8 @@ async function ticket(req: Request, action="") {
   const sql = db();
   if (!sql) return page("Please try again shortly.",503);
   if (!token || !/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(token)) return page("Invalid ticket.",404);
-  const result = await sql.row<{state:string; stopped:boolean; offers:boolean}>`
-    select state,stopped_at is not null as stopped,offer_at is not null as offers
+  const result = await sql.row<{state:string; stopped:boolean}>`
+    select state,stopped_at is not null as stopped
     from course.webinar_seats s join course.webinar_registrations r on r.id=s.registration_id
     where token=${token} and r.webinar=${WEBINAR.slug}`;
   if (result.error) return page("Please retry.",503);
@@ -60,14 +60,16 @@ async function ticket(req: Request, action="") {
     return update.data ? page("Your registration is cancelled.") : page("Please reopen the ticket to check its status.",409);
   }
   if(action==="join" && confirmed && live && meetRoom()) return go(meetRoom());
-  if(action==="offer" && confirmed && row.offers && !row.stopped && now>=webinarEnd()){
+  // Follow-up offers go to everyone who registered and has not stopped them, waitlist included.
+  if(action==="offer" && !row.stopped && now>=webinarEnd()){
     const update=await sql.run`update course.webinar_seats set offer_clicked_at=coalesce(offer_clicked_at,now()) where token=${token}`;
     if(!update.error) return go("https://www.klymb.ai/subscription?utm_source=webinar&utm_campaign="+WEBINAR.slug);
   }
   let info=confirmed ? `Seat confirmed. Keep this page open: it updates itself at ${WEBINAR.startLabel} to show your Join button. If it doesn't, refresh it.` : "Waitlist only. We’ll email you if a seat opens up.";
   if(now>=webinarEnd()) info="This session has ended. Thank you for joining.";
   if(live && confirmed) info=meetRoom() ? "Your session is live." : "Room unavailable. This page retries every minute, or reply to your ticket email.";
-  const offer=url.searchParams.get("view")==="offer" && row.offers && !row.stopped && confirmed && now>=webinarEnd();
+  const offer=url.searchParams.get("view")==="offer" && !row.stopped && now>=webinarEnd();
+  if(url.searchParams.get("view")==="stop" && !row.stopped) info+=" To stop offers and follow-up emails, tap Stop optional messages below.";
   const refresh=!confirmed ? "" : live && !meetRoom()
     ? `<meta http-equiv="refresh" content="60;url=/api/webinar/ticket?t=${token}">` : refreshTag(token, now);
   return page(`<p class="info">${info}</p><form method="post">
@@ -82,5 +84,7 @@ export async function POST(req: Request) {
   const origin=req.headers.get("origin");
   if(origin && origin!==new URL(req.url).origin) return page("Please reopen the ticket.",403);
   const form=await req.formData().catch(()=>null);
+  // One-click unsubscribe from a mail app (RFC 8058) posts List-Unsubscribe=One-Click.
+  if(form?.get("List-Unsubscribe")==="One-Click") return ticket(req,"stop");
   return ticket(req,String(form?.get("action") ?? ""));
 }

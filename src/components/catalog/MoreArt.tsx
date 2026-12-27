@@ -681,8 +681,162 @@ function RedTeamArt() {
   );
 }
 
+/** Agentic AI Engineering: a helpdesk ticket goes round the agent's loop, out to its MCP tools, and waits for a person's yes. */
+function AgenticEngArt() {
+  const motion = useMotion();
+  const INK = "#0e6b62";
+  const LINE = "#8fd0c6";
+  const PALE = "#ddf2ef";
+  const tools = [
+    { y: 70, label: "Search docs" },
+    { y: 104, label: "Open ticket" },
+  ];
+  return (
+    <Frame>
+      {(shadow) => (
+        <>
+          <Wire d="M132 106H164" line={LINE} ink={INK} motion={motion} dur={1.8} />
+          <g filter={shadow}><rect x="24" y="66" width="108" height="80" rx="12" fill="#fff" /></g>
+          <text x="36" y="85" {...TEXT} fill={DARK}>Ticket #204</text>
+          <rect x="36" y="95" width="84" height="6" rx="3" fill={PALE} />
+          <rect x="36" y="107" width="62" height="6" rx="3" fill={PALE} />
+          <rect x="36" y="122" width="42" height="14" rx="7" fill="#fbf1da" />
+          <text x="57" y="132" fontSize="8" fontWeight="800" fill="#86580a" textAnchor="middle">Open</text>
+
+          <g transform="translate(194 106)">
+            <circle r="27" fill="none" stroke={LINE} strokeWidth="2" strokeDasharray="34 8.4">{spin(motion, "7s")}</circle>
+          </g>
+          <g filter={shadow}><circle cx="194" cy="106" r="17" fill={INK} /></g>
+          <g transform="translate(194 106)"><path d={sparkle(9)} fill="#fff" /></g>
+          <text x="194" y="152" fontSize="9" fontWeight="800" fill={INK} textAnchor="middle">Agent</text>
+
+          {tools.map((t, i) => (
+            <g key={t.label}>
+              <Wire d={`M223 106C240 106 236 ${t.y} 254 ${t.y}`} line={LINE} ink={INK} motion={motion} begin={i * 1.2} />
+              <g filter={shadow}><rect x="254" y={t.y - 13} width="104" height="26" rx="9" fill="#fff" /></g>
+              <rect x="262" y={t.y - 6} width="12" height="12" rx="3.5" fill={INK} />
+              <path d={`M265.5 ${t.y}h5m-2.5-2.5v5`} stroke="#fff" strokeWidth="1.4" strokeLinecap="round" />
+              <text x="281" y={t.y + 3.5} fontSize="9.5" fontWeight="700" fill="#4d4a49">{t.label}</text>
+            </g>
+          ))}
+
+          <Wire d="M223 106C242 106 234 156 246 156" line={LINE} ink={INK} motion={motion} begin={0.6} />
+          <g filter={shadow}><rect x="246" y="143" width="112" height="26" rx="13" fill={INK} /></g>
+          <circle cx="261" cy="156" r="6.5" fill="#2fa36b">{blink(motion, "1.6s")}</circle>
+          {check(261, 156, "#fff", 1.4)}
+          <text x="273" y="159.5" fontSize="9.5" fontWeight="800" fill="#fff">You approve</text>
+        </>
+      )}
+    </Frame>
+  );
+}
+
+/** Generative AI and RAG Engineering: a document is searched, the best passages go to the model, and the answer cites them. */
+function GenaiRagArt() {
+  const motion = useMotion();
+  const INK = "#0e6b62";
+  const MID = "#2f9c8f";
+  const LINE = "#8fd0c6";
+  const PALE = "#ddf2ef";
+  return (
+    <Frame>
+      {(shadow) => (
+        <>
+          <g filter={shadow}>
+            <rect x="40" y="58" width="96" height="112" rx="10" fill="#fff" opacity="0.7" />
+            <rect x="32" y="64" width="96" height="112" rx="10" fill="#fff" />
+          </g>
+          <text x="43" y="82" {...TEXT} fill={DARK}>Documents</text>
+          <rect x="39" y="90" width="82" height="14" rx="4" fill={PALE}>
+            {motion && <animate attributeName="y" values="90;110;130;150;90" keyTimes="0;0.25;0.5;0.75;1" dur="4s" calcMode="discrete" repeatCount="indefinite" />}
+          </rect>
+          {[94, 114, 134, 154].map((y, i) => <rect key={y} x="44" y={y} width={[70, 54, 66, 40][i]} height="6" rx="3" fill={LINE} />)}
+
+          {[{ y: 88, n: "1" }, { y: 146, n: "2" }].map((p, i) => (
+            <g key={p.n}>
+              <Wire d={`M128 ${p.y}C146 ${p.y} 150 117 171 117`} line={LINE} ink={INK} motion={motion} begin={i * 1.2} />
+              <g filter={shadow}><rect x="138" y={p.y - 9} width="18" height="18" rx="6" fill={MID} /></g>
+              <text x="147" y={p.y + 3.5} fontSize="10" fontWeight="800" fill="#fff" textAnchor="middle">{p.n}</text>
+            </g>
+          ))}
+
+          <Wire d="M203 117H226" line={LINE} ink={INK} motion={motion} dur={1.6} />
+          <g filter={shadow}><circle cx="187" cy="117" r="16" fill={INK} /></g>
+          <g transform="translate(187 117)"><path d={sparkle(8.5)} fill="#fff">{spin(motion)}</path></g>
+
+          <g filter={shadow}><rect x="226" y="66" width="132" height="102" rx="12" fill="#fff" /></g>
+          <text x="238" y="85" {...TEXT} fill={DARK}>Answer</text>
+          <rect x="238" y="95" width="106" height="6" rx="3" fill={PALE} />
+          <rect x="238" y="95" width="106" height="6" rx="3" fill={MID} opacity="0.6">
+            {motion && <animate attributeName="width" values="6;106;106" keyTimes="0;0.6;1" dur="3.2s" repeatCount="indefinite" />}
+          </rect>
+          <rect x="238" y="107" width="88" height="6" rx="3" fill={PALE} />
+          <rect x="238" y="119" width="58" height="6" rx="3" fill={PALE} />
+          <path d="M226 136h132" stroke={PALE} />
+          <text x="238" y="155.5" fontSize="9" fontWeight="700" fill="#6b6867">Sources</text>
+          {["1", "2"].map((n, i) => (
+            <g key={n}>
+              <rect x={282 + i * 22} y="144" width="17" height="17" rx="5.5" fill={MID}>{blink(motion, "2.4s", `${i * 1.2}s`)}</rect>
+              <text x={290.5 + i * 22} y="156" fontSize="9.5" fontWeight="800" fill="#fff" textAnchor="middle">{n}</text>
+            </g>
+          ))}
+        </>
+      )}
+    </Frame>
+  );
+}
+
+/** AI Content Integrity & Trust Operations: a picture is scanned, the edited part is boxed, and the evidence leads to a decision. */
+function TrustOpsArt() {
+  const motion = useMotion();
+  const INK = "#9c4320";
+  const LINE = "#e9b9a2";
+  const PALE = "#fbeae1";
+  const ALERT = "#c8413a";
+  const evidence = [
+    { y: 100, label: "Source", ok: true },
+    { y: 118, label: "Metadata", ok: false },
+    { y: 136, label: "Lighting", ok: false },
+  ];
+  return (
+    <Frame>
+      {(shadow) => (
+        <>
+          <g filter={shadow}><rect x="24" y="56" width="160" height="118" rx="14" fill="#fff" /></g>
+          <rect x="34" y="66" width="140" height="98" rx="8" fill={PALE} />
+          <circle cx="56" cy="86" r="8" fill="#f0b84a" />
+          <path d="M34 156l36-36 24 22 18-16 62 34v-4 0a8 8 0 0 1-8 8H42a8 8 0 0 1-8-8Z" fill={LINE} />
+          <circle cx="124" cy="102" r="12" fill={INK} opacity="0.8" />
+          <path d="M104 140a20 20 0 0 1 40 0Z" fill={INK} opacity="0.8" />
+          <rect x="100" y="82" width="48" height="62" rx="6" fill="none" stroke={ALERT} strokeWidth="2" strokeDasharray="6 4">{blink(motion, "1.8s")}</rect>
+          <path d="M36 74h136" stroke={INK} strokeWidth="2" strokeLinecap="round" opacity="0.7">
+            {motion && <animateTransform attributeName="transform" type="translate" values="0 0;0 82;0 0" dur="4.5s" repeatCount="indefinite" />}
+          </path>
+
+          <Wire d="M184 114H226" line={LINE} ink={INK} motion={motion} dur={1.8} />
+
+          <g filter={shadow}><rect x="226" y="66" width="132" height="82" rx="12" fill="#fff" /></g>
+          <text x="238" y="85" {...TEXT} fill={DARK}>Evidence</text>
+          {evidence.map((e) => (
+            <g key={e.label}>
+              <text x="238" y={e.y + 3} fontSize="9" fontWeight="700" fill="#6b6867">{e.label}</text>
+              {e.ok ? check(341, e.y, "#2fa36b") : cross(341, e.y, ALERT)}
+            </g>
+          ))}
+
+          <g filter={shadow}><rect x="238" y="156" width="108" height="24" rx="12" fill={INK} /></g>
+          <text x="292" y="171.5" fontSize="9.5" fontWeight="800" fill="#fff" textAnchor="middle">Label as edited</text>
+        </>
+      )}
+    </Frame>
+  );
+}
+
 export const MORE_ART: Record<string, () => ReactNode> = {
   "ai-engineering-beginners": AiEngArt,
+  "agentic-ai-engineering": AgenticEngArt,
+  "genai-rag": GenaiRagArt,
+  "content-integrity": TrustOpsArt,
   "data-analyst": DataAnalystArt,
   "ai-in-healthcare": HealthcareArt,
   "ai-in-governance": GovernanceArt,

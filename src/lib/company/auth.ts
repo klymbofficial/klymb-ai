@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { after } from "next/server";
 import { cache } from "react";
 import { auth, companyEmailFrom } from "@/auth";
-import { allowCompany, hasRole, isAdmin, resolveMember, resolveMemberships, type CompanyMember, type CompanyRole } from "@/lib/company/access";
+import { allowCompany, hasRole, isAdmin, resolveMember, resolveMemberships, viewOf, type CompanyMember, type CompanyRole } from "@/lib/company/access";
 import type { AssignScope } from "@/lib/company/assign-rules";
 import { membershipsLookup, workspaceLookup } from "@/lib/company/lookup";
 import { sessionCutoff } from "@/lib/company/settings-data";
@@ -71,6 +71,9 @@ export const getMemberships = cache(async (): Promise<CompanyMember[]> => {
   if (!sql) return [];
   return resolveMemberships(await companyEmail(), membershipsLookup(sql));
 });
+
+/** Someone who assigns courses in a workspace (its admin, head or a team lead), so may preview one before giving it (user, 21 and 22 Dec). */
+export const previewsCourses = async (): Promise<boolean> => (await getMemberships()).some((m) => viewOf(m) !== "self");
 
 /** The signed-in person's membership of the workspace this slug names, or null. */
 export const getWorkspaceMember = cache(async (slug: string): Promise<CompanyMember | null> => {

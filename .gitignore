@@ -51,3 +51,6 @@ CLAUDE.md
 # hackathon test cases and their answers: the repo is public, so they are
 # generated here and uploaded on /admin/hackathon, never committed
 /private/
+# The daily courses' lesson videos play from R2 (<course>/<file>); a local copy here is for development only.
+/public/videos/ai-for-hr/*.mp4
+/public/videos/ai-for-project-managers/*.mp4

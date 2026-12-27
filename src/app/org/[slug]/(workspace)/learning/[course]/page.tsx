@@ -5,6 +5,11 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { AiEngCoursePage } from "@/components/company/learn/AiEngPages";
 import { TrustOpsCoursePage } from "@/components/company/learn/trust-ops/TrustOpsPages";
+import { CourseOutlinePage } from "@/components/company/learn/CourseOutlinePage";
+import { COMPANY_COURSES } from "@/data/company-courses";
+import { outlineOf } from "@/data/company-outlines";
+import { displayOf } from "@/lib/company/course-display";
+import { loadCourseDisplay } from "@/lib/company/course-display-data";
 import { TRUST_OPS_COURSE } from "@/data/trust-ops/course";
 import { AssignmentHistory } from "@/components/company/AssignmentParts";
 import { LearnerCourseHome } from "@/components/company/learn/LearnerCourse";
@@ -50,6 +55,15 @@ export default async function UpskillCoursePage({ params, searchParams }: { para
   if (courseSlug === CLAUDE_COURSE) return <ClaudeCoursePage member={member} sp={sp} />;
   // Ten labs, scored on submit (user, 15 Dec).
   if (courseSlug === TRUST_OPS_COURSE) return <TrustOpsCoursePage member={member} sp={sp} />;
+  // A company-only course has an outline and nothing to track (user, 22 Dec); one not shown to this company is a 404.
+  const own = COMPANY_COURSES.find((c) => c.slug === courseSlug);
+  const outline = own && outlineOf(own.slug);
+  if (own && outline) {
+    const conn = db();
+    const display = conn ? await loadCourseDisplay(conn, member.companyId) : {};
+    if (displayOf(display, own.slug) !== "show") notFound();
+    return <CourseOutlinePage course={own} outline={outline} home={{ href: `/org/${member.companySlug}/learning`, label: viewOf(member) === "self" ? "My Upskill" : "Upskill" }} />;
+  }
   const course = trackedCourse(courseSlug);
   if (!course) notFound();
   const base = `/org/${member.companySlug}/learning`;

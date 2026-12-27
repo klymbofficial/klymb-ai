@@ -8,13 +8,16 @@ import { ANALYST_JOIN_PATH } from "@/lib/analyst-course";
 import { readRegistration } from "@/lib/analyst-registration";
 import { readCourseProgress } from "@/lib/course-progress";
 import { db } from "@/lib/db/client";
+import { shareTags } from "@/lib/share-card";
 
 /** A static route, not a /courses/[course] segment: see CourseOverview. */
 const SLUG = "data-analyst";
 
 export function generateMetadata(): Metadata {
   const course = getCourse(SLUG);
-  return course ? { title: course.title, description: course.tagline } : {};
+  if (!course) return {};
+  const about = { title: course.title, description: course.tagline };
+  return { ...about, ...shareTags(SLUG, about) };
 }
 
 /**

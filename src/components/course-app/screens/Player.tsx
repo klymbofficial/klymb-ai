@@ -1,7 +1,7 @@
 "use client";
 
 import clsx from "clsx";
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { MODULES } from "@/data/system-design/course-app";
 import {
   ALL_IDS, PRACTICE_KEYS, addNote, assessmentStep, practiceStep, audioTrack, checkStageFor, completeNext, dayOf, flowDone, revisitable, fmt, hasQuickCheck, lesson, lessonDay, lineAt, moduleIds, openLesson, pad, quickCheckAt,
@@ -18,19 +18,13 @@ import { track } from "../track";
 import { BackButton, Duration, LessonMark, lessonView } from "../ui";
 import { useCourseUser } from "../user";
 import type { Act } from "../useCourseApp";
-import { SUB_SIZE_CLASS, VideoBar, canSubtitle, useMenu, usePlayerKeys } from "./PlayerControls";
+import { CaptionLine, PausedMark, VideoError, useTouchBar } from "./PlayerParts";
+import { VideoBar, canSubtitle, useMenu, usePlayerKeys } from "./PlayerControls";
 
 /**
  * The lesson video on the dark grid: the 16:9 cut when there is one, else the
  * 9:16 one. Its own controls are hidden; the player's buttons drive it.
  */
-/** Phones and tablets: no mouse to hover with, so the controls hide on their own while the video plays. */
-const TOUCH_QUERY = "(hover: none)";
-const watchTouch = (cb: () => void) => { const m = window.matchMedia(TOUCH_QUERY); m.addEventListener("change", cb); return () => m.removeEventListener("change", cb); };
-const useTouch = () => useSyncExternalStore(watchTouch, () => window.matchMedia(TOUCH_QUERY).matches, () => false);
-/** How long the controls stay up after the last tap while the video plays. */
-const BAR_IDLE_MS = 2500;
-
 /** Exported for the company workspace's lesson page (user, 26 Nov), which plays lessons with this same player. */
 export function Video({ s, act, subs, bar, hold }: { s: CourseState; act: Act; subs?: boolean; bar: ReactNode; hold?: boolean }) {
   const day = dayOf(s.cur)!;
@@ -44,19 +38,7 @@ export function Video({ s, act, subs, bar, hold }: { s: CourseState; act: Act; s
   const last = useRef<{ id: string; t: number }>({ id: "", t: 0 });
   const errOffline = s.offline && !s.vidErr;
   const email = useCourseUser()?.email;
-  // On touch screens the controls fade out BAR_IDLE_MS after the last tap while playing; a tap brings them back.
-  const touch = useTouch();
-  const [shown, setShown] = useState(true);
-  const [pokes, setPokes] = useState(0);
-  // The tap that brings the controls back shouldn't also pause the video.
-  const revealing = useRef(false);
-  const barHidden = touch && s.playing && !hold && !shown;
-  useEffect(() => {
-    if (!touch || !s.playing || hold || !shown) return;
-    const id = setTimeout(() => setShown(false), BAR_IDLE_MS);
-    return () => clearTimeout(id);
-  }, [touch, s.playing, hold, shown, pokes]);
-  const poke = () => { revealing.current = barHidden; setShown(true); setPokes((n) => n + 1); };
+  const { barHidden, poke, tapped } = useTouchBar(s.playing, hold);
 
   useEffect(() => {
     const v = ref.current;
@@ -94,18 +76,7 @@ export function Video({ s, act, subs, bar, hold }: { s: CourseState; act: Act; s
 
   return (
     <div id="lesson-watch" onPointerDownCapture={poke} className={clsx("sd-grid @container relative flex flex-none scroll-mt-16 items-center justify-center overflow-hidden rounded-none [--grid:23px] lg:rounded-xl lg:[--grid:32px]", !wide && "py-3 lg:py-6")}>
-      {(s.vidErr || errOffline) && (
-        <div className="sd-a-in absolute inset-0 z-[3] flex flex-col justify-end gap-2 bg-sd-ink p-4 lg:p-7" style={{ animationDuration: ".3s" }}>
-          <span className="flex text-sd-accent-400"><Icon name="alert" className="block size-5 flex-none lg:size-10" /></span>
-          <span className="text-xl leading-[1.1] font-extrabold lg:text-[32px]">{errOffline ? "You’re offline" : "This video didn’t load"}</span>
-          <span className="max-w-[520px] text-[13px] leading-[1.4] lg:text-[15px]">
-            {errOffline ? "Reconnect to keep watching." : `Your place is saved at ${fmt(s.t)}.`}
-          </span>
-          <div className="mt-1 flex gap-2">
-            <button type="button" onClick={() => act((p) => retryVideo(p))} className="sd-btn h-10 border-0 bg-sd-accent-400 text-sd-ink hover:bg-sd-accent-300"><Icon name="rotR" size={16} />Try again</button>
-          </div>
-        </div>
-      )}
+      {(s.vidErr || errOffline) && <VideoError offline={errOffline} t={s.t} retry={() => act((p) => retryVideo(p))} />}
       <video
         ref={ref}
         src={voice.wide ?? voice.src}
@@ -115,7 +86,7 @@ export function Video({ s, act, subs, bar, hold }: { s: CourseState; act: Act; s
         controlsList="nodownload noplaybackrate"
         disablePictureInPicture
         onContextMenu={(e) => e.preventDefault()}
-        onClick={() => { if (revealing.current) { revealing.current = false; return; } act(togglePlay); }}
+        onClick={() => tapped(() => act(togglePlay))}
         onLoadedMetadata={(e) => {
           // Also runs after switching voice-over: carry on from the same moment, at the same speed and volume.
           const v = e.currentTarget;
@@ -136,11 +107,7 @@ export function Video({ s, act, subs, bar, hold }: { s: CourseState; act: Act; s
       />
       {email && !s.vidErr && !errOffline && <VideoWatermark text={email} />}
       {subs && <Subtitles s={s} />}
-      {!s.playing && !s.vidErr && !errOffline && (
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1] flex items-center justify-center bg-black/18">
-          <span className="sd-a-pop flex size-16 items-center justify-center rounded-xl bg-sd-accent-400 text-sd-ink shadow-[0_8px_24px_rgba(0,0,0,.35)]"><Icon name="play" size={28} /></span>
-        </div>
-      )}
+      {!s.playing && !s.vidErr && !errOffline && <PausedMark />}
       <div className={clsx("transition-opacity duration-300", barHidden && "pointer-events-none opacity-0")}>{bar}</div>
     </div>
   );
@@ -149,12 +116,7 @@ export function Video({ s, act, subs, bar, hold }: { s: CourseState; act: Act; s
 /** The line being spoken, overlaid at the bottom of the video like any player's captions (the clean cut has none burned in). */
 function Subtitles({ s }: { s: CourseState }) {
   const cur = lineAt(subtitleLines(s.cur, s.subLang), s.t);
-  if (!cur) return null;
-  return (
-    <div aria-live="off" lang={s.subLang === "en" ? "en" : "hi-Latn"} className="pointer-events-none absolute inset-x-0 bottom-[84px] z-[2] flex justify-center">
-      <span className={clsx("max-w-[86%] bg-black/75 px-[0.5em] py-[0.2em] text-center leading-[1.4] font-semibold text-white", SUB_SIZE_CLASS[s.subSize])}>{cur}</span>
-    </div>
-  );
+  return cur ? <CaptionLine text={cur} lang={s.subLang === "en" ? "en" : "hi-Latn"} size={s.subSize} /> : null;
 }
 
 export function Notes({ s, act }: { s: CourseState; act: Act }) {

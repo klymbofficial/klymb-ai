@@ -30,9 +30,9 @@ import { CourseUserProvider, type CourseUser } from "./user";
 
 const TABS: [Tab, string, IconName][] = [["course", "Course", "layers"], ["progress", "Progress", "chart"], ["refer", "Refer", "gift"], ["profile", "Profile", "user"]];
 
-function Screen({ s, act }: { s: CourseState; act: Act }) {
+function Screen({ s, act, company }: { s: CourseState; act: Act; company: boolean }) {
   switch (s.screen) {
-    case "course": return <Course s={s} act={act} />;
+    case "course": return <Course s={s} act={act} company={company} />;
     case "progress": return <Progress s={s} />;
     case "refer": return <Refer />;
     case "profile": return <Profile s={s} act={act} />;
@@ -211,7 +211,7 @@ export function CourseApp({ user = null, lessons, enrolled, referral, passes = N
           </div>
         )}
         <main id="sd-main" className="flex flex-1 flex-col">
-          <Screen s={s} act={act} />
+          <Screen s={s} act={act} company={!!company} />
         </main>
       </div>
 

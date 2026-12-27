@@ -5,8 +5,11 @@ import type { QuizQuestion } from "@/data/courses/types";
 import { Inline } from "./inline";
 import { useCourseProgress } from "./course-progress";
 
-/** Scenario quiz: one attempt per question, explanation revealed on answer. */
-export function Quiz({ course, module, questions }: { course: string; module: string; questions: QuizQuestion[] }) {
+/**
+ * Scenario quiz: one attempt per question, explanation revealed on answer.
+ * With a pass mark, scoring at least that many completes the module.
+ */
+export function Quiz({ course, module, questions, passMark }: { course: string; module: string; questions: QuizQuestion[]; passMark?: number }) {
   const [answers, setAnswers] = useState<(number | null)[]>(() => questions.map(() => null));
   const { recordQuiz } = useCourseProgress(course);
   const answered = answers.filter((a) => a !== null).length;
@@ -18,7 +21,7 @@ export function Quiz({ course, module, questions }: { course: string; module: st
       const next = prev.map((a, i) => (i === qi ? oi : a));
       if (next.every((a) => a !== null)) {
         const s = next.filter((a, i) => a === questions[i].answer).length;
-        recordQuiz(module, s, questions.length);
+        recordQuiz(module, s, questions.length, !!passMark && s >= passMark);
       }
       return next;
     });
@@ -60,6 +63,9 @@ export function Quiz({ course, module, questions }: { course: string; module: st
           ) : (
             `${answered} of ${questions.length} answered`
           )}
+          {passMark && answered === questions.length ? (
+            <span aria-live="polite">{score >= passMark ? " · Passed." : ` · ${passMark} correct to pass: try again.`}</span>
+          ) : null}
         </span>
         <button type="button" className="crs-btn crs-btn-ghost" onClick={() => setAnswers(questions.map(() => null))}>
           Retry quiz

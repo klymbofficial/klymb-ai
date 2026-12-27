@@ -511,13 +511,14 @@ export function webinarLiveEmail(p: { name: string; title: string; date: string;
 }
 
 /** Sent when someone applies for the sales internship on /internship. */
-export function internshipApplicationEmail(p: { name: string; starts: string; months: number; pct: number; siteUrl: string; supportEmail: string }) {
+export function internshipApplicationEmail(p: { name: string; starts: string; months: number; hours: string; pay: string; siteUrl: string; supportEmail: string }) {
   const site = esc(p.siteUrl);
   const subject = "We got your application: Growth & Community Intern at Klymb.ai";
   const line = `Thanks for applying to be a Growth & Community Intern at Klymb.ai. We read every application and call the people we shortlist for a short chat. If you're shortlisted, we'll reach you on WhatsApp or email within a few days.`;
+  const work = "The work is reaching out to people, telling them about Klymb.ai, and promoting and selling our courses and subscription.";
   const text = [
-    `Hi ${p.name},`, "", line, "",
-    `Starts: ${p.starts}`, `Length: ${p.months} months`, `Earnings: ${p.pct}% on every paid enrollment through your personal link (no fixed stipend)`, "",
+    `Hi ${p.name},`, "", line, "", work, "",
+    `Starts: ${p.starts}`, `Length: ${p.months} months`, `Time: ${p.hours}`, `Pay: ${p.pay}`, "",
     `Questions? Reply to this email or write to ${p.supportEmail}.`, "", "Team Klymb.ai",
   ].join("\n");
   const html = layout({
@@ -527,7 +528,8 @@ export function internshipApplicationEmail(p: { name: string; starts: string; mo
     title: "Application received.",
     intro: esc(line),
     sections: [
-      `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${row("Starts", p.starts)}${row("Length", `${p.months} months`)}${row("Earnings", `${p.pct}% on every paid enrollment`)}</table>`,
+      `<p style="margin:0 0 16px;font-size:14px;line-height:1.55;color:${C.muted}">${esc(work)}</p>`,
+      `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${row("Starts", p.starts)}${row("Length", `${p.months} months`)}${row("Time", p.hours)}${row("Pay", p.pay)}</table>`,
       button(`${site}/internship`, "See the internship"),
     ],
   });
@@ -535,14 +537,14 @@ export function internshipApplicationEmail(p: { name: string; starts: string; mo
 }
 
 /** Sent when the team shortlists an internship application: a call is coming. */
-export function internshipShortlistEmail(p: { name: string; starts: string; siteUrl: string; supportEmail: string }) {
+export function internshipShortlistEmail(p: { name: string; starts: string; hours: string; siteUrl: string; supportEmail: string }) {
   const site = esc(p.siteUrl);
   const subject = "You're shortlisted: Growth & Community Intern at Klymb.ai";
   const line = "Good news: you're shortlisted for the Growth & Community Intern role at Klymb.ai. Someone from our team will call you on WhatsApp in the next few days for a short chat, around 10 minutes.";
   const text = [
     `Hi ${p.name},`, "", line, "",
     "Keep your phone handy, and reply to this email if there's a time that suits you better.", "",
-    `The internship starts on ${p.starts}.`, "",
+    `The internship starts on ${p.starts} and needs ${p.hours}.`, "",
     `Questions? Reply to this email or write to ${p.supportEmail}.`, "", "Team Klymb.ai",
   ].join("\n");
   const html = layout({
@@ -552,23 +554,22 @@ export function internshipShortlistEmail(p: { name: string; starts: string; site
     title: "You're shortlisted.",
     intro: esc(line),
     sections: [
-      `<p style="margin:0 0 16px;font-size:14px;line-height:1.55;color:${C.muted}">Keep your phone handy, and reply to this email if there's a time that suits you better. The internship starts on ${esc(p.starts)}.</p>`,
+      `<p style="margin:0 0 16px;font-size:14px;line-height:1.55;color:${C.muted}">Keep your phone handy, and reply to this email if there's a time that suits you better. The internship starts on ${esc(p.starts)} and needs ${esc(p.hours)}.</p>`,
     ],
   });
   return { subject, html, text };
 }
 
 /** Sent when the team accepts an internship application: their link and how to start. */
-export function internshipWelcomeEmail(p: { name: string; email: string; link: string | null; starts: string; months: number; pct: number; siteUrl: string; supportEmail: string }) {
+export function internshipWelcomeEmail(p: { name: string; email: string; link: string | null; starts: string; months: number; hours: string; pay: string; siteUrl: string; supportEmail: string }) {
   const site = esc(p.siteUrl);
   const subject = "Welcome aboard: you're a Growth & Community Intern at Klymb.ai";
-  const line = `Welcome to the team! You're joining Klymb.ai as a Growth & Community Intern for ${p.months} months, starting ${p.starts}. You earn ${p.pct}% on every paid enrollment through your personal link, added up and paid after the end of each month.`;
+  const line = `Welcome to the team! You're joining Klymb.ai as a Growth & Community Intern for ${p.months} months, starting ${p.starts}, ${p.hours}. Your pay is ${p.pay}. The performance-based part is added up and paid after the end of each month.`;
   const signIn = `${p.siteUrl}/sales`;
   const text = [
     `Hi ${p.name},`, "", line, "",
     ...(p.link ? [`Your personal link: ${p.link}`, "Share it with people who'd benefit from our courses. Anyone who buys within 30 days of opening it counts as yours.", ""] : ["Your personal link will be shared with you shortly.", ""]),
     `Your dashboard: ${signIn}`, `Sign in with Google using ${p.email}. The Earnings tab shows your link, how many people opened it, your sales and what you've earned.`, "",
-    "This is a commission-based opportunity with no fixed stipend.", "",
     `Questions? Reply to this email or write to ${p.supportEmail}.`, "", "Team Klymb.ai",
   ].join("\n");
   const html = layout({
@@ -578,10 +579,10 @@ export function internshipWelcomeEmail(p: { name: string; email: string; link: s
     title: "Welcome to the team.",
     intro: esc(line),
     sections: [
-      `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${p.link ? row("Your link", p.link) : ""}${row("Starts", p.starts)}${row("Length", `${p.months} months`)}${row("Earnings", `${p.pct}% on every paid enrollment`)}</table>`,
+      `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${p.link ? row("Your link", p.link) : ""}${row("Starts", p.starts)}${row("Length", `${p.months} months`)}${row("Time", p.hours)}${row("Pay", p.pay)}</table>`,
       p.link ? `<p style="margin:0 0 16px;font-size:14px;line-height:1.55;color:${C.muted}">Share your link with people who'd benefit from our courses. Anyone who buys within 30 days of opening it counts as yours.</p>` : "",
       button(`${site}/sales`, "Open your dashboard"),
-      `<p style="margin:0 0 16px;font-size:14px;line-height:1.55;color:${C.muted}">Sign in with Google using <strong>${esc(p.email)}</strong>. The Earnings tab shows your link, how many people opened it, your sales and what you've earned. This is a commission-based opportunity with no fixed stipend.</p>`,
+      `<p style="margin:0 0 16px;font-size:14px;line-height:1.55;color:${C.muted}">Sign in with Google using <strong>${esc(p.email)}</strong>. The Earnings tab shows your link, how many people opened it, your sales and what you've earned.</p>`,
     ],
   });
   return { subject, html, text };

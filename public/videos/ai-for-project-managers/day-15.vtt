@@ -1,0 +1,608 @@
+WEBVTT
+
+00:00:00.350 --> 00:00:02.540
+Can we add one question to the form?
+
+00:00:03.430 --> 00:00:04.920
+It's only one question.
+
+00:00:05.410 --> 00:00:08.040
+If you've ever heard that
+near the end of a project,
+
+00:00:08.330 --> 00:00:10.120
+you know the feeling in your stomach.
+
+00:00:10.630 --> 00:00:12.780
+Let's find out if your stomach is right.
+
+00:00:13.370 --> 00:00:17.780
+You're building an online claim
+form for an insurance company.
+
+00:00:18.330 --> 00:00:19.560
+It's nearly done.
+
+00:00:20.110 --> 00:00:23.800
+And somebody in the claims team
+wants one new question on it.
+
+00:00:24.030 --> 00:00:26.080
+Was anybody else in the car?
+
+00:00:26.830 --> 00:00:28.340
+It's a good question.
+
+00:00:28.830 --> 00:00:30.600
+It should've been there from the start.
+
+00:00:31.230 --> 00:00:34.920
+You ask your AI tool how
+long it takes to add it.
+
+00:00:35.230 --> 00:00:36.840
+It says, three days.
+
+00:00:37.450 --> 00:00:38.600
+That sounds fair.
+
+00:00:39.950 --> 00:00:42.100
+Now, have a look at what's already done.
+
+00:00:43.110 --> 00:00:46.160
+The form sends its answers
+to four other screens.
+
+00:00:46.910 --> 00:00:49.460
+All four have been tested,
+and they've passed.
+
+00:00:50.230 --> 00:00:53.420
+If the form changes,
+each one has to be tested again.
+
+00:00:54.010 --> 00:00:55.380
+That's two days for each.
+
+00:00:56.430 --> 00:00:59.040
+There's a training video,
+and it shows the form.
+
+00:00:59.650 --> 00:01:01.800
+Making it again takes four days.
+
+00:01:02.830 --> 00:01:04.260
+And there are printed posters.
+
+00:01:04.990 --> 00:01:06.700
+They don't show the form at all.
+
+00:01:07.530 --> 00:01:10.080
+So what does this one
+question really cost?
+
+00:01:10.890 --> 00:01:13.720
+And what do you offer the
+person who asked for it?
+
+00:01:24.950 --> 00:01:26.460
+Fifteen days of work.
+
+00:01:27.130 --> 00:01:28.860
+Three to build it.
+
+00:01:29.350 --> 00:01:31.380
+Eight to test the four screens again.
+
+00:01:31.910 --> 00:01:33.340
+Four for the video.
+
+00:01:33.910 --> 00:01:36.680
+The posters are fine,
+so they cost nothing.
+
+00:01:37.810 --> 00:01:39.480
+The AI wasn't wrong.
+
+00:01:39.950 --> 00:01:41.900
+The building does take three days.
+
+00:01:42.170 --> 00:01:44.260
+But that's one fifth of the bill.
+
+00:01:45.210 --> 00:01:46.560
+And here's what you offer.
+
+00:01:47.190 --> 00:01:48.520
+Let's not do it now.
+
+00:01:48.710 --> 00:01:51.640
+Let's put it in the first
+update after the launch.
+
+00:01:52.190 --> 00:01:56.620
+Those screens will be tested then anyway,
+so most of the cost disappears.
+
+00:01:57.930 --> 00:01:59.920
+The person still gets their question.
+
+00:02:00.590 --> 00:02:03.420
+They get it a few weeks later,
+and it costs a fraction.
+
+00:02:06.017 --> 00:02:08.707
+So why does something
+so small cost so much?
+
+00:02:09.497 --> 00:02:13.067
+Because in a project,
+finished things lean on each other.
+
+00:02:13.657 --> 00:02:16.487
+The test says, this screen works,
+with that form.
+
+00:02:17.037 --> 00:02:20.087
+The video says,
+this is what the form looks like.
+
+00:02:20.357 --> 00:02:25.207
+The manager's approval says, I've seen
+this version, and I'm happy with it.
+
+00:02:25.957 --> 00:02:28.367
+They were all true about the old form.
+
+00:02:28.877 --> 00:02:32.527
+Change it, and every one of them
+goes from finished to maybe.
+
+00:02:33.437 --> 00:02:36.447
+And nobody sends you a
+message when that happens.
+
+00:02:37.097 --> 00:02:38.747
+The video doesn't turn red.
+
+00:02:39.257 --> 00:02:43.807
+It just sits there, looking finished,
+and showing people the wrong form.
+
+00:02:44.437 --> 00:02:47.287
+So the cost isn't in the thing you change.
+
+00:02:47.957 --> 00:02:50.007
+It's in everything that trusted it.
+
+00:02:52.283 --> 00:02:55.513
+Anybody who's had work done
+at home knows this one.
+
+00:02:56.403 --> 00:02:59.073
+You'd like one more power
+socket in the kitchen.
+
+00:02:59.663 --> 00:03:02.333
+While the walls are open,
+it's twenty minutes.
+
+00:03:02.943 --> 00:03:06.853
+The electrician does it before lunch,
+and doesn't even charge you.
+
+00:03:07.883 --> 00:03:09.093
+Then the walls are closed.
+
+00:03:09.903 --> 00:03:10.453
+They're painted.
+
+00:03:11.303 --> 00:03:12.353
+The cupboards are in.
+
+00:03:12.863 --> 00:03:16.273
+And you say, oh,
+could we have one more socket, just there?
+
+00:03:16.483 --> 00:03:18.673
+It's the same socket.
+
+00:03:19.243 --> 00:03:20.633
+It's still twenty minutes.
+
+00:03:21.203 --> 00:03:25.703
+But now somebody has to take down a
+cupboard, open the wall, close it,
+
+00:03:25.703 --> 00:03:27.693
+paint it, and put the cupboard back.
+
+00:03:28.303 --> 00:03:30.453
+You're not paying for the socket.
+
+00:03:30.983 --> 00:03:34.453
+You're paying for everything that
+was built on top of that wall.
+
+00:03:36.783 --> 00:03:39.393
+This is how a careful
+person gets it wrong.
+
+00:03:40.423 --> 00:03:43.653
+You ask, how long does it
+take to add this question?
+
+00:03:44.243 --> 00:03:46.213
+The tool gives you a good answer.
+
+00:03:46.803 --> 00:03:51.053
+You could check it with a developer,
+and she'd say, yes, about three days.
+
+00:03:51.943 --> 00:03:54.113
+Two opinions, the same number.
+
+00:03:54.743 --> 00:03:55.793
+So you feel sure.
+
+00:03:56.843 --> 00:03:58.493
+But listen to what you asked.
+
+00:03:59.063 --> 00:04:01.493
+You asked how long the adding takes.
+
+00:04:01.603 --> 00:04:05.943
+You didn't say that there's a form with
+six months of finished work standing on
+
+00:04:05.943 --> 00:04:06.373
+it.
+
+00:04:06.683 --> 00:04:09.313
+So you got the answer for an empty page.
+
+00:04:10.443 --> 00:04:14.763
+And the same request gets more expensive
+every week, because every week,
+
+00:04:14.763 --> 00:04:16.373
+more things are finished.
+
+00:04:17.223 --> 00:04:18.873
+In week two, it was three days.
+
+00:04:19.503 --> 00:04:20.973
+In week twenty, it's fifteen.
+
+00:04:23.517 --> 00:04:25.967
+Let's do it properly, on another project.
+
+00:04:26.857 --> 00:04:28.547
+Nina is opening a hotel.
+
+00:04:29.277 --> 00:04:31.637
+It's five weeks before
+the first guests come,
+
+00:04:31.637 --> 00:04:34.527
+and the owner wants to
+change the room numbers.
+
+00:04:35.237 --> 00:04:38.407
+He'd like them to start at one hundred,
+and not at one.
+
+00:04:39.377 --> 00:04:42.247
+He says, it's only the signs on the doors.
+
+00:04:43.477 --> 00:04:46.427
+Step one, before she thinks
+about the change at all,
+
+00:04:46.657 --> 00:04:48.987
+she opens her list of finished work.
+
+00:04:49.537 --> 00:04:50.487
+Not the plan.
+
+00:04:50.877 --> 00:04:52.687
+The list of things that are done.
+
+00:04:53.557 --> 00:04:58.987
+Door signs, key cards, the booking system,
+the fire map, the cleaning schedule,
+
+00:04:59.137 --> 00:05:01.527
+the phone list, the pool, and the menus.
+
+00:05:02.717 --> 00:05:04.567
+Which of those know the room numbers?
+
+00:05:09.050 --> 00:05:10.480
+Nearly all of them.
+
+00:05:10.850 --> 00:05:13.430
+Only the pool and the menus are safe.
+
+00:05:14.350 --> 00:05:19.660
+Step two, she goes through them one by
+one, and asks, if the numbers change,
+
+00:05:19.660 --> 00:05:20.940
+is this still true?
+
+00:05:21.930 --> 00:05:24.370
+And here AI's a real help.
+
+00:05:24.760 --> 00:05:28.020
+She gives it the list of finished work,
+and she asks,
+
+00:05:28.020 --> 00:05:30.620
+which of these could
+depend on the room numbers?
+
+00:05:31.390 --> 00:05:33.240
+For each one, tell me why.
+
+00:05:34.160 --> 00:05:36.300
+It finds the six that she had.
+
+00:05:36.700 --> 00:05:40.960
+And then it says, the fire map was
+approved by the fire department.
+
+00:05:41.450 --> 00:05:43.810
+A new version may need a new approval.
+
+00:05:44.730 --> 00:05:46.430
+She hadn't thought of that one.
+
+00:05:46.820 --> 00:05:48.510
+That's not a day of work.
+
+00:05:48.880 --> 00:05:50.510
+That's three weeks of waiting.
+
+00:05:51.540 --> 00:05:54.080
+She still checks every line herself.
+
+00:05:54.480 --> 00:05:56.130
+The tool finds links.
+
+00:05:56.510 --> 00:05:59.330
+It doesn't know which ones
+are real in her hotel.
+
+00:06:01.450 --> 00:06:02.360
+Step three.
+
+00:06:02.750 --> 00:06:05.760
+She doesn't go to the owner and say,
+that's impossible.
+
+00:06:06.430 --> 00:06:10.740
+She asks herself, is there a moment
+when these things will be open anyway?
+
+00:06:11.090 --> 00:06:12.900
+And there is.
+
+00:06:13.390 --> 00:06:16.180
+Every winter,
+the hotel closes for two weeks.
+
+00:06:16.830 --> 00:06:18.280
+The key cards get replaced.
+
+00:06:19.030 --> 00:06:20.580
+The fire map gets reviewed.
+
+00:06:21.390 --> 00:06:23.300
+The signs come down for painting.
+
+00:06:24.190 --> 00:06:26.080
+So she gives him two prices.
+
+00:06:26.670 --> 00:06:32.200
+Now, it's eleven days of work, and we may
+miss the opening, because of the fire map.
+
+00:06:32.810 --> 00:06:34.820
+In January, it's two days.
+
+00:06:35.890 --> 00:06:38.740
+He laughs, and he says, January's fine.
+
+00:06:39.490 --> 00:06:41.140
+I just like the look of it.
+
+00:06:41.590 --> 00:06:44.220
+A lot of late changes are like that.
+
+00:06:44.830 --> 00:06:45.880
+They're good ideas.
+
+00:06:46.630 --> 00:06:48.400
+They're just at the wrong moment.
+
+00:06:48.770 --> 00:06:51.400
+And the wrong moment is
+what makes them expensive.
+
+00:06:54.017 --> 00:06:55.387
+Now a harder one.
+
+00:06:56.077 --> 00:06:58.067
+Back to the insurance form.
+
+00:06:58.517 --> 00:07:01.007
+A week later, the company's lawyer calls.
+
+00:07:01.717 --> 00:07:04.067
+That question about
+other people in the car?
+
+00:07:04.877 --> 00:07:06.167
+There's a new rule.
+
+00:07:06.617 --> 00:07:09.647
+From next month,
+every claim form has to have it.
+
+00:07:10.237 --> 00:07:12.687
+So you can't wait for the next update.
+
+00:07:13.297 --> 00:07:15.647
+It has to be in there
+on the day you launch.
+
+00:07:16.317 --> 00:07:17.967
+And you haven't got fifteen days.
+
+00:07:19.077 --> 00:07:23.917
+You've got four screens that need testing,
+a video that shows the wrong form,
+
+00:07:23.917 --> 00:07:25.147
+and one week.
+
+00:07:25.697 --> 00:07:27.427
+What do you do first?
+
+00:07:28.097 --> 00:07:31.267
+And is there anything on that
+list you could make smaller?
+
+00:07:40.683 --> 00:07:42.633
+You can't make the change disappear.
+
+00:07:43.263 --> 00:07:44.933
+But you can make it touch less.
+
+00:07:45.883 --> 00:07:50.713
+Ask your developer, does the answer have
+to go to all four screens on day one?
+
+00:07:50.943 --> 00:07:52.393
+Maybe not.
+
+00:07:52.863 --> 00:07:55.253
+Maybe only the claims screen needs it.
+
+00:07:55.623 --> 00:07:58.333
+The other three can stay
+exactly as they are.
+
+00:07:58.883 --> 00:08:01.673
+So that's one screen to test,
+and not four.
+
+00:08:02.983 --> 00:08:03.633
+And the video?
+
+00:08:04.003 --> 00:08:05.653
+Don't make it again.
+
+00:08:06.243 --> 00:08:08.013
+Put one sentence under it.
+
+00:08:08.363 --> 00:08:10.473
+The form now has one more question.
+
+00:08:11.103 --> 00:08:12.413
+That takes ten minutes.
+
+00:08:13.203 --> 00:08:16.533
+So it's three days,
+plus two, plus ten minutes.
+
+00:08:17.123 --> 00:08:19.233
+That's five days, and you've got a week.
+
+00:08:19.823 --> 00:08:21.493
+See what happened there?
+
+00:08:22.323 --> 00:08:24.233
+The change didn't get smaller.
+
+00:08:24.823 --> 00:08:27.233
+The number of finished
+things it touches did.
+
+00:08:27.763 --> 00:08:30.173
+And that's nearly always
+where the savings are.
+
+00:08:32.483 --> 00:08:35.033
+Don't use this as a way
+to block everything.
+
+00:08:36.183 --> 00:08:39.133
+Some changes really are only one question.
+
+00:08:39.703 --> 00:08:43.893
+If nothing's standing on it yet,
+the short answer's the right one.
+
+00:08:44.383 --> 00:08:47.173
+So early in a project,
+say yes more easily.
+
+00:08:48.423 --> 00:08:53.073
+And if the thing's wrong, or it's not
+safe, fix it now, whatever it costs.
+
+00:08:53.803 --> 00:08:56.433
+Waiting will only put more on top of it.
+
+00:08:56.963 --> 00:08:59.433
+And don't scare people with a big number.
+
+00:08:59.943 --> 00:09:01.013
+Show them the list.
+
+00:09:01.823 --> 00:09:03.833
+Fifteen days sounds like an excuse.
+
+00:09:04.463 --> 00:09:08.493
+Three, plus eight, plus four,
+sounds like somebody who's looked.
+
+00:09:10.850 --> 00:09:12.740
+So here's your practice for today.
+
+00:09:13.490 --> 00:09:16.340
+Take one late request that's
+waiting for your answer.
+
+00:09:17.330 --> 00:09:20.060
+Write down what's already
+finished in your project.
+
+00:09:20.730 --> 00:09:24.860
+Go through the list, and ask,
+if we do this, is that still true?
+
+00:09:25.630 --> 00:09:27.960
+Add up the days,
+and not just the building.
+
+00:09:28.530 --> 00:09:31.920
+Then look for a cheaper moment,
+or a way to touch less.
+
+00:09:32.710 --> 00:09:34.350
+It was only one question.
+
+00:09:34.350 --> 00:09:37.960
+And it was standing under
+four screens and a video.
+
+00:09:38.770 --> 00:09:43.940
+So when somebody says, it's only a
+small change, don't ask how big it is.
+
+00:09:44.370 --> 00:09:45.840
+Ask what's leaning on it.
+

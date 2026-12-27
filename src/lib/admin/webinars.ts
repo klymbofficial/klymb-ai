@@ -10,6 +10,8 @@ export interface WebinarRegistration {
   clicked: boolean;
   converted: boolean;
   review: string | null;
+  /** The emails that went to this person, comma separated: ticket, prep, offer, offer2... */
+  sent: string | null;
   id: string;
   created_at: string;
   name: string;
@@ -38,7 +40,8 @@ export async function getWebinarRegistrations(webinar: string): Promise<WebinarR
        exists(select 1 from course.payments p where p.email=r.email and p.status='paid' and p.track='subscription'
         and p.updated_at >= r.created_at and p.updated_at < r.created_at + interval '30 days') as converted,
        (select string_agg(d.step || ' ' || d.status, ', ') from course.webinar_dispatch d where d.registration_id=r.id
-         and (d.status in ('failed','review','suppressed') or (d.status='running' and d.touched_at<now()-interval '5 minutes'))) as review
+         and (d.status in ('failed','review','suppressed') or (d.status='running' and d.touched_at<now()-interval '5 minutes'))) as review,
+       (select string_agg(d.step, ',' order by d.step) from course.webinar_dispatch d where d.registration_id=r.id and d.status='accepted') as sent
       from course.webinar_registrations r left join course.webinar_seats s on r.id=s.registration_id
      where webinar = ${webinar}
      order by created_at desc

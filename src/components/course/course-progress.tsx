@@ -37,11 +37,13 @@ export function useCourseProgress(course: string) {
   );
 
   const recordQuiz = useCallback(
-    (module: string, score: number, total: number) => {
+    (module: string, score: number, total: number, completes = false) => {
       if (!own) return;
       ctx.setProgress((p) => {
         const prev = p.quiz[module];
-        return prev && prev.score >= score ? p : { ...p, quiz: { ...p.quiz, [module]: { score, total } } };
+        const q = prev && prev.score >= score ? p : { ...p, quiz: { ...p.quiz, [module]: { score, total } } };
+        // A passing score completes the module; the server marks it done from the same save.
+        return completes && !q.done.includes(module) ? { ...q, done: [...q.done, module] } : q;
       });
       void saveCourseProgress(course, module, { quiz: { score, total } }).catch(() => {});
     },

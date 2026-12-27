@@ -3,7 +3,7 @@ import type { Section } from "../genai-rag/types";
 export const sections: Section[] = [
   {
     "slug": "overview",
-    "title": "Module overview",
+    "title": "What you will build in this module",
     "duration": "1:14",
     "blocks": [
       {
@@ -80,31 +80,31 @@ export const sections: Section[] = [
         "rows": [
           [
             "4.1",
-            "Choose the right context",
+            "Context engineering: keep the facts that change decisions",
             "Shorten a conversation; compare the two proposed actions",
             "Ticket ID and issue survive"
           ],
           [
             "4.2",
-            "Memory across sessions",
+            "Give your agent long-term memory, private to each user",
             "Save a preference for one user, switch users, remove it",
             "Other user never sees it"
           ],
           [
             "4.3",
-            "Answer with evidence",
+            "Answer policy questions with evidence, not guesses",
             "Two help articles; a covered question and a missing topic",
             "Support or a clear gap"
           ],
           [
             "4.4",
-            "Route work to specialists",
+            "Design a multi-agent team: triage and specialists",
             "Sketch handoffs for access and billing; route one of each",
             "Each has a clear task"
           ],
           [
             "4.5",
-            "Compare one agent with several",
+            "One agent or many? Test both on the same requests",
             "Walk three requests through both designs",
             "Choice backed by a trace"
           ]
@@ -114,7 +114,7 @@ export const sections: Section[] = [
   },
   {
     "slug": "4-1",
-    "title": "Choose the right context",
+    "title": "Context engineering: keep the facts that change decisions",
     "duration": "2:39",
     "blocks": [
       {
@@ -229,7 +229,7 @@ export const sections: Section[] = [
   },
   {
     "slug": "4-2",
-    "title": "Memory across sessions",
+    "title": "Give your agent long-term memory, private to each user",
     "duration": "2:38",
     "blocks": [
       {
@@ -347,7 +347,7 @@ export const sections: Section[] = [
   },
   {
     "slug": "4-3",
-    "title": "Answer with evidence",
+    "title": "Answer policy questions with evidence, not guesses",
     "duration": "2:35",
     "blocks": [
       {
@@ -455,7 +455,7 @@ export const sections: Section[] = [
   },
   {
     "slug": "4-4",
-    "title": "Route work to specialists",
+    "title": "Design a multi-agent team: triage and specialists",
     "duration": "2:11",
     "blocks": [
       {
@@ -570,7 +570,7 @@ export const sections: Section[] = [
   },
   {
     "slug": "4-5",
-    "title": "Compare one agent with several",
+    "title": "One agent or many? Test both on the same requests",
     "duration": "3:17",
     "blocks": [
       {
@@ -765,7 +765,7 @@ export const sections: Section[] = [
   },
   {
     "slug": "summary",
-    "title": "Summary and quick reference",
+    "title": "Key takeaways and quick reference",
     "duration": "1:58",
     "blocks": [
       {

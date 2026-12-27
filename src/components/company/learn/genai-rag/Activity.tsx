@@ -24,7 +24,9 @@ export function Activity({ course = GENAI, slug, company, progress }: { course?:
     redirect(home);
   }
   const from = sectionHref(unit.id, "summary", home);
-  const courseHome = { href: home, label: "Course home" };
+  // An admin with the course too: their own page is ?learn=1.
+  const courseHome = { href: progress ? home + "?learn=1" : home, label: "Course home" };
+  const upskill = company ? [{ href: `/org/${company}/learning`, label: progress ? "My Upskill" : "Upskill" }] : [];
   const destination = final
     ? progress ? { href: home + "/certificate", label: "View certificate" } : courseHome
     : afterModule(lab.module, home, progress, modules) ?? courseHome;
@@ -33,12 +35,12 @@ export function Activity({ course = GENAI, slug, company, progress }: { course?:
   if (progress && final) intro.push(`${GENAI_FINAL.tries - progress.final.tries} attempts remaining`);
   return (
     <>
-      <OrgPageHead title={lab.title} crumbs={[{ href: home, label: courseInfo[course].title }, { label: lab.title }]}
+      <OrgPageHead title={lab.title} crumbs={[...upskill, { href: courseHome.href, label: courseInfo[course].title }, { label: lab.title }]}
         meta={final ? "All six modules" : unit.title} />
       <QuizRunner key={lab.slug} at={company ? { company } : { preview: course }} lab={publicLab(lab)}
         preview={!progress} intro={intro} submitAction={submitGenai.bind(null, course)}
         nextHref={destination.href} nextLabel={destination.label}
-        homeHref={final ? home : from} homeLabel={final ? "Course home" : "Review module"} />
+        homeHref={final ? courseHome.href : from} homeLabel={final ? "Course home" : "Review module"} />
     </>
   );
 }

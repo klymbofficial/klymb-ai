@@ -5,8 +5,8 @@ import { contact, socials } from "@/data/config";
 import { entityRows, grievance } from "@/data/legal";
 
 export const metadata: Metadata = {
-  title: "Contact",
-  description: "Entity details and grievance contact for Klymb.ai, a brand of Creators Enterprises Private Limited.",
+  title: "Contact & Support",
+  description: "Contact the Klymb.ai team about courses, enrollment or your account. Find company details and the grievance contact.",
 };
 
 export default function ContactPage() {

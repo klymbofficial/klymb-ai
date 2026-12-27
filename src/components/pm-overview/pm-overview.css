@@ -1,0 +1,61 @@
+/*
+ * What the AI for Project Managers overview adds to AI for HR's
+ * (hr-app/overview/overview.css): the plan to check, three project charts and
+ * a sixth folder. Scoped to .pmo, on the course app's tokens.
+ */
+@layer components {
+  @media (min-width: 1024px) { .pmo .hro-headline { font-size: clamp(46px, 4.5vw, 70px); } }
+
+  /* — the plan — */
+  .pmo-asked { margin: 0; border-radius: 10px; background: var(--blue-soft); padding: 12px 14px; font-size: 16px; line-height: 1.35; font-weight: 700; color: var(--blue); }
+  .pmo-plan { margin: 0; display: flex; flex-direction: column; overflow: hidden; border-radius: 10px; background: var(--paper); padding: 0; list-style: none; }
+  .pmo-plan li + li { border-top: 1px solid var(--sd-n-300); }
+  .pmo-line { display: flex; width: 100%; min-height: 50px; align-items: center; gap: 12px; padding: 8px 14px; text-align: left; font-size: 16px; line-height: 1.25; font-weight: 700; }
+  button.pmo-line { cursor: pointer; }
+  button.pmo-line:hover { background: var(--sd-accent-100); }
+  .pmo-line.is-marked { background: var(--sd-accent-100); color: var(--sd-accent); }
+  .pmo-box { display: flex; width: 24px; height: 24px; flex: none; align-items: center; justify-content: center; border: 2px solid var(--sd-n-500); border-radius: 6px; color: #fff; }
+  .is-marked .pmo-box { border-color: var(--sd-accent); background: var(--sd-accent); }
+  .pmo-line.is-guess { background: var(--sd-accent-100); color: var(--sd-accent); }
+  .pmo-why { flex: none; max-width: 46%; text-align: right; font-size: 14px; font-weight: 500; color: var(--sd-n-800); }
+  .pmo-missing { border-top: 2px dashed var(--sd-accent) !important; color: var(--sd-accent); }
+
+  /* — four teams, one date — */
+  .pmo-odds { display: grid; grid-template-columns: repeat(4, 1fr); height: 204px; align-items: end; gap: 10px; }
+  .pmo-odds span { display: flex; height: 100%; flex-direction: column; justify-content: flex-end; gap: 6px; font-size: 12px; line-height: 1.15; font-weight: 700; color: var(--blue); }
+  .pmo-odds b { font-size: 20px; font-weight: 900; letter-spacing: -0.02em; }
+  .pmo-odds i { height: calc(var(--v) * 1.25px); border-radius: 5px; background: var(--blue); transform-origin: bottom; }
+  .pmo-odds span:last-child { color: #a3080f; }
+  .pmo-odds span:last-child i { background: #a3080f; }
+  .is-armed .pmo-odds i { transform: scaleY(0.04); }
+  .is-armed .pmo-odds b { opacity: 0; }
+  .is-on .pmo-odds i { transition: transform 0.5s cubic-bezier(.2, .8, .2, 1) calc(0.25s + var(--i) * 0.4s); }
+  .is-on .pmo-odds b { transition: opacity 0.2s calc(0.6s + var(--i) * 0.4s); }
+
+  /* — twenty reports — */
+  .pmo-tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .pmo-tiles span { display: flex; height: 38px; align-items: center; justify-content: center; border-radius: 5px; background: color-mix(in srgb, var(--blue) 20%, var(--paper)); color: #fff; }
+  .pmo-tiles .is-done { background: var(--blue); }
+  .is-armed .pmo-tiles .is-done { background: color-mix(in srgb, var(--blue) 20%, var(--paper)); }
+  .is-armed .pmo-tiles svg { opacity: 0; }
+  .is-on .pmo-tiles .is-done, .is-on .pmo-tiles svg { transition: background 0.2s calc(0.3s + var(--i) * 0.13s), opacity 0.2s calc(0.3s + var(--i) * 0.13s); }
+
+  /* — money and work — */
+  .pmo-money { display: flex; flex-direction: column; gap: 16px; }
+  .pmo-money div { display: flex; flex-direction: column; gap: 5px; font-size: 14px; font-weight: 700; color: var(--blue); }
+  .pmo-money div span { display: flex; justify-content: space-between; }
+  .pmo-money i { height: 26px; width: var(--w); border-radius: 5px; background: var(--blue); transform-origin: left; }
+  .pmo-money .is-plan i { background: color-mix(in srgb, var(--blue) 35%, var(--paper)); }
+  .pmo-money .is-work { color: #a3080f; }
+  .pmo-money .is-work i { background: #a3080f; }
+  .is-armed .pmo-money i { transform: scaleX(0.03); }
+  .is-on .pmo-money i { transition: transform 0.7s cubic-bezier(.2, .8, .2, 1) calc(0.3s + var(--i) * 0.45s); }
+
+  /* — six folders — */
+  .pmo .hro-tab { margin-left: calc(var(--i) * 13%); padding-inline: 14px; }
+  .pmo .hro-folder-4 { --f: #cbdccb; --c: #201e1d; }
+  .pmo .hro-folder-5 { --f: #201e1d; --c: #fff; }
+  .pmo .hro-folder-body { min-height: 0; }
+  .pmo .hro-day { grid-template-columns: 58px 1fr; }
+  @media (min-width: 1024px) { .pmo .hro-day { grid-template-columns: 84px 1fr; min-height: 52px; } }
+}

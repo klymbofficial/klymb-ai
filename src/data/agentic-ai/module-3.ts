@@ -3,7 +3,7 @@ import type { Section } from "../genai-rag/types";
 export const sections: Section[] = [
   {
     "slug": "overview",
-    "title": "Module overview",
+    "title": "What you will build in this module",
     "duration": "1:24",
     "blocks": [
       {
@@ -100,31 +100,31 @@ export const sections: Section[] = [
         "rows": [
           [
             "3.1",
-            "Chains and routing",
+            "Route every request to the right workflow",
             "Route status questions to lookup and change requests to a preview",
             "Only a change enters review"
           ],
           [
             "3.2",
-            "Planning and revision",
+            "Build agents that plan first and revise as they go",
             "Compare a direct and a planned route on the same two requests",
             "Explain the extra steps"
           ],
           [
             "3.3",
-            "State and graphs",
+            "Rebuild your agent as a LangGraph workflow",
             "Move the 1.5 lookup into a small LangGraph workflow",
             "Same outputs as 1.5"
           ],
           [
             "3.4",
-            "Pause and resume",
+            "Pause an agent and resume it without repeating work",
             "Pause after a local update; resume with the same request ID",
             "The update happens once"
           ],
           [
             "3.5",
-            "Human approval",
+            "Put a human in the loop before any change is made",
             "Play the reviewer: approve, reject and edit three requests",
             "No change without fresh approval"
           ]
@@ -134,7 +134,7 @@ export const sections: Section[] = [
   },
   {
     "slug": "3-1",
-    "title": "Chains and routing",
+    "title": "Route every request to the right workflow",
     "duration": "2:21",
     "blocks": [
       {
@@ -251,7 +251,7 @@ export const sections: Section[] = [
   },
   {
     "slug": "3-2",
-    "title": "Planning and revision",
+    "title": "Build agents that plan first and revise as they go",
     "duration": "2:42",
     "blocks": [
       {
@@ -377,7 +377,7 @@ export const sections: Section[] = [
   },
   {
     "slug": "3-3",
-    "title": "State and graphs",
+    "title": "Rebuild your agent as a LangGraph workflow",
     "duration": "2:36",
     "blocks": [
       {
@@ -488,7 +488,7 @@ export const sections: Section[] = [
   },
   {
     "slug": "3-4",
-    "title": "Pause and resume",
+    "title": "Pause an agent and resume it without repeating work",
     "duration": "2:40",
     "blocks": [
       {
@@ -586,7 +586,7 @@ export const sections: Section[] = [
   },
   {
     "slug": "3-5",
-    "title": "Human approval",
+    "title": "Put a human in the loop before any change is made",
     "duration": "3:46",
     "blocks": [
       {
@@ -729,7 +729,7 @@ export const sections: Section[] = [
   },
   {
     "slug": "summary",
-    "title": "Summary and quick reference",
+    "title": "Key takeaways and quick reference",
     "duration": "2:04",
     "blocks": [
       {

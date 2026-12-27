@@ -1,0 +1,673 @@
+WEBVTT
+
+00:00:00.350 --> 00:00:03.540
+You asked your AI tool if
+your plan was realistic.
+
+00:00:04.470 --> 00:00:05.560
+And it loved it.
+
+00:00:05.990 --> 00:00:06.960
+So did you.
+
+00:00:07.250 --> 00:00:11.700
+Let me show you why that review was worth
+about as much as asking your mother.
+
+00:00:12.130 --> 00:00:16.660
+You're moving a company's servers
+to a new building, in eight weeks.
+
+00:00:17.130 --> 00:00:21.460
+The plan review is tomorrow, and you'd
+like to walk in there feeling good.
+
+00:00:21.890 --> 00:00:27.040
+So you paste in the plan, and you type,
+is our eight week server move realistic?
+
+00:00:27.710 --> 00:00:29.620
+It says, yes.
+
+00:00:30.130 --> 00:00:33.920
+Clear phases, sensible order,
+well-defined roles.
+
+00:00:34.390 --> 00:00:36.320
+It even quotes your favorite part.
+
+00:00:37.717 --> 00:00:39.827
+Then a teammate borrows your plan.
+
+00:00:40.377 --> 00:00:43.087
+She pastes the same
+text into the same tool.
+
+00:00:43.277 --> 00:00:44.967
+But she types something else.
+
+00:00:46.157 --> 00:00:48.607
+It's three months later,
+and this move failed.
+
+00:00:49.297 --> 00:00:49.987
+What happened?
+
+00:00:50.737 --> 00:00:52.707
+And it gives her four causes.
+
+00:00:53.437 --> 00:00:54.987
+The backup was never tested.
+
+00:00:55.637 --> 00:00:59.047
+One person was ill,
+and nobody else had the passwords.
+
+00:00:59.897 --> 00:01:02.347
+The new building's cooling wasn't ready.
+
+00:01:02.737 --> 00:01:07.827
+And the network switch happened on the
+weekend when finance was closing the year.
+
+00:01:08.437 --> 00:01:10.007
+You look at the calendar.
+
+00:01:10.677 --> 00:01:12.047
+And there it is.
+
+00:01:12.517 --> 00:01:13.827
+It's the same weekend.
+
+00:01:14.817 --> 00:01:16.287
+The review's tomorrow.
+
+00:01:16.957 --> 00:01:19.507
+Which of these answers do
+you take into the room?
+
+00:01:19.777 --> 00:01:22.067
+And what was the first one worth?
+
+00:01:32.517 --> 00:01:33.937
+You take the clash.
+
+00:01:34.317 --> 00:01:36.217
+You've checked it, and it's real.
+
+00:01:37.137 --> 00:01:39.487
+The first answer's worth very little.
+
+00:01:39.857 --> 00:01:41.987
+It mostly tells you how you asked.
+
+00:01:42.997 --> 00:01:45.347
+But don't take all four causes, either.
+
+00:01:45.717 --> 00:01:47.297
+If you ask for a failure,
+the tool will always find you one.
+
+00:01:47.297 --> 00:01:49.297
+It has to.
+
+00:01:49.747 --> 00:01:52.107
+That's what you asked for.
+
+00:01:52.487 --> 00:01:54.557
+So treat each of them as a question.
+
+00:01:55.477 --> 00:01:57.597
+Was the backup tested?
+
+00:01:58.277 --> 00:01:59.597
+Yes, twice.
+
+00:02:00.047 --> 00:02:02.317
+Does anybody else have the passwords?
+
+00:02:02.997 --> 00:02:03.867
+Hm.
+
+00:02:04.237 --> 00:02:04.947
+No.
+
+00:02:05.327 --> 00:02:06.627
+Is the cooling ready?
+
+00:02:07.297 --> 00:02:08.047
+Yes.
+
+00:02:08.957 --> 00:02:10.907
+So you've got two real things.
+
+00:02:11.357 --> 00:02:16.497
+You move the network switch by a week, and
+you give the passwords to a second person.
+
+00:02:17.427 --> 00:02:21.377
+And tomorrow, you say,
+we looked for ways that this could fail,
+
+00:02:21.377 --> 00:02:22.887
+and here's what we found.
+
+00:02:23.367 --> 00:02:27.017
+That's a much stronger sentence than,
+the AI liked it.
+
+00:02:29.150 --> 00:02:33.960
+So how can the same tool, with the same
+plan, give two such different answers?
+
+00:02:35.130 --> 00:02:38.560
+Because your question already
+has an answer hiding in it.
+
+00:02:39.010 --> 00:02:40.080
+Is this good?
+
+00:02:40.690 --> 00:02:42.080
+That points at yes.
+
+00:02:42.670 --> 00:02:44.500
+You've told it what you're hoping for.
+
+00:02:45.490 --> 00:02:48.220
+These tools have learned a
+lot from what people like.
+
+00:02:48.850 --> 00:02:50.820
+And people like to hear
+that they're right.
+
+00:02:51.390 --> 00:02:54.400
+So when it isn't sure,
+it leans a little toward you.
+
+00:02:54.870 --> 00:02:56.580
+Now turn it around.
+
+00:02:57.330 --> 00:02:58.500
+It failed, why?
+
+00:02:58.770 --> 00:03:01.240
+There's no polite answer to that.
+
+00:03:01.610 --> 00:03:04.720
+The failure has already happened,
+so it isn't being rude.
+
+00:03:05.330 --> 00:03:07.280
+It's just helping you with a mystery.
+
+00:03:08.230 --> 00:03:10.200
+Nothing changed in the plan.
+
+00:03:10.450 --> 00:03:12.560
+And nothing changed in the machine.
+
+00:03:13.190 --> 00:03:14.700
+You moved the starting point.
+
+00:03:17.050 --> 00:03:19.000
+You know this from any clothes shop.
+
+00:03:20.010 --> 00:03:23.730
+You come out of the changing room,
+and you ask your friend, it looks good,
+
+00:03:23.730 --> 00:03:24.780
+doesn't it?
+
+00:03:24.970 --> 00:03:26.460
+What's she going to say?
+
+00:03:27.170 --> 00:03:29.160
+You're standing there with a big smile.
+
+00:03:29.790 --> 00:03:31.280
+She says, lovely.
+
+00:03:31.850 --> 00:03:34.860
+Now you hold up two jackets, and you ask,
+
+00:03:35.130 --> 00:03:37.320
+which of these would you
+take back to the shop?
+
+00:03:37.930 --> 00:03:40.420
+And suddenly, she's got opinions.
+
+00:03:41.290 --> 00:03:42.840
+The sleeves on that one.
+
+00:03:43.290 --> 00:03:44.980
+The color makes you look tired.
+
+00:03:45.810 --> 00:03:47.980
+She had those opinions before.
+
+00:03:48.710 --> 00:03:52.500
+You'd just asked in a way that
+made it unkind to say them.
+
+00:03:52.770 --> 00:03:56.600
+A good question makes it easy
+to tell you the bad news.
+
+00:03:57.270 --> 00:04:00.780
+And that's true for your friend,
+for your team, and for the machine.
+
+00:04:03.217 --> 00:04:04.647
+Here's the sneaky part.
+
+00:04:05.197 --> 00:04:06.587
+The praise wasn't lazy.
+
+00:04:07.637 --> 00:04:10.287
+If it had just said,
+great plan, you'd have shrugged.
+
+00:04:11.057 --> 00:04:12.647
+But it talked about your phases.
+
+00:04:13.337 --> 00:04:15.287
+It mentioned your rehearsal weekends.
+
+00:04:16.057 --> 00:04:18.247
+It was specific, and it was well written.
+
+00:04:18.997 --> 00:04:21.867
+So it felt like somebody
+had really thought about it.
+
+00:04:22.337 --> 00:04:24.467
+And you worked hard on that plan.
+
+00:04:24.837 --> 00:04:26.207
+You wanted to hear it.
+
+00:04:27.037 --> 00:04:30.367
+But look for the thing that
+a real reviewer would do.
+
+00:04:30.777 --> 00:04:32.707
+Did it tell you anything you didn't know?
+
+00:04:32.897 --> 00:04:35.747
+Did it make you change one single line?
+
+00:04:36.157 --> 00:04:39.887
+If a review doesn't move anything,
+it wasn't a review.
+
+00:04:40.497 --> 00:04:41.447
+It was a compliment.
+
+00:04:42.097 --> 00:04:43.287
+They're nice to have.
+
+00:04:43.777 --> 00:04:45.727
+Just don't take one into a meeting.
+
+00:04:48.117 --> 00:04:49.227
+Let's do it properly.
+
+00:04:49.917 --> 00:04:53.047
+Sam is planning a big
+outdoor concert for a town.
+
+00:04:53.637 --> 00:04:56.327
+It's in seven weeks,
+and he's proud of the plan.
+
+00:04:57.437 --> 00:04:59.947
+Step one, he doesn't
+ask what could go wrong.
+
+00:05:00.437 --> 00:05:04.127
+That's too easy to answer with,
+weather, traffic, and money.
+
+00:05:04.657 --> 00:05:06.867
+He writes it as if it's already happened.
+
+00:05:07.977 --> 00:05:09.667
+It's the day after the concert.
+
+00:05:10.337 --> 00:05:12.547
+It was a mess, and people are angry.
+
+00:05:12.897 --> 00:05:14.487
+Use only what's in this plan.
+
+00:05:15.077 --> 00:05:17.667
+Tell me what happened, hour by hour.
+
+00:05:18.277 --> 00:05:19.987
+And it writes a little story.
+
+00:05:20.757 --> 00:05:22.727
+Four thousand people arrive at six.
+
+00:05:23.517 --> 00:05:24.467
+There's one gate.
+
+00:05:25.037 --> 00:05:27.367
+The line's still there
+when the band starts.
+
+00:05:28.397 --> 00:05:29.587
+He looks at his plan.
+
+00:05:30.317 --> 00:05:30.967
+One gate.
+
+00:05:31.597 --> 00:05:34.307
+Why does a story help him
+more than a list of risks?
+
+00:05:38.750 --> 00:05:40.740
+Because a story has to fit together.
+
+00:05:41.310 --> 00:05:43.500
+It can't just say, crowd problems.
+
+00:05:43.830 --> 00:05:46.800
+It has to say which gate,
+and at what time.
+
+00:05:47.370 --> 00:05:48.640
+So you can check it.
+
+00:05:49.570 --> 00:05:50.820
+And that's step two.
+
+00:05:51.370 --> 00:05:53.420
+He gets five things from the story.
+
+00:05:53.990 --> 00:05:57.680
+And next to each one, he writes a
+question that has a real answer.
+
+00:05:58.770 --> 00:06:01.920
+How many people can one
+gate let in, in an hour?
+
+00:06:02.710 --> 00:06:04.060
+He calls the gate company.
+
+00:06:04.670 --> 00:06:05.280
+Six hundred.
+
+00:06:06.130 --> 00:06:09.300
+So four thousand people would
+need more than six hours.
+
+00:06:10.570 --> 00:06:12.360
+Is there water behind the stage?
+
+00:06:12.830 --> 00:06:13.780
+Yes.
+
+00:06:14.510 --> 00:06:15.260
+Cross it off.
+
+00:06:15.830 --> 00:06:18.020
+Does the last train leave before the end?
+
+00:06:18.730 --> 00:06:19.400
+It does.
+
+00:06:20.510 --> 00:06:22.560
+So out of five, two were real.
+
+00:06:23.150 --> 00:06:25.080
+The other three were just good stories.
+
+00:06:25.670 --> 00:06:28.100
+And he knows which are which,
+because he checked.
+
+00:06:28.610 --> 00:06:29.960
+The tool doesn't.
+
+00:06:32.183 --> 00:06:34.813
+Step three, he does the
+same thing with his team.
+
+00:06:35.423 --> 00:06:39.293
+He puts six people in a room,
+and he says, the concert failed.
+
+00:06:40.023 --> 00:06:41.453
+You've got five minutes.
+
+00:06:42.003 --> 00:06:43.193
+Write down why.
+
+00:06:43.843 --> 00:06:46.813
+It goes very quiet, and everybody writes.
+
+00:06:47.883 --> 00:06:49.373
+Then they go around the room.
+
+00:06:50.063 --> 00:06:54.053
+And the sound technician,
+who never says anything, says, the power.
+
+00:06:54.723 --> 00:06:58.153
+We've got two food trucks and
+the lights on the same cable.
+
+00:06:58.843 --> 00:07:03.273
+That wasn't in the plan,
+so the AI could never have found it.
+
+00:07:03.703 --> 00:07:05.113
+She'd known for a week.
+
+00:07:05.563 --> 00:07:09.093
+Nobody had asked her in a
+way that made it okay to say.
+
+00:07:09.903 --> 00:07:12.873
+So the AI finds holes in what you wrote.
+
+00:07:13.443 --> 00:07:16.073
+Your people find holes
+in what you didn't write.
+
+00:07:16.543 --> 00:07:17.953
+You need both of them.
+
+00:07:20.183 --> 00:07:22.063
+Right, here's the harder one.
+
+00:07:22.983 --> 00:07:26.323
+Sam likes this so much that he
+does it again the next week.
+
+00:07:26.703 --> 00:07:27.903
+And the week after.
+
+00:07:28.363 --> 00:07:30.443
+And he asks for more every time.
+
+00:07:30.813 --> 00:07:32.793
+Give me twenty ways this fails.
+
+00:07:33.703 --> 00:07:34.803
+He gets twenty.
+
+00:07:35.173 --> 00:07:37.393
+A drone falls on the stage.
+
+00:07:37.843 --> 00:07:39.693
+The singer loses her voice.
+
+00:07:40.073 --> 00:07:41.473
+A swarm of bees.
+
+00:07:42.393 --> 00:07:43.783
+Now he can't sleep.
+
+00:07:44.163 --> 00:07:45.713
+He starts to add things.
+
+00:07:46.083 --> 00:07:47.243
+A second singer.
+
+00:07:47.703 --> 00:07:49.303
+A net for the drone.
+
+00:07:49.683 --> 00:07:53.173
+The budget's going up,
+and his team's getting tired of it.
+
+00:07:54.083 --> 00:07:55.783
+Every one of those could happen.
+
+00:07:56.263 --> 00:07:57.963
+So he can't call them wrong.
+
+00:07:58.873 --> 00:08:00.553
+How does he know when to stop?
+
+00:08:01.253 --> 00:08:03.133
+Which ones deserve his time?
+
+00:08:12.250 --> 00:08:14.700
+He asks two questions about each one.
+
+00:08:15.170 --> 00:08:18.060
+Is there something in our
+plan that makes this likely?
+
+00:08:18.790 --> 00:08:21.860
+And if it happens,
+can we still hold the concert?
+
+00:08:23.030 --> 00:08:25.200
+One gate for four thousand people.
+
+00:08:25.570 --> 00:08:28.280
+That's in the plan,
+and it ruins the evening.
+
+00:08:28.870 --> 00:08:30.020
+So he fixes it.
+
+00:08:30.950 --> 00:08:31.480
+Bees.
+
+00:08:32.130 --> 00:08:34.700
+Nothing in the plan
+makes that more likely.
+
+00:08:35.370 --> 00:08:37.920
+If they come,
+there's a break of twenty minutes.
+
+00:08:38.530 --> 00:08:39.360
+Let it go.
+
+00:08:40.530 --> 00:08:41.680
+The singer's voice.
+
+00:08:42.310 --> 00:08:44.880
+It's not in the plan,
+but it'd end the show.
+
+00:08:45.410 --> 00:08:47.380
+So he doesn't pay for a second singer.
+
+00:08:47.930 --> 00:08:51.740
+He makes one phone call,
+to a local band that could step in.
+
+00:08:52.150 --> 00:08:56.000
+You asked for the other side of the story,
+and that's good.
+
+00:08:56.450 --> 00:08:59.120
+But the other side's only one side, too.
+
+00:08:59.530 --> 00:09:01.120
+You're still the one who decides.
+
+00:09:03.750 --> 00:09:05.040
+Be careful with timing.
+
+00:09:06.170 --> 00:09:10.060
+If you do this in the first ten
+minutes of an idea, you'll kill it.
+
+00:09:10.510 --> 00:09:12.960
+A new idea needs a bit of love first.
+
+00:09:13.610 --> 00:09:17.060
+So do it when the plan's written,
+and before it's fixed.
+
+00:09:18.190 --> 00:09:20.240
+And if you wait until the night before,
+
+00:09:20.450 --> 00:09:22.880
+you'll find things that
+you can't change anymore.
+
+00:09:23.690 --> 00:09:25.500
+Then it only makes you nervous.
+
+00:09:26.270 --> 00:09:28.920
+Remember, too, that it's still a guess.
+
+00:09:29.450 --> 00:09:33.060
+If the tool doesn't mention something,
+that doesn't make it safe.
+
+00:09:33.850 --> 00:09:35.280
+It only read your plan.
+
+00:09:35.730 --> 00:09:37.320
+It's never been to your town.
+
+00:09:39.717 --> 00:09:41.567
+So here's your practice for today.
+
+00:09:42.297 --> 00:09:44.677
+Take a plan that you're proud of.
+
+00:09:44.677 --> 00:09:48.267
+Tell the tool that it's three
+months later, and it failed.
+
+00:09:49.037 --> 00:09:52.227
+Ask what happened,
+using only what's in the plan.
+
+00:09:52.817 --> 00:09:55.967
+Turn every cause into a
+question with a real answer.
+
+00:09:56.597 --> 00:09:58.047
+Go and get the answers.
+
+00:09:58.777 --> 00:10:02.087
+Then ask two people on your
+team the same thing, in writing.
+
+00:10:02.857 --> 00:10:06.507
+You had a page of praise,
+and one weekend in a calendar.
+
+00:10:07.137 --> 00:10:08.607
+The praise felt better.
+
+00:10:09.297 --> 00:10:12.107
+The weekend's the one that
+you take into the room.
+

@@ -3,7 +3,7 @@ import type { Section } from "../genai-rag/types";
 export const sections: Section[] = [
   {
     "slug": "overview",
-    "title": "Module overview",
+    "title": "What you will build in this module",
     "duration": "1:24",
     "blocks": [
       {
@@ -121,31 +121,31 @@ export const sections: Section[] = [
         "rows": [
           [
             "1.1",
-            "Prompt, workflow or agent?",
+            "Choose the right design: prompt, workflow or agent",
             "Classify a summary, a status lookup and a request to investigate a delay",
             "A reason for each"
           ],
           [
             "1.2",
-            "How tool calls work",
+            "Give an LLM tools with function calling",
             "Write a ticket lookup; try an existing ID, an unknown ID and an empty input",
             "Distinct results"
           ],
           [
             "1.3",
-            "Structured outputs",
+            "Turn customer messages into structured support tickets",
             "Turn three messages into JSON, one with no owner",
             "Owner stays unknown"
           ],
           [
             "1.4",
-            "The agent loop",
+            "Build the loop at the heart of every AI agent",
             "Replay a lookup and an answer; then a lookup in a loop",
             "Stops at the limit"
           ],
           [
             "1.5",
-            "A first working prototype",
+            "Build a working helpdesk agent, end to end",
             "Run both paths on local data and save the calls",
             "No ticket changes"
           ]
@@ -179,7 +179,7 @@ export const sections: Section[] = [
   },
   {
     "slug": "1-1",
-    "title": "Prompt, workflow or agent?",
+    "title": "Choose the right design: prompt, workflow or agent",
     "duration": "4:32",
     "blocks": [
       {
@@ -357,7 +357,7 @@ export const sections: Section[] = [
   },
   {
     "slug": "1-2",
-    "title": "How tool calls work",
+    "title": "Give an LLM tools with function calling",
     "duration": "3:14",
     "blocks": [
       {
@@ -506,7 +506,7 @@ export const sections: Section[] = [
   },
   {
     "slug": "1-3",
-    "title": "Structured outputs",
+    "title": "Turn customer messages into structured support tickets",
     "duration": "2:46",
     "blocks": [
       {
@@ -625,7 +625,7 @@ export const sections: Section[] = [
   },
   {
     "slug": "1-4",
-    "title": "The agent loop",
+    "title": "Build the loop at the heart of every AI agent",
     "duration": "3:51",
     "blocks": [
       {
@@ -751,7 +751,7 @@ export const sections: Section[] = [
   },
   {
     "slug": "1-5",
-    "title": "A first working prototype",
+    "title": "Build a working helpdesk agent, end to end",
     "duration": "3:16",
     "blocks": [
       {
@@ -877,7 +877,7 @@ export const sections: Section[] = [
   },
   {
     "slug": "summary",
-    "title": "Summary and quick reference",
+    "title": "Key takeaways and quick reference",
     "duration": "2:01",
     "blocks": [
       {

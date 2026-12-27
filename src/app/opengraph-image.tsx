@@ -1,17 +1,9 @@
-import { HIDE_MONEY } from "@/lib/site-status";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
-import { priceNow } from "@/lib/offer";
-import { allFree, priceFrom } from "@/data/tracks";
-import { formatINR } from "@/lib/format";
 
-/**
- * The card shown when a Klymb link is shared on WhatsApp, LinkedIn or X.
- * Rendered once at build time; the date and price come from config, so the
- * card cannot drift from the site.
- */
-export const alt = "Klymb.ai | Become Job-Ready in 30 Days";
+/** Shared preview for public pages without their own artwork. */
+export const alt = "Klymb.ai | AI Skills & System Design";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -34,19 +26,19 @@ export default async function Image() {
             <div style={{ display: "flex", fontSize: 34, fontWeight: 900, color: INK, letterSpacing: -1 }}>
               <span>KLYMB</span><span style={{ color: RED, marginLeft: -4 }}>.AI</span>
             </div>
-            <div style={{ display: "flex", fontSize: 20, fontWeight: 500, color: RED, letterSpacing: 3 }}>GET READY FOR THE AI ERA IN 30 DAYS</div>
+            <div style={{ display: "flex", fontSize: 20, fontWeight: 500, color: RED, letterSpacing: 3 }}>ONLINE COURSES</div>
           </div>
 
           <div style={{ display: "flex", flexDirection: "column", fontSize: 92, fontWeight: 900, lineHeight: 0.98, letterSpacing: -4, color: INK }}>
-            <span>Become</span>
-            <span style={{ color: RED }}>Job-Ready</span>
-            <span>in 30 Days</span>
+            <span>Build skills in</span>
+            <span style={{ color: RED }}>AI and</span>
+            <span>system design</span>
           </div>
 
           <div style={{ display: "flex", alignItems: "center", gap: 28, fontSize: 24, fontWeight: 500, color: MUTED }}>
-            <span>Start any day</span>
+            <span>Daily practice</span>
             <span style={{ width: 6, height: 6, borderRadius: 3, background: MUTED }} />
-            <span>{HIDE_MONEY ? "30 days" : allFree ? "Free" : `From ${formatINR(priceNow(priceFrom))}`}</span>
+            <span>Interview preparation</span>
             <span style={{ width: 6, height: 6, borderRadius: 3, background: MUTED }} />
             <span>www.klymb.ai</span>
           </div>

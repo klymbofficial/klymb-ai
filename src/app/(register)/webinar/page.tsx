@@ -9,6 +9,8 @@ import {
   AUDIENCES, FAQ, NOT_FOR, PAGE,
 } from "@/data/workshop";
 import { WEBINAR, webinarClock, webinarFee } from "@/lib/webinar";
+import { JsonLd } from "@/components/JsonLd";
+import { organization, publicMetadata } from "@/lib/seo";
 
 const kind = WEBINAR.price ? `A ${WEBINAR.price.label} live webinar` : "A free live webinar";
 const title = `${PAGE.metaTitle}. ${kind}`;
@@ -16,9 +18,7 @@ const description = `${WEBINAR.title}: ${WEBINAR.dateLabel}, ${WEBINAR.timeLabel
 
 export const metadata: Metadata = {
   title, description,
-  alternates: { canonical: "/webinar" },
-  openGraph: { title, description },
-  twitter: { title, description },
+  ...publicMetadata("/webinar"),
 };
 
 /** Read at request time, so the countdown and "registration closed" follow the real clock. */
@@ -43,7 +43,7 @@ const section = "scroll-mt-24 border-t-2 border-line/30 py-[clamp(3rem,8vh,6rem)
  * the plain sign-up page at /workshop: same endpoint, same list of registrations.
  */
 export default function WebinarPage() {
-  const { now } = webinarClock();
+  const { now, open } = webinarClock();
   return (
     <WorkshopProvider serverNow={now}>
       <div className="overflow-x-clip bg-paper pb-28 text-ink">
@@ -66,16 +66,17 @@ export default function WebinarPage() {
 
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
           {/* Hero and the ticket. */}
-          <section className="grid items-start gap-x-[clamp(2rem,5vw,5rem)] gap-y-12 py-[clamp(2rem,6vh,4.5rem)] lg:grid-cols-2">
-            <div className="flex flex-col items-start gap-7">
+          <section className="grid items-start gap-x-[clamp(2rem,5vw,5rem)] gap-y-7 py-[clamp(1.5rem,6vh,4.5rem)] sm:gap-y-12 lg:grid-cols-2">
+            <div className="flex flex-col items-start gap-5 sm:gap-7">
               <span className="rounded-full bg-red-tint px-3.5 py-1.5 text-[13px] font-semibold uppercase tracking-[0.08em] text-red-strong">{webinarFee()} · Live · 60 minutes</span>
               <h1 className="text-[clamp(2.5rem,6vw,5.25rem)] font-extrabold leading-[0.98] tracking-[-0.045em]">
                 {PAGE.heroLine}
                 <span className="block italic text-red-strong">{PAGE.heroAccent}</span>
               </h1>
               <p className="max-w-[560px] text-[clamp(1.0625rem,1.5vw,1.25rem)] leading-normal text-ink/80">{PAGE.heroLede}</p>
-              <p className="-mt-3 text-[15px] text-ink/70">{WEBINAR.dateLabel} · {WEBINAR.timeLabel} ({WEBINAR.otherZones})</p>
-              <dl className="grid w-full grid-cols-2 border-y-2 border-line/30 sm:grid-cols-4">
+              <p className="-mt-3 text-[15px] text-ink/70">{WEBINAR.dateLabel} · {WEBINAR.timeLabel}<span className="hidden sm:inline"> ({WEBINAR.otherZones})</span></p>
+              {/* Hidden on phones: the line above and the ticket say the same, and the form needs to be close. */}
+              <dl className="hidden w-full border-y-2 border-line/30 sm:grid sm:grid-cols-4">
                 {FACTS.map(([k, v]) => (
                   <div key={k} className="grid gap-1 py-4 pr-4">
                     <dt className="text-xs uppercase tracking-[0.12em] text-ink/65">{k}</dt>
@@ -167,7 +168,7 @@ export default function WebinarPage() {
         <StickyBar />
       </div>
       <CookieBanner />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(eventJsonLd()).replace(/</g, "\\u003c") }} />
+      {open && <JsonLd data={eventJsonLd()} />}
     </WorkshopProvider>
   );
 }
@@ -175,7 +176,6 @@ export default function WebinarPage() {
 /** The webinar as structured data, for search engines. */
 function eventJsonLd() {
   return {
-    "@context": "https://schema.org",
     "@type": "Event",
     name: `${WEBINAR.title}: ${kind.charAt(0).toLowerCase()}${kind.slice(1)}`,
     description,
@@ -184,7 +184,7 @@ function eventJsonLd() {
     eventAttendanceMode: "https://schema.org/OnlineEventAttendanceMode",
     eventStatus: "https://schema.org/EventScheduled",
     location: { "@type": "VirtualLocation", url: `${site.url}/webinar` },
-    organizer: { "@type": "Organization", name: "Klymb.ai", url: site.url },
+    organizer: organization,
     offers: { "@type": "Offer", price: WEBINAR.price ? WEBINAR.price.amount / 100 : 0, priceCurrency: WEBINAR.price?.currency ?? "INR", url: `${site.url}/webinar`, availability: "https://schema.org/InStock" },
   };
 }

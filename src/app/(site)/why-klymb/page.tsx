@@ -10,8 +10,8 @@ import { approach, principles } from "@/data/public-story";
 import { evidence, sectionCopy, statementSupport } from "@/data/program";
 
 export const metadata: Metadata = {
-  title: "Why Klymb",
-  description: "Why Klymb teaches through real workplace problems and the work you keep, not videos and certificates.",
+  title: "Why Learn with Klymb?",
+  description: "See how Klymb uses workplace problems, project feedback and interview practice to help you demonstrate your skills to employers.",
 };
 
 export default function WhyKlymbPage() {
@@ -23,7 +23,7 @@ export default function WhyKlymbPage() {
         intro={statementSupport}
       >
         <div className="flex flex-col gap-3 sm:flex-row">
-          <ButtonLink href="/tracks" soft arrow>Choose my career track</ButtonLink>
+          <ButtonLink href="/courses" soft arrow>Explore courses</ButtonLink>
           <ButtonLink href="/organizations" variant="secondary" soft>For organizations</ButtonLink>
         </div>
       </PageHeader>
@@ -78,10 +78,10 @@ export default function WhyKlymbPage() {
       <section aria-labelledby="next-title" className="bg-night text-white">
         <Container className="flex flex-col gap-6 py-14 sm:py-16 md:flex-row md:items-center md:justify-between">
           <div className="max-w-xl">
-            <h2 id="next-title" className="display text-3xl text-balance sm:text-4xl">Pick a role and start with Day 1.</h2>
+            <h2 id="next-title" className="display text-3xl text-balance sm:text-4xl">Choose a course and start with Day 1.</h2>
             <p className="mt-3 text-white/75">Or <Link href="/organizations" className="font-semibold text-white underline underline-offset-4">see how teams use Klymb</Link>.</p>
           </div>
-          <ButtonLink href="/tracks" variant="inverse" soft arrow>Choose my career track</ButtonLink>
+          <ButtonLink href="/courses" variant="inverse" soft arrow>Explore courses</ButtonLink>
         </Container>
       </section>
     </>

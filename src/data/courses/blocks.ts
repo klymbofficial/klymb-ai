@@ -109,3 +109,13 @@ export const exercise = (e: {
   type: "exercise",
   ...e,
 });
+/** A narrated video lesson, played from the course's video folder. */
+export const video = (v: { title: string; file: string; minutes: number; captions?: string; poster?: string; credit?: string }): Block => ({
+  type: "video",
+  ...v,
+});
+/** A quiz that completes its module when at least `passMark` answers are right. */
+export const passQuiz = (passMark: number, ...questions: QuizQuestion[]): Block => ({
+  ...(quiz(...questions) as Extract<Block, { type: "quiz" }>),
+  passMark,
+});
