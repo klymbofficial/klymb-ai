@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
 import { CONSENT_COOKIE, CONSENT_VERSION, type ConsentChoice } from "@/lib/consent";
-import { META_PIXEL_ID, metaWebinarLead } from "@/lib/meta-pixel";
+import { META_PIXEL_ID, metaJoinLead, metaWebinarLead } from "@/lib/meta-pixel";
 
 /** A browser with just enough in it for the pixel: a cookie, a head, and a window. */
 function browser(choice: ConsentChoice | null) {
@@ -40,4 +40,18 @@ test("nothing loads or is sent without an OK", () => {
     assert.deepEqual(b.sent(), []);
     assert.deepEqual(b.scripts, []);
   }
+});
+
+test("a saved join form is a Lead, with only the course name; an unsaved one is not", () => {
+  const b = browser("all");
+  metaJoinLead(true);
+  assert.deepEqual(b.sent(), [["init", META_PIXEL_ID], ["track", "Lead", { content_name: "System Design" }]]);
+  for (const saved of [false, undefined]) {
+    const none = browser("all");
+    metaJoinLead(saved);
+    assert.deepEqual(none.sent(), []);
+  }
+  const refused = browser("necessary");
+  metaJoinLead(true);
+  assert.deepEqual(refused.sent(), []);
 });

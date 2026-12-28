@@ -5,7 +5,8 @@ import { joinDetail, joinSource, joinSummary, validateJoin, type JoinErrors, typ
 import { checkRateLimit } from "@/lib/rate-limit";
 import { istToday } from "@/lib/sales";
 
-export type JoinResult = { ok: true; firstName: string } | { ok: false; errors?: JoinErrors; message?: string };
+/** saved: a lead was really written, so it may count as a sign-up. False for the answer bots get. */
+export type JoinResult = { ok: true; firstName: string; saved: boolean } | { ok: false; errors?: JoinErrors; message?: string };
 
 /**
  * The /join form. Anyone with the link can send it, so it is throttled per
@@ -18,7 +19,7 @@ export type JoinResult = { ok: true; firstName: string } | { ok: false; errors?:
  * becomes a new lead, due today, owned by SALES_FORM_OWNER when it is set.
  */
 export async function submitJoin(input: JoinInput & { from?: string }, honeypot?: string): Promise<JoinResult> {
-  if (honeypot) return { ok: true, firstName: "" };
+  if (honeypot) return { ok: true, firstName: "", saved: false };
 
   const v = validateJoin(input);
   if (!v.ok) return { ok: false, errors: v.errors };
@@ -36,7 +37,7 @@ export async function submitJoin(input: JoinInput & { from?: string }, honeypot?
   const note = `${summary}\nJoin form ${today}${tag ? ` (${tag})` : ""}`;
   const owner = process.env.SALES_FORM_OWNER?.trim().toLowerCase() || null;
 
-  const { error } = await sql.run`
+  const { data, error } = await sql.rows<{ id: string }>`
     with existing as (
       select id from course.sales_leads
        where phone = ${d.phone} or email = ${d.email}
@@ -56,15 +57,19 @@ export async function submitJoin(input: JoinInput & { from?: string }, honeypot?
         updated_at = now()
       from existing e where l.id = e.id
       returning l.id
+    ),
+    ins as (
+      insert into course.sales_leads (name, phone, email, source, source_detail, org, notes, owner_email, next_follow_up, created_by)
+      select ${d.name}, ${d.phone}, ${d.email}, ${source}, ${joinDetail(tag)}, ${d.org}, ${note}, ${owner}::text, ${today}::date, 'join-form'
+       where not exists (select 1 from existing)
+      on conflict do nothing
+      returning id
     )
-    insert into course.sales_leads (name, phone, email, source, source_detail, org, notes, owner_email, next_follow_up, created_by)
-    select ${d.name}, ${d.phone}, ${d.email}, ${source}, ${joinDetail(tag)}, ${d.org}, ${note}, ${owner}::text, ${today}::date, 'join-form'
-     where not exists (select 1 from existing)
-    on conflict do nothing
+    select id from upd union all select id from ins
   `;
   if (error) {
     console.error("join form save failed:", error.code, error.message);
     return { ok: false, message: "We couldn't save that just now. Please try again in a minute." };
   }
-  return { ok: true, firstName: d.name.split(" ")[0] };
+  return { ok: true, firstName: d.name.split(" ")[0], saved: !!data?.length };
 }
