@@ -80,7 +80,7 @@ export function awardLabel(award: Award): string {
 }
 
 /** One certificate, ready to draw. */
-export interface HackathonCertificate { look: Look; name: string; id: string; words: CertificateWords }
+export interface HackathonCertificate { look: Look; name: string; id: string; words: CertificateWords; /** The page its QR code opens: the certificate's own. */ link: string }
 
 /** All a certificate says, for anyone who can't see the picture. */
 export const certificateAlt = ({ name, words }: Pick<HackathonCertificate, "name" | "words">) =>

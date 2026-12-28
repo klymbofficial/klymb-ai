@@ -67,7 +67,7 @@ export async function certificatePeople(h: HackathonConfig, sql: Db | null = db(
 
 /** What to draw for one name and award. */
 export function hackathonCertificate(h: HackathonConfig, award: Award, name: string, id: string): HackathonCertificate {
-  return { look: CERTIFICATE_EVENTS[h.eventId]?.look ?? "night", name, id, words: certificateWords(h, award) };
+  return { look: CERTIFICATE_EVENTS[h.eventId]?.look ?? "night", name, id, words: certificateWords(h, award), link: `${site.url}${hackathonCertificatePath(id)}` };
 }
 
 export interface IssuedHackathonCertificate { hackathon: HackathonConfig; award: Award; drawing: HackathonCertificate }
@@ -104,7 +104,7 @@ export async function issueHackathonCertificate(h: HackathonConfig, person: Cert
 async function emailOf(cert: Certificate, sql: Db | null) {
   const made = await hackathonCertificateOf(cert, sql);
   if (!made) return null;
-  const url = `${site.url}${hackathonCertificatePath(cert.id)}`;
+  const url = made.drawing.link;
   return {
     ...hackathonCertificateEmail({ certificate: made.drawing, award: made.award, url, pictureUrl: `${url}/picture?for=email`, verifyUrl: `${site.url}${verifyPath(cert.id)}`, siteUrl: site.url, supportEmail: MAIL_SUPPORT }),
     kind: "hackathon.certificate",

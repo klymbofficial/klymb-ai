@@ -4,7 +4,7 @@ import { getAdmin } from "@/lib/admin/auth";
 import { verifyPath } from "@/lib/certificate";
 import { hackathonCertificatePdf, hackathonCertificateSvg } from "@/lib/hackathon-certificate/draw";
 import { hackathonCertificateEmail } from "@/lib/hackathon-certificate/email";
-import { CERTIFICATE_EVENTS, placeOf } from "@/lib/hackathon-certificate/wording";
+import { CERTIFICATE_EVENTS, placeOf, type Award } from "@/lib/hackathon-certificate/wording";
 import { certificatePeople, hackathonCertificate } from "@/lib/hackathon-certificates";
 import { MAIL_SUPPORT } from "@/lib/mail";
 
@@ -15,7 +15,8 @@ const SAMPLE_ID = "KLY-XXXX-XXXX";
  * A hackathon certificate before any is made. Admins only. `person` is one
  * member's own, as the exact PDF they would get. `sample` is a version with a
  * made-up name: 0 for taking part, 1 to 3 for a place, as a picture or, with
- * `as=pdf` or `as=email`, the PDF or the email that brings it.
+ * `as=pdf` or `as=email`, the PDF or the email that brings it. There is no
+ * certificate to open yet, so the QR code on these opens the hackathon's page.
  */
 export async function GET(req: Request) {
   if (!(await getAdmin())) return new Response("Not found.", { status: 404 });
@@ -23,11 +24,12 @@ export async function GET(req: Request) {
   const h = hackathonBySlug(q.get("event") ?? "");
   if (!h) return new Response("No such hackathon.", { status: 404 });
 
+  const draft = (award: Award, name: string) => ({ ...hackathonCertificate(h, award, name, SAMPLE_ID), link: `${site.url}/hackathons/${h.slug}` });
   let drawing;
   if (q.has("sample")) {
     const place = placeOf(Number(q.get("sample")));
     const problem = place && CERTIFICATE_EVENTS[h.eventId]?.placesIn === "problem" ? h.briefs[0].title : null;
-    drawing = hackathonCertificate(h, { place, problem }, "Participant Name", SAMPLE_ID);
+    drawing = draft({ place, problem }, "Participant Name");
     if (q.get("as") === "email") {
       const { html } = hackathonCertificateEmail({
         certificate: drawing, award: { place, problem }, url: `${site.url}/hackathons`, verifyUrl: `${site.url}${verifyPath(SAMPLE_ID)}`,
@@ -41,8 +43,8 @@ export async function GET(req: Request) {
   } else {
     const person = (await certificatePeople(h))?.find((p) => p.id === q.get("person"));
     if (!person || person.nameProblem) return new Response("That person has no certificate to preview.", { status: 404 });
-    drawing = hackathonCertificate(h, person.award, person.name, SAMPLE_ID);
+    drawing = draft(person.award, person.name);
   }
-  const pdf = await hackathonCertificatePdf(drawing, { event: `${site.url}/hackathons`, check: `${site.url}${verifyPath(SAMPLE_ID)}` });
+  const pdf = await hackathonCertificatePdf(drawing, `${site.url}/hackathons`);
   return new Response(new Uint8Array(pdf), { headers: { "Content-Type": "application/pdf", "Content-Disposition": "inline", "Cache-Control": "private, no-store" } });
 }
