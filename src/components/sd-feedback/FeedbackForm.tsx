@@ -112,7 +112,7 @@ function Advanced({ value, onPick }: { value: Answers["advanced"]; onPick: (v: C
   );
 }
 
-export function FeedbackForm({ email, name, days, saved }: { email: string; name: string | null; days: number; saved: CourseFeedback | null }) {
+export function FeedbackForm({ email, name, days, courseOpen, saved }: { email: string; name: string | null; days: number; courseOpen: boolean; saved: CourseFeedback | null }) {
   const [a, setA] = useState<Answers>(saved ? { ...saved, improveNote: saved.improveNote ?? "", words: saved.words ?? "" } : BLANK);
   const [step, setStep] = useState(0);
   const [screen, setScreen] = useState<"start" | "ask" | "done">(saved ? "done" : "start");
@@ -183,7 +183,8 @@ export function FeedbackForm({ email, name, days, saved }: { email: string; name
           {a.advanced === "yes" ? `We have noted that you want ${ADVANCED_TITLE}.` : a.advanced === "later" ? `We have noted that you may want ${ADVANCED_TITLE} later.` : "We will use it to make the course better."}
         </p>
       </div>
-      <Link href="/learn/system-design" className="fb-main flex min-h-14 items-center justify-center gap-2 px-6 text-lg no-underline">{days >= 21 ? "Open the course" : "Continue the course"}<ArrowRight size={20} strokeWidth={3} aria-hidden="true" /></Link>
+      {/* After a completion refund the course is closed to them, so there is nothing to open. */}
+      {courseOpen && <Link href="/learn/system-design" className="fb-main flex min-h-14 items-center justify-center gap-2 px-6 text-lg no-underline">{days >= 21 ? "Open the course" : "Continue the course"}<ArrowRight size={20} strokeWidth={3} aria-hidden="true" /></Link>}
       <button type="button" onClick={() => go(0)} className="min-h-11 border-0 bg-transparent text-base font-bold underline underline-offset-4">Change my answers</button>
     </div>,
   );
