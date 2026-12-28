@@ -19,7 +19,8 @@ export default async function SystemDesignFeedbackPage() {
   const session = await auth();
   const email = verifiedEmailFrom(session);
   if (!email) return <FeedbackGate email={null} inApp={inAppBrowser((await headers()).get("user-agent") ?? "")} />;
-  if (!(await hasCourseAccess(email, SD_COURSE))) return <FeedbackGate email={email} inApp={false} />;
+  if (!(await hasCourseAccess(email, SD_COURSE, { failOpen: false }))) return <FeedbackGate email={email} inApp={false} />;
   const [days, saved] = await Promise.all([daysPassed(email), feedbackOf(email)]);
-  return <FeedbackForm name={session?.user?.name?.trim().split(/\s+/)[0] ?? null} days={days} saved={saved} />;
+  if (saved === "error") return <FeedbackGate email={email} inApp={false} retry />;
+  return <FeedbackForm email={email} name={session?.user?.name?.trim().split(/\s+/)[0] ?? null} days={days} saved={saved} />;
 }

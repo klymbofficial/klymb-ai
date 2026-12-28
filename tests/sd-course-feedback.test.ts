@@ -27,6 +27,16 @@ test("unknown options are dropped, repeats count once and long text is cut", () 
   assert.equal(r.value.mayShare, true);
 });
 
+test("the form's own limits hold on the server too", () => {
+  const r = parseCourseFeedback({ rating: 5, advanced: "no", helped: ["videos", "stories", "questions", "drawing", "ai"], improve: ["nothing", "pace"] });
+  assert.ok(r.ok);
+  assert.equal(r.value.helped.length, 3);
+  assert.deepEqual(r.value.improve, ["pace"]);
+  const good = parseCourseFeedback({ rating: 5, advanced: "no", improve: ["nothing"] });
+  assert.ok(good.ok);
+  assert.deepEqual(good.value.improve, ["nothing"]);
+});
+
 test("permission to publish needs words, and a real tick", () => {
   const share = (b: object) => { const r = parseCourseFeedback({ rating: 5, advanced: "no", ...b }); assert.ok(r.ok); return r.value.mayShare; };
   assert.equal(share({ mayShare: true, words: " " }), false);

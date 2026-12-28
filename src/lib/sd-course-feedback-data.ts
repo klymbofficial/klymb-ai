@@ -14,13 +14,18 @@ export async function daysPassed(email: string): Promise<number> {
   return Math.min(21, data ?? 0);
 }
 
-/** What this learner sent before, so the page can show it and let them change it. */
-export async function feedbackOf(email: string): Promise<CourseFeedback | null> {
+/**
+ * What this learner sent before, so the page can show it and let them change it:
+ * null when they haven't answered, "error" when it couldn't be read, so a blank
+ * form never replaces answers they already gave.
+ */
+export async function feedbackOf(email: string): Promise<CourseFeedback | null | "error"> {
   const sql = db();
-  if (!sql) return null;
-  const { data: r } = await sql.row<CourseFeedbackRow>`
+  if (!sql) return "error";
+  const { data: r, error } = await sql.row<CourseFeedbackRow>`
     select * from course.sd_course_feedback where email = ${email}
   `;
+  if (error) return "error";
   if (!r) return null;
   return {
     rating: r.rating, level: r.level, skillBefore: r.skill_before, skillNow: r.skill_now,

@@ -6,8 +6,8 @@ import { feedbackSignIn, feedbackSwitchAccount } from "@/app/(course)/learn/syst
 import { GoogleMark } from "@/components/ui/GoogleMark";
 import { externalBrowserUrl } from "@/lib/sd-offer";
 
-/** Signed out, or signed in with an email that isn't enrolled: how to get in. */
-export function FeedbackGate({ email, inApp }: { email: string | null; inApp: boolean }) {
+/** Signed out, or signed in with an email that isn't enrolled: how to get in. `retry`: enrolled, but the page couldn't load. */
+export function FeedbackGate({ email, inApp, retry = false }: { email: string | null; inApp: boolean; retry?: boolean }) {
   const [copied, setCopied] = useState(false);
   const open = () => { const url = externalBrowserUrl(window.location.href, navigator.userAgent); if (url) window.location.href = url; };
   const copy = () => { void navigator.clipboard?.writeText(window.location.href).then(() => setCopied(true), () => {}); };
@@ -15,8 +15,13 @@ export function FeedbackGate({ email, inApp }: { email: string | null; inApp: bo
     <main className="fb flex flex-col items-center justify-center py-10 pr-4 pl-9 sm:px-10">
       <div className="fb-box flex w-full max-w-md flex-col gap-4 p-6 [--c:var(--fb-blue)] sm:p-8">
         <p className="m-0 text-sm font-extrabold text-(--fb-dim)">Klymb.ai · System Design</p>
-        <h1 className="m-0 text-3xl">{email ? "This email is not enrolled" : "Tell us how the course is going"}</h1>
-        {email ? (
+        <h1 className="m-0 text-3xl">{retry ? "This page could not load" : email ? "This email is not enrolled" : "Tell us how the course is going"}</h1>
+        {retry ? (
+          <>
+            <p className="m-0 text-base leading-normal">Something went wrong on our side. Please try again in a minute.</p>
+            <button type="button" onClick={() => window.location.reload()} className="fb-main min-h-13 px-5 text-base">Try again</button>
+          </>
+        ) : email ? (
           <>
             <p className="m-0 text-base leading-normal">You are signed in as <b className="[overflow-wrap:anywhere]">{email}</b>. This page is only for System Design learners. Please use the email you enrolled with.</p>
             <form action={feedbackSwitchAccount}><button type="submit" className="fb-main min-h-13 w-full px-5 text-base">Use another email</button></form>

@@ -11,9 +11,12 @@ export async function POST(req: Request) {
   const session = await auth();
   const email = verifiedEmailFrom(session);
   if (!email) return NextResponse.json({ error: "Please sign in again, then send your feedback." }, { status: 401 });
-  if (!(await hasCourseAccess(email, SD_COURSE))) return NextResponse.json({ error: "This page is only for System Design learners." }, { status: 403 });
+  if (!(await hasCourseAccess(email, SD_COURSE, { failOpen: false }))) return NextResponse.json({ error: "This page is only for System Design learners." }, { status: 403 });
 
-  const parsed = parseCourseFeedback(await req.json().catch(() => null));
+  const body = (await req.json().catch(() => null)) as { email?: unknown } | null;
+  // The form was opened by someone else: they changed Google account in another tab. Never put their answers under this one.
+  if (body?.email !== email) return NextResponse.json({ error: "You changed your Google account after opening this page. Please reload the page and try again." }, { status: 409 });
+  const parsed = parseCourseFeedback(body);
   if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
 
   const limit = await checkRateLimit("sd-course-feedback", { limit: 20, windowMinutes: 60, identity: email });

@@ -35,17 +35,20 @@ const UNDEFINED_TABLE = "42P01";
  * A company can also open it for a member (see hasCompanyAssignment), which
  * is asked only when there is no enrolment, so what paid learners get is
  * exactly what it was.
+ *
+ * `failOpen: false` is for pages only learners may use, where a wrong yes is
+ * worse than asking someone to try again.
  */
-export async function hasCourseAccess(email: string, course: string) {
+export async function hasCourseAccess(email: string, course: string, { failOpen = true }: { failOpen?: boolean } = {}) {
   const sql = db();
-  if (!sql) return true;
+  if (!sql) return failOpen;
   // An active Klymb All-Access subscription opens every course sold by enrolment, today's and later ones.
   const { data, error } = await sql.rows<{ id: string }>`
     select id from course.enrollments
      where email = ${email} and course in (${course}, 'subscription') and status = 'active'
      limit 1
   `;
-  if (error) return error.code !== UNDEFINED_TABLE;
+  if (error) return failOpen && error.code !== UNDEFINED_TABLE;
   if (data?.length) return true;
   if (await hasCompanyAssignment(sql, email, course)) return true;
   return !!(await candidatePrep(sql, email, course));

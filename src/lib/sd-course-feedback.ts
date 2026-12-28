@@ -23,6 +23,9 @@ export const HELPED = [
   { id: "ai", label: "AI system design" },
 ] as const;
 
+/** How many of HELPED a learner may pick. */
+export const HELPED_MAX = 3;
+
 export const IMPROVE = [
   { id: "explain", label: "Explain more simply" },
   { id: "practice", label: "More practice" },
@@ -73,6 +76,7 @@ export function parseCourseFeedback(body: unknown): { ok: true; value: CourseFee
   const advanced = idOf(ADVANCED, b.advanced);
   if (!advanced) return { ok: false, error: "Please choose an answer about the Advanced course." };
   const words = text(b.words);
+  const improve = idsOf(IMPROVE, b.improve);
   return {
     ok: true,
     value: {
@@ -80,8 +84,9 @@ export function parseCourseFeedback(body: unknown): { ok: true; value: CourseFee
       level: idOf(LEVELS, b.level),
       skillBefore: score(b.skillBefore),
       skillNow: score(b.skillNow),
-      helped: idsOf(HELPED, b.helped),
-      improve: idsOf(IMPROVE, b.improve),
+      helped: idsOf(HELPED, b.helped).slice(0, HELPED_MAX),
+      // "Nothing" beside a complaint can't be true, so the complaint counts.
+      improve: improve.length > 1 ? improve.filter((id) => id !== "nothing") : improve,
       improveNote: text(b.improveNote),
       words,
       // Permission without any words means nothing, so it isn't kept.

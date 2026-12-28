@@ -8,12 +8,11 @@ import {
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ADVANCED_LANGUAGE, ADVANCED_LESSON_COUNT, ADVANCED_MODULES, ADVANCED_TITLE } from "@/data/system-design/advanced";
-import { ADVANCED, HELPED, IMPROVE, LEVELS, NOTE_MAX, RATINGS, type CourseFeedback, type Helped } from "@/lib/sd-course-feedback";
+import { ADVANCED, HELPED, HELPED_MAX, IMPROVE, LEVELS, NOTE_MAX, RATINGS, type CourseFeedback, type Helped } from "@/lib/sd-course-feedback";
 
 type Answers = Omit<CourseFeedback, "rating" | "advanced" | "improveNote" | "words"> & { rating: number | null; advanced: CourseFeedback["advanced"] | null; improveNote: string; words: string };
 
 const BLANK: Answers = { rating: null, level: null, skillBefore: null, skillNow: null, helped: [], improve: [], improveNote: "", words: "", mayShare: false, advanced: null };
-const HELPED_MAX = 3;
 const colour = (c: string) => ({ "--c": `var(--fb-${c})` }) as CSSProperties;
 const COLOURS = ["blue", "green", "violet", "orange"];
 
@@ -113,7 +112,7 @@ function Advanced({ value, onPick }: { value: Answers["advanced"]; onPick: (v: C
   );
 }
 
-export function FeedbackForm({ name, days, saved }: { name: string | null; days: number; saved: CourseFeedback | null }) {
+export function FeedbackForm({ email, name, days, saved }: { email: string; name: string | null; days: number; saved: CourseFeedback | null }) {
   const [a, setA] = useState<Answers>(saved ? { ...saved, improveNote: saved.improveNote ?? "", words: saved.words ?? "" } : BLANK);
   const [step, setStep] = useState(0);
   const [screen, setScreen] = useState<"start" | "ask" | "done">(saved ? "done" : "start");
@@ -133,6 +132,7 @@ export function FeedbackForm({ name, days, saved }: { name: string | null; days:
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   const go = (to: number) => { window.clearTimeout(timer.current); moved.current = true; setErr(""); setScreen("ask"); setStep(to); };
+  const toStart = () => { window.clearTimeout(timer.current); moved.current = true; setScreen("start"); };
   /** One-tap questions move on by themselves, after a moment to see the choice. */
   const pick = (patch: Partial<Answers>) => { set(patch); window.clearTimeout(timer.current); timer.current = window.setTimeout(() => go(step + 1), 450); };
   const toggle = <T extends string>(list: T[], id: T) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
@@ -141,7 +141,7 @@ export function FeedbackForm({ name, days, saved }: { name: string | null; days:
     setBusy(true);
     setErr("");
     try {
-      const res = await fetch("/api/sd/course-feedback", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(a) });
+      const res = await fetch("/api/sd/course-feedback", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...a, email }) });
       const json = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) throw new Error(json.error);
       moved.current = true;
@@ -262,7 +262,8 @@ export function FeedbackForm({ name, days, saved }: { name: string | null; days:
   const q = questions[step];
 
   return shell(
-    <>
+    // Locked while sending, so what they see is what was saved.
+    <fieldset disabled={busy} className="contents">
       <div className="flex flex-col gap-3">
         <Path step={step} />
         <p className="m-0 flex justify-between text-sm font-bold text-(--fb-dim)"><span>Question {step + 1} of {STOPS.length}</span><span>{STOPS[step].name}</span></p>
@@ -277,11 +278,11 @@ export function FeedbackForm({ name, days, saved }: { name: string | null; days:
       </section>
       {err && <p role="alert" className="fb-box m-0 px-4 py-3 text-base font-bold text-(--fb-red) [--c:var(--fb-red)]">{err}</p>}
       <div className="flex gap-3">
-        <button type="button" onClick={() => (step ? go(step - 1) : (moved.current = true, setScreen("start")))} className="fb-box flex min-h-14 items-center gap-1 px-4 text-base font-extrabold [--c:var(--fb-line)]"><ChevronLeft size={20} strokeWidth={3} aria-hidden="true" />Back</button>
+        <button type="button" onClick={() => (step ? go(step - 1) : toStart())} className="fb-box flex min-h-14 items-center gap-1 px-4 text-base font-extrabold [--c:var(--fb-line)]"><ChevronLeft size={20} strokeWidth={3} aria-hidden="true" />Back</button>
         {last
           ? <button type="button" onClick={send} disabled={busy || !q.answered} className="fb-main flex min-h-14 flex-1 items-center justify-center gap-2 px-4 text-lg">{busy ? "Sending…" : "Send my feedback"}</button>
           : <button type="button" onClick={() => go(step + 1)} disabled={q.required && !q.answered} className="fb-main flex min-h-14 flex-1 items-center justify-center gap-2 px-4 text-lg">{q.answered || q.required ? "Next" : "Skip"}<ArrowRight size={20} strokeWidth={3} aria-hidden="true" /></button>}
       </div>
-    </>,
+    </fieldset>,
   );
 }
