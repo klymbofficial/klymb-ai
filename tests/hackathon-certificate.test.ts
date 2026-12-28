@@ -6,7 +6,7 @@ import { TROPHY } from "../src/lib/hackathon-certificate/art";
 import { callName, hackathonCertificateEmail } from "../src/lib/hackathon-certificate/email";
 import { PAGE_H, PAGE_W, certificateLayout, nameLines, type Measure } from "../src/lib/hackathon-certificate/layout";
 import { qrCode } from "../src/lib/hackathon-certificate/qr";
-import { CERTIFICATE_EVENTS, NEXT_ADDRESS, awardLabel, awardsFor, certificateWords, eventDates, nameOnly, type Award, type MarkedEntry } from "../src/lib/hackathon-certificate/wording";
+import { CERTIFICATE_EVENTS, HOLD_ON_ADDRESS, NEXT_ADDRESS, awardLabel, awardsFor, certificateWords, eventDates, nameOnly, type Award, type MarkedEntry } from "../src/lib/hackathon-certificate/wording";
 
 const [vibe, xpectrum] = HACKATHONS;
 /** Half an em a letter: near enough to check that things fit. */
@@ -143,11 +143,11 @@ test("every certificate names Xpectrum as the sponsor, once, and stays on the pa
         const w = measure.width(t.text, t.font, t.size, t.gap);
         assert.ok(t.x > 0 && t.y > 0 && t.y < PAGE_H && t.x + w < PAGE_W, t.text);
       }
-      assert.deepEqual(links.map((l) => l.to).sort(), ["certificate", "next"]);
-      // The next hackathon's address, with its arrow just after it, and a click anywhere on it opens the page.
-      const address = texts.find((t) => t.text === NEXT_ADDRESS);
-      assert.ok(address && said.includes("NEXT HACKATHON"));
-      const end = address.x + measure.width(address.text, address.font, address.size, address.gap), link = links.find((l) => l.to === "next")!;
+      assert.deepEqual(links.map((l) => l.to).sort(), ["certificate", "hold-on"]);
+      // Hold On's address, with its arrow just after it, and a click anywhere on it opens the page. It ends on the next hackathon, so that isn't printed too.
+      const address = texts.find((t) => t.text === HOLD_ON_ADDRESS);
+      assert.ok(address && said.includes("RELIVE THE 48 HOURS") && !said.includes(NEXT_ADDRESS));
+      const end = address.x + measure.width(address.text, address.font, address.size, address.gap), link = links.find((l) => l.to === "hold-on")!;
       assert.ok(link.x <= address.x && link.x + link.w > end && link.x + link.w < end + 20);
     }
   }

@@ -109,7 +109,7 @@ function drawLine(pdf: PDFDocument, page: PDFPage, font: PDFFont, key: PDFName, 
   );
 }
 
-export async function hackathonCertificatePdf(c: HackathonCertificate, nextUrl: string): Promise<Uint8Array> {
+export async function hackathonCertificatePdf(c: HackathonCertificate, holdOnUrl: string): Promise<Uint8Array> {
   const f = await fonts();
   const pdf = await PDFDocument.create();
   pdf.registerFontkit(fontkit);
@@ -137,7 +137,7 @@ export async function hackathonCertificatePdf(c: HackathonCertificate, nextUrl: 
   }
   page.node.set(PDFName.of("Annots"), pdf.context.obj(links.map((l) => pdf.context.register(pdf.context.obj({
     Type: "Annot", Subtype: "Link", Border: [0, 0, 0], Rect: [l.x * PT, H - (l.y + l.h) * PT, (l.x + l.w) * PT, H - l.y * PT],
-    A: { Type: "Action", S: "URI", URI: PDFString.of(l.to === "next" ? nextUrl : c.link) },
+    A: { Type: "Action", S: "URI", URI: PDFString.of(l.to === "hold-on" ? holdOnUrl : c.link) },
   })))));
   return pdf.save();
 }

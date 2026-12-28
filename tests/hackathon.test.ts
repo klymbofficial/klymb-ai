@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { GET as openNext } from "../src/app/next/route";
 import { ALL_HACKATHONS, HACKATHON, HACKATHONS, NEXT_HACKATHON, NEXT_PATH, XPECTRUM_HACKATHON, hackathonBySlug, hackathonPhase, openHackathon, rosterOpen } from "../src/data/hackathon";
-import { NEXT_ADDRESS } from "../src/lib/hackathon-certificate/wording";
+import { HOLD_ON_ADDRESS, NEXT_ADDRESS } from "../src/lib/hackathon-certificate/wording";
 import { makeTeamCode, normaliseLinkSlug, normaliseTeamCode, parseEntry, parseMark, parseMemberDetails } from "../src/lib/hackathon-validate";
 import { previewStageAllowed, previewStageFrom } from "../src/lib/hackathon-preview";
 
@@ -37,11 +37,16 @@ test("the next hackathon has a page and an id of its own, and is not on /hackath
   assert.equal(openHackathon(), hackathonPhase(false, Date.now(), NEXT_HACKATHON) === "registration" ? NEXT_HACKATHON : null);
 });
 
-test("klymb.ai/next, printed on every certificate, opens the next hackathon and keeps where someone came from", () => {
+test("klymb.ai/next opens the next hackathon and keeps where someone came from", () => {
   assert.equal(NEXT_ADDRESS, `klymb.ai${NEXT_PATH}`);
   const res = openNext(new Request(`https://www.klymb.ai${NEXT_PATH}?utm_source=certificate-pdf`));
   assert.equal(res.status, 307);
   assert.equal(res.headers.get("location"), `https://www.klymb.ai/hackathons/${NEXT_HACKATHON.slug}?utm_source=certificate-pdf`);
+});
+
+test("klymb.ai/hold-on, printed on every certificate, opens that page", () => {
+  assert.equal(HOLD_ON_ADDRESS, "klymb.ai/hold-on");
+  assert.ok(readFileSync("next.config.ts", "utf8").includes('{ source: "/hold-on", destination: "/hold-on/index.html" }'));
 });
 
 test("the Hold On page's register button opens the next hackathon", () => {

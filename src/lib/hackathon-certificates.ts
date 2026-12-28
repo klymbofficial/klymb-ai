@@ -65,13 +65,13 @@ export async function certificatePeople(h: HackathonConfig, sql: Db | null = db(
   return people.sort((a, b) => key(a).localeCompare(key(b)));
 }
 
-/** The next hackathon's page, noting which link brought someone there. */
-export const nextHackathonUrl = (source: string) => `${site.url}${NEXT_PATH}?utm_source=${source}`;
+/** Hold On, from the address printed on a certificate's PDF. */
+export const pdfHoldOnUrl = `${site.url}/hold-on?utm_source=certificate-pdf`;
 
 /** The invitation in the certificate email. Null when no event is taking registrations. */
 export function nextInvitation() {
   const next = openHackathon();
-  return next && { name: next.name, url: `${nextHackathonUrl("certificate-email")}&utm_medium=email#register` };
+  return next && { name: next.name, url: `${site.url}${NEXT_PATH}?utm_source=certificate-email&utm_medium=email#register` };
 }
 
 /** What to draw for one name and award. */
