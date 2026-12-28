@@ -3,9 +3,9 @@ import { test } from "node:test";
 import { HACKATHONS } from "../src/data/hackathon";
 import { announcementFor } from "../src/data/hackathon/winners";
 import { TROPHY } from "../src/lib/hackathon-certificate/art";
-import { code128 } from "../src/lib/hackathon-certificate/code128";
 import { callName, hackathonCertificateEmail } from "../src/lib/hackathon-certificate/email";
 import { PAGE_H, PAGE_W, certificateLayout, nameLines, type Measure } from "../src/lib/hackathon-certificate/layout";
+import { qrCode } from "../src/lib/hackathon-certificate/qr";
 import { CERTIFICATE_EVENTS, awardLabel, awardsFor, certificateWords, eventDates, nameOnly, type Award, type MarkedEntry } from "../src/lib/hackathon-certificate/wording";
 
 const [vibe, xpectrum] = HACKATHONS;
@@ -65,17 +65,57 @@ test("every hackathon has its version: black for Vibe Code, white for Xpectrum",
   assert.deepEqual(announcementFor(vibe.eventId)?.notCounted, ["KTESTY"]);
 });
 
-test("the barcode is Code 128: start, letters, check, stop", () => {
-  // "A" is value 33, so the check is (104 + 33) mod 103 = 34.
-  const widths = (text: string) => {
-    const { bars, modules } = code128(text);
-    return bars.map(([at, w], i) => `${w}${(bars[i + 1]?.[0] ?? modules) - at - w || ""}`).join("");
-  };
-  assert.equal(widths("A"), "211214" + "111323" + "131123" + "2331112");
-  assert.equal(code128("KLY-7F3K-92QD").modules, 11 * 15 + 13);
-  for (let c = 32; c < 127; c++) assert.equal(code128(String.fromCharCode(c)).modules, 11 * 3 + 13, `character ${c}`);
-  assert.throws(() => code128("é"));
-  assert.throws(() => code128(""));
+const PAGE = "https://www.klymb.ai/hackathons/certificate/KLY-7F3K-92QD";
+
+/** Reads a QR code back the way a phone does: the mask's number, the data under it, then the letters. */
+function readQr(grid: boolean[][]): string {
+  const size = grid.length, version = (size - 17) / 4;
+  const flips = [(x: number, y: number) => (x + y) % 2, (_: number, y: number) => y % 2, (x: number) => x % 3, (x: number, y: number) => (x + y) % 3, (x: number, y: number) => ((x / 3 | 0) + (y / 2 | 0)) % 2,
+    (x: number, y: number) => (x * y) % 2 + (x * y) % 3, (x: number, y: number) => ((x * y) % 2 + (x * y) % 3) % 2, (x: number, y: number) => ((x + y) % 2 + (x * y) % 3) % 2];
+  // The level (two bits, 00 for M) and mask (three) lead the format line, which is turned over with 101010000010010.
+  const format = [0, 1, 2, 3, 4].map((x) => Number(grid[8][x])).join(""), lead = parseInt(format, 2) ^ 0b10101;
+  assert.equal(lead >> 3, 0, "level M");
+  const taken = (x: number, y: number) => (x < 9 && y < 9) || (x > size - 9 && y < 9) || (x < 9 && y > size - 9) || x === 6 || y === 6 || (version > 1 && Math.abs(x - size + 7) < 3 && Math.abs(y - size + 7) < 3);
+  let bits = "", up = true;
+  for (const right of Array.from({ length: (size - 1) / 2 }, (_, i) => size - 1 - 2 * i).map((x) => (x < 7 ? x - 1 : x))) {
+    for (let i = 0; i < size; i++) for (const x of [right, right - 1]) {
+      const y = up ? size - 1 - i : i;
+      if (!taken(x, y)) bits += Number(grid[y][x] !== (flips[lead & 7](x, y) === 0));
+    }
+    up = !up;
+  }
+  const all = bits.match(/.{8}/g)!.map((b) => parseInt(b, 2));
+  const [blocks, each] = [[1, 16], [1, 28], [1, 44], [2, 32], [2, 43], [4, 27]][version - 1];
+  const data = Array.from({ length: blocks }, (_, b) => Array.from({ length: each }, (_, i) => all[i * blocks + b])).flat();
+  const stream = data.map((v) => v.toString(2).padStart(8, "0")).join("");
+  assert.equal(stream.slice(0, 4), "0100", "byte mode");
+  const length = parseInt(stream.slice(4, 12), 2);
+  return Buffer.from(stream.slice(12, 12 + length * 8).match(/.{8}/g)!.map((b) => parseInt(b, 2))).toString();
+}
+
+test("the QR code holds the address it is given, at every size it can be", () => {
+  for (const text of ["K", "klymb.ai", "https://www.klymb.ai/hackathons", `${"https://www.klymb.ai/hackathons"}/klymb-vibe-code`, PAGE, "a".repeat(84), "b".repeat(106)]) assert.equal(readQr(qrCode(text)), text);
+  assert.equal(qrCode(PAGE).length, 33);
+  assert.throws(() => qrCode("a".repeat(107)));
+});
+
+test("the QR code opens that certificate's own page, large enough and with room round it", () => {
+  for (const h of HACKATHONS) {
+    const { look } = CERTIFICATE_EVENTS[h.eventId];
+    const { items, links } = certificateLayout({ look, name: "Asha Rao", id: "KLY-7F3K-92QD", words: certificateWords(h, { place: null, problem: null }), link: PAGE, measure });
+    const cells = qrCode(PAGE).map((row, y) => row.map((on, x) => (on && !row[x - 1] ? `M${x} ${y}h` : "")).join("")).join("");
+    const code = items.find((i) => i.kind === "shape" && i.d.replace(/(h\d+)v1h-\d+Z/g, "h") === cells);
+    assert.ok(code?.kind === "shape", "the code is drawn");
+    assert.ok(code.scale >= 2.5, "each module is at least 0.66 mm on paper");
+    const edge = 33 * code.scale, quiet = 4 * code.scale;
+    assert.ok(code.x - quiet >= (look === "night" ? 1000 : 0) && code.x + edge + quiet <= PAGE_W);
+    // Nothing else is printed in the empty space it needs.
+    for (const t of items.flatMap((i) => (i.kind === "text" ? [i] : []))) {
+      const w = measure.width(t.text, t.font, t.size, t.gap);
+      assert.ok(t.x + w <= code.x - quiet || t.x >= code.x + edge + quiet || t.y <= code.y - quiet || t.y - t.size * 0.72 >= code.y + edge + quiet, t.text);
+    }
+    assert.ok(links.some((l) => l.to === "certificate" && l.x <= code.x && l.x + l.w >= code.x + edge && l.y <= code.y && l.y + l.h >= code.y + edge), "in the PDF, a click there opens it too");
+  }
 });
 
 test("a name is as large as it can be, and never wider than its space", () => {
@@ -94,23 +134,22 @@ test("every certificate names Xpectrum as the sponsor, once, and stays on the pa
   for (const h of HACKATHONS) {
     for (const award of [{ place: null, problem: null }, { place: 1, problem: h.briefs[0].title }] as Award[]) {
       const { look } = CERTIFICATE_EVENTS[h.eventId];
-      const { items, links } = certificateLayout({ look, name: "Asha Rao", id: "KLY-7F3K-92QD", words: certificateWords(h, award), measure });
+      const { items, links } = certificateLayout({ look, name: "Asha Rao", id: "KLY-7F3K-92QD", words: certificateWords(h, award), link: PAGE, measure });
       const texts = items.flatMap((i) => (i.kind === "text" ? [i] : []));
       const said = texts.map((t) => t.text);
       assert.equal(said.filter((t) => t === "Xpectrum AI").length, 1);
       assert.ok(said.includes("SPONSORED") && said.includes("Asha Rao") && said.includes("KLY-7F3K-92QD") && said.includes(h.name));
       for (const t of texts) {
         const w = measure.width(t.text, t.font, t.size, t.gap);
-        assert.ok(t.x > 0 && t.y > 0 && t.y < PAGE_H && (t.up ? t.y - w > 0 : t.x + w < PAGE_W), t.text);
+        assert.ok(t.x > 0 && t.y > 0 && t.y < PAGE_H && t.x + w < PAGE_W, t.text);
       }
-      assert.deepEqual(links.map((l) => l.to).sort(), ["check", "event"]);
+      assert.deepEqual(links.map((l) => l.to).sort(), ["certificate", "event"]);
     }
   }
 });
 
-const PAGE = "https://www.klymb.ai/hackathons/certificate/KLY-7F3K-92QD";
 const emailFor = (h: (typeof HACKATHONS)[number], award: Award, name = "Asha Rao") => hackathonCertificateEmail({
-  certificate: { look: CERTIFICATE_EVENTS[h.eventId].look, name, id: "KLY-7F3K-92QD", words: certificateWords(h, award) }, award,
+  certificate: { look: CERTIFICATE_EVENTS[h.eventId].look, name, id: "KLY-7F3K-92QD", words: certificateWords(h, award), link: PAGE }, award,
   url: PAGE, pictureUrl: `${PAGE}/picture?for=email&v=2`, verifyUrl: "https://www.klymb.ai/verify/KLY-7F3K-92QD", siteUrl: "https://www.klymb.ai", supportEmail: "help@example.test",
 });
 

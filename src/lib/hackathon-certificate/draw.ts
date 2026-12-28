@@ -48,7 +48,7 @@ function outline(font: Font, t: Extract<Item, { kind: "text" }>): string {
   const run = font.layout(t.text, FEATURES);
   let pen = 0, d = "";
   run.glyphs.forEach((glyph, i) => {
-    const at = (x: number, y: number) => (t.up ? `${r2(t.x - y * k)} ${r2(t.y - pen - x * k)}` : `${r2(t.x + pen + x * k)} ${r2(t.y - y * k)}`);
+    const at = (x: number, y: number) => `${r2(t.x + pen + x * k)} ${r2(t.y - y * k)}`;
     for (const { command, args: a } of (glyph.path as unknown as { commands: { command: string; args: number[] }[] }).commands) {
       if (command === "moveTo") d += `M${at(a[0], a[1])}`;
       else if (command === "lineTo") d += `L${at(a[0], a[1])}`;
@@ -95,12 +95,12 @@ function drawLine(pdf: PDFDocument, page: PDFPage, font: PDFFont, key: PDFName, 
   const x = t.x * PT, y = H - t.y * PT;
   page.pushOperators(
     pushGraphicsState(), beginText(), setFillingColor(colour(t.fill)), setFontAndSize(key, t.size * PT), setCharacterSpacing(t.gap * t.size * PT),
-    t.up ? setTextMatrix(0, 1, -1, 0, x, y) : setTextMatrix(1, 0, 0, 1, x, y),
+    setTextMatrix(1, 0, 0, 1, x, y),
     PDFOperator.of(PDFOperatorNames.ShowTextAdjusted, [line]), endText(), popGraphicsState(),
   );
 }
 
-export async function hackathonCertificatePdf(c: HackathonCertificate, urls: { event: string; check: string }): Promise<Uint8Array> {
+export async function hackathonCertificatePdf(c: HackathonCertificate, eventUrl: string): Promise<Uint8Array> {
   const f = await fonts();
   const pdf = await PDFDocument.create();
   pdf.registerFontkit(fontkit);
@@ -128,7 +128,7 @@ export async function hackathonCertificatePdf(c: HackathonCertificate, urls: { e
   }
   page.node.set(PDFName.of("Annots"), pdf.context.obj(links.map((l) => pdf.context.register(pdf.context.obj({
     Type: "Annot", Subtype: "Link", Border: [0, 0, 0], Rect: [l.x * PT, H - (l.y + l.h) * PT, (l.x + l.w) * PT, H - l.y * PT],
-    A: { Type: "Action", S: "URI", URI: PDFString.of(urls[l.to]) },
+    A: { Type: "Action", S: "URI", URI: PDFString.of(l.to === "event" ? eventUrl : c.link) },
   })))));
   return pdf.save();
 }

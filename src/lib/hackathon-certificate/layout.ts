@@ -1,11 +1,12 @@
 import { ARROW, CHEVRON, KLYMB_AI, KLYMB_K, KLYMB_WORD, PIXELS, STAR, TROPHY, TROPHY_DOT, TROPHY_K, XPECTRUM_MARK } from "./art";
-import { code128 } from "./code128";
-import type { CertificateWords, Look } from "./wording";
+import { qrCode } from "./qr";
+import type { HackathonCertificate } from "./wording";
 
 /**
  * The hackathon certificate, laid out like an event ticket (the user's own
  * design, 28 Dec): "night" is the black one with a tear-off stub, "paper" the
- * white one with the barcode at the top. Both the on-screen picture and the
+ * white one. Scanning either opens its certificate's page: a QR code stands
+ * where the design had a barcode. Both the on-screen picture and the
  * PDF are drawn from this one list of shapes (draw.ts), so they can't drift
  * apart. Pure: the caller measures text.
  */
@@ -20,10 +21,10 @@ export type Item =
   | { kind: "shape"; d: string; fill: string; x: number; y: number; scale: number; turn: number }
   /** Round dots on a grid from (x, y), gathered by size: `r` and `at` are in steps of the grid. */
   | { kind: "dots"; fill: string; x: number; y: number; step: number; groups: { r: number; at: [number, number][] }[] }
-  /** One line of text from its pen position. `gap` is the letter spacing in ems. `up` reads bottom to top. */
-  | { kind: "text"; text: string; font: FontKey; size: number; gap: number; x: number; y: number; fill: string; up: boolean };
+  /** One line of text from its pen position. `gap` is the letter spacing in ems. */
+  | { kind: "text"; text: string; font: FontKey; size: number; gap: number; x: number; y: number; fill: string };
 
-export interface Link { x: number; y: number; w: number; h: number; to: "event" | "check" }
+export interface Link { x: number; y: number; w: number; h: number; to: "event" | "certificate" }
 
 export interface Measure {
   /** The width of a line of text, without the space after its last letter. */
@@ -55,7 +56,7 @@ const PAPER = {
 } as const;
 
 /** The ticket stub on the right of the black one. */
-const STUB = { x: 1000, page: "#f5f5f0", ink: "#131311", bars: { x: 1018.4, y: 188.4, w: 62.5, h: 418.6 } };
+const STUB = { x: 1000, page: "#f5f5f0", ink: "#131311", label: "#55564f" };
 
 /** Where the pixels of a word sit, in pixels, with the letters `advance` apart. */
 const pixels = (text: string, advance: number) =>
@@ -76,15 +77,15 @@ export function nameLines(name: string, size: number, width: number, measure: Me
 }
 const NAME_GAP = -0.064;
 
-export function certificateLayout(p: { look: Look; name: string; id: string; words: CertificateWords; measure: Measure }): { page: string; items: Item[]; links: Link[] } {
+export function certificateLayout(p: HackathonCertificate & { measure: Measure }): { page: string; items: Item[]; links: Link[] } {
   const { words, measure } = p;
   const L = p.look === "night" ? NIGHT : PAPER;
   const items: Item[] = [];
   const links: Link[] = [];
   const shape = (d: string, fill: string, x = 0, y = 0, scale = 1, turn = 0) => items.push({ kind: "shape", d, fill, x, y, scale, turn });
   const box = (x: number, y: number, w: number, h: number, fill: string) => shape(`M${n(x)} ${n(y)}H${n(x + w)}V${n(y + h)}H${n(x)}Z`, fill);
-  const text = (t: string, font: FontKey, size: number, gap: number, x: number, y: number, fill: string, up = false) =>
-    items.push({ kind: "text", text: t, font, size, gap, x, y, fill, up });
+  const text = (t: string, font: FontKey, size: number, gap: number, x: number, y: number, fill: string) =>
+    items.push({ kind: "text", text: t, font, size, gap, x, y, fill });
 
   // The top row: Klymb, then the sponsor, small.
   shape(KLYMB_WORD, L.word, L.logo[0] - 60 * 0.0362, L.logo[1] - 60 * 0.0362, 0.0362);
@@ -141,23 +142,31 @@ export function certificateLayout(p: { look: Look; name: string; id: string; wor
   shape(KLYMB_K, L.page, T.x + TROPHY_K.x * T.step - k * (430 * Math.cos(turn) - 404 * Math.sin(turn)), T.y + TROPHY_K.y * T.step - k * (430 * Math.sin(turn) + 404 * Math.cos(turn)), k, TROPHY_K.turn);
   for (const [x, y, size] of L.stars) shape(STAR, L.star, x, y, size / 100);
 
-  // The certificate's number, as a barcode and in print: on the stub, or at the top right.
-  const code = code128(p.id);
+  // The code that opens the certificate's page, and its number: on the stub, or at the top right.
+  // Each module is a whole number of dots in the picture, and has its four modules of empty space.
+  const code = qrCode(p.link);
+  const cells = code.map((row, y) => row.map((on, x) => {
+    if (!on || row[x - 1]) return "";
+    const end = row.indexOf(false, x), w = (end < 0 ? row.length : end) - x;
+    return `M${x} ${y}h${w}v1h${-w}Z`;
+  }).join("")).join("");
   if (p.look === "night") {
-    const b = STUB.bars, m = b.h / code.modules;
+    const q = { x: 1012, y: 348, size: 99 };
     box(STUB.x, 0, PAGE_W - STUB.x, PAGE_H, STUB.page);
     shape(KLYMB_K, STUB.ink, 1035.9 - 60 * 0.06744, 43.7 - 60 * 0.06744, 0.06744);
-    shape(code.bars.map(([at, w]) => `M${n(b.x)} ${n(b.y + b.h - (at + w) * m)}h${n(b.w)}v${n(w * m)}h${n(-b.w)}Z`).join(""), STUB.ink);
-    const w = measure.width(p.id, "mono", 14.7, 0.353);
-    text(p.id, "mono", 14.7, 0.353, 1100.8, b.y + b.h / 2 + w / 2, STUB.ink, true);
+    shape(cells, STUB.ink, q.x, q.y, q.size / code.length);
+    // Both lines are spaced out to the code's width.
+    for (const [line, y, fill] of [["SCAN TO VIEW", 333.5, STUB.label], [p.id, 470, STUB.ink]] as const) {
+      text(line, "mono", 11.5, (q.size - measure.width(line, "mono", 11.5, 0)) / (11.5 * (line.length - 1)), q.x, y, fill);
+    }
     shape(pixels(words.year, 5.293).map(([x, y]) => `M${n(x)} ${y}h1v1h-1Z`).join(""), STUB.ink, 1031.7, 702.6, 5.688);
-    links.push({ x: b.x, y: b.y, w: 1104 - b.x, h: b.h, to: "check" });
+    links.push({ x: q.x, y: 322, w: q.size, h: 152, to: "certificate" });
   } else {
-    const b = { x: 790.2, y: 46, w: 271.4, h: 52.4 }, m = b.w / code.modules;
-    shape(code.bars.map(([at, w]) => `M${n(b.x + at * m)} ${n(b.y)}h${n(w * m)}v${n(b.h)}h${n(-w * m)}Z`).join(""), L.ink);
-    const w = measure.width(p.id, "mono", 13, 0.24);
-    text(p.id, "mono", 13, 0.24, b.x + b.w / 2 - w / 2, 116, L.ink);
-    links.push({ x: b.x, y: b.y, w: b.w, h: 74, to: "check" });
+    const q = { x: 979, y: 46, size: 82.5 }, right = q.x - 16;
+    shape(cells, L.ink, q.x, q.y, q.size / code.length);
+    text("SCAN TO VIEW", "mono", 12, 0.122, right - measure.width("SCAN TO VIEW", "mono", 12, 0.122), 80.5, L.label);
+    text(p.id, "mono", 14.7, 0.05, right - measure.width(p.id, "mono", 14.7, 0.05), 100.5, L.ink);
+    links.push({ x: right - 130, y: q.y, w: 130 + 16 + q.size, h: q.size, to: "certificate" });
   }
   return { page: L.page, items, links };
 }
