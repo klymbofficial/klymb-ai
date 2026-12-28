@@ -22,6 +22,7 @@ const links = [
   { href: "/admin/custom-courses", label: "Custom courses" },
   { href: "/admin/system-design", label: "System Design" },
   { href: "/admin/system-design/certificates", label: "SD certificates" },
+  { href: "/admin/system-design/feedback", label: "SD course feedback" },
   { href: "/admin/analyst-course", label: "Data Analyst course" },
   { href: "/admin/subscription", label: "All-Access subscription" },
   { href: "/admin/hackathon", label: "Hackathon" },
