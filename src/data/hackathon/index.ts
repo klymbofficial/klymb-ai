@@ -195,7 +195,7 @@ export const HACKATHONS = [HACKATHON, XPECTRUM_HACKATHON] as const;
 /**
  * The next event (user, 29 Dec): it has a page of its own and is not on
  * /hackathons, which stays the results page of the two above. People reach it
- * from klymb.ai/next, which every hackathon certificate and its email carry.
+ * from klymb.ai/next: a shared certificate, its email and Hold On lead there.
  *
  * Registration opened before the dates and prizes were decided. The format is
  * the first event's: what to submit, the rules and the judging come from it.
@@ -240,7 +240,7 @@ export const NEXT_HACKATHON = {
   briefs: [] as HackathonBrief[],
 };
 
-/** Where the next event's page is, whichever event that is. Printed on certificates, so it must keep working. */
+/** Where the next event's page is, whichever event that is (src/app/next). */
 export const NEXT_PATH = "/next";
 
 /** Every event, listed on /hackathons or not: for finding one, someone's teams, and the admin. */

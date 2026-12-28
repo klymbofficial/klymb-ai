@@ -1,6 +1,6 @@
 import { ARROW, CHEVRON, KLYMB_AI, KLYMB_K, KLYMB_WORD, PIXELS, STAR, TROPHY, TROPHY_DOT, TROPHY_K, XPECTRUM_MARK } from "./art";
 import { qrCode } from "./qr";
-import { NEXT_ADDRESS, type HackathonCertificate } from "./wording";
+import { HOLD_ON_ADDRESS, type HackathonCertificate } from "./wording";
 
 /**
  * The hackathon certificate, laid out like an event ticket (the user's own
@@ -24,7 +24,7 @@ export type Item =
   /** One line of text from its pen position. `gap` is the letter spacing in ems. */
   | { kind: "text"; text: string; font: FontKey; size: number; gap: number; x: number; y: number; fill: string };
 
-export interface Link { x: number; y: number; w: number; h: number; to: "next" | "certificate" }
+export interface Link { x: number; y: number; w: number; h: number; to: "hold-on" | "certificate" }
 
 export interface Measure {
   /** The width of a line of text, without the space after its last letter. */
@@ -121,15 +121,15 @@ export function certificateLayout(p: HackathonCertificate & { measure: Measure }
   text(words.reason, "regular", 20, -0.014, L.reasonAt[0], L.reasonAt[1] + down, L.reason);
   text(words.event, "bold", 28, -0.0285, L.eventAt[0], L.eventAt[1] + down, L.ink);
 
-  // The foot: the dates, who issued it, and where to join the next one.
-  const foot: [string, string][] = [["EVENT DATES", words.dates], ["ISSUED BY", "Klymb.ai"], ["NEXT HACKATHON", NEXT_ADDRESS]];
+  // The foot: the dates, who issued it, and the weekend again.
+  const foot: [string, string][] = [["EVENT DATES", words.dates], ["ISSUED BY", "Klymb.ai"], ["RELIVE THE 48 HOURS", HOLD_ON_ADDRESS]];
   foot.forEach(([label, value], i) => {
     text(label, "mono", 12, 0.122, L.columns[i], 694.5, L.label);
     text(value, "bold", 20, -0.03, L.columns[i], 725.6, L.ink);
   });
-  const arrow = L.columns[2] + measure.width(NEXT_ADDRESS, "bold", 20, -0.03) + ARROW_GAP;
+  const arrow = L.columns[2] + measure.width(HOLD_ON_ADDRESS, "bold", 20, -0.03) + ARROW_GAP;
   shape(ARROW, L.accent, arrow, 718, 0.75);
-  links.push({ x: L.columns[2], y: 682, w: arrow + 10 - L.columns[2], h: 50, to: "next" });
+  links.push({ x: L.columns[2], y: 682, w: arrow + 10 - L.columns[2], h: 50, to: "hold-on" });
   [L.ink, L.ink, L.accent].forEach((fill, i) => shape(CHEVRON, fill, L.chevrons.x + i * 5 * L.chevrons.unit, L.chevrons.y, L.chevrons.unit));
 
   // The trophy, with Klymb's K on the cup, and its stars.

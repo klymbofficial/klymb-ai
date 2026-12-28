@@ -151,6 +151,7 @@ const nextConfig: NextConfig = {
    * klymb.ai/hold-on (user, 28 Dec): the hackathon as one gesture, ending on
    * the winners and the next event's registration. One self-contained file,
    * public/hold-on/index.html, served as it is, outside the site's layout.
+   * Every hackathon certificate prints this address, so it must keep working.
    */
   async rewrites() {
     return [{ source: "/hold-on", destination: "/hold-on/index.html" }];
