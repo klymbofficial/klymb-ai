@@ -1,0 +1,55 @@
+/*
+ * The System Design feedback page, drawn like the course videos: ruled paper,
+ * hand-drawn boxes and a dark caption. Scoped to .fb so nothing else changes.
+ */
+.fb {
+  --fb-ink: #14213d;
+  --fb-dim: #51617f;
+  --fb-line: #b3c1da;
+  --fb-blue: #1d4ed8;
+  --fb-green: #087a5b;
+  --fb-red: #c8233a;
+  --fb-orange: #b4530a;
+  --fb-violet: #6340c4;
+  font-family: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  color: var(--fb-ink);
+  min-height: 100dvh;
+  overflow-x: clip;
+  background:
+    linear-gradient(90deg, transparent 18px, #f3b7bd 18px, #f3b7bd 20px, transparent 20px),
+    repeating-linear-gradient(#fffdf6 0 31px, #e3ecf5 31px 32px);
+}
+.fb :is(h1, h2) { font-weight: 800; line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; }
+.fb button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.fb button:disabled { cursor: not-allowed; }
+.fb :focus-visible { outline: 3px solid var(--fb-blue); outline-offset: 3px; }
+
+/* A box as the videos draw it: straight sides, corners slightly off. `--c` is its colour. */
+.fb-box {
+  background: #fff; color: var(--fb-ink); border: 2.5px solid var(--c, var(--fb-line));
+  border-radius: 4px 9px 5px 10px / 9px 4px 10px 5px;
+  transition: background-color .15s, border-color .15s, transform .12s;
+}
+button.fb-box:hover { background: color-mix(in srgb, var(--c, var(--fb-blue)) 7%, #fff); }
+button.fb-box:active { transform: scale(.98); }
+.fb-box[aria-pressed="true"] { background: color-mix(in srgb, var(--c) 14%, #fff); box-shadow: 0 0 0 2px var(--c); }
+
+.fb-main { background: var(--fb-ink); color: #fff; border-radius: 10px; font-weight: 800; transition: background-color .15s, transform .12s; }
+.fb-main:hover:not(:disabled) { background: #24365f; }
+.fb-main:active:not(:disabled) { transform: scale(.98); }
+.fb-main:disabled { background: #c9d2e2; color: #46546f; }
+
+.fb-caption { background: #22282f; color: #fff; border-radius: 8px; }
+.fb-caption b { color: #4fd8f0; }
+
+.fb-field { width: 100%; background: #fff; border: 2px solid var(--fb-line); border-radius: 8px; padding: 12px 14px; font: inherit; font-size: 16px; color: var(--fb-ink); resize: vertical; }
+.fb-field::placeholder { color: #64738f; }
+
+.fb-packet { transition: left .55s cubic-bezier(.3, .7, .2, 1); }
+.fb-wire { transition: width .55s cubic-bezier(.3, .7, .2, 1); }
+@keyframes fb-in { from { opacity: 0; transform: translateX(20px) } to { opacity: 1; transform: none } }
+.fb-in { animation: fb-in .35s cubic-bezier(.2, .7, .2, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fb *, .fb-in { animation: none !important; transition: none !important; }
+}

@@ -93,6 +93,7 @@ export type AuditAction =
   | "hackathon.case-mark"
   | "hackathon.ai-review"
   | "subscription.export"
+  | "sd.feedback_export"
   | "chat.reply"
   | "chat.status"
   | "internship.status"
