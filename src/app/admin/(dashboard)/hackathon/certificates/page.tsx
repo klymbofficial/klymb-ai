@@ -2,7 +2,7 @@ import Link from "next/link";
 import { EmptyState } from "@/components/admin/EmptyState";
 import { HackathonCertificateSend } from "@/components/admin/HackathonCertificateSend";
 import { PageTitle } from "@/components/admin/PageTitle";
-import { HACKATHON, HACKATHONS, hackathonBySlug } from "@/data/hackathon";
+import { HACKATHON, HACKATHONS } from "@/data/hackathon";
 import { requireAdmin } from "@/lib/admin/auth";
 import { hackathonCertificatePath } from "@/lib/certificate";
 import { awardLabel, nameOnly } from "@/lib/hackathon-certificate/wording";
@@ -51,7 +51,8 @@ function People({ people, slug, places }: { people: CertificatePerson[]; slug: s
  */
 export default async function HackathonCertificatesPage({ searchParams }: { searchParams: Promise<{ event?: string }> }) {
   const admin = await requireAdmin();
-  const h = hackathonBySlug((await searchParams).event ?? "") ?? HACKATHON;
+  const { event } = await searchParams;
+  const h = HACKATHONS.find((x) => x.slug === event) ?? HACKATHON;
   const people = await certificatePeople(h);
   const winners = people?.filter((p) => p.award.place) ?? [];
   const others = people?.filter((p) => !p.award.place) ?? [];

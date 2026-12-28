@@ -6,7 +6,7 @@ import { TROPHY } from "../src/lib/hackathon-certificate/art";
 import { callName, hackathonCertificateEmail } from "../src/lib/hackathon-certificate/email";
 import { PAGE_H, PAGE_W, certificateLayout, nameLines, type Measure } from "../src/lib/hackathon-certificate/layout";
 import { qrCode } from "../src/lib/hackathon-certificate/qr";
-import { CERTIFICATE_EVENTS, awardLabel, awardsFor, certificateWords, eventDates, nameOnly, type Award, type MarkedEntry } from "../src/lib/hackathon-certificate/wording";
+import { CERTIFICATE_EVENTS, NEXT_ADDRESS, awardLabel, awardsFor, certificateWords, eventDates, nameOnly, type Award, type MarkedEntry } from "../src/lib/hackathon-certificate/wording";
 
 const [vibe, xpectrum] = HACKATHONS;
 /** Half an em a letter: near enough to check that things fit. */
@@ -143,14 +143,20 @@ test("every certificate names Xpectrum as the sponsor, once, and stays on the pa
         const w = measure.width(t.text, t.font, t.size, t.gap);
         assert.ok(t.x > 0 && t.y > 0 && t.y < PAGE_H && t.x + w < PAGE_W, t.text);
       }
-      assert.deepEqual(links.map((l) => l.to).sort(), ["certificate", "event"]);
+      assert.deepEqual(links.map((l) => l.to).sort(), ["certificate", "next"]);
+      // The next hackathon's address, with its arrow just after it, and a click anywhere on it opens the page.
+      const address = texts.find((t) => t.text === NEXT_ADDRESS);
+      assert.ok(address && said.includes("NEXT HACKATHON"));
+      const end = address.x + measure.width(address.text, address.font, address.size, address.gap), link = links.find((l) => l.to === "next")!;
+      assert.ok(link.x <= address.x && link.x + link.w > end && link.x + link.w < end + 20);
     }
   }
 });
 
-const emailFor = (h: (typeof HACKATHONS)[number], award: Award, name = "Asha Rao") => hackathonCertificateEmail({
+const NEXT = { name: "Next Hackathon", url: "https://www.klymb.ai/next?utm_source=certificate-email&utm_medium=email#register" };
+const emailFor = (h: (typeof HACKATHONS)[number], award: Award, name = "Asha Rao", next: typeof NEXT | null = NEXT) => hackathonCertificateEmail({
   certificate: { look: CERTIFICATE_EVENTS[h.eventId].look, name, id: "KLY-7F3K-92QD", words: certificateWords(h, award), link: PAGE }, award,
-  url: PAGE, pictureUrl: `${PAGE}/picture?for=email&v=2`, verifyUrl: "https://www.klymb.ai/verify/KLY-7F3K-92QD", siteUrl: "https://www.klymb.ai", supportEmail: "help@example.test",
+  url: PAGE, pictureUrl: `${PAGE}/picture?for=email&v=2`, verifyUrl: "https://www.klymb.ai/verify/KLY-7F3K-92QD", siteUrl: "https://www.klymb.ai", supportEmail: "help@example.test", next,
 });
 
 test("the email says what the certificate is for, links to it, and names the sponsor", () => {
@@ -166,6 +172,19 @@ test("the email says what the certificate is for, links to it, and names the spo
       for (const part of ["Sponsored by Xpectrum AI", "18–20 Dec 2026", PAGE, "https://www.klymb.ai/verify/KLY-7F3K-92QD".slice(12), "help@example.test"]) assert.ok(body.includes(part), part);
     }
   }
+});
+
+test("the email invites them to the next hackathon while it is open, a winner in other words", () => {
+  const none: Award = { place: null, problem: null };
+  const participant = emailFor(vibe, none), winner = emailFor(vibe, { place: 1, problem: "Context War" });
+  for (const mail of [participant, winner]) {
+    assert.ok(mail.text.includes(`Next Hackathon is open for registration.`) && mail.text.includes(`Register: ${NEXT.url}`));
+    assert.ok(mail.html.includes("Next Hackathon is open for registration.") && mail.html.includes(NEXT.url.replace("&", "&#38;")));
+    // Their certificate comes first.
+    assert.ok(mail.html.indexOf(">Get your certificate<") < mail.html.indexOf(">Register now<"));
+  }
+  assert.ok(participant.text.includes("You can be the next winner.") && !winner.text.includes("You can be the next winner."));
+  for (const body of Object.values(emailFor(vibe, none, "Asha Rao", null))) assert.ok(!/next winner|Register now|open for registration|NEXT HACKATHON/.test(body));
 });
 
 test("the email shows a name as text, never as markup", () => {

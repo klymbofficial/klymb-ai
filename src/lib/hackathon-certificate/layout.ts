@@ -1,6 +1,6 @@
 import { ARROW, CHEVRON, KLYMB_AI, KLYMB_K, KLYMB_WORD, PIXELS, STAR, TROPHY, TROPHY_DOT, TROPHY_K, XPECTRUM_MARK } from "./art";
 import { qrCode } from "./qr";
-import type { HackathonCertificate } from "./wording";
+import { NEXT_ADDRESS, type HackathonCertificate } from "./wording";
 
 /**
  * The hackathon certificate, laid out like an event ticket (the user's own
@@ -24,7 +24,7 @@ export type Item =
   /** One line of text from its pen position. `gap` is the letter spacing in ems. */
   | { kind: "text"; text: string; font: FontKey; size: number; gap: number; x: number; y: number; fill: string };
 
-export interface Link { x: number; y: number; w: number; h: number; to: "event" | "certificate" }
+export interface Link { x: number; y: number; w: number; h: number; to: "next" | "certificate" }
 
 export interface Measure {
   /** The width of a line of text, without the space after its last letter. */
@@ -39,7 +39,7 @@ const NIGHT = {
   left: 52.8, line: [52.5, 944.6], rules: [141.2, 649.2], ticks: [59.3, 936.6],
   title: { x: 54.73, y: 206.6, step: 8.741, advance: 5.852, r: 0.478 }, slashes: 288.2, banner: [124.7, 305.5],
   square: 380.4, presented: 387.9, name: { y: 466.9, size: 64, to: 630 }, reasonAt: [52.5, 526.7], eventAt: [52.5, 564.1],
-  columns: [52, 284.7, 549.7], arrow: 747.2, chevrons: { x: 863, y: 689, unit: 5.95 },
+  columns: [52, 284.7, 549.7], chevrons: { x: 863, y: 689, unit: 5.95 },
   trophy: { x: 657.2, y: 232.1, step: 3.276 }, star: "#fb4828",
   stars: [[916.4, 230.9, 28.4], [644.3, 410.4, 22.3], [868.8, 482.8, 35.4]],
 } as const;
@@ -50,7 +50,7 @@ const PAPER = {
   left: 62.2, line: [60.3, 1062.7], rules: [151, 647.2], ticks: [68.4, 1054.9],
   title: { x: 64.5, y: 211.8, step: 9.79, advance: 5.846, r: 0.4615 }, slashes: 303, banner: [133.8, 320],
   square: 386.4, presented: 393.5, name: { y: 474.9, size: 72, to: 684 }, reasonAt: [61.8, 532.3], eventAt: [61.8, 569.8],
-  columns: [61.8, 326.7, 611.4], arrow: 809.4, chevrons: { x: 957.2, y: 684.2, unit: 7.55 },
+  columns: [61.8, 326.7, 611.4], chevrons: { x: 957.2, y: 684.2, unit: 7.55 },
   trophy: { x: 713.1, y: 206, step: 3.819 }, star: "#141412",
   stars: [[1015.1, 204.5, 33.1], [698.3, 413.5, 26.3], [960.2, 498.3, 41.1]],
 } as const;
@@ -76,6 +76,8 @@ export function nameLines(name: string, size: number, width: number, measure: Me
   return { size: Math.min(48, (size * width) / Math.max(...lines.map((l) => wide(l, size)))), lines };
 }
 const NAME_GAP = -0.064;
+/** Between an address and the arrow after it. */
+const ARROW_GAP = 7.5;
 
 export function certificateLayout(p: HackathonCertificate & { measure: Measure }): { page: string; items: Item[]; links: Link[] } {
   const { words, measure } = p;
@@ -119,14 +121,15 @@ export function certificateLayout(p: HackathonCertificate & { measure: Measure }
   text(words.reason, "regular", 20, -0.014, L.reasonAt[0], L.reasonAt[1] + down, L.reason);
   text(words.event, "bold", 28, -0.0285, L.eventAt[0], L.eventAt[1] + down, L.ink);
 
-  // The foot: the dates, who issued it, the event's page.
-  const foot: [string, string][] = [["EVENT DATES", words.dates], ["ISSUED BY", "Klymb.ai"], ["EVENT PAGE", "klymb.ai/hackathons"]];
+  // The foot: the dates, who issued it, and where to join the next one.
+  const foot: [string, string][] = [["EVENT DATES", words.dates], ["ISSUED BY", "Klymb.ai"], ["NEXT HACKATHON", NEXT_ADDRESS]];
   foot.forEach(([label, value], i) => {
     text(label, "mono", 12, 0.122, L.columns[i], 694.5, L.label);
     text(value, "bold", 20, -0.03, L.columns[i], 725.6, L.ink);
   });
-  shape(ARROW, L.accent, L.arrow, 718, 0.75);
-  links.push({ x: L.columns[2], y: 682, w: L.arrow + 10 - L.columns[2], h: 50, to: "event" });
+  const arrow = L.columns[2] + measure.width(NEXT_ADDRESS, "bold", 20, -0.03) + ARROW_GAP;
+  shape(ARROW, L.accent, arrow, 718, 0.75);
+  links.push({ x: L.columns[2], y: 682, w: arrow + 10 - L.columns[2], h: 50, to: "next" });
   [L.ink, L.ink, L.accent].forEach((fill, i) => shape(CHEVRON, fill, L.chevrons.x + i * 5 * L.chevrons.unit, L.chevrons.y, L.chevrons.unit));
 
   // The trophy, with Klymb's K on the cup, and its stars.

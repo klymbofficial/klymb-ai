@@ -1,6 +1,6 @@
 import "server-only";
 import { site } from "@/data/config";
-import { HACKATHONS, type HackathonConfig } from "@/data/hackathon";
+import { HACKATHONS, NEXT_PATH, openHackathon, type HackathonConfig } from "@/data/hackathon";
 import { announcementFor } from "@/data/hackathon/winners";
 import { leaderboard } from "@/lib/admin/hackathon-eval-data";
 import { certificateNameProblem, hackathonCertificatePath, tidyCertificateName, verifyPath } from "@/lib/certificate";
@@ -65,6 +65,15 @@ export async function certificatePeople(h: HackathonConfig, sql: Db | null = db(
   return people.sort((a, b) => key(a).localeCompare(key(b)));
 }
 
+/** The next hackathon's page, noting which link brought someone there. */
+export const nextHackathonUrl = (source: string) => `${site.url}${NEXT_PATH}?utm_source=${source}`;
+
+/** The invitation in the certificate email. Null when no event is taking registrations. */
+export function nextInvitation() {
+  const next = openHackathon();
+  return next && { name: next.name, url: `${nextHackathonUrl("certificate-email")}&utm_medium=email#register` };
+}
+
 /** What to draw for one name and award. */
 export function hackathonCertificate(h: HackathonConfig, award: Award, name: string, id: string): HackathonCertificate {
   return { look: CERTIFICATE_EVENTS[h.eventId]?.look ?? "night", name, id, words: certificateWords(h, award), link: `${site.url}${hackathonCertificatePath(id)}` };
@@ -106,7 +115,7 @@ async function emailOf(cert: Certificate, sql: Db | null) {
   if (!made) return null;
   const url = made.drawing.link;
   return {
-    ...hackathonCertificateEmail({ certificate: made.drawing, award: made.award, url, pictureUrl: `${url}/picture?for=email`, verifyUrl: `${site.url}${verifyPath(cert.id)}`, siteUrl: site.url, supportEmail: MAIL_SUPPORT }),
+    ...hackathonCertificateEmail({ certificate: made.drawing, award: made.award, url, pictureUrl: `${url}/picture?for=email`, verifyUrl: `${site.url}${verifyPath(cert.id)}`, siteUrl: site.url, supportEmail: MAIL_SUPPORT, next: nextInvitation() }),
     kind: "hackathon.certificate",
   };
 }

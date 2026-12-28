@@ -1,6 +1,9 @@
 import { strict as assert } from "node:assert";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { HACKATHON, HACKATHONS, XPECTRUM_HACKATHON, hackathonBySlug, hackathonPhase, rosterOpen } from "../src/data/hackathon";
+import { GET as openNext } from "../src/app/next/route";
+import { ALL_HACKATHONS, HACKATHON, HACKATHONS, NEXT_HACKATHON, NEXT_PATH, XPECTRUM_HACKATHON, hackathonBySlug, hackathonPhase, openHackathon, rosterOpen } from "../src/data/hackathon";
+import { NEXT_ADDRESS } from "../src/lib/hackathon-certificate/wording";
 import { makeTeamCode, normaliseLinkSlug, normaliseTeamCode, parseEntry, parseMark, parseMemberDetails } from "../src/lib/hackathon-validate";
 import { previewStageAllowed, previewStageFrom } from "../src/lib/hackathon-preview";
 
@@ -17,7 +20,32 @@ test("both hackathons have distinct routes and enrollment is open", () => {
   assert.equal(new Set(HACKATHONS.map((h) => h.eventId)).size, 2);
   assert.equal(new Set(HACKATHONS.map((h) => h.slug)).size, 2);
   assert.equal(hackathonBySlug(XPECTRUM_HACKATHON.slug), XPECTRUM_HACKATHON);
-  assert.equal(hackathonPhase(false, Date.now(), XPECTRUM_HACKATHON), "registration");
+  assert.equal(hackathonPhase(false, Date.parse("2026-12-10T00:00:00Z"), XPECTRUM_HACKATHON), "registration");
+});
+
+test("no dates but registration open means people can register already", () => {
+  const undated = { registrationClosesUtc: null, kickoffUtc: null, deadlineUtc: null, registrationOpen: true };
+  assert.equal(hackathonPhase(false, Date.now(), undated), "registration");
+});
+
+test("the next hackathon has a page and an id of its own, and is not on /hackathons", () => {
+  assert.equal(new Set(ALL_HACKATHONS.map((h) => h.eventId)).size, ALL_HACKATHONS.length);
+  assert.equal(new Set(ALL_HACKATHONS.map((h) => h.slug)).size, ALL_HACKATHONS.length);
+  assert.equal(hackathonBySlug(NEXT_HACKATHON.slug), NEXT_HACKATHON);
+  assert.ok(!HACKATHONS.some((h) => h.eventId === NEXT_HACKATHON.eventId));
+  // It is offered on certificates and in their email exactly while it takes registrations.
+  assert.equal(openHackathon(), hackathonPhase(false, Date.now(), NEXT_HACKATHON) === "registration" ? NEXT_HACKATHON : null);
+});
+
+test("klymb.ai/next, printed on every certificate, opens the next hackathon and keeps where someone came from", () => {
+  assert.equal(NEXT_ADDRESS, `klymb.ai${NEXT_PATH}`);
+  const res = openNext(new Request(`https://www.klymb.ai${NEXT_PATH}?utm_source=certificate-pdf`));
+  assert.equal(res.status, 307);
+  assert.equal(res.headers.get("location"), `https://www.klymb.ai/hackathons/${NEXT_HACKATHON.slug}?utm_source=certificate-pdf`);
+});
+
+test("the Hold On page's register button opens the next hackathon", () => {
+  assert.match(readFileSync("public/hold-on/index.html", "utf8"), new RegExp(`<a id="cta" href="${NEXT_PATH}\\?`));
 });
 
 test("the phase follows the dates, and published results come last", () => {

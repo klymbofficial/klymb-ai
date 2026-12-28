@@ -79,12 +79,15 @@ export function awardLabel(award: Award): string {
   return `${place[0].toUpperCase()}${place.slice(1)} place${award.problem ? `, ${award.problem}` : ""}`;
 }
 
+/** Printed on every certificate (user, 29 Dec): where to join the next hackathon, whichever that is. src/app/next sends it there. */
+export const NEXT_ADDRESS = "klymb.ai/next";
+
 /** One certificate, ready to draw. */
 export interface HackathonCertificate { look: Look; name: string; id: string; words: CertificateWords; /** The page its QR code opens: the certificate's own. */ link: string }
 
 /** All a certificate says, for anyone who can't see the picture. */
 export const certificateAlt = ({ name, words }: Pick<HackathonCertificate, "name" | "words">) =>
-  `Certificate presented to ${name} ${words.reason} ${words.event}, ${words.dates}. Sponsored by Xpectrum AI, issued by Klymb.ai.`;
+  `Certificate presented to ${name} ${words.reason} ${words.event}, ${words.dates}. Sponsored by Xpectrum AI, issued by Klymb.ai. Next hackathon: ${NEXT_ADDRESS}`;
 
 /** A registered name without the handle or roll number typed into it: "Asha Rao (asha99)" and "[07] Asha Rao" are both Asha Rao. A suggestion for an owner to check, never printed unseen. */
 export const nameOnly = (name: string) =>

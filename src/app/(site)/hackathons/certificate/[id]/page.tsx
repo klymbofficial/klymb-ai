@@ -5,10 +5,12 @@ import { cache } from "react";
 import { currentEmail } from "@/auth";
 import { signInForCertificate } from "@/app/(site)/hackathons/actions";
 import { CertificateActions, NameFix } from "@/components/certificate/CertificateActions";
+import { NextHackathon } from "@/components/hackathon/NextHackathon";
 import { site } from "@/data/config";
+import { openHackathon } from "@/data/hackathon";
 import { certificateIdOf, hackathonCertificatePath, linkedInAddUrl, verifyPath } from "@/lib/certificate";
 import { canFixName, certificateById } from "@/lib/certificates";
-import { awardLabel, certificateAlt } from "@/lib/hackathon-certificate/wording";
+import { NEXT_ADDRESS, awardLabel, certificateAlt } from "@/lib/hackathon-certificate/wording";
 import { hackathonCertificateOf } from "@/lib/hackathon-certificates";
 
 type Props = { params: Promise<{ id: string }> };
@@ -25,7 +27,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const robots = { index: false, follow: false };
   if (!c) return { title: "Certificate", robots };
   const title = `${c.cert.name}: ${awardLabel(c.award)}`;
-  const description = `${c.hackathon.name}, ${c.drawing.words.dates}. Sponsored by Xpectrum AI.`;
+  const next = openHackathon();
+  const description = `${c.hackathon.name}, ${c.drawing.words.dates}. Sponsored by Xpectrum AI.${next ? ` ${next.shortName} is open: register at ${NEXT_ADDRESS}` : ""}`;
   return {
     title, description, robots,
     // A page's openGraph and twitter replace the layout's whole, so these repeat its site fields. The picture is opengraph-image.tsx.
@@ -38,6 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  * A hackathon certificate: see it, download it, add it to LinkedIn or share
  * it. It opens for anyone with the link, because many who took part have no
  * account here; signed in, the person it is for can correct their name once.
+ * Whoever they share it with finds the next hackathon under it.
  */
 export default async function HackathonCertificatePage({ params }: Props) {
   const { id: raw } = await params;
@@ -81,6 +85,7 @@ export default async function HackathonCertificatePage({ params }: Props) {
           </form>
         )}
       </div>
+      <NextHackathon />
     </section>
   );
 }

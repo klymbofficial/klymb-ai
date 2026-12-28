@@ -3,7 +3,7 @@ import { availablePrograms, industries, programsForIndustry, programsForRole, ro
 import { site } from "@/data/config";
 import { challenges, publicPath, tracks } from "@/data/tracks";
 import { careerAreaListed, isListed, listed, roadmapCourses } from "@/data/course-cards";
-import { HACKATHONS } from "@/data/hackathon";
+import { ALL_HACKATHONS } from "@/data/hackathon";
 import { openPrograms } from "@/lib/catalog-seo";
 
 /** Canonical public pages only. A build timestamp isn't a content modification date. */
@@ -23,7 +23,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...(liveChallenges.length ? ["/challenges"] : []),
     ...liveChallenges.map(publicPath),
     "/hackathons",
-    ...HACKATHONS.map((h) => `/hackathons/${h.slug}`),
+    ...ALL_HACKATHONS.map((h) => `/hackathons/${h.slug}`),
+    "/hold-on",
     "/system-design",
     "/system-design/english",
     "/learn/system-design",

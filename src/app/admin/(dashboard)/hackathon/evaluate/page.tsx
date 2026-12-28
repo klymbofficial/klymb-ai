@@ -2,7 +2,7 @@ import Link from "next/link";
 import { EmptyState } from "@/components/admin/EmptyState";
 import { PageTitle } from "@/components/admin/PageTitle";
 import { BulkRunner, CaseUpload } from "@/components/hackathon/EvalForms";
-import { HACKATHON, HACKATHONS, hackathonBySlug } from "@/data/hackathon";
+import { ALL_HACKATHONS, HACKATHON, hackathonBySlug } from "@/data/hackathon";
 import { requireAdmin } from "@/lib/admin/auth";
 import { reviewConfigured, reviewModel } from "@/lib/admin/hackathon-ai-review";
 import { leaderboard, teamResultIds } from "@/lib/admin/hackathon-eval-data";
@@ -46,7 +46,7 @@ export default async function EvaluatePage({ searchParams }: { searchParams: Pro
         actions={<Link href={`/admin/hackathon?event=${h.slug}`} className="rounded-lg border border-line/50 px-3 py-1.5 text-xs font-bold hover:bg-ink hover:text-paper">Back to teams</Link>}
       />
       <nav aria-label="Choose a hackathon" className="mb-6 flex flex-wrap gap-2">
-        {HACKATHONS.map((x) => (
+        {ALL_HACKATHONS.map((x) => (
           <Link key={x.slug} href={`/admin/hackathon/evaluate?event=${x.slug}`} aria-current={x.slug === h.slug ? "page" : undefined}
             className={`rounded-full border px-4 py-1.5 text-sm font-bold ${x.slug === h.slug ? "border-ink bg-ink text-paper" : "border-line/50"}`}>
             {x.shortName}

@@ -3,8 +3,9 @@ import { certificateAlt, type Award, type HackathonCertificate } from "./wording
 /**
  * "Your certificate is ready", in the certificate's own look (user, 28 Dec):
  * the ticket on orange for Vibe Code and on black for Xpectrum, what it is
- * for, and one button to its page. It carries links, not files, and reads in
- * full with pictures off. Pure; unit-tested in tests/hackathon-certificate.test.ts.
+ * for, and one button to its page. Under that, while the next hackathon is
+ * open, an invitation to it (user, 29 Dec). It carries links, not files, and
+ * reads in full with pictures off. Pure; unit-tested in tests/hackathon-certificate.test.ts.
  */
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -23,6 +24,8 @@ export function hackathonCertificateEmail(p: {
   /** The certificate's page, its picture, and where anyone can check it. */
   url: string; pictureUrl: string; verifyUrl: string;
   siteUrl: string; supportEmail: string;
+  /** The hackathon taking registrations now, and where to register. Null leaves the invitation out. */
+  next: { name: string; url: string } | null;
 }): { subject: string; html: string; text: string } {
   const { certificate: c, award } = p;
   const { event, banner, dates } = c.words;
@@ -37,9 +40,15 @@ export function hackathonCertificateEmail(p: {
   const fix = "Name spelled wrong? Sign in on that page with this email address to correct it once, or reply to this email.";
   const check = p.verifyUrl.replace(/^https?:\/\/(www\.)?/, "");
   const band = BAND[c.look];
+  const invite = p.next && {
+    title: place ? "Come back for the next one." : "You can be the next winner.",
+    line: `${p.next.name} is open for registration. 48 hours, online and free, solo or in a team of up to three.`,
+    url: p.next.url,
+  };
 
   const text = [
     title, "", `${line} ${how}`, "", `Get your certificate: ${p.url}`, "", fix, "",
+    ...(invite ? [invite.title, invite.line, `Register: ${invite.url}`, ""] : []),
     `${event}, ${dates}. Sponsored by Xpectrum AI.`, `Certificate ${c.id}. Anyone can check it at ${check}`, "",
     `Questions? Reply to this email or write to ${p.supportEmail}.`, "", "Team Klymb.ai",
   ].join("\n");
@@ -61,7 +70,13 @@ export function hackathonCertificateEmail(p: {
   <table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0 0"><tr><td style="border-radius:8px;background:${INK}"><a href="${esc(p.url)}" style="display:inline-block;padding:15px 28px;font-size:16px;font-weight:700;color:#ffffff;text-decoration:none">Get your certificate</a></td></tr></table>
   <p style="margin:20px 0 0;font-size:14px;line-height:1.55;color:${MUTED}">${esc(fix)}</p>
 </td></tr>
-<tr><td style="padding:26px 28px 28px"><div style="border-top:1px solid ${LINE};padding-top:18px;font-size:13px;line-height:1.65;color:${MUTED}">
+${invite ? `<tr><td style="padding:28px 28px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${INK};border-radius:10px"><tr><td style="padding:24px 24px 26px;color:#ffffff">
+  <div style="font-family:${MONO};font-size:13px;font-weight:700;letter-spacing:2px;color:#fb4828">///&nbsp; NEXT HACKATHON</div>
+  <h2 style="margin:10px 0 0;font-size:23px;line-height:1.2;font-weight:800;letter-spacing:-0.4px;color:#ffffff">${esc(invite.title)}</h2>
+  <p style="margin:8px 0 0;font-size:16px;line-height:1.55;color:#e4e3dd">${esc(invite.line).replace("48 hours", "48&nbsp;hours")}</p>
+  <table role="presentation" cellpadding="0" cellspacing="0" style="margin:18px 0 0"><tr><td style="border-radius:8px;background:#fb4828"><a href="${esc(invite.url)}" style="display:inline-block;padding:13px 24px;font-size:16px;font-weight:700;color:${INK};text-decoration:none">Register now</a></td></tr></table>
+</td></tr></table></td></tr>
+` : ""}<tr><td style="padding:26px 28px 28px"><div style="border-top:1px solid ${LINE};padding-top:18px;font-size:13px;line-height:1.65;color:${MUTED}">
   ${esc(event)}, ${esc(dates)}. Sponsored by Xpectrum&nbsp;AI.<br>
   Certificate <span style="font-family:${MONO};color:${INK}">${esc(c.id)}</span>. Anyone can check it at <a href="${esc(p.verifyUrl)}" style="color:${INK}">${esc(check)}</a>.<br>
   Questions? Reply to this email or write to <a href="mailto:${esc(p.supportEmail)}" style="color:${INK}">${esc(p.supportEmail)}</a>.

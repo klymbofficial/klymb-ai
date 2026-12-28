@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { CertificateSheet } from "@/components/certificate/CertificateSheet";
+import { NextHackathon } from "@/components/hackathon/NextHackathon";
 import { certificateDate, certificateIdOf, hackathonCertificatePath, verifyPath } from "@/lib/certificate";
 import { CERTIFIED_COURSES, certificateById } from "@/lib/certificates";
 import { awardLabel, certificateAlt } from "@/lib/hackathon-certificate/wording";
@@ -57,6 +58,7 @@ export default async function VerifyPage({ params }: { params: Promise<{ id: str
         // eslint-disable-next-line @next/next/no-img-element -- already drawn at the size it is shown
         <img src={`${hackathonCertificatePath(id)}/picture?v=${cert.nameFixedAt ? 2 : 1}`} width={1123} height={794} alt={certificateAlt(event.drawing)} className="h-auto w-full rounded-md border border-line/30" />
       )}
+      {valid && event && <NextHackathon />}
     </section>
   );
 }

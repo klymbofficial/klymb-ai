@@ -1,5 +1,5 @@
 import "server-only";
-import { HACKATHON, HACKATHONS, type HackathonConfig } from "@/data/hackathon";
+import { ALL_HACKATHONS, HACKATHON, type HackathonConfig } from "@/data/hackathon";
 import { db } from "@/lib/db/client";
 
 /** Postgres: no such table. Code can go live before its migration. */
@@ -160,7 +160,7 @@ export interface AdminLink {
 export async function adminLinks(): Promise<AdminLink[]> {
   const sql = db();
   if (!sql) return [];
-  const events = HACKATHONS.map((h) => h.eventId);
+  const events = ALL_HACKATHONS.map((h) => h.eventId);
   const [links, counts] = await Promise.all([
     sql.rows<{ slug: string; label: string; clicks: number; created_at: string }>`select slug, label, clicks, created_at from course.hackathon_links order by created_at desc`,
     sql.rows<{ source_link: string; event_id: string; n: number }>`
@@ -204,7 +204,7 @@ export interface DailyRegistrations {
 export async function adminDaily(): Promise<DailyRegistrations[]> {
   const sql = db();
   if (!sql) return [];
-  const events = HACKATHONS.map((h) => h.eventId);
+  const events = ALL_HACKATHONS.map((h) => h.eventId);
   const [people, teams] = await Promise.all([
     sql.rows<{ day: string; event_id: string; n: number }>`
       select to_char((created_at at time zone 'Asia/Kolkata')::date, 'YYYY-MM-DD') as day, event_id, count(*)::int as n

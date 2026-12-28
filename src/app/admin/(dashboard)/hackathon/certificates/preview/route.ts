@@ -5,7 +5,7 @@ import { verifyPath } from "@/lib/certificate";
 import { hackathonCertificatePdf, hackathonCertificateSvg } from "@/lib/hackathon-certificate/draw";
 import { hackathonCertificateEmail } from "@/lib/hackathon-certificate/email";
 import { CERTIFICATE_EVENTS, placeOf, type Award } from "@/lib/hackathon-certificate/wording";
-import { certificatePeople, hackathonCertificate } from "@/lib/hackathon-certificates";
+import { certificatePeople, hackathonCertificate, nextHackathonUrl, nextInvitation } from "@/lib/hackathon-certificates";
 import { MAIL_SUPPORT } from "@/lib/mail";
 
 /** The real number is drawn when the certificate is made. */
@@ -33,7 +33,7 @@ export async function GET(req: Request) {
     if (q.get("as") === "email") {
       const { html } = hackathonCertificateEmail({
         certificate: drawing, award: { place, problem }, url: `${site.url}/hackathons`, verifyUrl: `${site.url}${verifyPath(SAMPLE_ID)}`,
-        pictureUrl: `/admin/hackathon/certificates/preview?event=${h.slug}&sample=${place ?? 0}`, siteUrl: site.url, supportEmail: MAIL_SUPPORT,
+        pictureUrl: `/admin/hackathon/certificates/preview?event=${h.slug}&sample=${place ?? 0}`, siteUrl: site.url, supportEmail: MAIL_SUPPORT, next: nextInvitation(),
       });
       return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "private, no-store" } });
     }
@@ -45,6 +45,6 @@ export async function GET(req: Request) {
     if (!person || person.nameProblem) return new Response("That person has no certificate to preview.", { status: 404 });
     drawing = draft(person.award, person.name);
   }
-  const pdf = await hackathonCertificatePdf(drawing, `${site.url}/hackathons`);
+  const pdf = await hackathonCertificatePdf(drawing, nextHackathonUrl("certificate-pdf"));
   return new Response(new Uint8Array(pdf), { headers: { "Content-Type": "application/pdf", "Content-Disposition": "inline", "Cache-Control": "private, no-store" } });
 }

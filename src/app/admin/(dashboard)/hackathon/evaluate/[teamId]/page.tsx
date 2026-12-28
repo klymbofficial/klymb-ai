@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { PageTitle } from "@/components/admin/PageTitle";
 import { ScoreForm } from "@/components/hackathon/AdminForms";
 import { AiReviewButton, ApiRunner, ChecksForm, CopyBlock, RubricForm } from "@/components/hackathon/EvalForms";
-import { HACKATHONS } from "@/data/hackathon";
+import { ALL_HACKATHONS } from "@/data/hackathon";
 import { requireAdmin } from "@/lib/admin/auth";
 import { reviewConfigured, reviewModel } from "@/lib/admin/hackathon-ai-review";
 import { entryForTeam, eventCases, teamAiReview, teamJudgeScores, teamResults, type CaseResult } from "@/lib/admin/hackathon-eval-data";
@@ -34,7 +34,7 @@ export default async function EvaluateTeamPage({ params }: { params: Promise<{ t
   if (!UUID.test(teamId)) notFound();
   const entry = await entryForTeam(teamId);
   if (!entry) notFound();
-  const h = HACKATHONS.find((x) => x.eventId === entry.eventId);
+  const h = ALL_HACKATHONS.find((x) => x.eventId === entry.eventId);
   if (!h) notFound();
   const [cases, results, ai, judges] = await Promise.all([eventCases(h.eventId), teamResults(teamId), teamAiReview(teamId), teamJudgeScores(teamId, admin.email)]);
   const brief = cases[entry.briefId];

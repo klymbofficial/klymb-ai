@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { currentEmail } from "@/auth";
-import { HACKATHON, HACKATHONS, hackathonBySlug, rosterOpen, type HackathonConfig } from "@/data/hackathon";
+import { ALL_HACKATHONS, HACKATHON, hackathonBySlug, rosterOpen, type HackathonConfig } from "@/data/hackathon";
 import { LINK_COOKIE, linkFromCookie } from "@/lib/hackathon-links";
 import { addInterest, createTeam, currentPhase, joinTeam, publishedResults, removeMember, saveEntry } from "@/lib/hackathon";
 import { PREVIEW_STAGE_COOKIE, previewStageAllowed, previewStageFrom } from "@/lib/hackathon-preview";
@@ -106,6 +106,6 @@ export async function setHackathonPreviewStage(form: FormData): Promise<void> {
   const stage = previewStageFrom(String(form.get("stage") ?? ""));
   if (stage) store.set(PREVIEW_STAGE_COOKIE, stage, { path: "/", httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: 60 * 60 * 24 * 7 });
   else store.delete(PREVIEW_STAGE_COOKIE);
-  for (const h of HACKATHONS) refresh(h);
+  for (const h of ALL_HACKATHONS) refresh(h);
 }
 
