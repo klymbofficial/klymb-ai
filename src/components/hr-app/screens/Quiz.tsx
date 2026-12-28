@@ -5,8 +5,8 @@ import { Inline } from "@/components/course/inline";
 import { Icon } from "@/components/course-app/icons";
 import { stagger, useCountUp } from "@/components/course-app/ui";
 import type { Block, CourseModule } from "@/data/courses/types";
-import type { App } from "../HrApp";
-import { percent } from "../model";
+import type { App, Exam } from "../HrApp";
+import { groupOfDay, groupsOf, percent } from "../model";
 import { DayHeader } from "./Player";
 
 export type QuizBlock = Extract<Block, { type: "quiz" }>;
@@ -59,16 +59,56 @@ export function QuizIntro({ app, quiz, retake }: { app: App; quiz: QuizBlock; re
   );
 }
 
+/** "Module 2 assessment", or "Day quiz". */
+const labelOf = (app: App) => (app.exam ? `Module ${app.exam.label} assessment` : `${app.course.unit ?? "Day"} quiz`);
+
+/**
+ * Before a module assessment's first question: what it asks, as a day's quiz
+ * opening card does, on a screen of its own (there is no video behind it).
+ */
+export function ExamIntro({ app, exam }: { app: App; exam: Exam }) {
+  const total = exam.quiz.questions.length;
+  const best = app.progress.quiz[exam.slug];
+  const done = app.progress.done.includes(exam.slug);
+  return (
+    <div className="sd-a-screen flex w-full max-w-[820px] flex-col lg:gap-4">
+      <DayHeader app={app} mod={null} onBack={() => app.go("home")} />
+      <div className="flex flex-col px-5 pt-1 pb-7 lg:px-0">
+        <AssessmentHeader label={labelOf(app)} />
+        <div className="flex flex-col gap-3.5 pt-4">
+          <div className="flex flex-col gap-3.5 rounded-xl bg-sd-surface p-[18px]">
+            <h3 className="m-0 text-[28px] leading-none tracking-[-0.035em] text-balance lg:text-[38px]">{exam.quiz.title}</h3>
+            <p className="m-0 max-w-[620px] text-[15px] text-pretty text-sd-n-800">
+              Every question is about the days of Module {exam.label}, {exam.group}. Take your time: nothing is timed, and you can retake it. {done ? "You've passed it already." : best ? `Your best so far: ${best.score}/${best.total}.` : ""}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <span className="sd-tag sd-tag-neutral rounded-md">{total} questions</span>
+              <span className="sd-tag sd-tag-neutral rounded-md">About {exam.quiz.minutes} min</span>
+              <span className="sd-tag sd-tag-accent rounded-md">{exam.quiz.passMark} of {total} to pass</span>
+              <span className="sd-tag sd-tag-neutral rounded-md">Answers at the end</span>
+            </div>
+            {exam.quiz.alsoNeed && <p className="m-0 text-[13px] text-pretty text-sd-n-700"><Inline text={exam.quiz.alsoNeed} /></p>}
+            <div className="flex flex-wrap items-center gap-2">
+              <button type="button" onClick={app.startQuiz} className="sd-btn sd-btn-primary h-[52px] w-full justify-between text-base sm:w-[280px]">{best ? "Retake assessment" : "Start assessment"}<Icon name="arrowR" size={18} /></button>
+              <button type="button" onClick={() => app.go("home")} className="sd-btn sd-btn-ghost h-[52px] gap-2"><Icon name="chevL" size={16} />Back to the course</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /** One question at a time, no feedback until the end, as System Design's lesson check asks them. */
-export function QuizQuestion({ app, mod, quiz, run }: { app: App; mod: CourseModule; quiz: QuizBlock; run: QuizRun }) {
+export function QuizQuestion({ app, mod, quiz, run }: { app: App; mod: CourseModule | null; quiz: QuizBlock; run: QuizRun }) {
   const q = quiz.questions[run.idx];
   const pick = run.answers[run.idx];
   const last = run.idx === quiz.questions.length - 1;
   return (
     <div className="sd-a-screen flex flex-1 max-w-[820px] flex-col lg:gap-4">
-      <DayHeader app={app} mod={mod} onBack={() => app.go("player")} />
+      <DayHeader app={app} mod={mod} onBack={() => (app.exam ? app.openExam(app.exam.slug) : app.go("player"))} />
       <div className="flex flex-1 flex-col px-5 pt-1 lg:px-0">
-        <AssessmentHeader label={`${app.course.unit ?? "Day"} quiz`} n={run.idx + 1} total={quiz.questions.length} />
+        <AssessmentHeader label={labelOf(app)} n={run.idx + 1} total={quiz.questions.length} />
         <div className="flex flex-1 flex-col pt-4">
           <div key={run.idx} className={clsx(run.idx % 2 ? "sd-a-side" : "sd-a-side-b", "flex flex-col gap-[18px] pb-5")}>
             <h3 className="m-0 text-[26px] leading-[1.08] tracking-[-0.03em] text-balance lg:text-[34px]"><Inline text={q.q} /></h3>
@@ -107,7 +147,7 @@ export function QuizQuestion({ app, mod, quiz, run }: { app: App; mod: CourseMod
 }
 
 /** The score on System Design's dark card, what it means for the day, then every question with its answer explained. */
-export function Results({ app, mod, quiz, run }: { app: App; mod: CourseModule; quiz: QuizBlock; run: QuizRun }) {
+export function Results({ app, mod, quiz, run }: { app: App; mod: CourseModule | null; quiz: QuizBlock; run: QuizRun }) {
   const unit = app.course.unit ?? "Day";
   const total = quiz.questions.length;
   const score = run.score ?? 0;
@@ -115,22 +155,33 @@ export function Results({ app, mod, quiz, run }: { app: App; mod: CourseModule; 
   const passed = score >= mark;
   const pct = percent({ score, total });
   const shown = useCountUp(pct);
-  const next = app.rows[mod.number];
+  const exam = app.exam;
+  const n = app.cur + 1;
+  const next = app.rows[n];
+  // The day just passed may be its module's last: its assessment opens now.
+  const at = mod ? groupOfDay(app.course, n) : null;
+  const test = at?.assessment && at.to === n ? groupsOf(app.course, app.rows, app.progress)[at.n - 1]?.assessment : null;
+  const opened = test && test.open && !test.done ? ` The Module ${at!.label} assessment is open too.` : "";
   // An earlier day retaken: the next one may be open, or done, already.
-  const after = !next
-    ? "That was the last day. Well done."
-    : next.done
-      ? `${unit} ${mod.number} is complete.`
-      : !next.mod
-        ? `${unit} ${mod.number} is complete. ${unit} ${next.n}, "${next.title}", is coming soon. We'll open it here.`
-        : next.state.state === "open"
-          ? `${unit} ${mod.number} is complete. ${unit} ${next.n} is open now.`
-          : `${unit} ${mod.number} is complete. ${unit} ${next.n} opens tomorrow.`;
+  const after = exam
+    ? `Module ${exam.label} is complete.${app.rows.every((r) => r.done || !r.mod) ? "" : " Carry on with the next day."}`
+    : !next
+      ? `That was the last day. Well done.${opened}`
+      : next.done
+        ? `${unit} ${mod?.number} is complete.${opened}`
+        : !next.mod
+          ? `${unit} ${mod?.number} is complete. ${unit} ${next.day}, "${next.title}", is coming soon. We'll open it here.`
+          : next.state.state === "open"
+            ? `${unit} ${mod?.number} is complete. ${unit} ${next.day} is open now.${opened}`
+            : `${unit} ${mod?.number} is complete. ${unit} ${next.day} opens tomorrow.${opened}`;
+  const notYet = exam
+    ? `You need ${mark} of ${total} to pass the Module ${exam.label} assessment. Read the answers below, go back over the module's days if you like, then retake it.`
+    : `You need ${mark} of ${total} to complete ${unit} ${mod?.number}. Read the answers below or watch the video again, then retake the quiz.`;
   return (
     <div className="sd-a-screen flex w-full max-w-[820px] flex-col lg:gap-4">
       <DayHeader app={app} mod={mod} onBack={() => app.go("home")} />
       <div className="flex flex-col px-5 pt-1 pb-7 lg:px-0">
-        <AssessmentHeader label={`${unit} quiz`} />
+        <AssessmentHeader label={labelOf(app)} />
         <div className="flex flex-col gap-6 pt-4">
           <div role="status" className="sd-a-in flex flex-col gap-[18px] rounded-2xl bg-sd-ink p-[22px] text-sd-bg">
             <div className="flex flex-wrap items-end justify-between gap-x-5 gap-y-2">
@@ -147,12 +198,12 @@ export function Results({ app, mod, quiz, run }: { app: App; mod: CourseModule; 
               </div>
               <span className="text-xs text-sd-n-300">Pass mark {mark} of {total}</span>
             </div>
-            <p className="m-0 max-w-[520px] text-[15px] leading-[1.45] text-pretty">{passed ? after : `You need ${mark} of ${total} to complete ${unit} ${mod.number}. Read the answers below or watch the video again, then retake the quiz.`}</p>
+            <p className="m-0 max-w-[520px] text-[15px] leading-[1.45] text-pretty">{passed ? after : notYet}</p>
             <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2.5">
               {passed
                 ? <button type="button" onClick={() => app.go("home")} className={onDark}>Continue<Icon name="arrowR" size={18} /></button>
-                : <button type="button" onClick={app.startQuiz} className={onDark}>Retake quiz<Icon name="rotL" size={18} /></button>}
-              <button type="button" onClick={() => app.go("player")} className="sd-btn h-[52px] gap-2 text-[15px] text-sd-bg hover:bg-white/10"><Icon name="play" size={16} />Watch the video again</button>
+                : <button type="button" onClick={app.startQuiz} className={onDark}>{exam ? "Retake assessment" : "Retake quiz"}<Icon name="rotL" size={18} /></button>}
+              {!exam && <button type="button" onClick={() => app.go("player")} className="sd-btn h-[52px] gap-2 text-[15px] text-sd-bg hover:bg-white/10"><Icon name="play" size={16} />Watch the video again</button>}
             </div>
           </div>
 

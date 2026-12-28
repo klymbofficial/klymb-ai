@@ -3,6 +3,11 @@
  * to a narrow column on the System Design app's ground.
  */
 .sd-app .hr-notes { --crs-top: 0px; --c-bg: var(--sd-bg); }
+/* The reader sets 17px text and rem headings; the narrow panel needs smaller. */
+.sd-app .hr-notes.crs-article { font-size: 14px; line-height: 1.65; }
+.sd-app .hr-notes.crs-article h2 { font-size: 16px; }
+.sd-app .hr-notes.crs-article h3 { font-size: 14.5px; }
+.sd-app .hr-notes .crs-h2-num { font-size: 11px; padding: 1px 6px; }
 .sd-app .hr-notes .crs-table table { min-width: 0; font-size: 0.84rem; }
 .sd-app .hr-notes .crs-table th,
 .sd-app .hr-notes .crs-table td { padding: 7px 8px; }

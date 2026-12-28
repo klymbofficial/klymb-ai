@@ -110,7 +110,7 @@ export const exercise = (e: {
   ...e,
 });
 /** A narrated video lesson, played from the course's video folder. */
-export const video = (v: { title: string; file: string; minutes: number; captions?: string; poster?: string; credit?: string }): Block => ({
+export const video = (v: { title: string; file: string; minutes: number; captions?: string; poster?: string; credit?: string; part?: string; optional?: boolean }): Block => ({
   type: "video",
   ...v,
 });

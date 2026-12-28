@@ -7,15 +7,18 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { saveCourseProgress } from "@/app/(learn)/learn/courses/actions";
 import { Icon, type IconName } from "@/components/course-app/icons";
 import { KlymbLogo } from "@/components/layout/KlymbLogo";
-import type { Course } from "@/data/courses/types";
+import type { Course, ModuleAssessment } from "@/data/courses/types";
 import { Commitment, useStoredCommitment, type Signed } from "./Commitment";
-import { dayRows, needsPromises, quizOf, streak, type PlayerTab, type Progress, type Screen, type Tab } from "./model";
+import { assessmentOf, dayRows, groupNo, needsPromises, quizOf, streak, type PlayerTab, type Progress, type Screen, type Tab } from "./model";
 import { Home } from "./screens/Home";
 import { Player } from "./screens/Player";
 import { ProgressScreen } from "./screens/Progress";
-import { QuizQuestion, Results, type QuizRun } from "./screens/Quiz";
+import { ExamIntro, QuizQuestion, Results, type QuizBlock, type QuizRun } from "./screens/Quiz";
 
 export interface HrUser { email: string; name: string | null }
+
+/** The module assessment being taken: its questions, and the module it closes. */
+export interface Exam { slug: string; label: number; group: string; quiz: ModuleAssessment }
 
 const TABS: [Tab, string, IconName][] = [["home", "Course", "layers"], ["progress", "Progress", "chart"]];
 
@@ -36,6 +39,9 @@ export interface App {
   setPtab: (t: PlayerTab) => void;
   /** The quiz's opening card is on screen, in place of the day's video. */
   asking: boolean;
+  /** The module assessment open now, in place of a day's quiz. */
+  exam: Exam | null;
+  openExam: (slug: string) => void;
   openQuiz: () => void;
   startQuiz: () => void;
   answer: (i: number) => void;
@@ -59,6 +65,7 @@ export function HrApp({ course, user, initial, initialDoneAt, timeZone }: { cour
   const [doneAt, setDoneAt] = useState(initialDoneAt);
   const [run, setRun] = useState<QuizRun | null>(null);
   const [asking, setAsking] = useState(false);
+  const [exam, setExam] = useState<Exam | null>(null);
   const [signedNow, setSigned] = useState<Signed | null>(null);
   // The day being started while the promises are on screen.
   const [starting, setStarting] = useState<number | null>(null);
@@ -90,6 +97,7 @@ export function HrApp({ course, user, initial, initialDoneAt, timeZone }: { cour
     if (patch?.ptab) setPtab(patch.ptab);
     if (to === "home" || to === "progress") setTab(to);
     setAsking(false);
+    setExam(null);
     setScreen(to);
   };
   // Starting the first day asks for the promises; signing them opens it.
@@ -99,10 +107,20 @@ export function HrApp({ course, user, initial, initialDoneAt, timeZone }: { cour
   };
 
   const mod = course.modules[cur];
-  const quiz = mod ? quizOf(mod) : null;
+  // A module assessment asks its questions as a day's quiz does.
+  const quiz: QuizBlock | null = exam ? { type: "quiz", questions: exam.quiz.questions, passMark: exam.quiz.passMark } : mod ? quizOf(mod) : null;
+  // Where the score is kept: the assessment's own slug, or the day's.
+  const slug = exam?.slug ?? mod?.slug;
 
   const app: App = {
-    course, user, timeZone, progress, doneAt, rows, streak: st, cur, ptab, run, signed, go, setPtab, asking,
+    course, user, timeZone, progress, doneAt, rows, streak: st, cur, ptab, run, signed, go, setPtab, asking, exam,
+    openExam: (s) => {
+      const a = assessmentOf(course, s);
+      if (!a) return;
+      setExam({ slug: s, label: groupNo(course, a.n), group: a.group.title, quiz: a.quiz });
+      setAsking(false);
+      setScreen("exam");
+    },
     openQuiz: () => setAsking(true),
     startQuiz: () => {
       if (!quiz) return;
@@ -111,20 +129,21 @@ export function HrApp({ course, user, initial, initialDoneAt, timeZone }: { cour
     },
     answer: (i) => setRun((r) => (r ? { ...r, answers: r.answers.map((a, k) => (k === r.idx ? i : a)) } : r)),
     next: () => {
-      if (!run || !quiz || !mod) return;
+      if (!run || !quiz || !slug) return;
       if (run.idx < quiz.questions.length - 1) return setRun({ ...run, idx: run.idx + 1 });
       const score = run.answers.filter((a, i) => a === quiz.questions[i].answer).length;
       const total = quiz.questions.length;
       const passed = score >= (quiz.passMark ?? total);
       setRun({ ...run, stage: "done", score });
       setProgress((p) => {
-        const prev = p.quiz[mod.slug];
-        const q = prev && prev.score >= score ? p.quiz : { ...p.quiz, [mod.slug]: { score, total } };
-        return { done: passed && !p.done.includes(mod.slug) ? [...p.done, mod.slug] : p.done, quiz: q };
+        const prev = p.quiz[slug];
+        const q = prev && prev.score >= score ? p.quiz : { ...p.quiz, [slug]: { score, total } };
+        return { done: passed && !p.done.includes(slug) ? [...p.done, slug] : p.done, quiz: q };
       });
-      if (passed && !doneAt[mod.slug]) setDoneAt((d) => ({ ...d, [mod.slug]: new Date().toISOString() }));
-      // The server grades the pace and keeps the best score; a pass completes the day there too.
-      void saveCourseProgress(course.slug, mod.slug, { quiz: { score, total } }).catch(() => {});
+      // A pass is a day of learning for the streak; an assessment opens no day (the pace reads days only).
+      if (passed && !doneAt[slug]) setDoneAt((d) => ({ ...d, [slug]: new Date().toISOString() }));
+      // The server grades the pace and keeps the best score; a pass completes the day (or the assessment) there too.
+      void saveCourseProgress(course.slug, slug, { quiz: { score, total } }).catch(() => {});
       setScreen("results");
     },
     prev: () => setRun((r) => (r && r.idx > 0 ? { ...r, idx: r.idx - 1 } : r)),
@@ -143,8 +162,9 @@ export function HrApp({ course, user, initial, initialDoneAt, timeZone }: { cour
           {screen === "home" && <Home app={app} />}
           {screen === "progress" && <ProgressScreen app={app} />}
           {screen === "player" && mod && <Player app={app} mod={mod} />}
-          {screen === "quiz" && mod && quiz && run && <QuizQuestion key={run.idx} app={app} mod={mod} quiz={quiz} run={run} />}
-          {screen === "results" && mod && quiz && run && <Results app={app} mod={mod} quiz={quiz} run={run} />}
+          {screen === "exam" && exam && <ExamIntro app={app} exam={exam} />}
+          {screen === "quiz" && (exam || mod) && quiz && run && <QuizQuestion key={run.idx} app={app} mod={exam ? null : mod} quiz={quiz} run={run} />}
+          {screen === "results" && (exam || mod) && quiz && run && <Results app={app} mod={exam ? null : mod} quiz={quiz} run={run} />}
         </main>
       </div>
       {showTabs && <TabBar tab={tab} go={go} />}
@@ -152,6 +172,7 @@ export function HrApp({ course, user, initial, initialDoneAt, timeZone }: { cour
         <Commitment
           course={course.slug}
           user={user}
+          first={`${course.unit ?? "Day"} ${rows[0]?.day ?? 1}`}
           onBack={() => setStarting(null)}
           onSigned={(sg) => { setSigned(sg); setStarting(null); show("player", { cur: starting, ptab: "lessons" }); }}
         />

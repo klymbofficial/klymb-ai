@@ -3,6 +3,7 @@ import { type Db } from "@/lib/db/client";
 import { ANALYST_COURSE } from "@/lib/analyst-course";
 import { SD_COURSE } from "@/lib/sd-offer";
 import { SUBSCRIPTION } from "@/lib/subscription";
+import { VIBE_COURSE } from "@/lib/vibe-course";
 
 /**
  * Records a paid order and, when it bought a course, opens that course.
@@ -24,7 +25,7 @@ export function recordPaid(sql: Db, orderId: string, paymentId: string) {
       select paid.email, u.id, paid.track, 'payment', paid.id
         from paid
         left join public."User" u on u.email = paid.email
-       where paid.track in (${SD_COURSE}, ${ANALYST_COURSE}, ${SUBSCRIPTION})
+       where paid.track in (${SD_COURSE}, ${ANALYST_COURSE}, ${SUBSCRIPTION}, ${VIBE_COURSE})
       on conflict (email, course) do update
         set status = 'active', source = 'payment', payment_id = excluded.payment_id, updated_at = now()
     )

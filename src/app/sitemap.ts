@@ -27,7 +27,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/system-design",
     "/system-design/english",
     "/learn/system-design",
-    ...["ai-for-hr", "ai-for-project-managers"].filter(isListed).map((slug) => `/learn/${slug}`),
+    ...["ai-for-hr", "ai-for-project-managers", "vibe-code-to-production"].filter(isListed).map((slug) => `/learn/${slug}`),
     "/subscription",
     "/teams",
     "/counseling",

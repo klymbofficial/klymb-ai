@@ -26,3 +26,6 @@ export function saveSpot(course: string, email: string, day: string, spot: Spot 
   if (spot) all[day] = spot; else delete all[day];
   try { localStorage.setItem(key(course, email), JSON.stringify(all)); } catch { /* private mode: nothing kept */ }
 }
+
+/** Where a day's video is kept: the day itself for its first (or only) video, the day and file for any other. */
+export const partKey = (day: string, part: number, file: string) => (part === 0 ? day : `${day}#${file}`);

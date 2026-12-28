@@ -41,8 +41,8 @@ const PLEDGES: { icon: IconName; title: string; body: string }[] = [
 
 const HOLD_MS = 1200;
 
-/** "Make two promises", when Day 1 is started: tick both, sign, and hold to commit. As System Design's, with a way back. */
-export function Commitment({ course, user, onSigned, onBack }: { course: string; user: HrUser; onSigned: (s: Signed) => void; onBack: () => void }) {
+/** "Make two promises", when the first day is started: tick both, sign, and hold to commit. As System Design's, with a way back. `first` is how that day is shown ("Day 1", or "Day 0" in a course counted from 0). */
+export function Commitment({ course, user, onSigned, onBack, first = "Day 1" }: { course: string; user: HrUser; onSigned: (s: Signed) => void; onBack: () => void; first?: string }) {
   const [pledge, setPledge] = useState([false, false]);
   const [name, setName] = useState(user.name ?? "");
   const [holding, setHolding] = useState(false);
@@ -140,7 +140,7 @@ export function Commitment({ course, user, onSigned, onBack }: { course: string;
               <span className="text-xs text-sd-n-700">Signed {signedOn}</span>
             </div>
             <button type="button" onClick={() => onSigned(done)} className="sd-btn sd-btn-primary sd-btn-block mt-auto h-14 justify-between text-base lg:mt-2">
-              Start Day 1 <Icon name="arrowR" />
+              Start {first} <Icon name="arrowR" />
             </button>
           </>
         )}

@@ -3,7 +3,7 @@
 import "@/components/course/course.css";
 import "../hr-app.css";
 import clsx from "clsx";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { LessonPlayer } from "@/components/company/learn/LessonPlayer";
 import { BlockRenderer } from "@/components/course/block-renderer";
 import { CourseProgressProvider } from "@/components/course/course-progress";
@@ -11,43 +11,49 @@ import { Icon } from "@/components/course-app/icons";
 import { BackButton, LessonMark } from "@/components/course-app/ui";
 import type { CourseModule } from "@/data/courses/types";
 import type { App } from "../HrApp";
-import { groupsOf, notesOf, percent, quizOf, videoOf, type DayRow, type PlayerTab } from "../model";
-import { readSpot, saveSpot } from "../spots";
+import { extrasOf, groupOfDay, groupsOf, notesOf, percent, quizOf, videoMinutes, videosOf, type DayRow, type Group, type PlayerTab, type VideoBlock } from "../model";
+import { partKey, readSpot, saveSpot } from "../spots";
 import { AssessmentHeader, QuizIntro } from "./Quiz";
 
-/** Back, and where this is: "Day 4 · Question the first answer". */
-export function DayHeader({ app, mod, onBack }: { app: App; mod: CourseModule; onBack: () => void }) {
-  const group = app.course.groups?.find((g) => mod.number >= g.from && mod.number <= g.to);
+/** Back, and where this is: "Day 4 · Question the first answer", or "Module 2 · Assessment". */
+export function DayHeader({ app, mod, onBack }: { app: App; mod: CourseModule | null; onBack: () => void }) {
+  const at = mod ? groupOfDay(app.course, app.course.modules.indexOf(mod) + 1) : null;
+  const text = app.exam
+    ? `Module ${app.exam.label} · ${app.exam.group}`
+    : `${app.course.unit ?? "Day"} ${mod?.number ?? ""} · ${at?.title ?? app.course.title}`;
   return (
     <div className="flex items-center gap-2 px-3 pt-1 pb-2.5 lg:p-0">
       <BackButton onClick={onBack} />
-      <span className="min-w-0 flex-1 truncate text-xs font-semibold tracking-[0.08em] uppercase">{app.course.unit ?? "Day"} {mod.number} · {group?.title ?? app.course.title}</span>
+      <span className="min-w-0 flex-1 truncate text-xs font-semibold tracking-[0.08em] uppercase">{text}</span>
     </div>
   );
 }
 
-/** The day's video in System Design's own player, carrying on from where it was left. The quiz follows when it ends. */
-function DayVideo({ app, mod }: { app: App; mod: CourseModule }) {
-  const video = videoOf(mod)!;
+/**
+ * One of the day's videos in System Design's own player, carrying on from
+ * where it was left. When it ends, the next part plays, or the quiz follows.
+ */
+function DayVideo({ app, mod, video, part, onEnded }: { app: App; mod: CourseModule; video: VideoBlock; part: number; onEnded: () => void }) {
   const course = app.course.slug;
   const email = app.user.email;
+  const spotKey = partKey(mod.slug, part, video.file);
   const ref = useRef<HTMLVideoElement>(null);
   const saved = useRef(0);
 
   useEffect(() => {
     const v = ref.current;
-    const spot = readSpot(course, email, mod.slug);
+    const spot = readSpot(course, email, spotKey);
     if (!v || !spot) return;
     const resume = () => { if (spot.t < v.duration - 5) v.currentTime = spot.t; };
     if (v.readyState > 0) return resume();
     v.addEventListener("loadedmetadata", resume, { once: true });
     return () => v.removeEventListener("loadedmetadata", resume);
-  }, [course, email, mod.slug]);
+  }, [course, email, spotKey]);
 
   const keep = (v: HTMLVideoElement) => {
     if (!v.duration || v.ended) return;
     saved.current = v.currentTime;
-    saveSpot(course, email, mod.slug, { t: v.currentTime, d: v.duration });
+    saveSpot(course, email, spotKey, { t: v.currentTime, d: v.duration });
   };
 
   return (
@@ -61,11 +67,54 @@ function DayVideo({ app, mod }: { app: App; mod: CourseModule }) {
         onTime={(v) => { if (Math.abs(v.currentTime - saved.current) >= 3) keep(v); }}
         onPause={keep}
         onEnded={() => {
-          saveSpot(course, email, mod.slug, null);
-          // A day already passed just ends, as in System Design.
-          if (!app.progress.done.includes(mod.slug)) app.openQuiz();
+          saveSpot(course, email, spotKey, null);
+          onEnded();
         }}
       />
+    </div>
+  );
+}
+
+/** A day's videos, when it has more than one: Part A, Part B, then any optional ones. */
+function Parts({ list, main, on, pick }: { list: VideoBlock[]; main: number; on: number; pick: (i: number) => void }) {
+  return (
+    <div className="mt-3 flex flex-col gap-2 px-5 lg:px-0">
+      <div role="tablist" aria-label="Videos" className="flex flex-wrap gap-2">
+        {list.slice(0, main).map((v, i) => (
+          <button
+            key={v.file}
+            type="button"
+            role="tab"
+            aria-selected={on === i}
+            onClick={() => pick(i)}
+            className={clsx("flex min-h-11 max-w-full cursor-pointer items-center gap-2 rounded-lg border-2 px-3 py-1.5 text-left text-[13px] font-bold", on === i ? "border-sd-accent bg-sd-accent-100 text-sd-ink" : "border-sd-divider text-sd-n-800 hover:border-sd-accent")}
+          >
+            <span className="min-w-0 truncate">{v.part ?? v.title}</span>
+            <span className="flex-none text-xs font-semibold text-sd-n-700">{v.minutes} min</span>
+          </button>
+        ))}
+      </div>
+      {list.length > main && (
+        <div className="flex flex-col gap-2 rounded-xl border border-dashed border-sd-divider p-3">
+          <span className="text-[11px] font-extrabold tracking-[0.12em] text-sd-accent-700 uppercase">Optional · set up your tool</span>
+          <div className="flex flex-wrap gap-2">
+            {list.slice(main).map((v, k) => {
+              const i = main + k;
+              return (
+                <button
+                  key={v.file}
+                  type="button"
+                  aria-pressed={on === i}
+                  onClick={() => pick(i)}
+                  className={clsx("flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3 py-1.5 text-[13px] font-semibold", on === i ? "border-sd-accent bg-sd-accent-100 text-sd-ink" : "border-sd-divider text-sd-n-800 hover:border-sd-accent")}
+                >
+                  {v.part ?? v.title}<span className="text-xs text-sd-n-700">{v.minutes} min</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -76,13 +125,22 @@ function DayVideo({ app, mod }: { app: App; mod: CourseModule }) {
  */
 export function Player({ app, mod }: { app: App; mod: CourseModule }) {
   const unit = app.course.unit ?? "Day";
-  const video = videoOf(mod);
+  const main = videosOf(mod);
+  const list = [...main, ...extrasOf(mod)];
+  // Open on the part left half-watched, else the first.
+  const [on, setOn] = useState(() => {
+    const i = main.findIndex((v, k) => readSpot(app.course.slug, app.user.email, partKey(mod.slug, k, v.file)));
+    return i < 0 ? 0 : i;
+  });
+  const video = list[on] ?? null;
+  const minutes = videoMinutes(mod);
   const quiz = quizOf(mod);
   const done = app.progress.done.includes(mod.slug);
   const best = app.progress.quiz[mod.slug];
   const asking = app.asking && !!quiz;
   const quizLabel = done ? `Retake the ${unit} ${mod.number} quiz` : `Take the ${unit} ${mod.number} quiz`;
-  const tabs: [PlayerTab, string][] = [["lessons", `${unit}s`], ["notes", "Notes"]];
+  const notes = app.course.notesLabel ?? "Notes";
+  const tabs: [PlayerTab, string][] = [["lessons", `${unit}s`], ["notes", notes]];
 
   return (
     <div className="sd-a-screen flex flex-1 max-w-[1200px] flex-col lg:flex-none lg:gap-4">
@@ -97,10 +155,25 @@ export function Player({ app, mod }: { app: App; mod: CourseModule }) {
             </div>
           ) : (
             <>
-              {video && <DayVideo key={video.file} app={app} mod={mod} />}
+              {video && (
+                <DayVideo
+                  key={video.file}
+                  app={app}
+                  mod={mod}
+                  video={video}
+                  part={on}
+                  onEnded={() => {
+                    if (on >= main.length) return; // an optional video just ends
+                    if (on < main.length - 1) return setOn(on + 1);
+                    // A day already passed just ends, as in System Design.
+                    if (!app.progress.done.includes(mod.slug)) app.openQuiz();
+                  }}
+                />
+              )}
+              {list.length > 1 && <Parts list={list} main={main.length} on={on} pick={setOn} />}
               <div className="mt-2.5 flex flex-wrap items-center gap-2 px-5 lg:px-0">
-                {video && <span className="sd-tag sd-tag-neutral rounded-md">{video.minutes} min</span>}
-                <span className="sd-tag sd-tag-neutral rounded-md">English audio</span>
+                {minutes > 0 && <span className="sd-tag sd-tag-neutral rounded-md">{main.length > 1 ? `${main.length} videos · ${minutes} min` : `${minutes} min`}</span>}
+                <span className="sd-tag sd-tag-neutral rounded-md">{app.course.audio ?? "English audio"}</span>
                 {done && <span className="sd-tag sd-tag-accent gap-1 rounded-md"><Icon name="check" size={12} stroke={3} />Completed</span>}
               </div>
             </>
@@ -112,7 +185,7 @@ export function Player({ app, mod }: { app: App; mod: CourseModule }) {
               {quiz && !asking && <button type="button" onClick={app.openQuiz} className="sd-btn sd-btn-primary h-11 gap-2"><Icon name="target" size={16} />{quizLabel}</button>}
             </div>
             <p className="m-0 mt-2 max-w-[640px] text-[15px] text-pretty text-sd-n-800">
-              {mod.summary} Watch the video, read the notes, then pass the quiz{quiz?.passMark ? ` (${quiz.passMark} of ${quiz.questions.length})` : ""} to complete {unit} {mod.number}.
+              {mod.summary} {main.length === 2 ? "Watch both videos" : main.length > 2 ? `Watch all ${main.length} videos` : "Watch the video"}, {notes === "Notes" ? "read the notes" : `go through the ${notes.toLowerCase()}`}, then pass the quiz{quiz?.passMark ? ` (${quiz.passMark} of ${quiz.questions.length})` : ""} to complete {unit} {mod.number}.
               {best && !done ? ` Your best so far: ${best.score}/${best.total}.` : ""}
             </p>
             {video?.credit && <p className="m-0 mt-1.5 text-xs text-sd-n-700">{video.credit}</p>}
@@ -144,7 +217,8 @@ export function Player({ app, mod }: { app: App; mod: CourseModule }) {
       </div>
 
       {quiz && !asking && (
-        <div className="sticky bottom-0 mt-auto border-t-2 border-sd-divider bg-sd-bg px-5 pt-2 pb-4 lg:hidden">
+        // Room on the right for the help button, which sits in that corner.
+        <div className="sticky bottom-0 mt-auto border-t-2 border-sd-divider bg-sd-bg pt-2 pr-[92px] pb-4 pl-5 lg:hidden">
           <button type="button" onClick={app.openQuiz} className="sd-btn sd-btn-primary sd-btn-block h-12"><Icon name="target" size={16} />{done ? "Retake the quiz" : quizLabel}</button>
         </div>
       )}
@@ -176,23 +250,45 @@ function DayList({ app }: { app: App }) {
         className={clsx("grid grid-cols-[24px_1fr_auto] items-center gap-2.5 px-2 py-[11px] text-left text-sm", open ? "cursor-pointer hover:bg-sd-accent-100" : "cursor-default", cur && "bg-sd-accent-100")}
       >
         <LessonMark done={r.done} cur={cur && !r.done} locked={!open} />
-        <span className={clsx("min-w-0", cur && "font-extrabold", !open && "opacity-45")}>{app.course.unit ?? "Day"} {r.n} · {r.title}</span>
+        <span className={clsx("min-w-0", cur && "font-extrabold", !open && "opacity-45")}>{app.course.unit ?? "Day"} {r.day} · {r.title}</span>
         <Score r={r} />
       </button>
     );
   };
-  const groups = groupsOf(app.course, app.rows);
+  const groups = groupsOf(app.course, app.rows, app.progress);
   return (
     <div className="flex flex-col px-5 py-3.5 lg:px-3.5 lg:pt-2">
       {groups.length
         ? groups.map((g) => (
             <div key={g.n} className="flex flex-col">
-              <h6 className={clsx("sd-h6 mb-2.5", g.n > 1 && "mt-6")}>{String(g.n).padStart(2, "0")} · {g.title}</h6>
+              <h6 className={clsx("sd-h6 mb-2.5", g.n > 1 && "mt-6")}>{String(g.label).padStart(2, "0")} · {g.title}</h6>
               {g.rows.map(row)}
+              {g.assessment && <TestRow app={app} g={g} />}
             </div>
           ))
         : app.rows.map(row)}
     </div>
+  );
+}
+
+/** A module's assessment, under its last day: open once every day of the module is done. */
+export function TestRow({ app, g, className }: { app: App; g: Group; className?: string }) {
+  const a = g.assessment!;
+  return (
+    <button
+      type="button"
+      disabled={!a.open}
+      onClick={() => app.openExam(a.quiz.slug)}
+      className={clsx("grid grid-cols-[24px_1fr_auto] items-center gap-2.5 px-2 py-[11px] text-left text-sm", a.open ? "cursor-pointer hover:bg-sd-accent-100" : "cursor-default", className)}
+    >
+      <span className={clsx("flex size-6 items-center justify-center rounded-md", a.done ? "bg-sd-ink text-sd-bg" : a.open ? "border-2 border-sd-accent text-sd-accent" : "border border-sd-divider text-sd-n-500")}>
+        <Icon name={a.done ? "check" : a.open ? "target" : "lock"} size={13} stroke={a.done ? 3 : 2} />
+      </span>
+      <span className={clsx("min-w-0 font-bold", !a.open && "opacity-45")}>Module {g.label} assessment</span>
+      <span className="flex items-center gap-1 text-xs text-sd-n-700">
+        {a.score ? <span className={clsx("rounded-md px-1.5 py-px font-bold", a.done ? "bg-sd-n-300 text-sd-ink" : "bg-sd-accent-100 text-sd-accent-700")}>{percent(a.score)}%</span> : a.open ? `${a.quiz.questions.length} questions` : "After the last day"}
+      </span>
+    </button>
   );
 }
 

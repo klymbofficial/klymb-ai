@@ -196,6 +196,29 @@ const aiForProjectManagers: LibraryCourse = {
 };
 
 /**
+ * Vibe Code to Production: a paid (₹499), day-by-day video course in the same
+ * app as AI for PM (src/data/courses/vibe-code-to-production). Day 0 to Day
+ * 21, with an assessment after each module. Not in LIVE_COURSES yet, so the
+ * live site doesn't list it until the owner says so.
+ */
+const vibeCode: LibraryCourse = {
+  slug: "vibe-code-to-production",
+  name: "Vibe Code to Production",
+  kind: "Video course",
+  summary: "Find it, fix it, prove it: make an AI-built shop ready for real users, one day at a time for 21 days.",
+  category: "Development",
+  badge: "New",
+  glyph: "VC",
+  tint: "teal",
+  roles: ["software-engineering"],
+  industries: ["any-industry"],
+  open: true,
+  free: false,
+  href: "/learn/vibe-code-to-production",
+  card: { level: "Beginner", hours: 25, unit: "days", lessons: 21 },
+};
+
+/**
  * The roadmap courses (data/upcoming-courses: the climb's nine, then MORE_COURSES), as cards that
  * look like every other live course. Each opens its own page at
  * /courses/<slug>, with the plan and "Remind me".
@@ -311,7 +334,7 @@ function fromProgram(p: Program): LibraryCourse {
 }
 
 /** Every card the library can show: the featured ones first, then the rest in catalog order. */
-export const libraryCourses: LibraryCourse[] = [claude, agenticAi, aiCohort, dataAnalyst, aiForHr, aiForProjectManagers, ...roadmapCourses, ...programs.map(fromProgram)]
+export const libraryCourses: LibraryCourse[] = [claude, agenticAi, aiCohort, dataAnalyst, aiForHr, aiForProjectManagers, vibeCode, ...roadmapCourses, ...programs.map(fromProgram)]
   .sort((a, b) => Number(b.slug === TOP_COURSE) - Number(a.slug === TOP_COURSE));
 
 /**

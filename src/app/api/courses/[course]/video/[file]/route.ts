@@ -2,7 +2,12 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { currentEmail } from "@/auth";
 import { getCourse } from "@/data/courses/registry";
+import { hasCourseAccess } from "@/lib/access";
 import { signedLink } from "@/lib/r2";
+import { VIBE_COURSE } from "@/lib/vibe-course";
+
+/** Courses whose videos only a learner with a seat may play; the others need a sign-in only. */
+const PAID = new Set<string>([VIBE_COURSE]);
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +30,10 @@ function courseVideos(course: string) {
 export async function GET(_req: Request, { params }: RouteContext<"/api/courses/[course]/video/[file]">) {
   const { course, file } = await params;
   if (!FILE.test(file) || !courseVideos(course).has(file)) return new Response("Not found", { status: 404 });
-  if (!(await currentEmail())) return new Response("Sign in to watch this lesson.", { status: 401 });
+  const email = await currentEmail();
+  if (!email) return new Response("Sign in to watch this lesson.", { status: 401 });
+  // Fails closed: a database error never plays a paid lesson.
+  if (PAID.has(course) && !(await hasCourseAccess(email, course, { failOpen: false }))) return new Response("Buy the course to watch this lesson.", { status: 403 });
   const local = `/videos/${course}/${file}`;
   const devCopy = process.env.NODE_ENV === "development" && existsSync(path.join(process.cwd(), "public", local));
   const url = (devCopy ? null : await signedLink(`${course}/${file}`)) ?? local;

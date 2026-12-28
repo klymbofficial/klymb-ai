@@ -1,4 +1,4 @@
-import type { Block, Course, CourseModule } from "@/data/courses/types";
+import type { Block, Course, CourseModule, ModuleAssessment } from "@/data/courses/types";
 import { dayState, passingQuiz, type DayState } from "@/lib/course-pace";
 import type { MedalFamily, MedalIcon } from "@/lib/achievements";
 import { dayIn } from "@/lib/timezone";
@@ -8,7 +8,7 @@ import { dayIn } from "@/lib/timezone";
  * their time zone. Pure, so the screens stay simple and the rules can be tested.
  */
 
-export type Screen = "home" | "progress" | "player" | "quiz" | "results";
+export type Screen = "home" | "progress" | "player" | "exam" | "quiz" | "results";
 export type Tab = "home" | "progress";
 export type PlayerTab = "lessons" | "notes";
 
@@ -30,7 +30,10 @@ export const needsPromises = (signed: boolean, progress: Progress) => !signed &&
 
 /** One row of the day list: a day that is out (with its module), or one coming soon. */
 export interface DayRow {
+  /** Its place in the course, the first day being 1. */
   n: number;
+  /** The number it is shown with: n, or n - 1 in a course that starts at Day 0. */
+  day: number;
   title: string;
   mod: CourseModule | null;
   state: DayState | { state: "soon" };
@@ -39,15 +42,17 @@ export interface DayRow {
 }
 
 export function dayRows(course: Course, progress: Progress, doneAt: Record<string, string>, timeZone: string, now = new Date()): DayRow[] {
+  const shift = (course.countFrom ?? 1) - 1;
   const out: DayRow[] = course.modules.map((m, i) => ({
     n: i + 1,
+    day: i + 1 + shift,
     title: m.title,
     mod: m,
     state: dayState(course, i, doneAt, now, timeZone),
     done: progress.done.includes(m.slug),
     score: progress.quiz[m.slug],
   }));
-  (course.upcoming ?? []).forEach((title, i) => out.push({ n: course.modules.length + i + 1, title, mod: null, state: { state: "soon" }, done: false }));
+  (course.upcoming ?? []).forEach((title, i) => out.push({ n: course.modules.length + i + 1, day: course.modules.length + i + 1 + shift, title, mod: null, state: { state: "soon" }, done: false }));
   return out;
 }
 
@@ -56,7 +61,18 @@ export function heroDay(rows: DayRow[]): DayRow {
   return rows.find((r) => r.mod && r.state.state === "open" && !r.done) ?? [...rows].reverse().find((r) => r.mod && r.done) ?? rows[0];
 }
 
-export const videoOf = (mod: CourseModule) => mod.blocks.find((b): b is Extract<Block, { type: "video" }> => b.type === "video") ?? null;
+export type VideoBlock = Extract<Block, { type: "video" }>;
+
+/** The day's videos to watch, in order (Part A, Part B): every video block but the optional ones. */
+export const videosOf = (mod: CourseModule) => mod.blocks.filter((b): b is VideoBlock => b.type === "video" && !b.optional);
+/** The day's optional videos (Day 0's tool guides), which never open the quiz. */
+export const extrasOf = (mod: CourseModule) => mod.blocks.filter((b): b is VideoBlock => b.type === "video" && !!b.optional);
+/** The day's first video. */
+export const videoOf = (mod: CourseModule): VideoBlock | null => videosOf(mod)[0] ?? null;
+/** Minutes of video a day asks for: all its parts. */
+export const videoMinutes = (mod: CourseModule) => videosOf(mod).reduce((sum, v) => sum + v.minutes, 0);
+/** The number a module (group) is shown with, from its place (1 = first). */
+export const groupNo = (course: Course, n: number) => n - 1 + (course.countFrom ?? 1);
 export const quizOf = passingQuiz;
 
 /** The day's notes: everything but its video and its quiz (with the quiz's own heading and lead-in). */
@@ -116,14 +132,35 @@ export function heat(doneAt: Record<string, string>, timeZone: string, now = new
   });
 }
 
-/** One of the course's modules, with its days. */
-export interface Group { n: number; title: string; rows: DayRow[]; done: number; minutes: number }
+/** A module's assessment as the app shows it: open once every day of the module is done. */
+export interface AssessmentRow { quiz: ModuleAssessment; open: boolean; done: boolean; score?: { score: number; total: number } }
 
-export function groupsOf(course: Course, rows: DayRow[]): Group[] {
+/** One of the course's modules, with its days. `n` is its place (1 = first); `label` the number it is shown with. */
+export interface Group { n: number; label: number; title: string; rows: DayRow[]; done: number; minutes: number; assessment: AssessmentRow | null }
+
+export function groupsOf(course: Course, rows: DayRow[], progress?: Progress): Group[] {
   return (course.groups ?? []).map((g, i) => {
     const own = rows.slice(g.from - 1, g.to);
-    return { n: i + 1, title: g.title, rows: own, done: own.filter((r) => r.done).length, minutes: own.reduce((sum, r) => sum + ((r.mod && videoOf(r.mod)?.minutes) || 0), 0) };
+    const done = own.filter((r) => r.done).length;
+    const a = g.assessment;
+    return {
+      n: i + 1, label: groupNo(course, i + 1), title: g.title, rows: own, done,
+      minutes: own.reduce((sum, r) => sum + (r.mod ? videoMinutes(r.mod) : 0), 0),
+      assessment: a ? { quiz: a, open: done === own.length, done: !!progress?.done.includes(a.slug), score: progress?.quiz[a.slug] } : null,
+    };
   });
+}
+
+/** The module a day (by place, 1 = first) belongs to. */
+export const groupOfDay = (course: Course, n: number) => {
+  const i = (course.groups ?? []).findIndex((g) => n >= g.from && n <= g.to);
+  return i < 0 ? null : { n: i + 1, label: groupNo(course, i + 1), ...course.groups![i] };
+};
+
+/** The assessment kept under this slug, with its module's place (1 = first). */
+export function assessmentOf(course: Course, slug: string) {
+  const i = (course.groups ?? []).findIndex((g) => g.assessment?.slug === slug);
+  return i < 0 ? null : { group: course.groups![i], n: i + 1, quiz: course.groups![i].assessment! };
 }
 
 export const percent = (s: { score: number; total: number }) => Math.round((s.score / s.total) * 100);
@@ -141,7 +178,7 @@ export function badgesOf(course: Course, rows: DayRow[], longest: number): DayBa
     { name: "First day", description: `Finished my first day of ${name}.`, family: "learn", icon: "play", on: done > 0 },
     { name: "Perfect score", description: "Got every question right on a day's quiz.", family: "test", icon: "target", on: perfect > 0 },
     { name: "7-day streak", description: "Learned seven days in a row.", family: "habit", icon: "flame", on: longest >= 7 },
-    { name: "Started right", description: `Finished the first ${first.length} days.`, family: "craft", icon: "zap", on: first.every((r) => r.done) },
+    { name: "Started right", description: `Finished the first ${first.length} ${first.length === 1 ? "day" : "days"}.`, family: "craft", icon: "zap", on: first.every((r) => r.done) },
     { name: "Five perfect", description: "Got every question right on five quizzes.", family: "test", icon: "trending", on: perfect >= 5 },
     { name: "Halfway there", description: `Finished ${half} of ${rows.length} days.`, family: "craft", icon: "check", on: done >= half },
     { name: "14-day streak", description: "Learned fourteen days in a row.", family: "habit", icon: "flame", on: longest >= 14 },
@@ -160,9 +197,9 @@ export function paceLine(rows: DayRow[], unit: string): { title: string; body: s
   if (!next) return { title: "Course complete.", body: "Every day is done. Revisit any of them whenever you like." };
   if (next.state.state === "open") {
     return next.n === 1 && !rows.some((r) => r.done)
-      ? { title: `${unit} 1 is ready when you are.`, body: `Watch the video, then pass the quiz. The next ${unit.toLowerCase()} opens the day after.` }
-      : { title: `${unit} ${next.n} is open today.`, body: "Watch the video, then pass the quiz to keep your streak going." };
+      ? { title: `${unit} ${next.day} is ready when you are.`, body: `Watch the video, then pass the quiz. The next ${unit.toLowerCase()} opens the day after.` }
+      : { title: `${unit} ${next.day} is open today.`, body: "Watch the video, then pass the quiz to keep your streak going." };
   }
-  if (next.state.state === "tomorrow") return { title: `${unit} ${next.n} opens ${longDate(next.state.on)}.`, body: `You've done today's ${unit.toLowerCase()}. Come back then for the next one.` };
-  return { title: `${unit} ${next.n} is coming soon.`, body: `You're up to date. We'll open "${next.title}" here as soon as it's ready.` };
+  if (next.state.state === "tomorrow") return { title: `${unit} ${next.day} opens ${longDate(next.state.on)}.`, body: `You've done today's ${unit.toLowerCase()}. Come back then for the next one.` };
+  return { title: `${unit} ${next.day} is coming soon.`, body: `You're up to date. We'll open "${next.title}" here as soon as it's ready.` };
 }

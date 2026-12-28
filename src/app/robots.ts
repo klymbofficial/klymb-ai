@@ -8,7 +8,7 @@ export default function robots(): MetadataRoute.Robots {
     // OpenAI's search, ads and user-fetch bots are named outright so ChatGPT's checks see them allowed; same paths as everyone.
     rules: [{
       userAgent: ["*", "OAI-SearchBot", "OAI-AdsBot", "ChatGPT-User"],
-      allow: ["/", "/learn/system-design", "/learn/ai-for-hr", "/learn/ai-for-project-managers"],
+      allow: ["/", "/learn/system-design", "/learn/ai-for-hr", "/learn/ai-for-project-managers", "/learn/vibe-code-to-production"],
       // Match the workspace root and its children without blocking /organizations.
       disallow: ["/admin", "/sales", "/org$", "/org/", "/assessment/", "/course-preview/", "/learn", "/dashboard", "/api/"],
     }],

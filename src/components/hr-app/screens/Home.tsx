@@ -6,9 +6,9 @@ import { fmt } from "@/lib/course-app";
 import { Icon } from "@/components/course-app/icons";
 import { Bar, LessonMark, parallax, stagger } from "@/components/course-app/ui";
 import type { App } from "../HrApp";
-import { groupsOf, heroDay, longDate, paceLine, percent, quizOf, videoOf, type DayRow, type Group } from "../model";
-import { readSpot } from "../spots";
-import { Score } from "./Player";
+import { groupsOf, heroDay, longDate, paceLine, percent, quizOf, videoMinutes, videosOf, type DayRow, type Group } from "../model";
+import { partKey, readSpot } from "../spots";
+import { Score, TestRow } from "./Player";
 
 const unitOf = (app: App) => app.course.unit ?? "Day";
 
@@ -17,7 +17,7 @@ function RowMeta({ r, unit }: { r: DayRow; unit: string }) {
   const s = r.state.state;
   return (
     <span className="flex items-center gap-1 text-xs text-sd-n-700">
-      {s === "soon" ? "Soon" : s === "tomorrow" ? `Opens ${longDate(r.state.state === "tomorrow" ? r.state.on : "")}` : s === "locked" ? `After ${unit} ${r.n - 1}` : `${r.mod?.minutes ?? ""} min`}
+      {s === "soon" ? "Soon" : s === "tomorrow" ? `Opens ${longDate(r.state.state === "tomorrow" ? r.state.on : "")}` : s === "locked" ? `After ${unit} ${r.day - 1}` : `${r.mod?.minutes ?? ""} min`}
       <Score r={r} />
     </span>
   );
@@ -38,14 +38,15 @@ function Modules({ app, groups, hero }: { app: App; groups: Group[]; hero: DayRo
               type="button"
               aria-expanded={on}
               onClick={() => setOpen(on ? 0 : g.n)}
-              className="grid w-full cursor-pointer grid-cols-[40px_1fr_auto_20px] items-center gap-2.5 py-3.5 text-left lg:grid-cols-[56px_1fr_140px_auto_20px] lg:gap-3.5 lg:py-4 lg:hover:bg-sd-ink/4"
+              className="grid w-full cursor-pointer grid-cols-[40px_1fr_auto_20px] items-center gap-2.5 py-3.5 text-left lg:grid-cols-[56px_1fr_auto_20px] lg:gap-3.5 xl:grid-cols-[56px_1fr_140px_auto_20px] lg:py-4 lg:hover:bg-sd-ink/4"
             >
-              <span className={clsx("text-[22px] font-extrabold lg:text-[28px]", g.done ? "text-sd-accent" : "text-sd-n-500")}>{String(g.n).padStart(2, "0")}</span>
+              <span className={clsx("text-[22px] font-extrabold lg:text-[28px]", g.done ? "text-sd-accent" : "text-sd-n-500")}>{String(g.label).padStart(2, "0")}</span>
               <span className="flex min-w-0 flex-col">
-                <span className="text-[15px] leading-[1.2] font-extrabold lg:text-[17px]">{unit}s {g.rows[0].n}–{g.rows[g.rows.length - 1].n} · {g.title}</span>
-                <span className="text-xs text-sd-n-700">{g.rows.length} {unit.toLowerCase()}s · {g.minutes} min</span>
+                <span className="text-[15px] leading-[1.2] font-extrabold lg:text-[17px]">{g.title}</span>
+                {/* The days it holds go on the small line: beside a long title they left too little room on a laptop. */}
+                <span className="text-xs text-sd-n-700">{g.rows.length === 1 ? `${unit} ${g.rows[0].day}` : `${unit}s ${g.rows[0].day}–${g.rows[g.rows.length - 1].day}`} · {g.minutes} min{g.assessment ? " · assessment" : ""}</span>
               </span>
-              <Bar value={(g.done / g.rows.length) * 100} grow className="hidden h-1.5 lg:block" style={stagger(gi, 40, 120)} />
+              <Bar value={(g.done / g.rows.length) * 100} grow className="hidden h-1.5 xl:block" style={stagger(gi, 40, 120)} />
               <span className={clsx("flex items-center gap-1 text-xs font-semibold lg:min-w-12 lg:text-[13px]", complete ? "text-sd-ink" : g.done ? "text-sd-accent-700" : "text-sd-n-600")}>
                 {complete && <Icon name="check" size={16} />}{complete ? "Done" : `${g.done}/${g.rows.length}`}
               </span>
@@ -71,10 +72,11 @@ function Modules({ app, groups, hero }: { app: App; groups: Group[]; hero: DayRo
                     >
                       <LessonMark done={r.done} cur={cur && !r.done} locked={!can} />
                       <span className={clsx("lg:order-3 lg:col-span-2 lg:leading-[1.3]", cur && "font-extrabold", !can && "opacity-45")}>{r.title}</span>
-                      <span className="flex items-center gap-1 text-xs text-sd-n-700 lg:order-2 lg:justify-self-end">{r.mod ? `${videoOf(r.mod)?.minutes ?? r.mod.minutes} min` : "Soon"}<Score r={r} /></span>
+                      <span className="flex items-center gap-1 text-xs text-sd-n-700 lg:order-2 lg:justify-self-end">{r.mod ? `${videoMinutes(r.mod) || r.mod.minutes} min` : "Soon"}<Score r={r} /></span>
                     </button>
                   );
                 })}
+                {g.assessment && <TestRow app={app} g={g} className="min-h-11 rounded-lg lg:col-span-3 lg:min-h-0 lg:p-3 lg:outline lg:-outline-offset-1 lg:outline-sd-divider" />}
               </div>
             )}
           </div>
@@ -96,14 +98,22 @@ export function Home({ app }: { app: App }) {
   const pct = Math.round((doneCount / total) * 100);
   const hero = heroDay(rows);
   const heroIdx = hero.n - 1;
-  const video = hero.mod ? videoOf(hero.mod) : null;
-  // The app draws only in the browser, so what this browser kept can be read here.
-  const [spot] = useState(() => (hero.mod ? readSpot(app.course.slug, app.user.email, hero.mod.slug) : null));
-  const verb = `${hero.done ? "Revisit" : spot || app.progress.quiz[hero.mod?.slug ?? ""] ? "Continue" : "Start"} ${unit} ${hero.n}`;
+  const minutes = hero.mod ? videoMinutes(hero.mod) : 0;
+  // The app draws only in the browser, so what this browser kept can be read here: the part left half-watched.
+  const [spot] = useState(() => {
+    const mod = hero.mod;
+    if (!mod) return null;
+    for (const [k, v] of videosOf(mod).entries()) {
+      const s = readSpot(app.course.slug, app.user.email, partKey(mod.slug, k, v.file));
+      if (s) return s;
+    }
+    return null;
+  });
+  const verb = `${hero.done ? "Revisit" : spot || app.progress.quiz[hero.mod?.slug ?? ""] ? "Continue" : "Start"} ${unit} ${hero.day}`;
   const pace = paceLine(rows, unit);
   const scored = rows.filter((r) => r.score);
   const average = scored.length ? Math.round(scored.reduce((sum, r) => sum + percent(r.score!), 0) / scored.length) : null;
-  const groups = groupsOf(app.course, rows);
+  const groups = groupsOf(app.course, rows, app.progress);
   const group = groups.find((g) => g.rows.includes(hero));
   const gate = app.course.modules[0] ? quizOf(app.course.modules[0]) : null;
 
@@ -128,14 +138,14 @@ export function Home({ app }: { app: App }) {
         style={{ animationDuration: ".6s", animationDelay: "50ms" }}
       >
         <div className="sd-mid flex flex-col gap-3.5">
-          <span className="text-xs font-extrabold tracking-[0.12em] text-sd-accent-400 uppercase">{unit} {hero.n} {group ? `· Module ${String(group.n).padStart(2, "0")}` : `of ${total}`}{video ? ` · ${video.minutes} min video` : ""}</span>
+          <span className="text-xs font-extrabold tracking-[0.12em] text-sd-accent-400 uppercase">{unit} {hero.day} {group ? `· Module ${String(group.label).padStart(2, "0")}` : `of ${total}`}{minutes ? ` · ${minutes} min video` : ""}</span>
           <span className="sd-near max-w-[760px] text-[40px] leading-[.98] font-extrabold tracking-[-0.035em] text-balance lg:text-[64px]">{hero.title}</span>
         </div>
         <div className="flex flex-col items-stretch gap-4 lg:flex-row lg:items-end">
           <div className="flex min-w-0 flex-1 flex-col gap-2">
             <div className="flex justify-between gap-3 text-[13px] text-sd-n-300">
               <span className="min-w-0 truncate">{hero.mod?.summary}</span>
-              {video && <span className="flex-none font-bold whitespace-nowrap text-sd-bg">{spot ? `${fmt(spot.t)} / ${fmt(spot.d)}` : `${video.minutes} min`}</span>}
+              {minutes > 0 && <span className="flex-none font-bold whitespace-nowrap text-sd-bg">{spot ? `${fmt(spot.t)} / ${fmt(spot.d)}` : `${minutes} min`}</span>}
             </div>
             <div className="h-1 overflow-hidden rounded-full bg-white/18">
               <div className="h-full rounded-full bg-sd-accent-400 transition-[width] duration-600" style={{ width: `${spot ? Math.min(100, (spot.t / spot.d) * 100) : hero.done ? 100 : 0}%` }} />
@@ -164,7 +174,7 @@ export function Home({ app }: { app: App }) {
                   className={clsx("sd-a-in grid min-h-14 grid-cols-[40px_24px_1fr_auto] items-center gap-2.5 border-b border-sd-divider px-1 py-3 text-left lg:grid-cols-[56px_24px_1fr_auto] lg:gap-3.5", open ? "cursor-pointer hover:bg-sd-accent-100" : "cursor-default", cur && "bg-sd-accent-100")}
                   style={stagger(i, 30, 100)}
                 >
-                  <span className={clsx("text-[20px] font-extrabold lg:text-[24px]", r.done || cur ? "text-sd-accent" : "text-sd-n-500")}>{String(r.n).padStart(2, "0")}</span>
+                  <span className={clsx("text-[20px] font-extrabold lg:text-[24px]", r.done || cur ? "text-sd-accent" : "text-sd-n-500")}>{String(r.day).padStart(2, "0")}</span>
                   <LessonMark done={r.done} cur={cur && !r.done} locked={!open} />
                   <span className={clsx("text-[15px] leading-[1.25]", cur && "font-extrabold", !open && "opacity-50")}>{r.title}</span>
                   <RowMeta r={r} unit={unit} />
@@ -191,9 +201,9 @@ export function Home({ app }: { app: App }) {
           <div className="flex items-center gap-3 rounded-xl border border-dashed border-sd-divider p-3.5">
             <span className="flex size-11 flex-none items-center justify-center rounded-[10px] bg-sd-ink/6 text-sd-n-600"><Icon name="award" size={20} /></span>
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span className="text-[11px] font-extrabold tracking-[0.12em] text-sd-accent uppercase">Free course</span>
+              <span className="text-[11px] font-extrabold tracking-[0.12em] text-sd-accent uppercase">{app.course.appHome?.tag ?? "Free course"}</span>
               <span className="text-[15px] leading-[1.25] font-extrabold">{app.course.appHome?.level ?? app.course.level}</span>
-              <span className="text-xs text-sd-n-700">Every example is fictional.</span>
+              <span className="text-xs text-sd-n-700">{app.course.appHome?.note ?? "Every example is fictional."}</span>
             </span>
           </div>
         </div>
