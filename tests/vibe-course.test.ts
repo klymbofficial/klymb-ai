@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { assessmentOf, dayRows, extrasOf, groupOfDay, groupsOf, heroDay, notesOf, videoMinutes, videosOf } from "../src/components/hr-app/model";
 import { partKey } from "../src/components/hr-app/spots";
-import { LIVE_COURSES, libraryCourses } from "../src/data/course-cards";
+import { FEATURED, LIVE_COURSES, libraryCourses } from "../src/data/course-cards";
 import { vibeCodeCourse as course } from "../src/data/courses/vibe-code-to-production/course";
 import { getCourse } from "../src/data/courses/registry";
 import { passingQuiz } from "../src/lib/course-pace";
@@ -102,13 +102,14 @@ test("one day opens at a time, and a module's assessment opens once its days are
   assert.deepEqual(after.assessment?.score, { score: 9, total: 10 });
 });
 
-test("the course is paid: ₹2,999 struck through, ₹499 charged, and not on the live site yet", () => {
+test("the course is paid: ₹2,999 struck through, ₹499 charged, and listed in the library", () => {
   assert.equal(VIBE_PRICE, 499);
   assert.equal(VIBE_LIST_PRICE, 2999);
   assert.equal(VIBE_PRICE_PAISE, 49900);
   const card = libraryCourses.find((c) => c.slug === VIBE_COURSE);
   assert.ok(card && !card.free && card.href === VIBE_PATH);
-  assert.ok(!LIVE_COURSES.includes(VIBE_COURSE), "listed on the live site only once the owner says so");
+  assert.ok(LIVE_COURSES.includes(VIBE_COURSE), "listed in the live library (owner, 28 Dec)");
+  assert.ok(FEATURED.includes(VIBE_COURSE), "on the library's opening view (owner, 28 Dec)");
   assert.ok(shareCard(VIBE_COURSE)?.name === course.title, "a shared link shows this course's card");
 });
 

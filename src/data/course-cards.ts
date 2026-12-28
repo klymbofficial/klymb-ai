@@ -198,8 +198,7 @@ const aiForProjectManagers: LibraryCourse = {
 /**
  * Vibe Code to Production: a paid (₹499), day-by-day video course in the same
  * app as AI for PM (src/data/courses/vibe-code-to-production). Day 0 to Day
- * 21, with an assessment after each module. Not in LIVE_COURSES yet, so the
- * live site doesn't list it until the owner says so.
+ * 21, with an assessment after each module. Live: it is in LIVE_COURSES.
  */
 const vibeCode: LibraryCourse = {
   slug: "vibe-code-to-production",
@@ -289,7 +288,7 @@ export const roadmapCourses: LibraryCourse[] = ROADMAP_COURSES.filter(ownCard).m
 /** Featured, in the order shown: Forward Deployed Engineer first (user, 12 Dec), then Claude and the rest; AI for Project Managers follows System Design (user, 26 Dec), then the roadmap courses, in calendar order. */
 export const FEATURED = [
   TOP_COURSE,
-  ...["claude", "agentic-ai", "ai-cohort", "system-design", "ai-for-project-managers", ...ROADMAP_COURSES.filter(ownCard).map((u) => u.slug)].filter((slug) => slug !== TOP_COURSE),
+  ...["claude", "agentic-ai", "ai-cohort", "system-design", "vibe-code-to-production", "ai-for-project-managers", ...ROADMAP_COURSES.filter(ownCard).map((u) => u.slug)].filter((slug) => slug !== TOP_COURSE),
 ];
 
 /** Per catalog program: what the catalog does not say. */
@@ -350,7 +349,7 @@ export const libraryCourses: LibraryCourse[] = [claude, agenticAi, aiCohort, dat
  * 24 Dec). Its own page, sign-up, library card, footer link and sitemap entry
  * open; the career-tracks area stays off (see careerAreaListed).
  */
-export const LIVE_COURSES: readonly string[] = ["claude", "system-design", "data-analyst", "ai-for-hr", "ai-for-project-managers", "ai-product-manager", ...ROADMAP_COURSES.filter(ownCard).map((u) => u.slug)];
+export const LIVE_COURSES: readonly string[] = ["claude", "system-design", "data-analyst", "ai-for-hr", "ai-for-project-managers", "vibe-code-to-production", "ai-product-manager", ...ROADMAP_COURSES.filter(ownCard).map((u) => u.slug)];
 
 /** Whether the library lists a course: all of them in development, only the live ones in a production build. */
 export const isListed = (slug: string) => process.env.NODE_ENV === "development" || LIVE_COURSES.includes(slug);
