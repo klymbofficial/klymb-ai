@@ -65,7 +65,14 @@ export async function recordManualPayment(sql: Db, p: {
   return ref;
 }
 
-/** Marks a payment refunded and ends the access it bought, unless the refund was earned by finishing or by referring friends. */
+/** Lessons in System Design. Passing them all is what finishing means here. */
+const SD_LESSONS = 21;
+
+/**
+ * Marks a payment refunded and ends the access it bought, unless the refund was
+ * earned by finishing or by referring friends. Finishing is read from the
+ * lessons the server graded, and stamped on the seat the first time.
+ */
 export function recordRefund(sql: Db, paymentId: string) {
   return sql.run`
     with refunded as (
@@ -73,11 +80,26 @@ export function recordRefund(sql: Db, paymentId: string) {
          set status = 'refunded', updated_at = now()
        where razorpay_payment_id = ${paymentId}
       returning id
+    ), finishers as (
+      select e.id
+        from course.enrollments e
+        join refunded on refunded.id = e.payment_id
+        join course.lesson_checks l on l.email = e.email and l.course = e.course and l.passed_at is not null
+       where e.course = ${SD_COURSE}
+       group by e.id
+      having count(distinct l.lesson) >= ${SD_LESSONS}
+    ), finished as (
+      update course.enrollments
+         set finished_at = now(), updated_at = now()
+        from finishers
+       where enrollments.id = finishers.id and enrollments.finished_at is null
+      returning enrollments.id
     )
     update course.enrollments
        set status = 'refunded', updated_at = now()
       from refunded
      where enrollments.payment_id = refunded.id
        and enrollments.finished_at is null and enrollments.referral_earned_at is null
+       and enrollments.id not in (select id from finishers)
   `;
 }

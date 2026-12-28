@@ -137,6 +137,7 @@ export const sdRefund = {
   /** confirm: 14 working days. Razorpay refuses a normal refund on a payment older than six months. */
   payout: "Refunds are paid to the original payment method within 14 working days of your claim, once completion has been verified. If the payment is too old for our payment provider to refund, we pay it by bank transfer instead.",
   partial: "There is no partial refund. Finishing some of the lessons, or finishing late, does not qualify: the point of the guarantee is finishing on schedule.",
+  keep: `If you finish all ${LESSON_TOTAL} lessons and your fee is refunded, you keep the course. If you are refunded before finishing, your access to the course ends, unless you earned the refund by referring friends.`,
   /** confirm: is this right? */
   forfeit: "Access ended for cheating, shared accounts or fabricated results does not qualify for the refund.",
   /** confirm: does this need a stated window? */
