@@ -9,6 +9,7 @@ import { Icon } from "@/components/course-app/icons";
 import { formatINR } from "@/lib/format";
 import { loadCheckout, type RazorpaySuccess } from "@/lib/razorpay-checkout";
 import { VIBE_PRICE } from "@/lib/vibe-course";
+import { OpenOutside } from "./OpenOutside";
 
 type State = { kind: "idle" | "busy" | "paid" } | { kind: "error"; message: string };
 
@@ -27,12 +28,14 @@ function SignInSubmit({ className }: { className?: string }) {
  * "Buy for ₹499". Signed out, it signs in with Google first and comes back
  * here; signed in, it opens Razorpay. The amount and the buyer come from the
  * server (api/vibe/order), and once the payment verifies the page reloads
- * into the course.
+ * into the course. Inside Instagram and other apps, where Google sign-in is
+ * refused, it opens this page in Chrome or Safari instead.
  */
-export function BuyButton({ signedIn, className }: { signedIn: boolean; className?: string }) {
+export function BuyButton({ signedIn, inApp, className }: { signedIn: boolean; inApp: boolean; className?: string }) {
   const router = useRouter();
   const [state, setState] = useState<State>({ kind: "idle" });
 
+  if (!signedIn && inApp) return <OpenOutside className={clsx("hro-enroll", className)}>{label}<Icon name="arrowR" size={22} stroke={2.5} /></OpenOutside>;
   if (!signedIn) return <form action={vibeSignIn}><SignInSubmit className={className} /></form>;
 
   async function pay() {

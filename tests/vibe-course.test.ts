@@ -132,3 +132,10 @@ test("only a learner with the course can play its videos or save a day", () => {
   const page = readFileSync("src/app/(course)/learn/vibe-code-to-production/page.tsx", "utf8");
   assert.match(page, /hasCourseAccess\(email, VIBE_COURSE, \{ failOpen: false \}\)/);
 });
+
+test("inside Instagram, Buy opens a real browser instead of Google's error", () => {
+  const page = readFileSync("src/app/(course)/learn/vibe-code-to-production/page.tsx", "utf8");
+  assert.match(page, /inAppBrowser\(\(await headers\(\)\)\.get\("user-agent"\)/);
+  const buy = readFileSync("src/components/vibe-overview/BuyButton.tsx", "utf8");
+  assert.ok(buy.indexOf("!signedIn && inApp") < buy.indexOf("action={vibeSignIn}"), "checked before the Google sign-in form");
+});

@@ -14,6 +14,7 @@ import type { Course } from "@/data/courses/types";
 import { formatINR } from "@/lib/format";
 import { VIBE_LIST_PRICE, VIBE_PRICE } from "@/lib/vibe-course";
 import { BuyButton } from "./BuyButton";
+import { OpenOutside } from "./OpenOutside";
 
 const vars = (v: Record<string, string | number>) => v as CSSProperties;
 const WRAP = "mx-auto w-full max-w-[1240px] px-5 lg:px-10";
@@ -35,7 +36,7 @@ const TERMINAL: [string, string, string?][] = [
  * Nothing in the course is free; this page shows what's inside. A server
  * component, with the buy button the only part that needs JavaScript.
  */
-export function VibeOverview({ course, name }: { course: Course; name: string | null }) {
+export function VibeOverview({ course, name, inApp }: { course: Course; name: string | null; inApp: boolean }) {
   const days = course.modules;
   const first = days[0];
   const quiz = quizOf(days[1]);
@@ -59,6 +60,7 @@ export function VibeOverview({ course, name }: { course: Course; name: string | 
         <KlymbLogo href="/" label="Klymb.ai home" className="min-h-11" />
         {signedIn
           ? <Link href="/dashboard" className="inline-flex min-h-11 items-center text-[15px] font-bold underline-offset-4 hover:underline">Dashboard</Link>
+          : inApp ? <OpenOutside className="min-h-11 cursor-pointer text-[15px] font-bold underline-offset-4 hover:underline">Sign in</OpenOutside>
           : <form action={vibeSignIn}><button type="submit" className="min-h-11 cursor-pointer text-[15px] font-bold underline-offset-4 hover:underline">Sign in</button></form>}
       </header>
 
@@ -75,8 +77,8 @@ export function VibeOverview({ course, name }: { course: Course; name: string | 
               </p>
               <div id="hro-cta" className="flex flex-col items-start gap-4">
                 {price()}
-                <BuyButton signedIn={signedIn} className="hro-enroll-paper" />
-                <span className="text-[14px] text-white/80">{signedIn ? "One payment. Day 0 opens as soon as it goes through." : "You’ll sign in with Google, then pay. Day 0 opens straight away."}</span>
+                <BuyButton signedIn={signedIn} inApp={inApp} className="hro-enroll-paper" />
+                <span className="text-[14px] text-white/80">{signedIn ? "One payment. Day 0 opens as soon as it goes through." : inApp ? "This opens in Chrome or Safari, because Google sign-in doesn’t work inside this app. Then tap Buy again." : "You’ll sign in with Google, then pay. Day 0 opens straight away."}</span>
               </div>
             </div>
             <Scene replay={false} className="vco-term">
@@ -172,7 +174,7 @@ export function VibeOverview({ course, name }: { course: Course; name: string | 
             <div className="flex flex-col items-start gap-4">
               <p className="m-0 max-w-[36ch] text-[16px] leading-[1.5]">It takes about {first.minutes} minutes: set up VibeKart, run the starting scan and save your score. Your progress is saved to your account.</p>
               {price()}
-              <BuyButton signedIn={signedIn} className="hro-enroll-paper" />
+              <BuyButton signedIn={signedIn} inApp={inApp} className="hro-enroll-paper" />
             </div>
           </div>
         </section>
