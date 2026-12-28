@@ -1,17 +1,15 @@
 import { NextResponse } from "next/server";
 import { auth, verifiedEmailFrom } from "@/auth";
-import { hasCourseAccess } from "@/lib/access";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { parseCourseFeedback } from "@/lib/sd-course-feedback";
-import { saveFeedback } from "@/lib/sd-course-feedback-data";
-import { SD_COURSE } from "@/lib/sd-offer";
+import { feedbackLearner, saveFeedback } from "@/lib/sd-course-feedback-data";
 
-/** Feedback on the whole System Design course, from someone enrolled in it. Who they are comes from the sign-in, never the request. */
+/** Feedback on the whole System Design course, from someone enrolled in it or who finished it. Who they are comes from the sign-in, never the request. */
 export async function POST(req: Request) {
   const session = await auth();
   const email = verifiedEmailFrom(session);
   if (!email) return NextResponse.json({ error: "Please sign in again, then send your feedback." }, { status: 401 });
-  if (!(await hasCourseAccess(email, SD_COURSE, { failOpen: false }))) return NextResponse.json({ error: "This page is only for System Design learners." }, { status: 403 });
+  if (!(await feedbackLearner(email))) return NextResponse.json({ error: "This page is only for System Design learners." }, { status: 403 });
 
   const body = (await req.json().catch(() => null)) as { email?: unknown } | null;
   // The form was opened by someone else: they changed Google account in another tab. Never put their answers under this one.

@@ -1,4 +1,5 @@
 import "server-only";
+import { hasCourseAccess } from "@/lib/access";
 import { db } from "@/lib/db/client";
 import { SD_COURSE } from "@/lib/sd-offer";
 import type { CourseFeedback, CourseFeedbackRow } from "@/lib/sd-course-feedback";
@@ -12,6 +13,21 @@ export async function daysPassed(email: string): Promise<number> {
      where email = ${email} and course = ${SD_COURSE} and passed_at is not null
   `;
   return Math.min(21, data ?? 0);
+}
+
+/**
+ * Who may give feedback, and whether the course is still open to them. Null for
+ * anyone else. A completion refund closes the enrolment, so someone who bought
+ * the course and passed all 21 days still gets in here. This opens nothing else.
+ */
+export async function feedbackLearner(email: string): Promise<{ courseOpen: boolean } | null> {
+  if (await hasCourseAccess(email, SD_COURSE, { failOpen: false })) return { courseOpen: true };
+  const sql = db();
+  if (!sql) return null;
+  const { data } = await sql.row<{ id: string }>`
+    select id from course.enrollments where email = ${email} and course = ${SD_COURSE} and status = 'refunded'
+  `;
+  return data && (await daysPassed(email)) >= 21 ? { courseOpen: false } : null;
 }
 
 /**
