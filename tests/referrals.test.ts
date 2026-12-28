@@ -102,6 +102,15 @@ test("a refund earned by referring keeps the course", () => {
   assert.match(payments, /enrollments\.finished_at is null and enrollments\.referral_earned_at is null/);
 });
 
+test("a refund after finishing keeps the course, and stamps the seat finished", () => {
+  const payments = readFileSync("src/lib/payments.ts", "utf8");
+  assert.match(payments, /set finished_at = now\(\)/);
+  assert.match(payments, /enrollments\.id not in \(select id from finishers\)/);
+  const reopen = readFileSync("db/migrations/0145_sd_finishers_keep_course.sql", "utf8");
+  assert.match(reopen, /status = 'refunded'/);
+  assert.match(reopen, /count\(distinct lesson\) >= 21/);
+});
+
 test("the migration adds what the code reads", () => {
   const sql = readFileSync("db/migrations/0021_referrals.sql", "utf8");
   for (const column of ["referral_code", "referral_earned_at", "referrer_email"]) assert.match(sql, new RegExp(`add column if not exists ${column}`));
