@@ -339,6 +339,39 @@ export function subscriptionReceiptEmail(p: { name: string; amount: string; paym
   return { subject, html, text };
 }
 
+/** The Vibe Code to Production receipt: the seat, where the course is, and how it opens one day at a time. No refund promise: the course makes none. */
+export function vibeReceiptEmail(p: { name: string; amount: string; paymentId: string; siteUrl: string; supportEmail: string; path: string }) {
+  const site = esc(p.siteUrl);
+  const url = `${p.siteUrl}${p.path}`;
+  const subject = "You're in: Vibe Code to Production";
+  const text = [
+    `Hi ${p.name},`, "",
+    "Your Vibe Code to Production seat is confirmed. Your payment went through and Day 0 is open to you now.", "",
+    `Amount paid: ${p.amount}`, `Payment ID: ${p.paymentId}`, "",
+    "What happens next",
+    `1. Open ${url} and sign in with the Google account you paid with.`,
+    "2. Start with Day 0: set up VibeKart and save your starting score. Each day opens the day after you pass the one before.",
+    "3. Pass each module's assessment, and score 70 or more on Day 21's capstone, to earn your certificate.", "",
+    `Questions? Reply to this email or write to ${p.supportEmail}.`, "", "Team Klymb.ai",
+  ].join("\n");
+  const html = layout({
+    site, supportEmail: p.supportEmail,
+    preview: "Payment confirmed. Day 0 of Vibe Code to Production is open.",
+    eyebrow: "Payment confirmed",
+    title: `You're in, ${esc(p.name)}.`,
+    intro: `Your <strong style="color:#fff">Vibe Code to Production</strong> seat is confirmed.`,
+    sections: [
+      `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid ${C.line}">${row("Amount paid", p.amount)}${row("Payment ID", p.paymentId)}</table>${button(esc(url), "Open the course")}`,
+      `${sectionTitle("What happens next")}<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+        ${step(1, "Sign in with the same Google account", "The account you paid with is the one that holds your seat.")}
+        ${step(2, "Start with Day 0", "Set up VibeKart and save your starting score. Each day opens the day after you pass the one before.")}
+        ${step(3, "Earn your certificate", "Pass each module's assessment, and score 70 or more on Day 21's capstone.")}
+      </table>`,
+    ],
+  });
+  return { subject, html, text };
+}
+
 /** Sent once per lesson to learners waiting on it: the two-day rule is only fair if they hear it's out. */
 export function sdLessonOutEmail(p: { name: string; day: number; title: string; refundable: boolean; midnight: string; siteUrl: string; supportEmail: string }) {
   const site = esc(p.siteUrl);

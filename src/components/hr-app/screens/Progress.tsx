@@ -54,7 +54,7 @@ export function ProgressScreen({ app }: { app: App }) {
   const badges = badgesOf(app.course, rows, longest);
   const earned = badges.filter((b) => b.on);
   const share = earned.find((b) => b.name === selected) ?? earned[earned.length - 1];
-  const groups = groupsOf(app.course, rows);
+  const groups = groupsOf(app.course, rows, app.progress);
   const met = app.streak.today;
   const finished = rows.every((r) => r.done);
 
@@ -134,8 +134,8 @@ export function ProgressScreen({ app }: { app: App }) {
         <h6 className="sd-h6 mb-2">{groups.length ? "Modules" : `${unit}s`}</h6>
         <div className="border-t-2 border-sd-divider lg:grid lg:grid-cols-2 lg:gap-x-8">
           {(groups.length
-            ? groups.map((g) => ({ n: g.n, title: g.title, value: (g.done / g.rows.length) * 100, on: g.done > 0, note: `${g.done}/${g.rows.length}` }))
-            : rows.map((r) => ({ n: r.n, title: r.title, value: r.score ? percent(r.score) : 0, on: r.done, note: r.score ? `${percent(r.score)}%` : "–" }))
+            ? groups.map((g) => ({ n: g.label, title: g.assessment ? `${g.title}${g.assessment.done ? " · test passed" : ""}` : g.title, value: (g.done / g.rows.length) * 100, on: g.done > 0, note: `${g.done}/${g.rows.length}` }))
+            : rows.map((r) => ({ n: r.day, title: r.title, value: r.score ? percent(r.score) : 0, on: r.done, note: r.score ? `${percent(r.score)}%` : "–" }))
           ).map((x, i) => (
             <div key={x.n} className="grid grid-cols-[32px_1fr_100px_36px] items-center gap-2.5 border-b border-sd-divider py-2.5">
               <span className={clsx("text-sm font-extrabold", x.on ? "text-sd-accent" : "text-sd-n-500")}>{String(x.n).padStart(2, "0")}</span>

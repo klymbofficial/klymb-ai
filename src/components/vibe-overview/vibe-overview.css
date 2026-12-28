@@ -1,0 +1,46 @@
+/*
+ * What the Vibe Code to Production overview adds to AI for HR's
+ * (hr-app/overview/overview.css): the price, a terminal, and the modules as
+ * a plain grid of folders. Scoped to .vco, on the course app's tokens.
+ */
+@layer components {
+  @media (min-width: 1024px) { .vco .hro-headline { font-size: clamp(46px, 4.6vw, 72px); } }
+
+  /* — price — */
+  .vco-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+  .vco-price s { font-size: 20px; font-weight: 700; opacity: 0.75; text-decoration-thickness: 2px; }
+  .vco-price b { font-size: 44px; line-height: 1; font-weight: 900; letter-spacing: -0.04em; }
+  .vco-price span { border-radius: 999px; background: #fff; padding: 4px 10px; font-size: 13px; font-weight: 800; color: var(--sd-accent); }
+  .vco-price-dark s { color: var(--sd-n-700); opacity: 1; }
+  .vco-price-dark span { background: var(--sd-accent); color: #fff; }
+
+  /* — the terminal in the hero — */
+  .vco-term { display: flex; min-width: 0; flex-direction: column; overflow: hidden; border-radius: 16px; background: var(--sd-ink); color: #f3f2f2; box-shadow: 0 24px 50px -24px rgba(0, 0, 0, .55); }
+  .vco-term-bar { display: flex; align-items: center; gap: 7px; border-bottom: 1px solid rgba(255, 255, 255, .12); padding: 12px 16px; font-size: 13px; color: rgba(255, 255, 255, .6); }
+  .vco-term-bar i { width: 11px; height: 11px; border-radius: 50%; background: rgba(255, 255, 255, .22); }
+  .vco-term-bar span { margin-left: 8px; }
+  .vco-term ol { margin: 0; display: flex; flex-direction: column; gap: 10px; padding: 18px 16px 20px; list-style: none; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; line-height: 1.4; }
+  @media (min-width: 1024px) { .vco-term ol { padding: 24px; font-size: 15px; } }
+  .vco-term li { display: grid; grid-template-columns: 74px 1fr; gap: 10px; }
+  .vco-term .is-bad { color: #f0868b; }
+  .vco-term .is-good { color: #9fd9a8; }
+  .vco-term .is-dim { color: rgba(255, 255, 255, .55); }
+  .vco-term li { opacity: 1; transform: none; }
+  .is-armed .vco-term li { opacity: 0; transform: translateY(6px); }
+  .is-on .vco-term li { transition: opacity 0.3s, transform 0.3s; transition-delay: calc(0.3s + var(--i) * 0.45s); }
+
+  /* — four steps — */
+  .vco-step { display: flex; flex-direction: column; gap: 10px; border-radius: 20px; background: var(--paper); padding: 22px 20px; }
+  @media (min-width: 1024px) { .vco-step { padding: 28px; } }
+  .vco-step-n { display: flex; width: 40px; height: 40px; align-items: center; justify-content: center; border-radius: 10px; background: var(--sd-accent-100); color: var(--sd-accent); font-size: 18px; font-weight: 900; }
+
+  /* — modules: the folders' colours, laid out as a grid instead of a sticky pile — */
+  .vco-modules { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  @media (min-width: 768px) { .vco-modules { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1200px) { .vco-modules { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .vco-modules .hro-folder { position: static; display: flex; flex-direction: column; }
+  .vco-modules .hro-tab { margin-left: 0; }
+  .vco-modules .hro-folder-body { min-height: 0; flex: 1; justify-content: flex-start; gap: 14px; padding: 22px 18px 10px; border-top-left-radius: 0; }
+  .vco-modules .hro-day { grid-template-columns: 60px 1fr; min-height: 44px; }
+  .vco-test { display: flex; align-items: center; gap: 8px; margin-top: auto; border-top: 1px dashed color-mix(in srgb, currentColor 45%, transparent); padding-block: 10px 4px; font-size: 14px; font-weight: 800; }
+}

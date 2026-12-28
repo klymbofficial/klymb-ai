@@ -54,3 +54,4 @@ CLAUDE.md
 # The daily courses' lesson videos play from R2 (<course>/<file>); a local copy here is for development only.
 /public/videos/ai-for-hr/*.mp4
 /public/videos/ai-for-project-managers/*.mp4
+/public/videos/vibe-code-to-production/*.mp4

@@ -5,11 +5,12 @@ import { formatMinor } from "@/lib/pricing";
 import { db } from "@/lib/db/client";
 import { analystOffer } from "@/data/legal";
 import { ANALYST_COURSE } from "@/lib/analyst-course";
-import { MAIL_SUPPORT, analystReceiptEmail, mailReady, sdReceiptEmail, sendMail, subscriptionReceiptEmail, thankYouEmail } from "@/lib/mail";
+import { MAIL_SUPPORT, analystReceiptEmail, mailReady, sdReceiptEmail, sendMail, subscriptionReceiptEmail, thankYouEmail, vibeReceiptEmail } from "@/lib/mail";
 import { referralFor } from "@/lib/referrals";
 import { sendGroupEmailOnce } from "@/lib/sd-community";
 import { SD_COURSE } from "@/lib/sd-offer";
 import { SUBSCRIPTION, subscriptionRefund } from "@/lib/subscription";
+import { VIBE_COURSE, VIBE_PATH } from "@/lib/vibe-course";
 
 /**
  * Sends the thank-you email for one paid order, at most once.
@@ -35,7 +36,11 @@ export async function sendReceiptOnce(orderId: string, opts: { name?: string } =
   const sd = pay.track === SD_COURSE;
   const analyst = pay.track === ANALYST_COURSE;
   const sub = pay.track === SUBSCRIPTION;
-  const { data: reg } = sd
+  // Bought after a Google sign-in, with no form: there is no saved name to greet them by.
+  const vibe = pay.track === VIBE_COURSE;
+  const { data: reg } = vibe
+    ? { data: null }
+    : sd
     ? await sql.row<{ name: string }>`select name from course.sd_preregistrations where email = ${pay.email}`
     : analyst || sub
     ? await sql.row<{ name: string }>`select name from course.course_registrations where email = ${pay.email} and course = ${pay.track}`
@@ -58,6 +63,8 @@ export async function sendReceiptOnce(orderId: string, opts: { name?: string } =
     ? sdReceiptEmail({ ...details, referral: referral?.state === "open" ? referral : null })
     : sub
     ? subscriptionReceiptEmail({ ...details, refund: subscriptionRefund.headline })
+    : vibe
+    ? vibeReceiptEmail({ ...details, path: VIBE_PATH })
     : analyst
     ? analystReceiptEmail({ ...details, promise: analystOffer.promise, finishing: analystOffer.finishing, notAJob: analystOffer.notAJob, refund: analystOffer.refund })
     : thankYouEmail({ ...details, trackName: getTrack(pay.track)?.name ?? pay.track });
@@ -65,7 +72,7 @@ export async function sendReceiptOnce(orderId: string, opts: { name?: string } =
   const sent = await sendMail({
     to: { email: pay.email, name: fullName ?? undefined },
     ...mail,
-    kind: sd ? "sd.receipt" : analyst ? "analyst.receipt" : sub ? "subscription.receipt" : "payment.receipt",
+    kind: sd ? "sd.receipt" : analyst ? "analyst.receipt" : sub ? "subscription.receipt" : vibe ? "vibe.receipt" : "payment.receipt",
     // The order: a retry after a failed send is the same mail, so ABT-Mailer sends it once.
     idempotencyKey: orderId,
   });
