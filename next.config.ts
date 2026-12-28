@@ -124,6 +124,9 @@ const nextConfig: NextConfig = {
     // The certificate PDF is drawn in Archivo, read from disk at request time.
     "/learn/certificates/**": ["./src/assets/fonts/*.ttf"],
     "/admin/system-design/certificates/**": ["./src/assets/fonts/*.ttf"],
+    // The hackathon certificates are drawn in Geist, as a PDF and as a picture.
+    "/hackathons/certificate/**": ["./src/assets/fonts/Geist*"],
+    "/admin/hackathon/certificates/**": ["./src/assets/fonts/Geist*"],
   },
   images: {
     remotePatterns: [

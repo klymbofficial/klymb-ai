@@ -48,6 +48,7 @@ export default async function AdminHackathonPage({ searchParams }: { searchParam
           </Link>
         ))}
         <Link href={`/admin/hackathon/evaluate?event=${h.slug}`} className="rounded-full border border-red-deep px-4 py-1.5 text-sm font-bold text-red-deep">Evaluate entries</Link>
+        <Link href={`/admin/hackathon/certificates?event=${h.slug}`} className="rounded-full border border-line/50 px-4 py-1.5 text-sm font-bold">Certificates</Link>
         {showLinks && <a href="#college-links" className="rounded-full border border-line/50 px-4 py-1.5 text-sm font-bold">College links</a>}
       </nav>
       <div className="mb-8 grid gap-4 sm:grid-cols-4">

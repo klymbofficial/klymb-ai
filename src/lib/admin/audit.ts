@@ -11,6 +11,8 @@ export type AuditAction =
   | "payment.manual_add"
   | "sd.whatsapp_announce"
   | "sd.certificates_catchup"
+  | "hackathon.certificates"
+  | "hackathon.certificates-test"
   | "announcement.post"
   | "announcement.remove"
   | "coupon.create"
