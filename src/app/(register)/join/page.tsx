@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import codePhoto from "@/assets/tracks/junior-developer.jpg";
 import { JoinForm } from "@/components/join/JoinForm";
+import { CookieBanner } from "@/components/legal/CookieBanner";
 
 /*
  * A link-only page: not in the menu or the sitemap, and search engines are
@@ -44,6 +45,8 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
           <JoinForm from={from ?? ""} />
         </div>
       </section>
+      {/* Without it a first-time visitor is never asked, so Meta never hears of the sign-up. */}
+      <CookieBanner />
     </div>
   );
 }
