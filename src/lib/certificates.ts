@@ -172,12 +172,12 @@ export async function sdCatchupLearners(sql: Db | null = db()): Promise<CatchupL
   });
 }
 
-/** Catch-up certificates whose email hasn't gone out (a send failed), oldest first, to send again. */
+/** System Design catch-up certificates whose email hasn't gone out (a send failed), oldest first, to send again. */
 export async function catchupUnmailed(sql: Db | null = db()): Promise<Certificate[] | null> {
   if (!sql) return null;
   const { data, error } = await sql.rows<Row>`
     select * from course.certificates
-     where issued_via = 'catchup' and emailed_at is null and revoked_at is null
+     where course = ${SD_COURSE} and issued_via = 'catchup' and emailed_at is null and revoked_at is null
      order by issued_at
   `;
   if (error) {
@@ -187,59 +187,78 @@ export async function catchupUnmailed(sql: Db | null = db()): Promise<Certificat
   return (data ?? []).map(fromRow);
 }
 
-/** Issues a catch-up certificate under the account name. Null when they already have one or it couldn't be made. */
-export async function issueCatchupCertificate(l: CatchupLearner, sql: Db | null = db()): Promise<Certificate | null> {
-  if (!sql || !l.name || l.nameProblem) return null;
+/** Makes a certificate under a name the team holds. Null when that person already has one for it, or it couldn't be made. */
+export async function makeCertificate(c: { email: string; course: string; name: string; score: number; passedAt: string }, sql: Db | null = db()): Promise<Certificate | null> {
+  if (!sql) return null;
   for (let i = 0; i < 4; i++) {
     const { data, error } = await sql.row<Row>`
       insert into course.certificates (id, email, course, name, score, passed_at, issued_via)
-      values (${newCertificateId()}, ${l.email}, ${SD_COURSE}, ${l.name}, ${l.score}, ${l.passedAt}, 'catchup')
+      values (${newCertificateId()}, ${c.email}, ${c.course}, ${c.name}, ${c.score}, ${c.passedAt}, 'catchup')
       on conflict do nothing
       returning *
     `;
     if (error) {
-      console.error("catch-up certificate failed:", error.code, error.message);
+      console.error("certificate not made:", error.code, error.message);
       return null;
     }
     if (data) return fromRow(data);
     // They claimed one themselves meanwhile: leave theirs alone. Otherwise the ID was taken: draw again.
-    if (await certificateFor(l.email, SD_COURSE, sql)) return null;
+    if (await certificateFor(c.email, c.course, sql)) return null;
   }
   return null;
 }
 
+/** Issues a System Design catch-up certificate under the account name. Null when they already have one or it couldn't be made. */
+export async function issueCatchupCertificate(l: CatchupLearner, sql: Db | null = db()): Promise<Certificate | null> {
+  if (!l.name || l.nameProblem) return null;
+  return makeCertificate({ email: l.email, course: SD_COURSE, name: l.name, score: l.score, passedAt: l.passedAt }, sql);
+}
+
+/** Every certificate for one course or event. Null when they couldn't be read. */
+export async function certificatesIn(course: string, sql: Db | null = db()): Promise<Certificate[] | null> {
+  if (!sql) return null;
+  const { data, error } = await sql.rows<Row>`select * from course.certificates where course = ${course}`;
+  if (error) {
+    console.error("certificates read failed:", error.code);
+    return null;
+  }
+  return (data ?? []).map(fromRow);
+}
+
 /**
- * Sends "your certificate is ready", once. The send is claimed first, so two
- * presses can't both mail; a send that fails gives the claim back, so the
- * next visit to the claim tries again.
+ * Emails a certificate, once. The send is claimed first, so two presses can't
+ * both mail; a send that fails gives the claim back, so the next try sends
+ * it. "skipped" is an address the mailer won't write to (it bounced or
+ * unsubscribed). Null when there was nothing to send.
  */
-export async function mailCertificate(cert: Certificate, sql: Db | null = db()): Promise<boolean> {
-  if (!sql || cert.emailedAt || cert.revokedAt) return false;
-  const course = CERTIFIED_COURSES[cert.course];
-  if (!course) return false;
+export async function mailCertificateOnce(cert: Certificate, mail: { subject: string; html: string; text: string; kind: string }, sql: Db | null = db()): Promise<"sent" | "skipped" | "failed" | null> {
+  if (!sql || cert.emailedAt || cert.revokedAt) return null;
   const { data: claimed } = await sql.row<{ id: string }>`
     update course.certificates set emailed_at = now() where id = ${cert.id} and emailed_at is null returning id
   `;
-  if (!claimed) return false;
+  if (!claimed) return null;
+  const out = await sendMail({ to: { email: cert.email, name: cert.name }, ...mail, idempotencyKey: `certificate:${cert.id}` });
+  if (out.ok) return "sent";
+  if (out.skipped) return "skipped";
+  console.error("certificate email failed:", out.reason);
+  await sql.run`update course.certificates set emailed_at = null where id = ${cert.id}`;
+  return "failed";
+}
+
+/** Sends a course's "your certificate is ready", once. A send that fails goes again on the next visit to the claim. */
+export async function mailCertificate(cert: Certificate, sql: Db | null = db()): Promise<boolean> {
+  const course = CERTIFIED_COURSES[cert.course];
+  if (!course) return false;
   const catchup = cert.issuedVia === "catchup";
-  const out = await sendMail({
-    to: { email: cert.email, name: cert.name },
-    ...(catchup ? certificateCatchupEmail : certificateEmail)({
-      name: cert.name.split(" ")[0],
-      courseTitle: course.title,
-      id: cert.id,
-      certificateUrl: `${site.url}${certificatePath(cert.id)}`,
-      verifyUrl: `${site.url}${verifyPath(cert.id)}`,
-      siteUrl: site.url,
-      supportEmail: MAIL_SUPPORT,
-    }),
-    kind: catchup ? "certificate.catchup" : "certificate.issued",
-    idempotencyKey: `certificate:${cert.id}`,
+  const mail = (catchup ? certificateCatchupEmail : certificateEmail)({
+    name: cert.name.split(" ")[0],
+    courseTitle: course.title,
+    id: cert.id,
+    certificateUrl: `${site.url}${certificatePath(cert.id)}`,
+    verifyUrl: `${site.url}${verifyPath(cert.id)}`,
+    siteUrl: site.url,
+    supportEmail: MAIL_SUPPORT,
   });
-  if (!out.ok && !out.skipped) {
-    console.error("certificate email failed:", out.reason);
-    await sql.run`update course.certificates set emailed_at = null where id = ${cert.id}`;
-    return false;
-  }
-  return true;
+  const out = await mailCertificateOnce(cert, { ...mail, kind: catchup ? "certificate.catchup" : "certificate.issued" }, sql);
+  return out === "sent" || out === "skipped";
 }

@@ -48,6 +48,8 @@ export const certificatePdfPath = (id: string) => `/learn/certificates/${id}/pdf
 export const certificatePath = (id: string) => `/learn/certificates/${id}`;
 /** The public page anyone can open to check a certificate is real. */
 export const verifyPath = (id: string) => `/verify/${id}`;
+/** A hackathon certificate's page. It opens without signing in: many who took part have no account here. */
+export const hackathonCertificatePath = (id: string) => `/hackathons/certificate/${id}`;
 
 /** "5 December 2026", on India time: the date printed on a certificate. */
 export const certificateDate = (iso: string) =>
