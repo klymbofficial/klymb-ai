@@ -4,12 +4,13 @@ import { EmptyState } from "@/components/admin/EmptyState";
 import { PageTitle } from "@/components/admin/PageTitle";
 import { StatTile } from "@/components/admin/StatTile";
 import { site } from "@/data/config";
-import { HACKATHON, HACKATHONS, hackathonBySlug } from "@/data/hackathon";
+import { ALL_HACKATHONS, HACKATHON, hackathonBySlug } from "@/data/hackathon";
 import { requireAdmin } from "@/lib/admin/auth";
 import { adminDaily, adminLinks, adminTeams } from "@/lib/admin/hackathon";
 import { leaderboard } from "@/lib/admin/hackathon-eval-data";
 import { AdminTeamList } from "@/components/hackathon/AdminTeamList";
 import { DailyRegistrations } from "@/components/hackathon/DailyRegistrations";
+import { CERTIFICATE_EVENTS } from "@/lib/hackathon-certificate/wording";
 import { canManageCollegeLinks } from "@/lib/hackathon-validate";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +18,7 @@ export const dynamic = "force-dynamic";
 /**
  * One hackathon at a time (tabs switch with ?event=): its teams and entries,
  * each judge's scores, and the winners. Under them, the college links shared
- * by both hackathons, with clicks and registrations per event.
+ * by every hackathon, with clicks and registrations per event.
  */
 export default async function AdminHackathonPage({ searchParams }: { searchParams: Promise<{ event?: string }> }) {
   const admin = await requireAdmin();
@@ -41,14 +42,14 @@ export default async function AdminHackathonPage({ searchParams }: { searchParam
     <>
       <PageTitle eyebrow="Hackathon" title={h.name} intro={`Event ${h.eventId}. Scores are out of 10 on each criterion: ${h.criteria.map((c) => c.title.toLowerCase()).join(", ")}. Teams are sorted by their average total out of 30.`} />
       <nav aria-label="Choose a hackathon" className="mb-6 flex flex-wrap gap-2">
-        {HACKATHONS.map((x) => (
+        {ALL_HACKATHONS.map((x) => (
           <Link key={x.slug} href={`/admin/hackathon?event=${x.slug}`} aria-current={x.slug === h.slug ? "page" : undefined}
             className={`rounded-full border px-4 py-1.5 text-sm font-bold ${x.slug === h.slug ? "border-ink bg-ink text-paper" : "border-line/50"}`}>
             {x.shortName}
           </Link>
         ))}
         <Link href={`/admin/hackathon/evaluate?event=${h.slug}`} className="rounded-full border border-red-deep px-4 py-1.5 text-sm font-bold text-red-deep">Evaluate entries</Link>
-        <Link href={`/admin/hackathon/certificates?event=${h.slug}`} className="rounded-full border border-line/50 px-4 py-1.5 text-sm font-bold">Certificates</Link>
+        {CERTIFICATE_EVENTS[h.eventId] && <Link href={`/admin/hackathon/certificates?event=${h.slug}`} className="rounded-full border border-line/50 px-4 py-1.5 text-sm font-bold">Certificates</Link>}
         {showLinks && <a href="#college-links" className="rounded-full border border-line/50 px-4 py-1.5 text-sm font-bold">College links</a>}
       </nav>
       <div className="mb-8 grid gap-4 sm:grid-cols-4">
@@ -95,9 +96,9 @@ export default async function AdminHackathonPage({ searchParams }: { searchParam
           Give each college its own link. It opens the page with both hackathons and remembers the college for 30 days, so everyone who registers after opening it is counted here, whether they start a team or join one.
         </p>
         <div className="mb-6 rounded-card border border-line/20 p-4">
-          <h3 className="mb-1 font-extrabold">Daily registrations, both hackathons</h3>
+          <h3 className="mb-1 font-extrabold">Daily registrations, all hackathons</h3>
           <p className="mb-4 text-sm text-muted">New people signing up each day (IST), everyone on a team, from every source. Hover a bar for the split.</p>
-          <DailyRegistrations days={daily} events={HACKATHONS.map((x) => ({ id: x.eventId, name: x.shortName.replace(/ Hackathon$/, "") }))} />
+          <DailyRegistrations days={daily} events={ALL_HACKATHONS.map((x) => ({ id: x.eventId, name: x.shortName.replace(/ Hackathon$/, "") }))} />
         </div>
         <LinkForm origin={site.url} />
         {links.length === 0 ? (
@@ -110,7 +111,7 @@ export default async function AdminHackathonPage({ searchParams }: { searchParam
                   <th className="py-2 pr-4 font-bold">College</th>
                   <th className="py-2 pr-4 font-bold">Link</th>
                   <th className="py-2 pr-4 text-right font-bold">Clicks</th>
-                  {HACKATHONS.map((x) => <th key={x.eventId} className="py-2 pr-4 text-right font-bold">{x.shortName.replace(/ Hackathon$/, "")}</th>)}
+                  {ALL_HACKATHONS.map((x) => <th key={x.eventId} className="py-2 pr-4 text-right font-bold">{x.shortName.replace(/ Hackathon$/, "")}</th>)}
                   <th className="py-2 text-right font-bold">Registered</th>
                 </tr>
               </thead>
@@ -120,7 +121,7 @@ export default async function AdminHackathonPage({ searchParams }: { searchParam
                     <td className="py-2.5 pr-4 font-semibold">{l.label}</td>
                     <td className="py-2.5 pr-4"><CopyLink url={`${site.url}/h/${l.slug}`} /></td>
                     <td className="py-2.5 pr-4 text-right nums">{l.clicks}</td>
-                    {HACKATHONS.map((x) => <td key={x.eventId} className="py-2.5 pr-4 text-right nums">{l.registered[x.eventId] ?? 0}</td>)}
+                    {ALL_HACKATHONS.map((x) => <td key={x.eventId} className="py-2.5 pr-4 text-right nums">{l.registered[x.eventId] ?? 0}</td>)}
                     <td className="py-2.5 text-right font-bold nums">{l.total}</td>
                   </tr>
                 ))}

@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { HACKATHONS, hackathonBySlug } from "@/data/hackathon";
+import { ALL_HACKATHONS, hackathonBySlug } from "@/data/hackathon";
 import { getAdmin } from "@/lib/admin/auth";
 import { logAdmin } from "@/lib/admin/audit";
 import { askModel, gatherMaterials, reviewConfigured } from "@/lib/admin/hackathon-ai-review";
@@ -112,7 +112,7 @@ export async function runAiReview(teamId: string): Promise<EvalResult> {
   if (!reviewConfigured()) return { ok: false, message: "Add OPENROUTER_API_KEY to the environment to use the AI review." };
   const entry = await entryForTeam(teamId);
   if (!entry) return { ok: false, message: "That team has no entry." };
-  const h = HACKATHONS.find((x) => x.eventId === entry.eventId);
+  const h = ALL_HACKATHONS.find((x) => x.eventId === entry.eventId);
   if (!h) return { ok: false, message: "That hackathon could not be found." };
   const materials = await gatherMaterials(h, entry);
   const r = await askModel(materials.text);

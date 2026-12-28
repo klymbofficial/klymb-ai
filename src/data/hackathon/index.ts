@@ -1,9 +1,10 @@
 /**
- * The klymb.ai hackathon: one event at a time, set here.
+ * The klymb.ai hackathons, set here.
  *
  * To run one, give it an `eventId` (never reused: every registration and entry
  * is filed under it) and its four dates. Until `kickoffUtc` is set the page
- * says the next one is coming and takes "tell me when it opens" sign-ups.
+ * takes registrations if `registrationOpen` is true (NEXT_HACKATHON opened
+ * that way, dates still to come), else "tell me when it opens" sign-ups.
  * Times are UTC instants; the labels are what the page shows, in IST.
  */
 import briefs from "./briefs.json";
@@ -188,11 +189,66 @@ export const XPECTRUM_HACKATHON = {
   briefs: xpectrumBriefs as HackathonBrief[],
 };
 
+/** The two events on /hackathons, with their results and certificates. */
 export const HACKATHONS = [HACKATHON, XPECTRUM_HACKATHON] as const;
-export type HackathonConfig = (typeof HACKATHONS)[number];
+
+/**
+ * The next event (user, 29 Dec): it has a page of its own and is not on
+ * /hackathons, which stays the results page of the two above. People reach it
+ * from klymb.ai/next, which every hackathon certificate and its email carry.
+ *
+ * Registration opened before the dates and prizes were decided. The format is
+ * the first event's: what to submit, the rules and the judging come from it.
+ * Once the dates are set, fill in the four UTC instants, the labels, the
+ * timeline and the first question. Add its briefs before kickoff, and
+ * `prizePool` when the prizes are decided.
+ */
+export const NEXT_HACKATHON = {
+  ...HACKATHON,
+  slug: "klymb-vibe-code-2",
+  eventId: "klymb-hackathon-2",
+  name: "Klymb Vibe Code Hackathon 2.0",
+  shortName: "Vibe Code Hackathon 2.0",
+
+  registrationClosesUtc: null as string | null,
+  rosterLockUtc: null as string | null,
+  kickoffUtc: null as string | null,
+  deadlineUtc: null as string | null,
+  kickoffLabel: "",
+  deadlineLabel: "",
+  registrationClosesLabel: "Dates announced soon",
+  resultsLabel: "Results date to be announced",
+  /** Empty: the page says prizes are announced soon. */
+  prizePool: "",
+
+  timeline: [
+    { title: "Kickoff", when: "Date announced soon", body: "The problem statements appear here and the clock starts." },
+    { title: "Halfway", when: "24 hours in", body: "Keep your repo pushed and your deploy live as you go, so nothing is left for the last hour." },
+    { title: "Deadline", when: "48 hours after kickoff", body: "Repo public, deploy live, PROMPTS.md (or chat exports) in place. Late entries don't count." },
+    { title: "Results", when: "After judging", body: "Winners announced on this page, scored on test cases and on product judgment, prompting skill and polish." },
+  ],
+
+  faqs: [
+    { q: "When is it?", a: "We're setting the dates now. Register, and we'll email you as soon as they're fixed. The build itself runs for 48 hours." },
+    { q: "Is it online or offline?", a: "Fully online. Build from anywhere." },
+    { q: "Can we use AI tools?", a: "Yes, that's the point. Use any AI tool: Claude, ChatGPT, Gemini, Cursor, Windsurf, Bolt, Lovable, Replit, GitHub Copilot and more." },
+    { q: "What are the prizes?", a: "We'll announce them on this page soon." },
+    { q: "Is it free?", a: "Yes. Registration and entry are free." },
+  ],
+
+  /** Revealed at kickoff. */
+  briefs: [] as HackathonBrief[],
+};
+
+/** Where the next event's page is, whichever event that is. Printed on certificates, so it must keep working. */
+export const NEXT_PATH = "/next";
+
+/** Every event, listed on /hackathons or not: for finding one, someone's teams, and the admin. */
+export const ALL_HACKATHONS = [...HACKATHONS, NEXT_HACKATHON] as const;
+export type HackathonConfig = (typeof ALL_HACKATHONS)[number];
 
 export function hackathonBySlug(slug: string): HackathonConfig | null {
-  return HACKATHONS.find((hackathon) => hackathon.slug === slug) ?? null;
+  return ALL_HACKATHONS.find((hackathon) => hackathon.slug === slug) ?? null;
 }
 
 export type CriterionKey = (typeof HACKATHON.criteria)[number]["key"];
@@ -230,6 +286,11 @@ export function hackathonPhase(
   if (now < kickoff) return "closed";
   if (now < deadline) return "live";
   return "judging";
+}
+
+/** The next event while it is taking registrations, for the places that invite people to it; else null. */
+export function openHackathon(now = Date.now()): HackathonConfig | null {
+  return hackathonPhase(false, now, NEXT_HACKATHON) === "registration" ? NEXT_HACKATHON : null;
 }
 
 /** Leaders may still change the roster. */

@@ -75,6 +75,15 @@ export async function hackathonCertificateSvg(c: HackathonCertificate): Promise<
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${PAGE_W} ${PAGE_H}" width="${PAGE_W}" height="${PAGE_H}" role="img" aria-label="${escape(certificateAlt(c))}"><path fill="${page}" d="M0 0H${PAGE_W}V${PAGE_H}H0Z"/>${body.join("")}</svg>`;
 }
 
+/** One line of words in the certificate's typeface, drawn like the certificate's own, to stand beside it in a picture. */
+export async function certificateLineSvg(text: string, size: number, fill: string): Promise<{ svg: string; width: number; height: number }> {
+  const f = await fonts(), gap = -0.02;
+  const width = Math.ceil(measureWith(f).width(text, "bold", size, gap)), height = Math.ceil(size);
+  // The baseline sits where capitals and tails (p, g, y) both fit.
+  const d = outline(f.bold.font, { kind: "text", text, font: "bold", size, gap, x: 0, y: size * 0.76, fill });
+  return { svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}"><path fill="${fill}" d="${d}"/></svg>`, width, height };
+}
+
 const W = 841.89;
 const H = 595.28;
 /** One layout unit in points. */
@@ -100,7 +109,7 @@ function drawLine(pdf: PDFDocument, page: PDFPage, font: PDFFont, key: PDFName, 
   );
 }
 
-export async function hackathonCertificatePdf(c: HackathonCertificate, eventUrl: string): Promise<Uint8Array> {
+export async function hackathonCertificatePdf(c: HackathonCertificate, nextUrl: string): Promise<Uint8Array> {
   const f = await fonts();
   const pdf = await PDFDocument.create();
   pdf.registerFontkit(fontkit);
@@ -128,7 +137,7 @@ export async function hackathonCertificatePdf(c: HackathonCertificate, eventUrl:
   }
   page.node.set(PDFName.of("Annots"), pdf.context.obj(links.map((l) => pdf.context.register(pdf.context.obj({
     Type: "Annot", Subtype: "Link", Border: [0, 0, 0], Rect: [l.x * PT, H - (l.y + l.h) * PT, (l.x + l.w) * PT, H - l.y * PT],
-    A: { Type: "Action", S: "URI", URI: PDFString.of(l.to === "event" ? eventUrl : c.link) },
+    A: { Type: "Action", S: "URI", URI: PDFString.of(l.to === "next" ? nextUrl : c.link) },
   })))));
   return pdf.save();
 }

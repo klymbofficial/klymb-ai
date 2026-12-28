@@ -1,6 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
-import { HACKATHON, HACKATHONS, hackathonPhase, type HackathonConfig, type HackathonPhase } from "@/data/hackathon";
+import { ALL_HACKATHONS, HACKATHON, hackathonPhase, type HackathonConfig, type HackathonPhase } from "@/data/hackathon";
 import { db } from "@/lib/db/client";
 import { PREVIEW_STAGE_COOKIE, previewStageFrom, type PreviewStage } from "@/lib/hackathon-preview";
 import { makeTeamCode, type EntryDetails, type MemberDetails } from "@/lib/hackathon-validate";
@@ -87,8 +87,8 @@ export async function joinTeam(email: string, details: MemberDetails, code: stri
   `;
   warn("team lookup", error);
   if (!team) {
-    // Codes belong to one event. A code from the other hackathon is the usual slip: say which one it is.
-    for (const other of HACKATHONS.filter((h) => h.eventId !== hackathon.eventId)) {
+    // Codes belong to one event. A code from another hackathon is the usual slip: say which one it is.
+    for (const other of ALL_HACKATHONS.filter((h) => h.eventId !== hackathon.eventId)) {
       const { data: there } = await sql.row<{ id: string }>`
         select id from course.hackathon_teams where event_id = ${EVENT(other)} and code = ${code}
       `;

@@ -91,6 +91,9 @@ export function HackathonLanding({ phase, results, team, hackathon: h, inApp = f
     <p><strong>Registration has closed</strong><br />{phase === "live" ? `Submissions close ${h.deadlineLabel}.` : "Follow along on this page."}</p>
   );
 
+  /** What the event has yet to decide, for the line at the top. */
+  const soon = [!h.kickoffUtc && "Dates", !h.prizePool && "prizes"].filter(Boolean).join(" and ").replace(/^p/, "P");
+
   const winners = phase === "results" && <Winners results={results} hackathon={h} />;
 
   return (
@@ -103,6 +106,7 @@ export function HackathonLanding({ phase, results, team, hackathon: h, inApp = f
           ? "Turn a real process into a reliable Xpectrum Workflow in 48 hours, solo or in a team of up to three. Every participant gets $20 of Xpectrum credit."
           : "A 48-hour online hackathon to build real solutions with AI, solo or in a team of up to three."}
         prizePool={h.prizePool}
+        soon={beforeKickoff ? soon : ""}
         credits={h.credits}
         countdown={countdown}
         cta={cta}

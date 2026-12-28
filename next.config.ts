@@ -148,6 +148,14 @@ const nextConfig: NextConfig = {
     ];
   },
   /**
+   * klymb.ai/hold-on (user, 28 Dec): the hackathon as one gesture, ending on
+   * the winners and the next event's registration. One self-contained file,
+   * public/hold-on/index.html, served as it is, outside the site's layout.
+   */
+  async rewrites() {
+    return [{ source: "/hold-on", destination: "/hold-on/index.html" }];
+  },
+  /**
    * One address for the site. The Vercel alias still served everything, so a
    * visitor could be signed in on one host and not the other, and search
    * engines saw two copies. Matching the exact alias leaves preview

@@ -4,7 +4,7 @@ import { HackathonLanding } from "@/components/hackathon/landing/HackathonLandin
 import { HackathonMine } from "@/components/hackathon/landing/HackathonMine";
 import { HackathonSwitcher } from "@/components/hackathon/landing/HackathonSwitcher";
 import { loadHackathonPage } from "@/components/hackathon/landing/load";
-import { HACKATHONS, hackathonBySlug } from "@/data/hackathon";
+import { HACKATHONS, NEXT_HACKATHON, hackathonBySlug } from "@/data/hackathon";
 import { myTeam, publishedResults } from "@/lib/hackathon";
 
 type Props = {
@@ -42,7 +42,8 @@ export default async function HackathonPage({ params, searchParams }: Props) {
   })));
   return (
     <>
-      <HackathonSwitcher items={items} current={hackathon.slug} hrefFor={(slug) => `/hackathons/${slug}`} />
+      {/* The tabs join the events on /hackathons. The next one's page stands alone. */}
+      {hackathon !== NEXT_HACKATHON && <HackathonSwitcher items={items} current={hackathon.slug} hrefFor={(slug) => `/hackathons/${slug}`} />}
       <HackathonLanding {...landing} middle={<HackathonMine {...mine} />} />
     </>
   );
