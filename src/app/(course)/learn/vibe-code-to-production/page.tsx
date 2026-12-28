@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { auth, verifiedEmailFrom } from "@/auth";
 import { HrApp } from "@/components/hr-app/HrApp";
@@ -6,6 +7,7 @@ import { VibeOverview } from "@/components/vibe-overview/Overview";
 import { getCourse } from "@/data/courses/registry";
 import { hasCourseAccess } from "@/lib/access";
 import { readCourseProgress, readDoneDates } from "@/lib/course-progress";
+import { inAppBrowser } from "@/lib/sd-offer";
 import { shareTags } from "@/lib/share-card";
 import { IST } from "@/lib/timezone";
 import { viewerTimeZone } from "@/lib/viewer-tz";
@@ -37,8 +39,9 @@ export default async function VibeCodeCoursePage() {
   const session = await auth();
   const email = verifiedEmailFrom(session);
   const name = session?.user?.name ?? "";
-  if (!email) return <VibeOverview course={course} name={null} />;
-  if (!(await hasCourseAccess(email, VIBE_COURSE, { failOpen: false }))) return <VibeOverview course={course} name={name} />;
+  const inApp = inAppBrowser((await headers()).get("user-agent") ?? "");
+  if (!email) return <VibeOverview course={course} name={null} inApp={inApp} />;
+  if (!(await hasCourseAccess(email, VIBE_COURSE, { failOpen: false }))) return <VibeOverview course={course} name={name} inApp={inApp} />;
   const [progress, doneAt, timeZone] = await Promise.all([readCourseProgress(email, course.slug), readDoneDates(email, course.slug), viewerTimeZone()]);
   return <HrApp course={course} user={{ email, name: session?.user?.name ?? null }} initial={progress} initialDoneAt={doneAt} timeZone={timeZone ?? IST} />;
 }
