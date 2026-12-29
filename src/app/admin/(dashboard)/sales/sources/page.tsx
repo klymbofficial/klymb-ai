@@ -6,7 +6,7 @@ import { RangeTabs } from "@/components/admin/RangeTabs";
 import { StatTile } from "@/components/admin/StatTile";
 import { SalesTabs, StageBadge } from "@/components/admin/sales/SalesTabs";
 import { rangeDays, RANGES } from "@/lib/admin/analytics";
-import { requireSalesAdmin } from "@/lib/admin/auth";
+import { requireKlymbAdmin } from "@/lib/admin/auth";
 import { getLeadSources } from "@/lib/admin/lead-sources";
 import { formatINR } from "@/lib/format";
 import { linkKind, linkName, SHARE_LINKS, type SourcePerson } from "@/lib/lead-sources";
@@ -25,9 +25,9 @@ function Outcome({ p }: { p: SourcePerson }) {
   return <span className="text-muted">Filled the form</span>;
 }
 
-/** Which ad or link brought whom, and who paid. For owners and sales managers: it lists names and numbers. */
+/** Which ad or link brought whom, and who paid. For the Klymb account alone: not other owners, not sales managers. */
 export default async function SalesSourcesPage({ searchParams }: { searchParams: Promise<{ range?: string; link?: string }> }) {
-  await requireSalesAdmin();
+  await requireKlymbAdmin();
   const { range, link: picked } = await searchParams;
   const days = rangeDays(range);
   const { ok, visitsKnown, links, people } = await getLeadSources(days);
@@ -45,7 +45,7 @@ export default async function SalesSourcesPage({ searchParams }: { searchParams:
         intro="Which ad or link each person came from, and who paid."
         actions={<RangeTabs param="range" current={range ?? "30d"} options={RANGES.map((r) => ({ key: r.key, label: r.label }))} />}
       />
-      <SalesTabs current="sources" />
+      <SalesTabs current="sources" klymb />
     </>
   );
 

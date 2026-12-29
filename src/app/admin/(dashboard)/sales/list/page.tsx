@@ -3,7 +3,7 @@ import Link from "next/link";
 import { PageTitle } from "@/components/admin/PageTitle";
 import { SalesSheet } from "@/components/admin/sales/SalesSheet";
 import { SalesTabs } from "@/components/admin/sales/SalesTabs";
-import { requireSalesAdmin } from "@/lib/admin/auth";
+import { isKlymbAdmin, requireSalesAdmin } from "@/lib/admin/auth";
 import { captureWebsiteLeads } from "@/lib/admin/sales-capture";
 import { getLeads, getOwners } from "@/lib/admin/sales";
 import { istToday, SOURCES, STAGES } from "@/lib/sales";
@@ -33,7 +33,7 @@ export default async function SalesListPage({ searchParams }: { searchParams: Pr
         title={everyone ? "Everyone's list" : "My list"}
         intro="Your people as a sheet. Change a stage, date or note and it saves. WhatsApp and Call open the chat or dialler and log it for you."
       />
-      <SalesTabs current="list" />
+      <SalesTabs current="list" klymb={isKlymbAdmin(admin)} />
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <Link href={href({ who: "" })} className={chip(!everyone)}>Mine</Link>
         <Link href={href({ who: "all" })} className={chip(everyone)}>Everyone</Link>

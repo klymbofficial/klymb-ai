@@ -6,7 +6,7 @@ import { input } from "@/components/admin/sales/styles";
 import { SalesTabs, StageBadge } from "@/components/admin/sales/SalesTabs";
 import { AutoSelect, LeadSearch } from "@/components/admin/sales/LeadSearch";
 import { AssignForm, SelectAll } from "@/components/admin/sales/TeamForms";
-import { requireSalesAdmin } from "@/lib/admin/auth";
+import { isKlymbAdmin, requireSalesAdmin } from "@/lib/admin/auth";
 import { captureWebsiteLeads } from "@/lib/admin/sales-capture";
 import { getLeadLists, getLeads, getListUnassigned, getOwners } from "@/lib/admin/sales";
 import { leadOrigin } from "@/lib/lead-sources";
@@ -48,7 +48,7 @@ export default async function SalesLeadsPage({ searchParams }: { searchParams: P
           : "Everyone we're selling to, from every source. Paid is matched from payments automatically."}
         actions={<Link href="?add=1" className="bg-ink px-4 py-2 text-xs font-bold uppercase tracking-wider text-paper">Add or import</Link>}
       />
-      <SalesTabs current={due ? "due" : "leads"} />
+      <SalesTabs current={due ? "due" : "leads"} klymb={isKlymbAdmin(admin)} />
 
       {sp.add === "1" && (
         <div className="mb-8 flex flex-col gap-4">
@@ -69,7 +69,7 @@ export default async function SalesLeadsPage({ searchParams }: { searchParams: P
                   className={`inline-block border px-3 py-1.5 text-xs font-bold uppercase tracking-wider ${on ? "border-ink bg-ink text-paper" : "border-line hover:border-ink"}`}>
               Counselling requests ({n})
             </Link>
-            <Link href="/admin/sales/sources" className="ml-2 inline-block border border-line px-3 py-1.5 text-xs font-bold uppercase tracking-wider hover:border-ink">Ads &amp; sources</Link>
+            {isKlymbAdmin(admin) && <Link href="/admin/sales/sources" className="ml-2 inline-block border border-line px-3 py-1.5 text-xs font-bold uppercase tracking-wider hover:border-ink">Ads &amp; sources</Link>}
             {n === 0 && <span className="ml-3 text-xs text-muted">None yet. Requests from klymb.ai/counseling land here.</span>}
           </p>
         );
