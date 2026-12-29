@@ -7,25 +7,25 @@ import { INDIA_DIAL, phoneOf, phoneProblem, type SdRole } from "@/lib/sd-offer";
  * in course.webinar_registrations.
  */
 export const WEBINAR = {
-  slug: "claude-global-2026-12-26",
+  slug: "claude-global-2027-01-02",
   title: "Find jobs that fit your CV",
   /** The second half of the page heading. */
   tagline: "with Claude Free.",
-  startsAt: "2026-12-26T20:30:00+05:30",
-  endsAt: "2026-12-26T21:30:00+05:30",
+  startsAt: "2027-01-02T20:00:00+05:30",
+  endsAt: "2027-01-02T21:00:00+05:30",
   /** The time zone the labels are in, for "Today" and "Tomorrow". */
   timeZone: "Asia/Kolkata",
   /** As the page and the email say it. */
-  dateLabel: "Saturday, 26 December 2026",
-  timeLabel: "8:30 to 9:30 PM IST",
+  dateLabel: "Saturday, 2 January 2027",
+  timeLabel: "8 to 9 PM IST",
   /** The same start for the rest of the world. */
-  otherZones: "3:00 PM London · 10:00 AM New York · 7:00 AM San Francisco",
+  otherZones: "2:30 PM London · 9:30 AM New York · 6:30 AM San Francisco",
   /** Short forms, for the strip, the sticky bar and the ticket. */
-  shortDate: "Sat 26 Dec",
-  startLabel: "8:30 PM IST",
+  shortDate: "Sat 2 Jan",
+  startLabel: "8:00 PM IST",
   /** "Join 5 minutes early, around …" in the email on the day. */
-  earlyLabel: "8:25 PM IST",
-  ticketDate: "Dec 26, 2026",
+  earlyLabel: "7:55 PM IST",
+  ticketDate: "Jan 2, 2027",
   /**
    * The seat price, charged by Razorpay before the seat is confirmed, in the
    * currency's smallest unit. Null makes the webinar free.
