@@ -72,12 +72,14 @@ export type Source = (typeof SOURCES)[number]["key"];
 /**
  * Where a lead came in from, for the Leads page filter. WhatsApp and the
  * counselling form are known from who created the lead; email campaign leads
- * are imported by hand, so they're the lists with "mail" in the name.
+ * are imported by hand, so they're the lists with "mail" in the name. Meta ads
+ * leads carry the ad's tag from the join form (lib/lead-sources.ts).
  */
 export const INTAKES = [
   { key: "whatsapp", label: "From WhatsApp" },
   { key: "email", label: "From email campaign" },
   { key: "counseling", label: "From counselling form" },
+  { key: "meta", label: "From Meta ads" },
 ] as const;
 
 export const CHANNELS = [

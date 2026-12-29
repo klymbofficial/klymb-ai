@@ -58,7 +58,7 @@ export interface Owner { email: string; name: string | null; rep?: boolean }
 export interface LeadFilter {
   stage?: string;
   source?: string;
-  /** "whatsapp", "email" or "counseling": see INTAKES. */
+  /** "whatsapp", "email", "counseling" or "meta": see INTAKES. */
   intake?: string;
   /** A "Source detail" label, such as "US AI cohort": the list a lead was imported under. */
   list?: string;
@@ -155,7 +155,7 @@ export async function getLeads(f: LeadFilter): Promise<Lead[]> {
   const q = f.q?.trim() ? `%${f.q.trim().toLowerCase().replace(/[\\%_]/g, (c) => `\\${c}`)}%` : null;
   const qDigits = f.q?.replace(/\D/g, "") || null;
   const by = f.by === "none" ? "none" : f.by?.trim().toLowerCase() || null;
-  const intake = ["whatsapp", "email", "counseling"].includes(f.intake ?? "") ? f.intake! : null;
+  const intake = ["whatsapp", "email", "counseling", "meta"].includes(f.intake ?? "") ? f.intake! : null;
 
   const { data, error } = await sql.rows<Lead>`
     with ids as (
@@ -193,6 +193,7 @@ export async function getLeads(f: LeadFilter): Promise<Lead[]> {
        and (${intake}::text is null
             or (${intake} = 'whatsapp' and l.created_by = ${WHATSAPP_BY})
             or (${intake} = 'counseling' and l.created_by = 'counseling-form')
+            or (${intake} = 'meta' and (l.source_detail ~ '^Join form · (Vibe Code · )?meta-' or l.notes ~* 'join form [0-9-]{10} [(]meta-'))
             or (${intake} = 'email' and l.source_detail ilike '%mail%'))
        and (${owner}::text is null or coalesce(l.owner_email, '') = ${owner})
        and (${by}::text is null

@@ -4,13 +4,14 @@ import Link from "next/link";
 // Overview first, then the lists to work. The team has its own page under Sales.
 const tabs = [
   { href: "/admin/sales", label: "Report", key: "report" },
+  { href: "/admin/sales/sources", label: "Ads & sources", key: "sources" },
   { href: "/admin/sales/leads?due=1", label: "Due today", key: "due" },
   { href: "/admin/sales/leads", label: "All leads", key: "leads" },
   { href: "/admin/sales/list", label: "My list", key: "list" },
   { href: "/admin/sales/board", label: "Board", key: "board" },
 ];
 
-export function SalesTabs({ current }: { current: "report" | "leads" | "due" | "list" | "board" }) {
+export function SalesTabs({ current }: { current: "report" | "sources" | "leads" | "due" | "list" | "board" }) {
   return (
     <nav aria-label="Sales" className="-mx-4 mb-6 flex gap-1 overflow-x-auto border-b border-line/25 px-4 sm:mx-0 sm:px-0">
       {tabs.map((t) => {

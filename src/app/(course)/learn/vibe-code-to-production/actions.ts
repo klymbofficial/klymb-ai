@@ -1,9 +1,11 @@
 "use server";
 
 import { signIn } from "@/auth";
+import { campaignOf } from "@/lib/sd-offer";
 import { VIBE_PATH } from "@/lib/vibe-course";
 
-/** Google sign-in from the Vibe Code to Production overview; it comes back to the course, where they pay. */
-export async function vibeSignIn() {
-  await signIn("google", { redirectTo: VIBE_PATH });
+/** Google sign-in from the Vibe Code to Production overview; it comes back to the course, where they pay, with the ad or link they came from. */
+export async function vibeSignIn(form: FormData) {
+  const campaign = campaignOf(form.get("campaign"));
+  await signIn("google", { redirectTo: campaign ? `${VIBE_PATH}?utm_campaign=${campaign}` : VIBE_PATH });
 }

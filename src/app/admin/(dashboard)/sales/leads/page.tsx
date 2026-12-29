@@ -9,6 +9,7 @@ import { AssignForm, SelectAll } from "@/components/admin/sales/TeamForms";
 import { requireSalesAdmin } from "@/lib/admin/auth";
 import { captureWebsiteLeads } from "@/lib/admin/sales-capture";
 import { getLeadLists, getLeads, getListUnassigned, getOwners } from "@/lib/admin/sales";
+import { leadOrigin } from "@/lib/lead-sources";
 import { ShareList } from "@/components/admin/sales/ShareList";
 import { COUNSELING_LIST } from "@/lib/counseling";
 import { CHANNELS, formatPhone, INTAKES, istToday, labelOf, SOURCES, STAGES, WHATSAPP_BY } from "@/lib/sales";
@@ -68,6 +69,7 @@ export default async function SalesLeadsPage({ searchParams }: { searchParams: P
                   className={`inline-block border px-3 py-1.5 text-xs font-bold uppercase tracking-wider ${on ? "border-ink bg-ink text-paper" : "border-line hover:border-ink"}`}>
               Counselling requests ({n})
             </Link>
+            <Link href="/admin/sales/sources" className="ml-2 inline-block border border-line px-3 py-1.5 text-xs font-bold uppercase tracking-wider hover:border-ink">Ads &amp; sources</Link>
             {n === 0 && <span className="ml-3 text-xs text-muted">None yet. Requests from klymb.ai/counseling land here.</span>}
           </p>
         );
@@ -141,7 +143,7 @@ export default async function SalesLeadsPage({ searchParams }: { searchParams: P
                       <span className="block text-xs text-muted nums">{contact(l)}</span>
                     </td>
                     <td className="px-4 py-3"><StageBadge stage={l.stage} label={labelOf(STAGES, l.stage)} />{l.status_note && <span className="mt-1 block max-w-48 text-xs italic text-muted">{l.status_note}</span>}</td>
-                    <td className="px-4 py-3 text-xs">{labelOf(SOURCES, l.source)}{l.source_detail && <span className="block text-muted">{l.source_detail}</span>}</td>
+                    <td className="px-4 py-3 text-xs"><Origin lead={l} /></td>
                     <td className="px-4 py-3 text-xs nums">
                       {l.last_touch_at ? <>{shortDate(l.last_touch_at)} · {labelOf(CHANNELS, l.last_channel ?? "")}{l.last_by && <span className="block font-semibold">by {who(l.last_by)}</span>}<span className="block text-muted">{l.touches} touch{l.touches === 1 ? "" : "es"}{l.replied ? ", replied" : ""}</span></> : <span className="text-muted">Not contacted yet</span>}
                     </td>
@@ -167,7 +169,7 @@ export default async function SalesLeadsPage({ searchParams }: { searchParams: P
                   {l.status_note && <p className="truncate text-xs italic text-muted">{l.status_note}</p>}
                   <p className="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5 text-xs nums">
                     <FollowUp date={l.next_follow_up} today={today} />
-                    <span className="text-muted">{labelOf(SOURCES, l.source)}</span>
+                    <span className="text-muted">{leadOrigin(l).label}</span>
                     <span className="text-muted">{ownerName(l.owner_email)}</span>
                     <span className={l.last_by ? "font-semibold" : "text-muted"}>{l.last_by ? `Contacted by ${who(l.last_by)}` : "Not contacted yet"}</span>
                     {l.paid && <span className="font-extrabold text-emerald-800">PAID</span>}
@@ -180,6 +182,12 @@ export default async function SalesLeadsPage({ searchParams }: { searchParams: P
       )}
     </>
   );
+}
+
+/** Where they came from: the ad when one brought them, else the source and its detail. */
+function Origin({ lead }: { lead: Parameters<typeof leadOrigin>[0] }) {
+  const o = leadOrigin(lead);
+  return <><span className={o.label === "Meta ad" ? "font-bold text-red-deep" : ""}>{o.label}</span>{o.detail && <span className="block text-muted">{o.detail}</span>}</>;
 }
 
 /** The phone, or the email when there's no phone, then the college or company. */
