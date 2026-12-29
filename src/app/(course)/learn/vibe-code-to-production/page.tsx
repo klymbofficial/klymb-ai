@@ -7,7 +7,7 @@ import { VibeOverview } from "@/components/vibe-overview/Overview";
 import { getCourse } from "@/data/courses/registry";
 import { hasCourseAccess } from "@/lib/access";
 import { readCourseProgress, readDoneDates } from "@/lib/course-progress";
-import { inAppBrowser } from "@/lib/sd-offer";
+import { campaignOf, inAppBrowser } from "@/lib/sd-offer";
 import { shareTags } from "@/lib/share-card";
 import { IST } from "@/lib/timezone";
 import { viewerTimeZone } from "@/lib/viewer-tz";
@@ -33,15 +33,16 @@ export const viewport: Viewport = { themeColor: "#f3f2f2", viewportFit: "cover" 
  * (bought, granted, All-Access or from their company) gets the course app.
  * The access check fails closed, so a database error never opens it.
  */
-export default async function VibeCodeCoursePage() {
+export default async function VibeCodeCoursePage({ searchParams }: { searchParams: Promise<{ utm_campaign?: string | string[] }> }) {
   const course = getCourse(VIBE_COURSE);
   if (!course) notFound();
   const session = await auth();
   const email = verifiedEmailFrom(session);
   const name = session?.user?.name ?? "";
   const inApp = inAppBrowser((await headers()).get("user-agent") ?? "");
-  if (!email) return <VibeOverview course={course} name={null} inApp={inApp} />;
-  if (!(await hasCourseAccess(email, VIBE_COURSE, { failOpen: false }))) return <VibeOverview course={course} name={name} inApp={inApp} />;
+  const campaign = campaignOf((await searchParams).utm_campaign);
+  if (!email) return <VibeOverview course={course} name={null} inApp={inApp} campaign={campaign} />;
+  if (!(await hasCourseAccess(email, VIBE_COURSE, { failOpen: false }))) return <VibeOverview course={course} name={name} inApp={inApp} campaign={campaign} />;
   const [progress, doneAt, timeZone] = await Promise.all([readCourseProgress(email, course.slug), readDoneDates(email, course.slug), viewerTimeZone()]);
   return <HrApp course={course} user={{ email, name: session?.user?.name ?? null }} initial={progress} initialDoneAt={doneAt} timeZone={timeZone ?? IST} />;
 }

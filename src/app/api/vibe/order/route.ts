@@ -5,6 +5,7 @@ import { db } from "@/lib/db/client";
 import { todayInIndia } from "@/lib/learn";
 import { createOrder, razorpayKeys } from "@/lib/razorpay";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { campaignOf } from "@/lib/sd-offer";
 import { VIBE_COURSE, VIBE_PRICE_PAISE } from "@/lib/vibe-course";
 
 /**
@@ -15,7 +16,7 @@ import { VIBE_COURSE, VIBE_PRICE_PAISE } from "@/lib/vibe-course";
  * then pays. The checkout's verify call (and Razorpay's webhook) then open
  * the course, in lib/payments.
  */
-export async function POST() {
+export async function POST(req: Request) {
   const session = await auth();
   const email = verifiedEmailFrom(session);
   if (!email) return NextResponse.json({ error: "Please sign in with Google again." }, { status: 401 });
@@ -41,9 +42,11 @@ export async function POST() {
     return NextResponse.json({ error: "Could not start the payment. Please try again." }, { status: order.status });
   }
 
+  // The ad or link that brought them, from the page's utm_campaign, for Sales › Ads & sources.
+  const body = (await req.json().catch(() => null)) as { campaign?: unknown } | null;
   const { error } = await sql.run`
-    insert into course.payments (email, track, cohort_start, amount, currency, razorpay_order_id)
-    values (${email}, ${VIBE_COURSE}, ${todayInIndia()}, ${order.amount}, ${order.currency}, ${order.id})
+    insert into course.payments (email, track, cohort_start, amount, currency, razorpay_order_id, campaign)
+    values (${email}, ${VIBE_COURSE}, ${todayInIndia()}, ${order.amount}, ${order.currency}, ${order.id}, ${campaignOf(body?.campaign)})
   `;
   if (error) {
     console.error("payments insert failed:", error.code, error.message);

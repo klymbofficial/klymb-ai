@@ -4,7 +4,8 @@ import { DeleteLead, LeadForm, OpenWhatsApp, StatusNoteField, TouchForm } from "
 import { StageBadge } from "@/components/admin/sales/SalesTabs";
 import type { SalesUser } from "@/lib/admin/auth";
 import type { Lead, Owner, Touch } from "@/lib/admin/sales";
-import { CHANNELS, formatPhone, istToday, labelOf, SOURCES, STAGES, WHATSAPP_BY } from "@/lib/sales";
+import { leadOrigin } from "@/lib/lead-sources";
+import { CHANNELS, formatPhone, istToday, labelOf, STAGES, WHATSAPP_BY } from "@/lib/sales";
 
 const when = (iso: string) =>
   new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
@@ -19,6 +20,7 @@ export function LeadDetail({ lead, touches, owners, user, base }: { lead: Lead; 
   const who = (email: string) => email === WHATSAPP_BY ? "WhatsApp dashboard" : owners.find((o) => o.email === email)?.name ?? email.split("@")[0];
   const back = owner ? `${base}/leads` : `${base}/list`;
   const today = istToday();
+  const origin = leadOrigin(lead);
   const open = lead.stage !== "signed" && lead.stage !== "rejected";
   const due = open && lead.next_follow_up !== null && lead.next_follow_up <= today;
   const followUpText = !open
@@ -32,7 +34,7 @@ export function LeadDetail({ lead, touches, owners, user, base }: { lead: Lead; 
   return (
     <>
       <PageTitle
-        eyebrow={`${labelOf(SOURCES, lead.source)}${lead.source_detail ? ` · ${lead.source_detail}` : ""}${lead.kind === "b2b" ? " · B2B" : ""}`}
+        eyebrow={`${[origin.label, origin.detail].filter(Boolean).join(" · ")}${lead.kind === "b2b" ? " · B2B" : ""}`}
         title={lead.name}
         intro={[lead.phone ? formatPhone(lead.phone) : null, lead.email, lead.org].filter(Boolean).join(" · ") || "No contact details yet"}
         actions={<Link href={back} className="text-xs font-bold uppercase tracking-wider underline underline-offset-4 hover:text-red-deep">← {owner ? "All leads" : "My leads"}</Link>}

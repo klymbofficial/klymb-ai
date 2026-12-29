@@ -31,19 +31,19 @@ function SignInSubmit({ className }: { className?: string }) {
  * into the course. Inside Instagram and other apps, where Google sign-in is
  * refused, it opens this page in Chrome or Safari instead.
  */
-export function BuyButton({ signedIn, inApp, className }: { signedIn: boolean; inApp: boolean; className?: string }) {
+export function BuyButton({ signedIn, inApp, campaign, className }: { signedIn: boolean; inApp: boolean; campaign: string | null; className?: string }) {
   const router = useRouter();
   const [state, setState] = useState<State>({ kind: "idle" });
 
   if (!signedIn && inApp) return <OpenOutside className={clsx("hro-enroll", className)}>{label}<Icon name="arrowR" size={22} stroke={2.5} /></OpenOutside>;
-  if (!signedIn) return <form action={vibeSignIn}><SignInSubmit className={className} /></form>;
+  if (!signedIn) return <form action={vibeSignIn}><input type="hidden" name="campaign" value={campaign ?? ""} /><SignInSubmit className={className} /></form>;
 
   async function pay() {
     setState({ kind: "busy" });
     const fail = (message: string) => setState({ kind: "error", message });
     if (!(await loadCheckout()) || !window.Razorpay) return fail("Could not load the payment window. Check your connection and try again.");
 
-    const res = await fetch("/api/vibe/order", { method: "POST" }).catch(() => null);
+    const res = await fetch("/api/vibe/order", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ campaign }) }).catch(() => null);
     const order = await res?.json().catch(() => null);
     // Already theirs (bought in another tab, granted, All-Access): open the course.
     if (res?.status === 409 && order?.enrolled) return router.refresh();

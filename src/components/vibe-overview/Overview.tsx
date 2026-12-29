@@ -35,7 +35,7 @@ const TERMINAL: [string, string, string?][] = [
  * signs in with Google first when nobody is signed in, then opens Razorpay.
  * The introduction plays here before sign-in. Day 0 starts with setup.
  */
-export function VibeOverview({ course, name, inApp }: { course: Course; name: string | null; inApp: boolean }) {
+export function VibeOverview({ course, name, inApp, campaign }: { course: Course; name: string | null; inApp: boolean; campaign: string | null }) {
   const days = course.modules;
   const first = days[0];
   const quiz = quizOf(days[1]);
@@ -60,7 +60,7 @@ export function VibeOverview({ course, name, inApp }: { course: Course; name: st
         {signedIn
           ? <Link href="/dashboard" className="inline-flex min-h-11 items-center text-[15px] font-bold underline-offset-4 hover:underline">Dashboard</Link>
           : inApp ? <OpenOutside className="min-h-11 cursor-pointer text-[15px] font-bold underline-offset-4 hover:underline">Sign in</OpenOutside>
-          : <form action={vibeSignIn}><button type="submit" className="min-h-11 cursor-pointer text-[15px] font-bold underline-offset-4 hover:underline">Sign in</button></form>}
+          : <form action={vibeSignIn}><input type="hidden" name="campaign" value={campaign ?? ""} /><button type="submit" className="min-h-11 cursor-pointer text-[15px] font-bold underline-offset-4 hover:underline">Sign in</button></form>}
       </header>
 
       <main>
@@ -76,7 +76,7 @@ export function VibeOverview({ course, name, inApp }: { course: Course; name: st
               </p>
               <div id="hro-cta" className="flex flex-col items-start gap-4">
                 {price()}
-                <BuyButton signedIn={signedIn} inApp={inApp} className="hro-enroll-paper" />
+                <BuyButton signedIn={signedIn} inApp={inApp} campaign={campaign} className="hro-enroll-paper" />
                 <span className="text-[14px] text-white/80">{signedIn ? "One payment. Day 0 opens as soon as it goes through." : inApp ? "This opens in Chrome or Safari, because Google sign-in doesn’t work inside this app. Then tap Buy again." : "You’ll sign in with Google, then pay. Day 0 opens straight away."}</span>
               </div>
             </div>
@@ -187,7 +187,7 @@ export function VibeOverview({ course, name, inApp }: { course: Course; name: st
             <div className="flex flex-col items-start gap-4">
               <p className="m-0 max-w-[36ch] text-[16px] leading-[1.5]">It takes about {first.minutes} minutes: set up VibeKart, run the starting scan and save your score. Your progress is saved to your account.</p>
               {price()}
-              <BuyButton signedIn={signedIn} inApp={inApp} className="hro-enroll-paper" />
+              <BuyButton signedIn={signedIn} inApp={inApp} campaign={campaign} className="hro-enroll-paper" />
             </div>
           </div>
         </section>
