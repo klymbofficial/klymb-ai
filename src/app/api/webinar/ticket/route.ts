@@ -17,11 +17,11 @@ h1{font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:30px;line-
 a{color:#83050b}form{margin:0}button{background:#83050b;padding:13px 18px;border:0;color:#fff;border-radius:10px;font:600 16px Inter,system-ui,sans-serif;cursor:pointer;margin:10px 8px 0 0}
 button:hover{background:#690409}button.minor{background:#eae9e9;color:#201e1d;font-weight:500;font-size:14px}button.minor:hover{background:#dcdada}
 hr{border:0;border-top:1px solid #eae9e9;margin:20px 0 4px}footer{text-align:center;color:#5a5757;font-size:13px;margin-top:18px}`;
-function page(body: string, status = 200, refresh = "") {
+function page(body: string, status = 200, refresh = "", past = false) {
   return new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${refresh}<title>Klymb.ai | Personal ticket</title>
     <style>${style}</style><header><img src="/brand/klymb-logo-white.svg" alt="Klymb.ai"></header>
-    <main><div class="card"><span class="tag">Personal ticket</span><h1>${WEBINAR.title} <span>${WEBINAR.tagline}</span></h1>
-    <p class="when">${WEBINAR.dateLabel}<br>${WEBINAR.timeLabel}</p>${body}</div>
+    <main><div class="card"><span class="tag">Personal ticket</span>${past ? "<h1>Your earlier Klymb.ai webinar</h1>" : `<h1>${WEBINAR.title} <span>${WEBINAR.tagline}</span></h1>
+    <p class="when">${WEBINAR.dateLabel}<br>${WEBINAR.timeLabel}</p>`}${body}</div>
     <footer>Keep this link private · klymb.ai</footer></main></html>`,
     { status, headers: { ...headers, "Content-Type": "text/html; charset=utf-8" } });
 }
@@ -42,18 +42,20 @@ async function ticket(req: Request, action="") {
   const sql = db();
   if (!sql) return page("Please try again shortly.",503);
   if (!token || !/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(token)) return page("Invalid ticket.",404);
-  const result = await sql.row<{state:string; stopped:boolean}>`
-    select state,stopped_at is not null as stopped
+  const result = await sql.row<{state:string; stopped:boolean; webinar:string}>`
+    select state,stopped_at is not null as stopped,r.webinar
     from course.webinar_seats s join course.webinar_registrations r on r.id=s.registration_id
-    where token=${token} and r.webinar=${WEBINAR.slug}`;
+    where token=${token}`;
   if (result.error) return page("Please retry.",503);
   const row=result.data;
   if (!row || row.state==="cancelled") return page("This ticket is inactive.",410);
-  const now=Date.now(), confirmed=row.state==="confirmed";
+  // A ticket from an earlier webinar: that one is over, but its stop and offer links must keep working.
+  const past=row.webinar!==WEBINAR.slug;
+  const now=past ? Infinity : Date.now(), confirmed=row.state==="confirmed";
   const live = now>=webinarStart() && now<webinarEnd();
   if(action==="stop"){
     const update=await sql.run`update course.webinar_seats set stopped_at=coalesce(stopped_at,now()) where token=${token}`;
-    return update.error ? page("Please retry.",503) : page("Optional messages stopped. You can still use your ticket.");
+    return update.error ? page("Please retry.",503) : page(past ? "Optional messages stopped." : "Optional messages stopped. You can still use your ticket.",200,"",past);
   }
   if(action==="cancel" && now<webinarStart()){
     const update=await sql.scalar<boolean>`select course.cancel_webinar(${WEBINAR.slug},${token},${WEBINAR.capacity})`;
@@ -63,7 +65,7 @@ async function ticket(req: Request, action="") {
   // Follow-up offers go to everyone who registered and has not stopped them, waitlist included.
   if(action==="offer" && !row.stopped && now>=webinarEnd()){
     const update=await sql.run`update course.webinar_seats set offer_clicked_at=coalesce(offer_clicked_at,now()) where token=${token}`;
-    if(!update.error) return go("https://www.klymb.ai/subscription?utm_source=webinar&utm_campaign="+WEBINAR.slug);
+    if(!update.error) return go("https://www.klymb.ai/subscription?utm_source=webinar&utm_campaign="+row.webinar);
   }
   let info=confirmed ? `Seat confirmed. Keep this page open: it updates itself at ${WEBINAR.startLabel} to show your Join button. If it doesn't, refresh it.` : "Waitlist only. We’ll email you if a seat opens up.";
   if(now>=webinarEnd()) info="This session has ended. Thank you for joining.";
@@ -77,7 +79,7 @@ async function ticket(req: Request, action="") {
     ${offer ? button("offer","View All-Access pricing and terms") : ""}
     <hr>${row.stopped ? "Optional messages off" : button("stop","Stop optional messages",true)}
     ${now<webinarStart() ? button(action==="confirm" ? "cancel" : "confirm",action==="confirm" ? "Yes, release my place" : "Cancel registration",true) : ""}
-    </form>`, 200, refresh);
+    </form>`, 200, refresh, past);
 }
 export function GET(req: Request) { return ticket(req); }
 export async function POST(req: Request) {

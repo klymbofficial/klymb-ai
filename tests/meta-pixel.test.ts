@@ -14,7 +14,7 @@ function browser(choice: ConsentChoice | null) {
 
 afterEach(() => { Reflect.deleteProperty(globalThis, "window"); Reflect.deleteProperty(globalThis, "document"); });
 
-const SLUG = "claude-global-2026-12-26";
+const SLUG = "claude-global-2027-01-02";
 
 test("a saved seat or waitlist place reaches Meta as a Lead once the visitor has tapped OK", () => {
   for (const state of ["confirmed", "waiting"]) {

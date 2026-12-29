@@ -74,7 +74,7 @@ export function message(s: Seat, step: Step) {
     ticket: ["Your ticket to Find Jobs That Fit Your CV", details + "\n" + links + "\n\nAdd to Google Calendar\n" + googleCalendarLink() + group],
     prep: ["Get ready to shortlist two jobs with Claude", details + "\nSign in to Claude Free before the class. We share a fictional CV, two sample jobs and two Skills during the session. Indeed sign-in is optional. Leave personal details out.\n\n" + links + group],
     join: ["Your link for the Claude job search masterclass", details + "\nOpen your ticket five minutes early. The room opens at the scheduled start.\n" + links],
-    whatsapp: ["Workshop reminder", "Your Klymb.ai masterclass starts at 8:30 PM IST. Open your email ticket to join. Reply STOP to opt out."],
+    whatsapp: ["Workshop reminder", "Your Klymb.ai masterclass starts at " + WEBINAR.startLabel + ". Open your email ticket to join. Reply STOP to opt out."],
     recap: ["Your next job search with Claude",
       "Use Role, Context, Task and Format to compare two job posts. Check every claim against your CV before applying.\n\nContinue with the free bootcamp\n" + root + "/challenges/claude"],
   };
