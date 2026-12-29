@@ -8,7 +8,7 @@ import { vibeCodeCourse as course } from "../src/data/courses/vibe-code-to-produ
 import { getCourse } from "../src/data/courses/registry";
 import { passingQuiz } from "../src/lib/course-pace";
 import { shareCard } from "../src/lib/share-card";
-import { VIBE_COURSE, VIBE_LIST_PRICE, VIBE_PATH, VIBE_PRICE, VIBE_PRICE_PAISE } from "../src/lib/vibe-course";
+import { VIBE_COURSE, VIBE_INTRO, VIBE_LIST_PRICE, VIBE_PATH, VIBE_PRICE, VIBE_PRICE_PAISE } from "../src/lib/vibe-course";
 
 const TWO_PARTS = [4, 6, 8, 11, 14, 17, 18, 19, 20];
 const TZ = "Asia/Kolkata";
@@ -24,11 +24,11 @@ test("Vibe Code to Production runs Day 0 to Day 21, in order, each with its own 
 for (const day of course.modules) test(`Day ${day.number}: its videos, notes and a pass-4-of-6 quiz`, () => {
   const nn = String(day.number).padStart(2, "0");
   const main = videosOf(day);
-  assert.equal(main.length, TWO_PARTS.includes(day.number) || day.number === 0 ? 2 : 1);
+  assert.equal(main.length, TWO_PARTS.includes(day.number) ? 2 : 1);
   if (main.length === 2) {
     assert.deepEqual(main.map((v) => v.file), [`day-${nn}-a.mp4`, `day-${nn}-b.mp4`]);
     assert.ok(main[0].part?.startsWith("Part A") && main[1].part?.startsWith("Part B"));
-  } else assert.equal(main[0].file, `day-${nn}.mp4`);
+  } else assert.equal(main[0].file, day.number === 0 ? "day-00-b.mp4" : `day-${nn}.mp4`);
   for (const v of [...main, ...extrasOf(day)]) assert.ok(v.poster && existsSync(`public${v.poster}`), v.poster);
   assert.ok(videoMinutes(day) > 0 && videoMinutes(day) < day.minutes, "the day takes longer than its videos");
   const q = passingQuiz(day);
@@ -46,8 +46,24 @@ test("Day 0 offers the five tool videos as optional extras", () => {
   assert.ok(course.modules.slice(1).every((d) => extrasOf(d).length === 0));
 });
 
-test("37 videos in all, each a file name the video route accepts", () => {
-  const files = course.modules.flatMap((d) => d.blocks.flatMap((b) => (b.type === "video" ? [b.file] : [])));
+test("Day 0 keeps setup progress and links to VibeKart below the player and in Step 2", () => {
+  const setup = course.modules[0];
+  const [video] = videosOf(setup);
+  assert.equal(video.part, undefined);
+  assert.equal(partKey(setup.slug, 0, video.file), "day-00#day-00-b.mp4");
+  const repo = "https://github.com/manuVrtti/vibekart";
+  assert.equal(setup.videoResource?.url, repo);
+  const i = setup.blocks.findIndex((b) => b.type === "h2" && b.id === "step-2");
+  assert.ok(i >= 0);
+  const steps = setup.blocks[i + 1];
+  assert.ok(steps.type === "list" && steps.ordered && steps.items[0].includes(`[VibeKart repository](${repo})`));
+  assert.ok(course.modules.slice(1).every((d) => !d.videoResource));
+});
+
+test("one public intro and 36 distinct videos in the paid course", () => {
+  assert.equal(VIBE_INTRO.file, "day-00-a.mp4");
+  assert.ok(existsSync(`public${VIBE_INTRO.poster}`));
+  const files = [VIBE_INTRO.file, ...course.modules.flatMap((d) => d.blocks.flatMap((b) => (b.type === "video" ? [b.file] : [])))];
   assert.equal(files.length, 37);
   assert.equal(new Set(files).size, 37);
   assert.ok(files.every((f) => /^[a-z0-9-]+\.mp4$/.test(f)));
@@ -124,8 +140,9 @@ test("payments open the course, and the order route charges the server's price",
   assert.match(migration, /enrollments_course_check[\s\S]*'subscription','vibe-code-to-production'\)\);/);
 });
 
-test("only a learner with the course can play its videos or save a day", () => {
+test("only the intro is public, paid lessons and saving a day require access", () => {
   const video = readFileSync("src/app/api/courses/[course]/video/[file]/route.ts", "utf8");
+  assert.match(video, /const publicIntro = course === VIBE_COURSE && file === VIBE_INTRO.file;/);
   assert.match(video, /PAID\.has\(course\) && !\(await hasCourseAccess\(email, course, \{ failOpen: false \}\)\)/);
   const save = readFileSync("src/app/(learn)/learn/courses/actions.ts", "utf8");
   assert.match(save, /course === VIBE_COURSE && !\(await hasCourseAccess\(email, course, \{ failOpen: false \}\)\)/);

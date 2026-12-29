@@ -234,6 +234,8 @@ export type CourseModule = {
   title: string;
   summary: string;
   minutes: number;
+  /** External resource to keep within reach below this day's video controls. */
+  videoResource?: Pick<Reference, "title" | "url">;
   blocks: Block[];
 };
 

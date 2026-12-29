@@ -2,6 +2,8 @@ import type { CourseModule } from "../types";
 import { h2, p, ul, ol, note, tip, passQuiz } from "../blocks";
 import { clip, prompt, shell } from "./shared";
 
+const repo = "https://github.com/manuVrtti/vibekart";
+
 /** Day 0 of Vibe Code to Production: set up VibeKart and save the starting score. From the student handbook. */
 export const day00: CourseModule = {
   slug: "day-00",
@@ -9,9 +11,9 @@ export const day00: CourseModule = {
   title: "Setup",
   summary: "Get VibeKart running on your laptop, turn your first check green and save your starting score.",
   minutes: 45,
+  videoResource: { title: "Open VibeKart on GitHub", url: repo },
   blocks: [
-    clip("day-00-a", "Introduction and basic words", 4, { part: "Part A · Introduction and basic words" }),
-    clip("day-00-b", "Day 0 setup", 4, { part: "Part B · Day 0 setup" }),
+    clip("day-00-b", "Day 0 setup", 4),
     clip("tool-claude-code", "Set up Claude Code", 4, { part: "Claude Code", optional: true }),
     clip("tool-codex", "Set up Codex", 4, { part: "Codex", optional: true }),
     clip("tool-antigravity", "Set up Google Antigravity", 4, { part: "Google Antigravity", optional: true }),
@@ -86,7 +88,7 @@ export const day00: CourseModule = {
     ),
     h2("step-2", "Step 2: get your own copy"),
     ol(
-      "Create a free GitHub account and open github.com/manuVrtti/vibekart.",
+      `Sign in to GitHub or create a free account, then open the [VibeKart repository](${repo}).`,
       "Click **Fork**. This makes your own copy. Don't use \"Use this template\": you need the full history on Days 1 and 2.",
       "In your fork, open the **Actions** tab and click **I understand my workflows, go ahead and enable them**.",
       "In your terminal, run these lines one at a time. Put your GitHub username in the first one:",

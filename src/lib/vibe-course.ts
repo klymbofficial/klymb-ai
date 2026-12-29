@@ -8,6 +8,12 @@ export const VIBE_COURSE = "vibe-code-to-production";
 export const VIBE_NAME = "Vibe Code to Production";
 /** The course app, and its overview for anyone without a seat. */
 export const VIBE_PATH = "/learn/vibe-code-to-production";
+/** The only public clip. Keep its original R2 key and poster. */
+export const VIBE_INTRO = {
+  file: "day-00-a.mp4",
+  poster: `/videos/${VIBE_COURSE}/day-00-a-poster.jpg`,
+  title: "Introduction and basic words",
+};
 
 /** One fee, in rupees. The server turns it into paise for the order; the browser never sends an amount. */
 export const VIBE_PRICE = 499;

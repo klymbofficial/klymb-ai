@@ -28,4 +28,8 @@ export function saveSpot(course: string, email: string, day: string, spot: Spot 
 }
 
 /** Where a day's video is kept: the day itself for its first (or only) video, the day and file for any other. */
-export const partKey = (day: string, part: number, file: string) => (part === 0 ? day : `${day}#${file}`);
+export function partKey(day: string, part: number, file: string) {
+  // VibeKart setup used to be Part B. The bare Day 0 key belongs to the old intro.
+  const wasSetup = day === "day-00" && file === "day-00-b.mp4";
+  return part === 0 && !wasSetup ? day : `${day}#${file}`;
+}

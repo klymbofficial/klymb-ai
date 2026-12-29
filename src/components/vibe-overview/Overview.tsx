@@ -12,7 +12,7 @@ import { Scene } from "@/components/hr-app/overview/Scene";
 import { KlymbLogo } from "@/components/layout/KlymbLogo";
 import type { Course } from "@/data/courses/types";
 import { formatINR } from "@/lib/format";
-import { VIBE_LIST_PRICE, VIBE_PRICE } from "@/lib/vibe-course";
+import { VIBE_COURSE, VIBE_INTRO, VIBE_LIST_PRICE, VIBE_PRICE } from "@/lib/vibe-course";
 import { BuyButton } from "./BuyButton";
 import { OpenOutside } from "./OpenOutside";
 
@@ -33,8 +33,7 @@ const TERMINAL: [string, string, string?][] = [
  * The Vibe Code to Production overview: what every link opens until this
  * person has the course. Paid (₹499, with ₹2,999 struck through): "Buy"
  * signs in with Google first when nobody is signed in, then opens Razorpay.
- * Nothing in the course is free; this page shows what's inside. A server
- * component, with the buy button the only part that needs JavaScript.
+ * The introduction plays here before sign-in. Day 0 starts with setup.
  */
 export function VibeOverview({ course, name, inApp }: { course: Course; name: string | null; inApp: boolean }) {
   const days = course.modules;
@@ -81,6 +80,33 @@ export function VibeOverview({ course, name, inApp }: { course: Course; name: st
                 <span className="text-[14px] text-white/80">{signedIn ? "One payment. Day 0 opens as soon as it goes through." : inApp ? "This opens in Chrome or Safari, because Google sign-in doesn’t work inside this app. Then tap Buy again." : "You’ll sign in with Google, then pay. Day 0 opens straight away."}</span>
               </div>
             </div>
+            <figure className="m-0 min-w-0 overflow-hidden rounded-2xl bg-sd-ink text-white shadow-xl">
+              <video
+                aria-label={VIBE_INTRO.title}
+                className="block aspect-video w-full bg-black"
+                controls controlsList="nodownload" playsInline preload="none"
+                poster={VIBE_INTRO.poster}
+                src={`/api/courses/${VIBE_COURSE}/video/${VIBE_INTRO.file}`}
+              >
+                Your browser doesn’t support video playback.
+              </video>
+              <figcaption className="px-5 py-4 text-base font-bold">Course introduction</figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <section aria-labelledby="vco-loop" className={clsx(WRAP, "flex flex-col gap-8 pt-16 lg:gap-12 lg:pt-28")}>
+          <h2 id="vco-loop" className={clsx(H2, "lg:max-w-[20ch]")}>The same four steps, every day.</h2>
+          <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-center lg:gap-14">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {hero.map((n, i) => (
+                <div key={n.label} className="vco-step">
+                  <span className="vco-step-n" aria-hidden="true">{i + 1}</span>
+                  <h3 className="m-0 text-[26px] tracking-[-0.03em]">{n.label}</h3>
+                  <p className="m-0 text-[15px] leading-[1.5] text-sd-n-800">{n.detail}</p>
+                </div>
+              ))}
+            </div>
             <Scene replay={false} className="vco-term">
               <div className="vco-term-bar" aria-hidden="true"><i /><i /><i /><span>vibekart · Day 5</span></div>
               <ol aria-label="A day in the course: the attack, the fix and the check">
@@ -89,19 +115,6 @@ export function VibeOverview({ course, name, inApp }: { course: Course; name: st
                 ))}
               </ol>
             </Scene>
-          </div>
-        </section>
-
-        <section aria-labelledby="vco-loop" className={clsx(WRAP, "flex flex-col gap-8 pt-16 lg:gap-12 lg:pt-28")}>
-          <h2 id="vco-loop" className={clsx(H2, "lg:max-w-[20ch]")}>The same four steps, every day.</h2>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
-            {hero.map((n, i) => (
-              <div key={n.label} className="vco-step">
-                <span className="vco-step-n" aria-hidden="true">{i + 1}</span>
-                <h3 className="m-0 text-[26px] tracking-[-0.03em]">{n.label}</h3>
-                <p className="m-0 text-[15px] leading-[1.5] text-sd-n-800">{n.detail}</p>
-              </div>
-            ))}
           </div>
         </section>
 

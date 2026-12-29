@@ -2,7 +2,7 @@
 
 Source: Drive folder (33 lesson videos, 5 tool videos, Student Handbook, Program Outline).
 Built on the same shared screens as AI for Project Managers (System Design look).
-Paid: ₹2,999 struck through, ₹499 charged. Sign in with Google, then pay. Nothing is free; All-Access opens it.
+The introduction is free on the overview. Day 0 onward requires payment (₹499) or All-Access.
 
 Result key: ✅ verified (how) · ⚠️ not verified here (why) · 🔧 found and fixed while testing.
 Checked on 28 Dec 2026, on `next dev` against the young-shadow dev database. Nothing in production was touched.
@@ -13,7 +13,8 @@ Checked on 28 Dec 2026, on `next dev` against the young-shadow dev database. Not
 |---|-----------|------|--------|
 | A1 | There is no video `02_…` (numbering goes 01, 03, 04 …) | Exactly the lessons the handbook lists, no gap | ✅ Day 0 to Day 21 in order (unit test) |
 | A2 | Two copies of Day 11 Part B (`18_…Data_Rights.mp4` and `…_v2.mp4`) | Only one is used | ✅ `_v2` uploaded as `day-11-b.mp4`; the other is not used |
-| A3 | Day 0 has two videos (01 Intro, 03 Setup) | Both reachable on Day 0 | ✅ Part A and Part B in the browser |
+| A3 | Intro and setup are separate | The overview plays the intro. Day 0 starts with setup and keeps its previous resume position. | ✅ Course and resume tests |
+| A3b | Day 0 repository | Open VibeKart below the videos and in Step 2 | ✅ Both links verified in the rendered player and notes |
 | A4 | Days 4, 6, 8, 11, 14, 17, 18, 19, 20 have Part A and Part B | Both parts, in order; the day completes only after its quiz | ✅ unit test; in the browser the end of Part A started Part B, and the end of Part B opened the quiz |
 | A5 | 5 tool videos are not in the handbook | On Day 0, optional, never block a day | ✅ "Optional · set up your tool" box; ending one doesn't open the quiz |
 | A6 | Hinglish videos with no subtitle files | Player works without captions | ✅ no caption button, no .vtt request |
@@ -30,9 +31,9 @@ Checked on 28 Dec 2026, on `next dev` against the young-shadow dev database. Not
 | B1 | Upload fails half way | Every file's size in R2 equals the local size | ✅ 37/37 verified by size |
 | B2 | File names with capitals and underscores | Stored as `vibe-code-to-production/<name>.mp4` | ✅ |
 | B3 | Seeking (jumping ahead) | R2 answers a byte-range request with 206 | ✅ every file |
-| B4 | Signed-out visitor opens the video address | 401 | ✅ curl |
+| B4 | Signed-out visitor opens a video | The intro plays. Setup, tool videos and later lessons require sign-in. | ✅ HTTP 206 for intro, 401 for setup, Codex and Day 1 |
 | B5 | A file the course doesn't play (`not-a-video.mp4`, `../secret.mp4`) | 404 | ✅ both 404 |
-| B5b | 🔧 Signed in, but has **not bought** the course | No video | 🔧 was playable before (sign-in only); now 403 "Buy the course to watch this lesson." |
+| B5b | Signed in without course access | Only the intro plays | Paid lessons still require a seat and return 403 without one |
 | B6 | Copied video link | Signed link expires (existing rule) | ✅ unchanged |
 | B7 | Existing System Design / AI for PM videos | Untouched | ✅ only the new folder written |
 | B8 | Videos are not committed to Git | Only posters in `public/videos/<slug>/` | ✅ `.mp4` ignored; no local copies, so the browser played from R2 |

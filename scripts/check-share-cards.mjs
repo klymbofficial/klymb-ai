@@ -42,7 +42,7 @@ function covered(page) {
 const missing = [];
 for (const root of ROOTS) {
   for (const page of pages(path.join(app, root))) {
-    const name = path.relative(app, page);
+    const name = path.relative(app, page).split(path.sep).join("/");
     if (!EXEMPT.has(name) && !covered(page)) missing.push(name);
   }
 }

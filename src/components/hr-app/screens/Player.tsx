@@ -171,6 +171,14 @@ export function Player({ app, mod }: { app: App; mod: CourseModule }) {
                 />
               )}
               {list.length > 1 && <Parts list={list} main={main.length} on={on} pick={setOn} />}
+              {mod.videoResource && (
+                <div className="mt-3 px-5 lg:px-0">
+                  <a href={mod.videoResource.url} target="_blank" rel="noopener noreferrer"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-sd-ink px-4 text-sm font-bold text-white hover:bg-sd-accent">
+                    {mod.videoResource.title} <span aria-hidden="true">↗</span>
+                  </a>
+                </div>
+              )}
               <div className="mt-2.5 flex flex-wrap items-center gap-2 px-5 lg:px-0">
                 {minutes > 0 && <span className="sd-tag sd-tag-neutral rounded-md">{main.length > 1 ? `${main.length} videos · ${minutes} min` : `${minutes} min`}</span>}
                 <span className="sd-tag sd-tag-neutral rounded-md">{app.course.audio ?? "English audio"}</span>
