@@ -1,5 +1,5 @@
 import "server-only";
-import { joinTagOf } from "@/lib/join";
+import { JOIN_COURSES, joinTagOf } from "@/lib/join";
 import { BetaAnalyticsDataClient } from "@google-analytics/data";
 import { unstable_cache } from "next/cache";
 import { getAdmin } from "@/lib/admin/auth";
@@ -503,11 +503,11 @@ export async function getMarketingReport(days = 30, filters: Filters = {}): Prom
 }
 
 
-/** /join page views and visitors, by the link's ?from= tag ("" for none). */
+/** Join page views and visitors, by joinLabel: the course and the link's ?from= tag ("" for a plain /join). */
 export interface JoinVisit { tag: string; views: number; visitors: number }
 
 /**
- * Visits to klymb.ai/join between two IST days, by tag. GA only sees visitors
+ * Visits to the join pages between two IST days, by tag. GA only sees visitors
  * whose browsers let it run, so this undercounts people who block analytics.
  * Visitors are summed across a tag's URL variants, so they can be a little high.
  * Null when GA isn't configured or the query failed.
@@ -522,7 +522,7 @@ const fetchJoinVisits = unstable_cache(
         property, dateRanges: [{ startDate, endDate }],
         dimensions: [{ name: "pagePathPlusQueryString" }],
         metrics: [{ name: "screenPageViews" }, { name: "totalUsers" }],
-        dimensionFilter: { filter: { fieldName: "pagePath", stringFilter: { matchType: "EXACT", value: "/join" } } },
+        dimensionFilter: { filter: { fieldName: "pagePath", inListFilter: { values: Object.values(JOIN_COURSES).map((c) => c.path) } } },
         limit: 500,
       });
       const byTag = new Map<string, JoinVisit>();
@@ -539,7 +539,7 @@ const fetchJoinVisits = unstable_cache(
       return null;
     }
   },
-  ["ga-join-visits-v1"],
+  ["ga-join-visits-v2"],
   { revalidate: 300 },
 );
 

@@ -1,11 +1,22 @@
 import { campaignOf, offerPath } from "@/lib/sd-offer";
 import { phoneFromForm, type Source } from "@/lib/sales";
+import { VIBE_NAME, VIBE_PATH } from "@/lib/vibe-course";
 
 /**
  * The /join interest form: someone who saw a story, a webinar or a hackathon
  * post leaves their details and becomes a sales lead. Pure, so it can be
  * tested without a database.
  */
+
+/** The courses with a join page. Each has its own address; the form and where its leads go are shared. */
+export const JOIN_COURSES = {
+  "system-design": { name: "System Design", path: "/join" },
+  "vibe-code": { name: VIBE_NAME, path: "/join/vibe-code" },
+} as const;
+export type JoinCourse = keyof typeof JOIN_COURSES;
+
+/** The course a sent form names, or System Design for anything else. */
+export const joinCourseOf = (v: unknown): JoinCourse => (v === "vibe-code" ? v : "system-design");
 
 export const STATUSES = [
   { key: "student", label: "Student" },
@@ -84,22 +95,42 @@ export function joinSummary(d: Pick<JoinData, "status" | "level" | "org">): stri
   return [d.status === "working" ? "Working" : "Student", d.level, d.org].filter(Boolean).join(" · ");
 }
 
-/** Where the form was filled in, for the lead's source detail. */
-/** The ?from= tag of a /join URL as GA records it ("/join?from=ig&x=1" → "ig"), tidied the way the form tidies it. */
-export function joinTagOf(pathAndQuery: string): string {
-  const q = pathAndQuery.split("?")[1] ?? "";
-  return joinSource(new URLSearchParams(q).get("from") ?? "").tag;
+const VIBE_LABEL = "Vibe Code";
+
+/**
+ * One name per course and tag, so the two pages' visits and leads never mix:
+ * "ig" is System Design, "Vibe Code · ig" is the vibe coding page. A tag has
+ * no spaces or capitals, so a link can't fake the course.
+ */
+export function joinLabel(course: JoinCourse, tag: string): string {
+  return course === "vibe-code" ? [VIBE_LABEL, tag].filter(Boolean).join(" · ") : tag;
 }
 
+/** The label of a join URL as GA records it ("/join?from=ig&x=1" → "ig"), tidied the way the form tidies it. */
+export function joinTagOf(pathAndQuery: string): string {
+  const [path, q = ""] = pathAndQuery.split("?");
+  const { tag } = joinSource(new URLSearchParams(q).get("from") ?? "");
+  return joinLabel(path === JOIN_COURSES["vibe-code"].path ? "vibe-code" : "system-design", tag);
+}
+
+/** A label as the link people were given, for the Sales report. */
+export function joinLink(label: string): string {
+  const vibe = label === VIBE_LABEL || label.startsWith(`${VIBE_LABEL} · `);
+  const tag = vibe ? label.slice(VIBE_LABEL.length + 3) : label;
+  return `${JOIN_COURSES[vibe ? "vibe-code" : "system-design"].path}${tag ? `?from=${tag}` : ""}`;
+}
+
+/** Where the form was filled in, for the lead's source detail. */
 export function joinDetail(tag: string): string {
   return tag ? `Join form · ${tag}` : "Join form";
 }
 
 /**
- * Where a sent form goes: the System Design offer page. The ?from= tag goes
- * along as the campaign, so a sale there can still be traced to its story or event.
+ * Where a sent form goes: the page where that course is bought. The ?from= tag
+ * goes along as the campaign, so a sale there can still be traced to its story or event.
  */
-export function joinNext(from: unknown): string {
+export function joinNext(from: unknown, course: JoinCourse = "system-design"): string {
   const { tag } = joinSource(from);
-  return offerPath(campaignOf(tag ? `join-${tag}` : "join"));
+  const campaign = tag ? `join-${tag}` : "join";
+  return course === "vibe-code" ? `${VIBE_PATH}?utm_campaign=${campaign}` : offerPath(campaignOf(campaign));
 }

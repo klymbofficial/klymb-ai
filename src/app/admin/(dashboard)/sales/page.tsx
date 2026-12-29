@@ -8,7 +8,7 @@ import { requireSalesAdmin } from "@/lib/admin/auth";
 import { captureWebsiteLeads } from "@/lib/admin/sales-capture";
 import { getJoinVisits } from "@/lib/admin/analytics";
 import { getJoinFills, getOwners, getSalesReport } from "@/lib/admin/sales";
-import { joinDetail } from "@/lib/join";
+import { joinDetail, joinLink } from "@/lib/join";
 import { whatsappSyncStatus } from "@/lib/admin/whatsapp-sync";
 import { formatINR } from "@/lib/format";
 import { CHANNELS, labelOf, pace, PAID_COUNTED_FROM, pastMonths, reportRange, SOURCES, STAGES, WHATSAPP_BY } from "@/lib/sales";
@@ -38,7 +38,7 @@ export default async function SalesReportPage({ searchParams }: { searchParams: 
   const t = r.target;
   const enrolPace = t && key === "mtd" ? pace(r.enrolments.total, t.enrolments, p.dayOfMonth, p.daysInMonth) : null;
   const maxChannel = Math.max(1, ...Object.values(r.outreach.byChannel));
-  // klymb.ai/join visits (Google Analytics) next to the form fills they turned into, by ?from= tag.
+  // Join page visits (Google Analytics) next to the form fills they turned into, by ?from= tag.
   const [visits, fills] = await Promise.all([
     getJoinVisits(istDate(p.start), istDate(new Date(p.end.getTime() - 1))),
     getJoinFills(p.start, p.end),
@@ -184,7 +184,7 @@ export default async function SalesReportPage({ searchParams }: { searchParams: 
 
       <section aria-labelledby="join" className="mt-8">
         <h2 id="join" className="display mb-1 text-2xl">Join link</h2>
-        <p className="mb-3 text-sm text-muted">Visits to klymb.ai/join by link tag (?from=ig, ?from=webinar…), and how many filled the form. Visits come from Google Analytics, which can&apos;t see people who block analytics, so treat the rate as a guide.</p>
+        <p className="mb-3 text-sm text-muted">Visits to klymb.ai/join (System Design) and klymb.ai/join/vibe-code (Vibe Code to Production) by link tag (?from=ig, ?from=webinar…), and how many filled the form. Visits come from Google Analytics, which can&apos;t see people who block analytics, so treat the rate as a guide.</p>
         <div className="card overflow-x-auto">
           <table className="w-full min-w-[620px] text-left text-sm">
             <thead className="border-b border-line/30 text-xs uppercase tracking-wider text-muted">
@@ -195,8 +195,8 @@ export default async function SalesReportPage({ searchParams }: { searchParams: 
                 <tr key={j.tag || "none"}>
                   <td className="px-4 py-3 font-semibold">
                     {j.fills
-                      ? <Link href={`/admin/sales/leads?list=${encodeURIComponent(joinDetail(j.tag))}&sort=new`} className="underline decoration-line/40 underline-offset-4 hover:decoration-ink" title="See these leads, newest first">{j.tag ? `?from=${j.tag}` : "No tag"} →</Link>
-                      : <span>{j.tag ? `?from=${j.tag}` : "No tag"}</span>}
+                      ? <Link href={`/admin/sales/leads?list=${encodeURIComponent(joinDetail(j.tag))}&sort=new`} className="underline decoration-line/40 underline-offset-4 hover:decoration-ink" title="See these leads, newest first">{joinLink(j.tag)} →</Link>
+                      : <span>{joinLink(j.tag)}</span>}
                   </td>
                   <td className="px-4 py-3 text-right">{visits ? j.views : "—"}</td>
                   <td className="px-4 py-3 text-right">{visits ? j.visitors : "—"}</td>

@@ -61,10 +61,10 @@ export function metaWebinarLead(state: unknown, webinar: string) {
 }
 
 /**
- * A saved /join form, as Meta's "Lead", so the System Design ad's sign-ups are
+ * A saved /join form, as Meta's "Lead", so each course ad's sign-ups are
  * counted. Not sent when nothing was written, such as the answer bots get.
  * Only the course name goes: never what the person typed.
  */
-export function metaJoinLead(saved: unknown) {
-  if (saved === true) metaTrack("Lead", { content_name: "System Design" });
+export function metaJoinLead(saved: unknown, course = "System Design") {
+  if (saved === true) metaTrack("Lead", { content_name: course });
 }

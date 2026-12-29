@@ -405,7 +405,7 @@ export async function getSalesReport(key: PeriodKey, month?: string): Promise<Sa
 }
 
 
-/** Join-form leads created in a period, by their ?from= tag ("" for none). */
+/** Join-form leads created in a period, by joinLabel: the course and the ?from= tag ("" for a plain /join). */
 export async function getJoinFills(start: Date, end: Date): Promise<{ tag: string; fills: number }[]> {
   if (!(await getSalesAdmin())) return [];
   const sql = db();

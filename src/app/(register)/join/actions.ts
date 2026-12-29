@@ -1,7 +1,7 @@
 "use server";
 
 import { db } from "@/lib/db/client";
-import { joinDetail, joinSource, joinSummary, validateJoin, type JoinErrors, type JoinInput } from "@/lib/join";
+import { JOIN_COURSES, joinCourseOf, joinDetail, joinLabel, joinSource, joinSummary, validateJoin, type JoinErrors, type JoinInput } from "@/lib/join";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { istToday } from "@/lib/sales";
 
@@ -9,7 +9,7 @@ import { istToday } from "@/lib/sales";
 export type JoinResult = { ok: true; firstName: string; saved: boolean } | { ok: false; errors?: JoinErrors; message?: string };
 
 /**
- * The /join form. Anyone with the link can send it, so it is throttled per
+ * The form on /join and /join/vibe-code. Anyone with the link can send it, so it is throttled per
  * network address, a hidden honeypot field catches bots, and every value is
  * rebuilt on the server.
  *
@@ -18,7 +18,7 @@ export type JoinResult = { ok: true; firstName: string; saved: boolean } | { ok:
  * to the notes, and the follow-up is brought forward to today. Everyone else
  * becomes a new lead, due today, owned by SALES_FORM_OWNER when it is set.
  */
-export async function submitJoin(input: JoinInput & { from?: string }, honeypot?: string): Promise<JoinResult> {
+export async function submitJoin(input: JoinInput & { from?: string; course?: string }, honeypot?: string): Promise<JoinResult> {
   if (honeypot) return { ok: true, firstName: "", saved: false };
 
   const v = validateJoin(input);
@@ -31,10 +31,12 @@ export async function submitJoin(input: JoinInput & { from?: string }, honeypot?
   const sql = db();
   if (!sql) return { ok: false, message: "We couldn't save that just now. Please try again in a minute." };
 
+  const course = joinCourseOf(input.course);
   const { source, tag } = joinSource(input.from);
+  const detail = joinDetail(joinLabel(course, tag));
   const today = istToday();
   const summary = joinSummary(d);
-  const note = `${summary}\nJoin form ${today}${tag ? ` (${tag})` : ""}`;
+  const note = `${summary}\n${JOIN_COURSES[course].name} join form ${today}${tag ? ` (${tag})` : ""}`;
   const owner = process.env.SALES_FORM_OWNER?.trim().toLowerCase() || null;
 
   const { data, error } = await sql.rows<{ id: string }>`
@@ -60,7 +62,7 @@ export async function submitJoin(input: JoinInput & { from?: string }, honeypot?
     ),
     ins as (
       insert into course.sales_leads (name, phone, email, source, source_detail, org, notes, owner_email, next_follow_up, created_by)
-      select ${d.name}, ${d.phone}, ${d.email}, ${source}, ${joinDetail(tag)}, ${d.org}, ${note}, ${owner}::text, ${today}::date, 'join-form'
+      select ${d.name}, ${d.phone}, ${d.email}, ${source}, ${detail}, ${d.org}, ${note}, ${owner}::text, ${today}::date, 'join-form'
        where not exists (select 1 from existing)
       on conflict do nothing
       returning id
