@@ -1,5 +1,6 @@
 "use client";
 
+import { metaPurchase } from "@/lib/meta-pixel";
 import clsx from "clsx";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -66,6 +67,7 @@ export function BuyButton({ signedIn, inApp, campaign, className }: { signedIn: 
         }).catch(() => null);
         const out = await v?.json().catch(() => null);
         if (v?.ok && out?.ok) {
+          metaPurchase(order, "Vibe Code to Production");
           setState({ kind: "paid" });
           router.refresh();
         } else fail(out?.error ?? `We could not confirm the payment. Email us with payment ID ${r.razorpay_payment_id}.`);

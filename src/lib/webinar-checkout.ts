@@ -1,7 +1,7 @@
 import { loadCheckout, type RazorpaySuccess } from "@/lib/razorpay-checkout";
 import { WEBINAR } from "@/lib/webinar";
 import { adsWebinarPurchase } from "@/lib/google-ads";
-import { metaTrack } from "@/lib/meta-pixel";
+import { metaPurchase } from "@/lib/meta-pixel";
 import { trackEvent } from "@/lib/analytics";
 
 /** What /api/webinar/register hands back for a paid webinar. */
@@ -43,7 +43,7 @@ export async function payForSeat(order: WebinarOrder): Promise<SeatResult> {
         const res = await fetch("/api/webinar/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(r) }).catch(() => null);
         const out = await res?.json().catch(() => null);
         if (res?.ok && out?.ok) adsWebinarPurchase({ paymentId: r.razorpay_payment_id, amount: order.amount, currency: order.currency });
-        if (res?.ok && out?.ok) metaTrack("Purchase", { value: order.amount / 100, currency: order.currency, content_name: "System Design webinar" });
+        if (res?.ok && out?.ok) metaPurchase(order, "System Design webinar");
         // GA4's own purchase event too, so revenue reports and the funnel count it; the payment ID stops a double count.
         if (res?.ok && out?.ok) trackEvent("purchase", { ...money, transaction_id: r.razorpay_payment_id, item_name: "System Design webinar seat" }, { item: "webinar seat", currency: order.currency });
         if (res?.ok && out?.ok) trackEvent("webinar_paid", money, { currency: order.currency });
