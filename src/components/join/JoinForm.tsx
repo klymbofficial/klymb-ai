@@ -4,7 +4,7 @@ import clsx from "clsx";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { submitJoin, type JoinResult } from "@/app/(register)/join/actions";
-import { EXPERIENCE, STATUSES, YEARS, joinNext, type JoinErrors, type Status } from "@/lib/join";
+import { EXPERIENCE, JOIN_COURSES, STATUSES, YEARS, joinNext, type JoinCourse, type JoinErrors, type Status } from "@/lib/join";
 import { keepJoinPrefill } from "@/lib/join-prefill";
 import { metaJoinLead } from "@/lib/meta-pixel";
 import { keepPhoneChars } from "@/lib/phone-input";
@@ -44,7 +44,8 @@ function Chips({ name, options, value, onPick, error }: { name: string; options:
   );
 }
 
-export function JoinForm({ from }: { from: string }) {
+export function JoinForm({ from, course = "system-design" }: { from: string; course?: JoinCourse }) {
+  const next = joinNext(from, course);
   const [status, setStatus] = useState<Status | "">("");
   const [level, setLevel] = useState("");
   const [errors, setErrors] = useState<JoinErrors>({});
@@ -59,9 +60,9 @@ export function JoinForm({ from }: { from: string }) {
         <div aria-hidden="true" className="mx-auto grid size-16 place-items-center rounded-full bg-emerald-50 text-3xl ring-1 ring-emerald-200">✓</div>
         <h2 className="display mt-5 text-3xl">{done ? `Done, ${done}!` : "Done!"}</h2>
         <p className="mx-auto mt-3 max-w-sm text-[15px] leading-relaxed text-muted">
-          Taking you to the System Design course. We&apos;ll WhatsApp you the details too.
+          Taking you to the {JOIN_COURSES[course].name} course. We&apos;ll WhatsApp you the details too.
         </p>
-        <a href={joinNext(from)} className="mt-6 inline-block text-sm font-bold underline underline-offset-4">Not moving? Open the course page</a>
+        <a href={next} className="mt-6 inline-block text-sm font-bold underline underline-offset-4">Not moving? Open the course page</a>
       </div>
     );
   }
@@ -77,15 +78,15 @@ export function JoinForm({ from }: { from: string }) {
         setBusy(true);
         setMessage("");
         const r = await submitJoin(
-          { name: f.get("name"), phone: f.get("phone"), email: f.get("email"), org: f.get("org"), status, level, from },
+          { name: f.get("name"), phone: f.get("phone"), email: f.get("email"), org: f.get("org"), status, level, from, course },
           String(f.get("website") ?? ""),
         ).catch((): JoinResult => ({ ok: false, message: "Something went wrong. Check your connection and try again." }));
         setBusy(false);
         if (r.ok) {
-          metaJoinLead(r.saved);
+          metaJoinLead(r.saved, JOIN_COURSES[course].name);
           keepJoinPrefill({ name: f.get("name"), phone: f.get("phone"), status });
           setDone(r.firstName);
-          return router.push(joinNext(from));
+          return router.push(next);
         }
         setErrors(r.errors ?? {});
         setMessage(r.message ?? (r.errors ? "A couple of things to fix above." : ""));
