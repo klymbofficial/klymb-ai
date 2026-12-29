@@ -1,6 +1,6 @@
 import "server-only";
 import { getJoinVisits } from "@/lib/admin/analytics";
-import { getSalesAdmin } from "@/lib/admin/auth";
+import { getKlymbAdmin } from "@/lib/admin/auth";
 import { db } from "@/lib/db/client";
 import { sourceReport, type SourceLead, type SourcePayment } from "@/lib/lead-sources";
 import { istToday } from "@/lib/sales";
@@ -9,12 +9,12 @@ export type SourcesReport = ReturnType<typeof sourceReport> & { ok: boolean; vis
 
 /**
  * What each ad and link brought in over the last `days` IST days, today included.
- * Holds names and numbers, so it is for owners and sales managers, like Sales.
+ * Holds names and numbers, and earnings, so it is for the Klymb account alone.
  * `ok` is false when the database didn't answer, so the page never shows a false zero.
  */
 export async function getLeadSources(days: number): Promise<SourcesReport> {
   const none = { ok: false, visitsKnown: false, links: [], people: [] };
-  if (!(await getSalesAdmin())) return none;
+  if (!(await getKlymbAdmin())) return none;
   const sql = db();
   if (!sql) return none;
   const to = istToday();

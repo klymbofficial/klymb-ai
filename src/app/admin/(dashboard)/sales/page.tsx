@@ -4,7 +4,7 @@ import { StatTile } from "@/components/admin/StatTile";
 import { SyncWhatsApp, TargetEditor } from "@/components/admin/sales/SalesForms";
 import { ReportRange } from "@/components/admin/sales/ReportRange";
 import { SalesTabs, StageBadge } from "@/components/admin/sales/SalesTabs";
-import { requireSalesAdmin } from "@/lib/admin/auth";
+import { isKlymbAdmin, requireSalesAdmin } from "@/lib/admin/auth";
 import { captureWebsiteLeads } from "@/lib/admin/sales-capture";
 import { getJoinVisits } from "@/lib/admin/analytics";
 import { getJoinFills, getOwners, getSalesReport } from "@/lib/admin/sales";
@@ -25,7 +25,7 @@ const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}%` : "â€
 const istDate = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
 
 export default async function SalesReportPage({ searchParams }: { searchParams: Promise<{ range?: string }> }) {
-  await requireSalesAdmin();
+  const admin = await requireSalesAdmin();
   // Website form fills arrive as leads before anything is read.
   await captureWebsiteLeads();
   const range = reportRange((await searchParams).range);
@@ -62,7 +62,7 @@ export default async function SalesReportPage({ searchParams }: { searchParams: 
             : "Financial year from 1 April, compared with the same stretch of the year before."}
         actions={<ReportRange current={range.month ?? key} months={pastMonths()} />}
       />
-      <SalesTabs current="report" />
+      <SalesTabs current="report" klymb={isKlymbAdmin(admin)} />
       <div className="mb-4"><SyncWhatsApp syncedAt={wa.synced_at} lastError={wa.last_error} configured={wa.configured} /></div>
 
       {!r.ready && (

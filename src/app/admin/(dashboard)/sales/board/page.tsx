@@ -3,7 +3,7 @@ import Link from "next/link";
 import { PageTitle } from "@/components/admin/PageTitle";
 import { SalesBoard } from "@/components/admin/sales/SalesBoard";
 import { SalesTabs } from "@/components/admin/sales/SalesTabs";
-import { requireSalesAdmin } from "@/lib/admin/auth";
+import { isKlymbAdmin, requireSalesAdmin } from "@/lib/admin/auth";
 import { captureWebsiteLeads } from "@/lib/admin/sales-capture";
 import { getLeads, getOwners } from "@/lib/admin/sales";
 import { istToday } from "@/lib/sales";
@@ -20,7 +20,7 @@ export default async function SalesBoardPage({ searchParams }: { searchParams: P
   return (
     <>
       <PageTitle eyebrow="Sales" title="Pipeline board" intro="Every lead as a card in its stage. Drag a card to another column to move it." />
-      <SalesTabs current="board" />
+      <SalesTabs current="board" klymb={isKlymbAdmin(admin)} />
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <Link href={`/admin/sales/board${sp.q ? `?q=${encodeURIComponent(sp.q)}` : ""}`} className={chip(!everyone)}>Mine</Link>
         <Link href={`/admin/sales/board?who=all${sp.q ? `&q=${encodeURIComponent(sp.q)}` : ""}`} className={chip(everyone)}>Everyone</Link>

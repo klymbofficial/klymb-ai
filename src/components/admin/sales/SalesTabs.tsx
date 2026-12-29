@@ -11,10 +11,11 @@ const tabs = [
   { href: "/admin/sales/board", label: "Board", key: "board" },
 ];
 
-export function SalesTabs({ current }: { current: "report" | "sources" | "leads" | "due" | "list" | "board" }) {
+/** `klymb`: this is the Klymb account, the only one who has Ads & sources. */
+export function SalesTabs({ current, klymb = false }: { klymb?: boolean; current: "report" | "sources" | "leads" | "due" | "list" | "board" }) {
   return (
     <nav aria-label="Sales" className="-mx-4 mb-6 flex gap-1 overflow-x-auto border-b border-line/25 px-4 sm:mx-0 sm:px-0">
-      {tabs.map((t) => {
+      {tabs.filter((t) => klymb || t.key !== "sources").map((t) => {
         const key = t.key;
         return (
           <Link
