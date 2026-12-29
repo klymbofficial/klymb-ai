@@ -1,12 +1,13 @@
 "use client";
 
 import { readConsent } from "@/lib/consent";
+import { exponentOf } from "@/lib/pricing";
 
 /*
  * Meta Pixel, for Instagram ads shown to people who visited the course page.
  * It loads only for visitors who tapped OK on the cookie notice (choice "all");
- * "Turn analytics off", or no answer yet, means no pixel. No email, phone or
- * name is ever sent: only the event name and, for a purchase, the amount.
+ * "Turn analytics off", or no answer yet, means no pixel. Our event parameters exclude contact
+ * details. Automatic advanced matching is controlled in Events Manager.
  */
 
 export const META_PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID ?? "2185386479036437";
@@ -20,9 +21,16 @@ declare global {
   }
 }
 
+// Keep preview deployments and local checkout tests out of the live dataset.
+function canTrack() {
+  if (typeof window === "undefined") return false;
+  const host = window.location.hostname;
+  return (host === "www.klymb.ai" || host === "klymb.ai") && readConsent()?.choice === "all";
+}
+
 /** Meta's loader, without the noscript image: defines fbq at once and fetches fbevents.js. */
 export function loadMetaPixel() {
-  if (typeof window === "undefined" || window.fbq || !META_PIXEL_ID) return;
+  if (!canTrack() || window.fbq || !META_PIXEL_ID) return;
   const n = function (...args: unknown[]) {
     if (n.callMethod) n.callMethod(...args);
     else n.queue!.push(args);
@@ -41,9 +49,9 @@ export function loadMetaPixel() {
 }
 
 /** Sends a standard event if the pixel is loaded; silently does nothing otherwise. */
-export function metaTrack(event: "PageView" | "ViewContent" | "Lead" | "InitiateCheckout" | "Purchase", params?: Record<string, string | number>) {
+export function metaTrack(event: "PageView" | "ViewContent" | "Lead" | "InitiateCheckout", params?: Record<string, string | number>) {
   try {
-    if (typeof window === "undefined" || readConsent()?.choice !== "all") return;
+    if (!canTrack()) return;
     loadMetaPixel();
     if (!window.fbq) return;
     if (params) window.fbq("track", event, params);
@@ -67,4 +75,27 @@ export function metaWebinarLead(state: unknown, webinar: string) {
  */
 export function metaJoinLead(saved: unknown, course = "System Design") {
   if (saved === true) metaTrack("Lead", { content_name: course });
+}
+
+const trackedOrders = new Set<string>();
+
+/** Call only after the server has verified the Razorpay payment. */
+export function metaPurchase(
+  order: { order_id: string; amount: number; currency: string; key_id: string },
+  contentName: string,
+) {
+  try {
+    if (!canTrack() || !order.key_id.startsWith("rzp_live_") || !order.order_id ||
+        !Number.isSafeInteger(order.amount) || order.amount <= 0 || !order.currency) return;
+    const eventID = "purchase_" + order.order_id;
+    if (trackedOrders.has(eventID)) return;
+    loadMetaPixel();
+    if (!window.fbq) return;
+    window.fbq("track", "Purchase", {
+      value: order.amount / 10 ** exponentOf(order.currency),
+      currency: order.currency,
+      content_name: contentName,
+    }, { eventID });
+    trackedOrders.add(eventID);
+  } catch { /* Tracking failures must never interrupt paid access. */ }
 }

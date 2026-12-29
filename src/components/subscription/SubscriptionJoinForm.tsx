@@ -1,5 +1,6 @@
 "use client";
 
+import { metaPurchase } from "@/lib/meta-pixel";
 import { useState } from "react";
 import { joinProblems, linkedInState } from "@/lib/analyst-course";
 import { PROFILE_MAX, STUDY_YEARS, SUBSCRIPTION_CONSENT, SUBSCRIPTION_NAME, SUBSCRIPTION_PRICE, SUBSCRIPTION_STAGES, profileProblems, stageOf } from "@/lib/subscription";
@@ -82,6 +83,7 @@ export function SubscriptionJoinForm({ initial, email, doneHref }: { initial: In
         }).catch(() => null);
         const out = await v?.json().catch(() => null);
         if (v?.ok && out?.ok) {
+          metaPurchase(order, SUBSCRIPTION_NAME);
           setPaid(true);
           window.location.assign(doneHref);
         } else fail(out?.error ?? `We could not confirm the payment. Email us with payment ID ${r.razorpay_payment_id}.`);

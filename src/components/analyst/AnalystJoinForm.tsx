@@ -1,5 +1,6 @@
 "use client";
 
+import { metaPurchase } from "@/lib/meta-pixel";
 import { useState } from "react";
 import { experienceOptions } from "@/data/program";
 import { ANALYST_CONSENT, ANALYST_PRICE, joinProblems, linkedInState } from "@/lib/analyst-course";
@@ -92,6 +93,7 @@ export function AnalystJoinForm({ initial, email, firstModuleHref, mode = "enrol
         }).catch(() => null);
         const out = await v?.json().catch(() => null);
         if (v?.ok && out?.ok) {
+          metaPurchase(order, "Data Analyst");
           setPaid(true);
           window.location.assign(firstModuleHref);
         } else fail(out?.error ?? `We could not confirm the payment. Email us with payment ID ${r.razorpay_payment_id}.`);

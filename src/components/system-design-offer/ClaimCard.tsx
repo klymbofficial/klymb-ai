@@ -8,11 +8,11 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { courseSignIn } from "@/app/(course)/learn/system-design/actions";
 import { offerSignIn, offerSwitchAccount } from "@/app/(course)/system-design/actions";
 import { FINAL_MARK } from "@/lib/sd-pace";
-import { formatMoney, priceIn, type Market } from "@/lib/pricing";
+import { exponentOf, formatMoney, priceIn, type Market } from "@/lib/pricing";
 import { loadCheckout, type RazorpaySuccess } from "@/lib/razorpay-checkout";
 import { trackOffer, type OfferStep } from "@/lib/sd-offer-track";
 import { keptIntern } from "./RememberIntern";
-import { metaTrack } from "@/lib/meta-pixel";
+import { metaPurchase, metaTrack } from "@/lib/meta-pixel";
 import { openInBrowser } from "./OpenInBrowser";
 import { type PartnerOffer, partnerPriceLabel, withPartner } from "@/lib/partners";
 import { couponCodeProblem, withCoupon } from "@/lib/sd-coupons";
@@ -197,7 +197,7 @@ export function ClaimCard({ offer, email, name: startName, phone: startPhone, li
         }).catch(() => null);
         const out = await v?.json().catch(() => null);
         if (v?.ok && out?.ok) step("paid");
-        if (v?.ok && out?.ok) metaTrack("Purchase", { value: order.amount / 100, currency: order.currency ?? "INR", content_name: "System Design" });
+        if (v?.ok && out?.ok) metaPurchase(order, "System Design");
         if (v?.ok && out?.ok) router.push(courseHome(english, true));
         else fail(out?.error ?? `We could not confirm the payment. Email us with payment ID ${r.razorpay_payment_id}.`);
       },
@@ -205,7 +205,7 @@ export function ClaimCard({ offer, email, name: startName, phone: startPhone, li
     });
     rzp.on("payment.failed", (r) => { step("rzp_failed"); fail(r.error?.description ?? "The payment failed. No money was taken; please try again."); });
     step("rzp_open");
-    metaTrack("InitiateCheckout", { value: order.amount / 100, currency: order.currency ?? "INR", content_name: "System Design" });
+    metaTrack("InitiateCheckout", { value: order.amount / 10 ** exponentOf(order.currency ?? "INR"), currency: order.currency ?? "INR", content_name: "System Design" });
     rzp.open();
   }
 

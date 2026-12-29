@@ -1,5 +1,6 @@
 "use client";
 
+import { metaPurchase } from "@/lib/meta-pixel";
 import { useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/Button";
 import { formatINR } from "@/lib/format";
@@ -61,8 +62,10 @@ export function PayButton({ email, track, price, tone = "dark" }: { email: strin
           body: JSON.stringify(r),
         }).catch(() => null);
         const out = await v?.json().catch(() => null);
-        if (v?.ok && out?.ok) setState({ kind: "paid" });
-        else fail(out?.error ?? `We could not confirm the payment. Email us with payment ID ${r.razorpay_payment_id}.`);
+        if (v?.ok && out?.ok) {
+          metaPurchase(order, order.track_name);
+          setState({ kind: "paid" });
+        } else fail(out?.error ?? `We could not confirm the payment. Email us with payment ID ${r.razorpay_payment_id}.`);
       },
       modal: { ondismiss: () => setState((s) => (s.kind === "busy" ? { kind: "error", message: "Payment cancelled. You can try again any time." } : s)) },
     });
