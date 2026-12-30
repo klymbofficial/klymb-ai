@@ -1,3 +1,4 @@
+import { joinFrom } from "@/lib/course-attribution";
 import { campaignOf, offerPath } from "@/lib/sd-offer";
 import { phoneFromForm, type Source } from "@/lib/sales";
 import { VIBE_NAME, VIBE_PATH } from "@/lib/vibe-course";
@@ -109,7 +110,8 @@ export function joinLabel(course: JoinCourse, tag: string): string {
 /** The label of a join URL as GA records it ("/join?from=ig&x=1" → "ig"), tidied the way the form tidies it. */
 export function joinTagOf(pathAndQuery: string): string {
   const [path, q = ""] = pathAndQuery.split("?");
-  const { tag } = joinSource(new URLSearchParams(q).get("from") ?? "");
+  const query = new URLSearchParams(q);
+  const { tag } = joinSource(joinFrom(Object.fromEntries(query)));
   return joinLabel(path === JOIN_COURSES["vibe-code"].path ? "vibe-code" : "system-design", tag);
 }
 

@@ -4,6 +4,7 @@ import "./vibe-overview.css";
 import clsx from "clsx";
 import Link from "next/link";
 import type { CSSProperties } from "react";
+import { CookieBanner } from "@/components/legal/CookieBanner";
 import { vibeSignIn } from "@/app/(course)/learn/vibe-code-to-production/actions";
 import { Icon } from "@/components/course-app/icons";
 import { quizOf, videoMinutes } from "@/components/hr-app/model";
@@ -55,6 +56,7 @@ export function VibeOverview({ course, name, inApp, campaign }: { course: Course
 
   return (
     <div className="sd-app hro vco min-h-dvh">
+      <CookieBanner compact />
       <header className={clsx(WRAP, "flex min-h-[68px] items-center justify-between gap-4")}>
         <KlymbLogo href="/" label="Klymb.ai home" className="min-h-11" />
         {signedIn

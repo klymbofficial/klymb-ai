@@ -1,3 +1,4 @@
+import { joinFrom, type CourseTags } from "@/lib/course-attribution";
 import type { Metadata } from "next";
 import { JoinPanel } from "@/components/join/JoinPanel";
 import { shareTags } from "@/lib/share-card";
@@ -17,7 +18,7 @@ export const metadata: Metadata = { ...about, ...shareTags(VIBE_COURSE, about), 
 
 const topics = ["Security", "Data & secrets", "APIs & payments", "Performance", "Going live"];
 
-export default async function VibeJoinPage({ searchParams }: { searchParams: Promise<{ from?: string | string[] }> }) {
-  const { from } = await searchParams;
-  return <JoinPanel course="vibe-code" headline="AI built the app." accent="You make it ready for real users." topics={topics} from={String(from ?? "")} />;
+export default async function VibeJoinPage({ searchParams }: { searchParams: Promise<CourseTags> }) {
+  const from = joinFrom(await searchParams);
+  return <JoinPanel course="vibe-code" headline="AI built the app." accent="You make it ready for real users." topics={topics} from={from} />;
 }
