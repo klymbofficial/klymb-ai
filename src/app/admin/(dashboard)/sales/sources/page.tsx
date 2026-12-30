@@ -144,8 +144,8 @@ export default async function SalesSourcesPage({ searchParams }: { searchParams:
 
       <section aria-labelledby="share" className="mt-8">
         <h2 id="share" className="display mb-1 text-2xl">Links to share</h2>
-        <p className="mb-3 text-sm text-muted">Use these in your bio, stories and messages. A plain klymb.ai/join link shows as &ldquo;not marked&rdquo;.</p>
-        <div className="grid gap-4 lg:grid-cols-2">
+        <p className="mb-3 text-sm text-muted">Use these in your bio, stories and messages. A plain link shows as &ldquo;not marked&rdquo;.</p>
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {SHARE_LINKS.map((c) => (
             <div key={c.course} className="card p-5">
               <h3 className="font-bold">{c.course}</h3>

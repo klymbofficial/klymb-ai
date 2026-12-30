@@ -27,11 +27,11 @@ export function enrolmentClient(sql: Db): EnrolmentClient {
     findPlatformUserId: (email) => platformUserId(sql, email),
     async insertLearner(values) {
       const { error } = await sql.run`
-        insert into course.learners (email, name, track, cohort_start, user_id, github_username, github_url, linkedin_slug, linkedin_url)
+        insert into course.learners (email, name, track, cohort_start, user_id, github_username, github_url, linkedin_slug, linkedin_url, source_link)
         values (
           ${values.email}, ${values.name}, ${values.track}, ${values.cohort_start},
           ${values.user_id ?? null}, ${values.github_username ?? null}, ${values.github_url ?? null},
-          ${values.linkedin_slug ?? null}, ${values.linkedin_url ?? null}
+          ${values.linkedin_slug ?? null}, ${values.linkedin_url ?? null}, ${values.source_link ?? null}
         )
       `;
       return { error };

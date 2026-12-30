@@ -103,6 +103,15 @@ export interface OtherLink {
 export const notSaved = (what: string): OtherLink => ({ key: `unsaved:${what}`, name: `${what}, link not saved`, kind: "Not saved", url: null });
 
 /** A webinar sign-up's link, from the utm tags on its address. */
+/** Enrolling on a challenge from its own page. Null: enrolled before the page kept its link (30 Dec 2026). */
+export function challengeSource(slug: string, what: string, tag: string | null): OtherLink {
+  if (tag === null) return notSaved(what);
+  const path = `/challenges/${slug}`;
+  if (!tag) return { key: `challenge:${slug}/`, name: `${what}, link not marked`, kind: "Not marked", url: path };
+  const place = SHARE_PLACES.find(([, t]) => t === tag)?.[0] ?? tag;
+  return { key: `challenge:${slug}/${tag}`, name: tag.startsWith("meta-") ? `Meta ad ${tag.slice(5)} · ${what}` : `${place} · ${what}`, kind: linkKind(tag), url: `${path}?from=${tag}` };
+}
+
 export function webinarLink(source: string | null, campaign: string | null): OtherLink {
   const [s, c] = [source, campaign].map((v) => (v ?? "").trim().toLowerCase());
   if ((!s || s === "unknown") && !c) return { key: "webinar:", name: "Webinar, link not marked", kind: "Not marked", url: "/webinar" };
@@ -317,7 +326,9 @@ export function sourceReport(input: { from: string; to: string; leads: SourceLea
 }
 
 /** Marked links to share, so every sign-up says where it came from. */
-export const SHARE_LINKS = (["system-design", "vibe-code"] as const).map((course) => ({
+const SHARE_PLACES = [["Instagram", "ig"], ["WhatsApp", "whatsapp"], ["LinkedIn", "linkedin"], ["YouTube", "youtube"]] as const;
+
+export const SHARE_LINKS = [...(["system-design", "vibe-code"] as const).map((course) => ({
   course: JOIN_COURSES[course].name,
-  links: [["Instagram", "ig"], ["WhatsApp", "whatsapp"], ["LinkedIn", "linkedin"], ["YouTube", "youtube"]].map(([place, tag]) => ({ place, path: joinLink(joinLabel(course, tag)) })),
-}));
+  links: SHARE_PLACES.map(([place, tag]) => ({ place, path: joinLink(joinLabel(course, tag)) })),
+})), { course: "Claude bootcamp", links: SHARE_PLACES.map(([place, tag]) => ({ place, path: `/challenges/claude?from=${tag}` })) }];

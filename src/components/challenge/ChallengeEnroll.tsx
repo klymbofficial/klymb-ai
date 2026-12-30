@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { challengeStatus, signInToEnroll, startChallenge } from "@/app/(register)/register/start-challenge";
 import { ChallengeConsent } from "@/components/home/ChallengeConsent";
 import { contact } from "@/data/config";
+import { challengeLink } from "@/lib/challenge-link";
 import { track as trackEvent } from "@/lib/analytics";
 import { dayZeroHref } from "@/lib/day-lock";
 import { inAppBrowser } from "@/lib/sd-offer";
@@ -19,9 +20,24 @@ import { inAppBrowser } from "@/lib/sd-offer";
  * never anything in the address, so a shared link can't enrol anyone.
  */
 const INTENT_KEY = "klymb.enroll";
+/** The link they opened, kept with the press because the address comes back from Google without it. */
+const LINK_KEY = "klymb.enroll.link";
+
+/** The link behind this press: the one on the address, or the one this tab kept. It stays kept, so cancelling at Google and trying again doesn't lose it. */
+const linkOf = () => {
+  const here = challengeLink(window.location.search);
+  try {
+    return here || (window.sessionStorage.getItem(LINK_KEY) ?? "");
+  } catch {
+    return here;
+  }
+};
 
 const rememberPress = (slug: string) => {
-  try { window.sessionStorage.setItem(INTENT_KEY, slug); } catch { /* They press once more after signing in. */ }
+  try {
+    window.sessionStorage.setItem(LINK_KEY, linkOf());
+    window.sessionStorage.setItem(INTENT_KEY, slug);
+  } catch { /* They press once more after signing in. */ }
 };
 
 /** Whether they pressed Enroll before leaving for Google. Read once, then forgotten. */
@@ -55,7 +71,7 @@ export function useChallengeEnrollment(slug: string): Enrollment {
     startTransition(async () => {
       let result;
       try {
-        result = await startChallenge(slug);
+        result = await startChallenge(slug, linkOf());
       } catch {
         setPhase("idle");
         setError("We couldn't reach the server. Check your connection, then try again.");

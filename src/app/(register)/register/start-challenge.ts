@@ -13,6 +13,7 @@ import { enrolmentClient } from "@/lib/learner/enrolment-db";
 import { getLearnerState } from "@/lib/learner/data";
 import { CLAUDE_WHATSAPP_GROUP } from "@/lib/claude-community";
 import { CLAUDE_WELCOME_PATH, claudeWelcomeOf } from "@/lib/claude-setup";
+import { linkTag } from "@/lib/challenge-link";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { startDateFor } from "@/lib/release";
 import { clamp, LIMITS } from "@/lib/validation";
@@ -44,10 +45,13 @@ export type StartResult =
  * written: that table is the admin's list of what the registration form
  * collected (phone, role, consent), and this path never collects it.
  *
+ * `link` is the tag on the link they opened, kept only to count which links
+ * bring people in. It is cleaned here and never decides anything.
+ *
  * Idempotent: starting a challenge you are already on changes nothing and
  * sends no second welcome, so a double press or a retry is harmless.
  */
-export async function startChallenge(track: string): Promise<StartResult> {
+export async function startChallenge(track: string, link?: string): Promise<StartResult> {
   // Only a challenge that is open and built starts this way. The browser names which one and nothing else.
   const found = typeof track === "string" ? getTrack(track) : undefined;
   if (!found || !isOneClickStart(found) || !isListed(found.slug)) {
@@ -79,6 +83,7 @@ export async function startChallenge(track: string): Promise<StartResult> {
     track: found.slug,
     // Rolling enrolment: Day 1 is the day they start, or the release day if that is later.
     cohortStart: startDateFor(found.slug, todayIn(zone)),
+    sourceLink: linkTag(link),
   });
   if (outcome === "created") await saveLearnerTimeZone(sql, email, found.slug, zone);
   if (outcome === "failed") {
