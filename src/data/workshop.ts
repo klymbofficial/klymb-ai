@@ -119,5 +119,5 @@ export const FAQ: [q: string, a: string][] = [
   ["Do I need a paid Claude plan?", "No. Bring a Claude Free account. Usage limits vary. Every exercise has a worked example or a plain-text option."],
   ["Do I need an Indeed account?", "Only for the optional connector. If sign-in or search fails, use the two example roles. You can finish without a personal CV or an application."],
   ["What's the surprise at the end?", "If we told you, it wouldn't be a surprise. It's free, it's useful, and it's only for people who stay till the last minute."],
-  ["What do I need on the day?", "A laptop with a free Claude account, or a phone to watch along, and a steady connection. Open the check-in page five minutes early."],
+  ["What do I need on the day?", "A laptop with a free Claude account, or a phone to watch along, and a steady connection. Open the ticket in your email five minutes early."],
 ];
