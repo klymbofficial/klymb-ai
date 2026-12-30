@@ -61,7 +61,7 @@ test("changes waiting to be sent keep the newest work and the better score", () 
 });
 
 test("the table allows exactly the parts the course has", () => {
-  const sql = readFileSync("db/migrations/0148_sd_advanced_practice.sql", "utf8");
+  const sql = readFileSync("db/migrations/0149_sd_advanced_practice.sql", "utf8");
   assert.deepEqual([...sql.match(/part in \(([^)]+)\)/)![1].matchAll(/'(\w+)'/g)].map((m) => m[1]), [...PRACTICE_PARTS]);
 });
 
