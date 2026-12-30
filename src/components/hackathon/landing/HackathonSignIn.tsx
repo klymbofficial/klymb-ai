@@ -8,6 +8,7 @@ import { GoogleMark } from "@/components/ui/GoogleMark";
 const COPY = {
   register: { title: "Sign in to register", body: "We use your Google account so your team, its code and your entry stay yours. You don't need to have bought a course." },
   notify: { title: "Sign in to get notified", body: "We'll email the Google account you sign in with the moment registration opens." },
+  post: { title: "Sign in to submit your post", body: "Use the Google account you registered for the hackathon with." },
   team: { title: "Sign in", body: "Use the Google account you registered with." },
 } as const;
 

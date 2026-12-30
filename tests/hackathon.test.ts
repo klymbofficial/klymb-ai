@@ -3,8 +3,9 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { GET as openNext } from "../src/app/next/route";
 import { ALL_HACKATHONS, HACKATHON, HACKATHONS, NEXT_HACKATHON, NEXT_PATH, XPECTRUM_HACKATHON, hackathonBySlug, hackathonPhase, openHackathon, rosterOpen } from "../src/data/hackathon";
+import { postContestStage } from "../src/data/hackathon/post-contest";
 import { HOLD_ON_ADDRESS, NEXT_ADDRESS } from "../src/lib/hackathon-certificate/wording";
-import { makeTeamCode, normaliseLinkSlug, normaliseTeamCode, parseEntry, parseMark, parseMemberDetails } from "../src/lib/hackathon-validate";
+import { makeTeamCode, normaliseLinkedinPost, normaliseLinkSlug, normaliseTeamCode, parseCount, parseEntry, parseMark, parseMemberDetails } from "../src/lib/hackathon-validate";
 import { previewStageAllowed, previewStageFrom } from "../src/lib/hackathon-preview";
 
 const form = (o: Record<string, string>) => { const f = new FormData(); for (const [k, v] of Object.entries(o)) f.set(k, v); return f; };
@@ -164,4 +165,24 @@ test("the preview stage switch never runs on production", () => {
   assert.equal(previewStageFrom("results", preview), null);
   assert.equal(previewStageFrom("anything", preview), null);
   assert.equal(previewStageFrom(undefined, preview), null);
+});
+
+test("LinkedIn contest: one spelling per post, and only posts", () => {
+  const clean = "https://www.linkedin.com/posts/asha_my-project-activity-7270000000000000000-AbCd";
+  assert.equal(normaliseLinkedinPost(`${clean}/?utm_source=share&rcm=1`), clean);
+  assert.equal(normaliseLinkedinPost("in.linkedin.com/posts/asha_my-project-activity-7270000000000000000-AbCd"), clean);
+  assert.equal(normaliseLinkedinPost("https://www.linkedin.com/feed/update/urn:li:activity:7270000000000000000/"), "https://www.linkedin.com/feed/update/urn:li:activity:7270000000000000000");
+  for (const bad of ["", "hello", "https://www.linkedin.com/in/asha", "https://www.linkedin.com/posts/", "https://evil-linkedin.com/posts/x", "https://linkedin.com.evil.com/posts/x", "javascript:alert(1)", null]) assert.equal(normaliseLinkedinPost(bad), null);
+});
+
+test("LinkedIn contest: links close at the end of 2 Jan IST, counting is 4 Jan 8 PM IST", () => {
+  assert.equal(postContestStage(Date.parse("2027-01-02T23:59:59+05:30")), "open");
+  assert.equal(postContestStage(Date.parse("2027-01-03T00:00:00+05:30")), "counting");
+  assert.equal(postContestStage(Date.parse("2027-01-04T20:00:00+05:30")), "ended");
+});
+
+test("LinkedIn contest: a blank count is not zero", () => {
+  assert.equal(parseCount("0"), 0);
+  assert.equal(parseCount("128"), 128);
+  for (const bad of ["", " ", "-1", "1.5", "x", null]) assert.equal(parseCount(bad), null);
 });

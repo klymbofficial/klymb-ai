@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { createHackathonLink, scoreHackathonTeam, setHackathonResults } from "@/app/admin/hackathon-actions";
+import { countHackathonPost, createHackathonLink, scoreHackathonTeam, setHackathonResults } from "@/app/admin/hackathon-actions";
 
 const CRITERIA = [["product", "Product"], ["prompting", "Prompting"], ["polish", "Polish"]] as const;
 
@@ -120,5 +120,27 @@ export function CopyLink({ url }: { url: string }) {
         {copied ? "Copied" : "Copy"}
       </button>
     </span>
+  );
+}
+
+/** One LinkedIn contest post's reactions, comments and reposts. */
+export function PostCountsForm({ id, postUrl, name, counts }: { id: string; postUrl: string; name: string; counts: { reactions: number | null; comments: number | null; reposts: number | null } }) {
+  const [msg, setMsg] = useState("");
+  const [pending, start] = useTransition();
+  return (
+    <form
+      className="flex flex-wrap items-center gap-2"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const form = new FormData(e.currentTarget);
+        start(async () => { const r = await countHackathonPost(id, postUrl, form); setMsg(r.ok ? "Saved." : r.message); });
+      }}
+    >
+      {(["reactions", "comments", "reposts"] as const).map((k) => (
+        <input key={k} name={k} type="number" min={0} step={1} required defaultValue={counts[k] ?? ""} aria-label={`${name}: ${k}`} placeholder={k} className="w-20 rounded-md border border-line/50 px-2 py-1.5 text-sm" />
+      ))}
+      <button type="submit" disabled={pending} className="rounded-md bg-ink px-3 py-2 text-xs font-bold text-paper">{pending ? "Saving…" : "Save"}</button>
+      {msg && <span role="status" className="text-xs font-semibold">{msg}</span>}
+    </form>
   );
 }
