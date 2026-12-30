@@ -1,3 +1,4 @@
+import { courseCampaign, type CourseTags } from "@/lib/course-attribution";
 import type { Metadata } from "next";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -18,13 +19,13 @@ import { PARTNER_COOKIE, partnerCodes, withPartner } from "@/lib/partners";
 import { marketOf, visitorCountry } from "@/lib/local-price";
 import { MODULES } from "@/data/system-design/course-app";
 import { site } from "@/data/config";
-import { ENGLISH_CAMPAIGN, SD_COURSE, campaignOf, courseHome, inAppBrowser, offerPage, refOf, sdOfferState, type SdRole } from "@/lib/sd-offer";
+import { ENGLISH_CAMPAIGN, SD_COURSE, courseHome, inAppBrowser, offerPage, refOf, sdOfferState, type SdRole } from "@/lib/sd-offer";
 import { OfferView } from "./OfferView";
 
 const description = "Prepare for system design interviews in 15 minutes a day. Practice designing chat apps, ticket booking systems and AI assistants with short Hinglish lessons.";
 const englishDescription = "Learn system design in English through 21 short lessons. Practice caching, load balancing and common interview problems with real examples.";
 
-export type OfferParams = { utm_campaign?: string; signin?: string; claim?: string; ref?: string; coupon?: string; country?: string; by?: string; p?: string };
+export type OfferParams = CourseTags & { signin?: string; claim?: string; ref?: string; coupon?: string; country?: string; by?: string; p?: string };
 
 /** Who sent this link. The preview and the page both ask, so it's one query. */
 const invitedByOf = cache(async (ref: string | null) => (ref ? inviterFor(ref) : null));
@@ -102,7 +103,7 @@ export async function OfferPage({ searchParams, english = false }: { searchParam
         linkedin={lead?.linkedin ?? ""}
         role={lead?.status ?? ""}
         english={english}
-        campaign={campaignOf(params.utm_campaign) ?? (english ? ENGLISH_CAMPAIGN : null)}
+        campaign={courseCampaign(params) ?? (english ? ENGLISH_CAMPAIGN : null)}
         referral={invitedBy ? { code: ref!, invitedBy } : null}
         coupon={coupon}
         intern={intern}

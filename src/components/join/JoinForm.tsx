@@ -1,5 +1,7 @@
 "use client";
 
+import { carryCourseTags } from "@/lib/course-attribution";
+import { readConsent } from "@/lib/consent";
 import clsx from "clsx";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -45,7 +47,7 @@ function Chips({ name, options, value, onPick, error }: { name: string; options:
 }
 
 export function JoinForm({ from, course = "system-design" }: { from: string; course?: JoinCourse }) {
-  const next = joinNext(from, course);
+  const [next, setNext] = useState("");
   const [status, setStatus] = useState<Status | "">("");
   const [level, setLevel] = useState("");
   const [errors, setErrors] = useState<JoinErrors>({});
@@ -86,7 +88,9 @@ export function JoinForm({ from, course = "system-design" }: { from: string; cou
           metaJoinLead(r.saved, JOIN_COURSES[course].name);
           keepJoinPrefill({ name: f.get("name"), phone: f.get("phone"), status });
           setDone(r.firstName);
-          return router.push(next);
+          const destination = carryCourseTags(joinNext(from, course), new URLSearchParams(window.location.search), readConsent()?.choice === "all");
+          setNext(destination);
+          return router.push(destination);
         }
         setErrors(r.errors ?? {});
         setMessage(r.message ?? (r.errors ? "A couple of things to fix above." : ""));
