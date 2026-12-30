@@ -103,7 +103,7 @@ export default async function PostAndWinPage({ searchParams }: { searchParams: P
             </div>
           ) : (
             <div className="hk-card">
-              <PostContestForm saved={saved} projectUrl={person.projectUrl} closesLabel={c.closesLabel} />
+              <PostContestForm savedUrl={saved?.postUrl ?? null} closesLabel={c.closesLabel} />
               <p className="mt-5 text-xs text-muted">One post per person. Submitting as {person.name} ({email}).</p>
             </div>
           )}

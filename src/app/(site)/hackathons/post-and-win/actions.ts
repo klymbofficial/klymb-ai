@@ -7,19 +7,17 @@ import { contestPerson, saveContestPost } from "@/lib/hackathon-posts";
 import { normaliseLinkedinPost } from "@/lib/hackathon-validate";
 import { isLinkedinShortLink, resolveLinkedinShortLink } from "@/lib/learner/evidence";
 import { checkRateLimit } from "@/lib/rate-limit";
-import { safeUrl } from "@/lib/validation";
 
 export type PostResult = {
   ok?: boolean;
   message?: string;
-  errors?: { postUrl?: string; projectUrl?: string };
-  values?: { postUrl: string; projectUrl: string };
+  errors?: { postUrl?: string };
+  values?: { postUrl: string };
 } | null;
 
 /** Saves the signed-in person's LinkedIn post, until the links close. */
 export async function submitContestPost(_: PostResult, form: FormData): Promise<PostResult> {
-  const typed = (k: string) => String(form.get(k) ?? "").trim().slice(0, 1000);
-  const values = { postUrl: typed("postUrl"), projectUrl: typed("projectUrl") };
+  const values = { postUrl: String(form.get("postUrl") ?? "").trim().slice(0, 1000) };
   if (postContestStage() !== "open") return { message: "The contest has closed, so links can't be added or changed.", values };
   const email = await currentEmail();
   if (!email) return { message: "Sign in again to submit your post.", values };
@@ -32,13 +30,9 @@ export async function submitContestPost(_: PostResult, form: FormData): Promise<
   // "Copy link to post" on a phone often gives a short lnkd.in link: follow it to the post.
   const short = /^https?:\/\//i.test(values.postUrl) ? values.postUrl : `https://${values.postUrl}`;
   const postUrl = normaliseLinkedinPost(isLinkedinShortLink(short) ? await resolveLinkedinShortLink(short) : values.postUrl);
-  const projectUrl = safeUrl(values.projectUrl);
-  const errors: NonNullable<PostResult>["errors"] = {};
-  if (!postUrl) errors.postUrl = "That isn't a LinkedIn post link. On your post, open the ⋯ menu, choose Copy link to post, and paste it here.";
-  if (!projectUrl) errors.projectUrl = "Enter your project's full link, starting with https://.";
-  if (!postUrl || !projectUrl) return { errors, values };
+  if (!postUrl) return { errors: { postUrl: "That isn't a LinkedIn post link. On your post, open the ⋯ menu, choose Copy link to post, and paste it here." }, values };
 
-  const saved = await saveContestPost(email, person.name, { postUrl, projectUrl });
+  const saved = await saveContestPost(email, person.name, { postUrl, projectUrl: person.projectUrl });
   if (!saved.ok) {
     return saved.taken
       ? { errors: { postUrl: "Someone has already submitted this post. Submit one from your own profile." }, values }
