@@ -1,0 +1,934 @@
+{
+ "en": {
+  "pre": [
+   {
+    "id": "adv-2.4-pre-1",
+    "scenario": "A library page fetches 200 books. It then asks for each book's author separately. Each request takes 5 ms and waits for the previous one.",
+    "prompt": "Which change would cut the waiting time most directly?",
+    "choices": [
+     {
+      "text": "Fetch the books with their authors together.",
+      "why": "One combined request removes 200 separate waits.",
+      "best": true
+     },
+     {
+      "text": "Fetch the authors in alphabetical order.",
+      "why": "Changing the order still leaves 200 separate requests."
+     },
+     {
+      "text": "Fetch the book titles in shorter form.",
+      "why": "Shorter titles do little about the wait for each author."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.4-pre-2",
+    "scenario": "A learning app shows the total lessons completed in a course. Thousands of learners open the page between two updates to the completion records.",
+    "prompt": "How would you avoid repeating the same calculation?",
+    "choices": [
+     {
+      "text": "Count the records whenever the page opens.",
+      "why": "Every visitor triggers the same calculation again."
+     },
+     {
+      "text": "Save the total when the records change.",
+      "why": "Visitors can read the saved answer between updates.",
+      "best": true
+     },
+     {
+      "text": "Split each count into several smaller queries.",
+      "why": "The app still counts the records for every visitor."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-2.4-post-1",
+    "scenario": "An interviewer shows you a hostel portal trace. It fetches 600 complaints, then runs a room lookup for each one. The screen shows 30 complaints. Users filter by hostel and sort by submission time.",
+    "prompt": "What would you try first?",
+    "choices": [
+     {
+      "text": "Add a replica and send all 600 room lookups to it.",
+      "why": "The replica can share load, but the page still makes hundreds of calls."
+     },
+     {
+      "text": "Index room IDs and keep fetching every complaint before displaying 30.",
+      "why": "Faster individual lookups leave the repeated calls and excess rows in place."
+     },
+     {
+      "text": "Join rooms, fetch 30 rows and index hostel plus submission time.",
+      "why": "The join removes the N+1 pattern. Pagination and a matching index reduce the work for the first screen.",
+      "best": true
+     },
+     {
+      "text": "Build a separate complaint table and copy room details into every row.",
+      "why": "A copied table adds update work before you know whether a simpler query is enough."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.4-post-2",
+    "scenario": "An interviewer asks about a travel app. After query tuning, the primary is still busy with many different route lookups. Results rarely repeat, the existing tables fit the screen, and a small delay is acceptable.",
+    "prompt": "Which next step best fits this workload?",
+    "choices": [
+     {
+      "text": "Cache each route result for repeated visits.",
+      "why": "Few requests reuse an answer, so most still reach the database."
+     },
+     {
+      "text": "Send route lookups to a read replica.",
+      "why": "A replica can take varied reads off the primary. The app accepts possible replication lag.",
+      "best": true
+     },
+     {
+      "text": "Maintain a flat table for every route.",
+      "why": "The current shape already fits. Maintaining another representation adds work without a clear need."
+     },
+     {
+      "text": "Increase the primary's connection pool size.",
+      "why": "More connections do not move reads off the busy primary and can add pressure."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.4-post-3",
+    "scenario": "You're on call for a ticketing app. Reports hold all 40 connections in a shared pool. Seat bookings time out waiting for a connection. Both features use the same database. Report queries currently have a long timeout.",
+    "prompt": "Which change protects booking connections and limits long report queries?",
+    "choices": [
+     {
+      "text": "Double the shared pool and keep the existing report timeout.",
+      "why": "Reports can occupy the larger pool too. More connections also consume database memory."
+     },
+     {
+      "text": "Keep one pool and increase how long bookings can wait.",
+      "why": "Bookings can wait longer, but reports can still occupy every connection."
+     },
+     {
+      "text": "Split the pools and remove time limits from report queries.",
+      "why": "Separate pools reserve connections, but long reports can still consume shared database CPU."
+     },
+     {
+      "text": "Split the pools and shorten the report query timeout.",
+      "why": "Reports cannot borrow booking connections. A timeout limits how long each report query can run on the shared database.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-2.4-post-4",
+    "scenario": "Your operations page reads a populated PostgreSQL materialised view of parcel counts by hub and month. Reads stall during refresh. Each hub and month pair occurs once. A refresh scheduled every 8 minutes has also failed twice.",
+    "prompt": "How would you keep reads moving and show how old the data is?",
+    "choices": [
+     {
+      "text": "Add a unique hub-month index, refresh concurrently and show the last successful data cutoff.",
+      "why": "The unique index supports concurrent refresh. The cutoff tells users what data is included even after a failure.",
+      "best": true
+     },
+     {
+      "text": "Add a regular hub-month index, refresh concurrently and show when the latest refresh attempt started.",
+      "why": "A non-unique index does not meet the requirement. A failed attempt can make old data look fresh."
+     },
+     {
+      "text": "Add a unique hub-month index, keep the regular refresh and show the last successful data cutoff.",
+      "why": "The timestamp helps, but a regular refresh can still block readers."
+     },
+     {
+      "text": "Add a unique hub-month index, refresh concurrently and display an 8-minute maximum age on the page.",
+      "why": "The schedule cannot guarantee that age. A stalled or failed refresh can leave older data visible."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.4-post-5",
+    "scenario": "In a design review, a worker adds 1 to a gym's attendance total, commits, then saves the event ID in another transaction. It crashes between those writes. The same check-in event arrives again.",
+    "prompt": "Which change fixes the double-counting flaw across crashes?",
+    "choices": [
+     {
+      "text": "Commit the unique event ID first, then increase attendance in a second transaction.",
+      "why": "A crash between commits can leave the ID saved with no increase. A retry may skip a real check-in."
+     },
+     {
+      "text": "Check the ID in memory first, then save attendance and the ID separately.",
+      "why": "The memory check can disappear on restart, and the two writes can still split."
+     },
+     {
+      "text": "Insert a unique event ID and increment on successful insert in one transaction.",
+      "why": "Both changes commit together. A repeated ID cannot trigger another increment, even if delivery repeats.",
+      "best": true
+     },
+     {
+      "text": "Keep both commits separate and check for the event ID before updating attendance.",
+      "why": "After the described crash, the ID is missing. The check lets the same increment run again."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-2.4-est-1",
+    "prompt": "How much time does the page spend waiting for database calls?",
+    "given": [
+     "One query returns 249 repair jobs.",
+     "Each job triggers one technician lookup. All calls run one after another.",
+     "Every call takes 6 ms. Ignore other work."
+    ],
+    "unit": "ms",
+    "answer": 1500,
+    "tolerance": 0.05,
+    "working": [
+     "Total calls = 1 + 249 = 250.",
+     "Serial wait = 250 × 6 ms = 1,500 ms."
+    ]
+   },
+   {
+    "id": "adv-2.4-est-2",
+    "prompt": "Across the service, how many connections are busy on average?",
+    "given": [
+     "The service completes 1,600 queries per second at a steady rate.",
+     "Each query holds one connection for 15 ms. Connections are returned immediately afterward."
+    ],
+    "unit": "connections",
+    "answer": 24,
+    "tolerance": 0.05,
+    "working": [
+     "Hold time = 15 ÷ 1,000 = 0.015 seconds.",
+     "Average busy connections = 1,600 × 0.015 = 24.",
+     "This is average usage. Test pool sizes under actual load and count pools across servers."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Wire up a workshop booking page",
+   "intro": "Match each job to one component. A booking status must be current, while the seat total can lag briefly.",
+   "given": "A learner cancels a workshop booking and immediately opens the workshop page.",
+   "rows": [
+    [
+     "rules",
+     "publish"
+    ],
+    [
+     "consume",
+     "dedupe"
+    ],
+    [
+     "status",
+     "summary"
+    ]
+   ],
+   "rowLabels": [
+    "Record the cancellation",
+    "Update the seat count",
+    "Serve the page"
+   ],
+   "slots": {
+    "rules": {
+     "role": "Check cancellation rules and store the new status",
+     "answer": "bookings"
+    },
+    "publish": {
+     "role": "Record the change for delivery along with the booking update",
+     "answer": "outbox"
+    },
+    "consume": {
+     "role": "Read the cancellation and calculate the seat adjustment",
+     "answer": "worker"
+    },
+    "dedupe": {
+     "role": "Apply the adjustment once even if the same event returns",
+     "answer": "atomic"
+    },
+    "status": {
+     "role": "Fetch the confirmed status directly after cancellation",
+     "answer": "direct"
+    },
+    "summary": {
+     "role": "Supply the workshop name and ready seat total together",
+     "answer": "flat"
+    }
+   },
+   "chips": [
+    {
+     "id": "bookings",
+     "label": "Booking write model",
+     "does": "enforcing booking rules and storing authoritative state"
+    },
+    {
+     "id": "atomic",
+     "label": "Atomic event ID check",
+     "does": "saving a unique ID and changing the count in one transaction"
+    },
+    {
+     "id": "flat",
+     "label": "Workshop read model",
+     "does": "serving copied display fields and a precomputed total"
+    },
+    {
+     "id": "snapshot",
+     "label": "History snapshot",
+     "does": "saving an intermediate state to shorten event replay"
+    },
+    {
+     "id": "worker",
+     "label": "Event worker",
+     "does": "processing booking changes and calculating adjustments"
+    },
+    {
+     "id": "outbox",
+     "label": "Transactional outbox",
+     "does": "saving an outgoing event with the source update"
+    },
+    {
+     "id": "replica",
+     "label": "Read replica",
+     "does": "sharing ordinary reads that can tolerate lag"
+    },
+    {
+     "id": "direct",
+     "label": "Source status query",
+     "does": "reading the latest committed booking status from the primary"
+    }
+   ],
+   "done": "The booking record confirms the cancellation. The worker updates the copied count without counting a repeated event twice."
+  },
+  "canvas": {
+   "title": "Draw the workshop booking flow",
+   "brief": "Let learners cancel bookings and see the confirmed status immediately. Keep booking records, an outbox and a separate seat summary in one database. Run the outbox publisher inside the server. Use a queue for background processing. The summary may lag briefly.",
+   "parts": [
+    "client",
+    "server",
+    "database",
+    "queue",
+    "worker",
+    "cache",
+    "replica"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "app",
+      "part": "client",
+      "x": 0.12,
+      "y": 0.25
+     },
+     {
+      "id": "api",
+      "part": "server",
+      "x": 0.45,
+      "y": 0.25
+     },
+     {
+      "id": "db",
+      "part": "database",
+      "x": 0.8,
+      "y": 0.25
+     },
+     {
+      "id": "events",
+      "part": "queue",
+      "x": 0.45,
+      "y": 0.72
+     },
+     {
+      "id": "updater",
+      "part": "worker",
+      "x": 0.8,
+      "y": 0.72
+     }
+    ],
+    "edges": [
+     [
+      "app",
+      "api"
+     ],
+     [
+      "api",
+      "db"
+     ],
+     [
+      "api",
+      "events"
+     ],
+     [
+      "events",
+      "updater"
+     ],
+     [
+      "updater",
+      "db"
+     ]
+    ]
+   },
+   "why": {
+    "worker>database": "The worker records each new event ID and adjusts the summary in the same transaction.",
+    "queue>worker": "The queue delivers booking changes for background processing.",
+    "server>queue": "A publisher running in the server sends committed outbox events to the queue.",
+    "server>database": "The server writes the booking and outbox together. It reads status from bookings and totals from the summary.",
+    "client>server": "The learner sends a cancellation and requests the page."
+   },
+   "done": "One database holds both models. The booking status is available as soon as the write commits, while the summary catches up through events."
+  },
+  "design": {
+   "title": "Speed up a courier branch page",
+   "brief": "Design the reads and updates for a branch page. Explain how you would load recent parcels, show monthly counts by destination and handle a cancellation. Include recovery if the counts become unreliable.",
+   "constraints": [
+    "The page fetches 400 parcels and looks up each recipient separately. It displays 25 parcels.",
+    "One branch has 480,000 parcel records across 12 months and 60 destinations.",
+    "The cancelled parcel's status must be current on the first read after commit. Counts can lag by a few seconds, but a 5-minute refresh is too slow.",
+    "Each of 4 app servers has a shared pool of 30 connections for branch pages and parcel creation."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Fix the parcel list",
+     "points": [
+      "Check query counts and timings. The current list makes 401 calls, even if each lookup is fast.",
+      "Fetch 25 parcels with recipients using a join or one extra batch lookup. Index branch ID and creation time for the recent list."
+     ]
+    },
+    {
+     "heading": "Prepare the monthly counts",
+     "points": [
+      "An index can find the branch's records, but counting them on each visit still reads many rows.",
+      "Keep one row per branch, destination and month. For this branch, 60 × 12 gives at most 720 summary rows.",
+      "Copy the destination name into the summary if the page needs it. Keep the original parcel records for writes and recovery."
+     ]
+    },
+    {
+     "heading": "Handle changes and lag",
+     "points": [
+      "Save creation and cancellation events through the outbox. A worker adds or subtracts one in the relevant month and destination.",
+      "Record a unique event ID and apply its change in one transaction. Skip the adjustment if the ID already exists.",
+      "Read the status from the primary parcel table. Show how current the counts are because worker delays can exceed the target."
+     ]
+    },
+    {
+     "heading": "Protect writes and recover",
+     "points": [
+      "The current pools allow up to 4 × 30 = 120 connections. Reserve separate pools for parcel creation and branch reads, then test sizes under load.",
+      "Limit branch query runtime because both pools still use the same database CPU.",
+      "Build a new summary from a point-in-time copy of parcel records. Apply events after that point before switching reads to it."
+     ]
+    }
+   ],
+   "checklist": [
+    "I reduced the list to one or two queries for 25 parcels.",
+    "I explained why the summary needs at most 720 rows per branch here.",
+    "I separated current status from counts that can lag.",
+    "I handled duplicate events and explained how to rebuild the summary.",
+    "I counted connections across servers and protected parcel creation."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"What if the slow query log looks clean but the page still takes two seconds?\"",
+    "answer": [
+     "Check calls per page and look for a database lookup inside a loop.",
+     "Use pg_stat_statements to find frequent queries. Compare call counts with the number of rows on the page.",
+     "Batch the IDs or use a join, then measure again."
+    ],
+    "say": "\"A fast lookup repeated hundreds of times can dominate page time, so I'd check frequency alongside duration.\""
+   },
+   {
+    "q": "\"What if we have one database and the team wants CQRS?\"",
+    "answer": [
+     "Keep rule checks and authoritative records in the write tables. Use separate tables for screen queries in the same database.",
+     "Check whether the screen needs a different data shape or reads heavily outnumber writes before adding that work."
+    ],
+    "say": "\"We can separate the write and read models inside one database if the workload justifies it.\""
+   },
+   {
+    "q": "\"What if we need to reconstruct every change to a reward points balance?\"",
+    "answer": [
+     "Consider event sourcing if the full history matters. Save each points change and derive the balance from those events.",
+     "Append a correction event for a mistake. Keep earlier events unchanged.",
+     "Use snapshots to shorten replay. Account for the difficulty of changing old event formats."
+    ],
+    "say": "\"The history requirement is why I'd consider event sourcing. CQRS can be a separate decision.\""
+   }
+  ],
+  "interview": [
+   "I'd start with a trace of one page load, count the database calls and check how long each holds a connection, because hundreds of fast lookups in a loop can explain a slow page even when the slow query log is quiet.",
+   "For a list, I'd fetch the visible rows with a join or a batch lookup, check the index against the filter and sort, then measure again and protect critical writes with separate connection pools and time limits on expensive reads.",
+   "If the page still needs a large total, I'd ask how fresh it must be, since a scheduled materialised view may be enough, while a tighter target can justify a worker that updates a read model and records each unique event ID in the same transaction as the change.",
+   "I'd keep the write tables authoritative, read a just-changed status directly from them, show how current the copied totals are and explain how to rebuild those totals from a consistent copy of the source followed by later events."
+  ],
+  "cheatsheet": {
+   "title": "Fast reads without losing track of the source",
+   "points": [
+    "Count calls as well as duration. Fix N+1 with a join or batch lookup, then check pagination and indexes.",
+    "Average busy connections = queries per second × hold time in seconds. Count every server's pool.",
+    "Separate pools protect connections. Query timeouts limit work on shared CPU.",
+    "Cache repeated answers. Use replicas for varied reads that tolerate lag.",
+    "Precompute expensive totals. Show the data cutoff, since refreshes and workers can fall behind.",
+    "CQRS separates read and write models. Event sourcing preserves change history. Either can stand alone."
+   ]
+  }
+ },
+ "hi": {
+  "pre": [
+   {
+    "id": "adv-2.4-pre-1",
+    "scenario": "Library ka page 200 books laata hai. Phir har book ka author alag se maangta hai. Har request 5 ms leti hai aur pichhli request ke baad chalti hai.",
+    "prompt": "Kis change se wait time seedhe kam hoga?",
+    "choices": [
+     {
+      "text": "Books aur unke authors saath mein lao.",
+      "why": "Ek combined request se 200 alag requests ka wait bach jaata hai.",
+      "best": true
+     },
+     {
+      "text": "Authors ko alphabetical order mein lao.",
+      "why": "Order badalne par bhi 200 alag requests jaayengi."
+     },
+     {
+      "text": "Books ke titles chhote karke lao.",
+      "why": "Titles chhote karne se har author ke liye lagne wala wait kam nahi hota."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.4-pre-2",
+    "scenario": "Ek learning app course mein complete hue lessons ka total dikhati hai. Completion records ke do updates ke beech hazaaron learners page kholte hain.",
+    "prompt": "Tum ek hi calculation baar-baar karne se kaise bachoge?",
+    "choices": [
+     {
+      "text": "Har baar page khulne par records gino.",
+      "why": "Har visitor ke liye wahi calculation dobara hogi."
+     },
+     {
+      "text": "Records badalne par total save karo.",
+      "why": "Do updates ke beech visitors saved answer padh sakte hain.",
+      "best": true
+     },
+     {
+      "text": "Har count ko kai chhoti queries mein baanto.",
+      "why": "App phir bhi har visitor ke liye records ginegi."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-2.4-post-1",
+    "scenario": "Interviewer tumhe hostel portal ka trace dikhata hai. App 600 complaints laati hai, phir har complaint ke liye room lookup karti hai. Screen par 30 complaints dikhti hain. Users hostel se filter aur submission time se sort karte hain.",
+    "prompt": "Tum pehle kya try karoge?",
+    "choices": [
+     {
+      "text": "Replica jodo aur saare 600 room lookups us par bhejo.",
+      "why": "Replica load baant sakta hai, par page ab bhi saikdon calls karega."
+     },
+     {
+      "text": "Room IDs index karo aur 30 dikhane se pehle saari complaints lao.",
+      "why": "Har lookup tez ho sakta hai, par repeated calls aur extra rows ab bhi rahengi."
+     },
+     {
+      "text": "Rooms join karo, 30 rows lao aur hostel aur submission time par index lagao.",
+      "why": "Join se N+1 hat jaata hai. Pagination aur matching index se pehli screen ka kaam kam hota hai.",
+      "best": true
+     },
+     {
+      "text": "Alag complaint table banao aur har row mein room details copy karo.",
+      "why": "Abhi pata nahi ki simple query kaafi hai ya nahi. Copy wali table ko update bhi karna padega."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.4-post-2",
+    "scenario": "Interviewer travel app ke baare mein poochta hai. Query tuning ke baad bhi primary bahut saare alag route lookups mein busy hai. Results kam repeat hote hain, existing tables screen ke liye theek hain aur thoda delay chalega.",
+    "prompt": "Is workload ke liye agla best step kya hai?",
+    "choices": [
+     {
+      "text": "Repeat visits ke liye har route result cache karo.",
+      "why": "Kam requests ek answer reuse karti hain, isliye zyaadatar database tak phir bhi jaayengi."
+     },
+     {
+      "text": "Route lookups read replica par bhejo.",
+      "why": "Replica alag-alag reads ka load primary se le sakta hai. App ko replication lag chalega.",
+      "best": true
+     },
+     {
+      "text": "Har route ke liye flat table maintain karo.",
+      "why": "Abhi ka data shape fit hai. Doosri copy maintain karne ka extra kaam bina clear zaroorat ke badhega."
+     },
+     {
+      "text": "Primary ke liye connection pool ka size badhao.",
+      "why": "Zyaada connections se busy primary ka read load nahi hatega aur pressure badh sakta hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.4-post-3",
+    "scenario": "Tum ticketing app ke liye on call ho. Reports ne shared pool ke saare 40 connections pakad rakhe hain. Seat bookings connection ka wait karte hue time out ho rahi hain. Dono features ek hi database use karte hain. Report queries par abhi lamba timeout laga hai.",
+    "prompt": "Kaunsa change booking ke connections bachaayega aur lambi report queries ko limit karega?",
+    "choices": [
+     {
+      "text": "Shared pool double karo aur report ka purana timeout rakho.",
+      "why": "Reports bada pool bhi bhar sakti hain. Zyaada connections database ki memory bhi lete hain."
+     },
+     {
+      "text": "Ek pool rakho aur bookings ka wait time badha do.",
+      "why": "Bookings zyaada der wait kar sakti hain, par reports phir bhi saare connections le sakti hain."
+     },
+     {
+      "text": "Pools alag karo aur report queries ki time limit hata do.",
+      "why": "Alag pools connections bachaate hain, par lambi reports ab bhi shared database CPU le sakti hain."
+     },
+     {
+      "text": "Pools alag karo aur report queries ka timeout ghatao.",
+      "why": "Reports booking ke connections nahi le paayengi. Timeout se shared database par har report query ka runtime limit hoga.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-2.4-post-4",
+    "scenario": "Tumhara operations page PostgreSQL ke populated materialised view se hub aur month ke parcel counts padhta hai. Refresh ke waqt reads rukti hain. Har hub aur month ka pair ek baar aata hai. Har 8 minute mein chalne wala refresh do baar fail bhi hua hai.",
+    "prompt": "Tum reads kaise chalu rakhoge aur data kitna purana hai kaise dikhaoge?",
+    "choices": [
+     {
+      "text": "Unique hub-month index lagao, concurrently refresh karo aur last successful refresh ka data cutoff dikhao.",
+      "why": "Unique index se concurrent refresh ho sakta hai. Failure ke baad bhi cutoff bataata hai ki kab tak ka data shaamil hai.",
+      "best": true
+     },
+     {
+      "text": "Regular hub-month index lagao, concurrently refresh karo aur latest refresh attempt ka start time dikhao.",
+      "why": "Non-unique index se requirement poori nahi hoti. Failed attempt ka time purane data ko fresh dikha sakta hai."
+     },
+     {
+      "text": "Unique hub-month index lagao, normal refresh rakho aur last successful refresh ka data cutoff dikhao.",
+      "why": "Timestamp se madad milegi, par normal refresh ab bhi readers ko rok sakta hai."
+     },
+     {
+      "text": "Unique hub-month index lagao, concurrently refresh karo aur page par maximum age 8 minute dikhao.",
+      "why": "Schedule itni age ki guarantee nahi deta. Refresh atakne ya fail hone par aur purana data dikh sakta hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.4-post-5",
+    "scenario": "Design review mein worker gym ke attendance total mein 1 jodkar commit karta hai, phir doosri transaction mein event ID save karta hai. Dono writes ke beech worker crash hota hai. Wahi check-in event phir aata hai.",
+    "prompt": "Kaunsa change crash ke baad double counting rokega?",
+    "choices": [
+     {
+      "text": "Pehle unique event ID commit karo, phir doosri transaction mein attendance badhao.",
+      "why": "Commits ke beech crash hua toh ID save ho jaayegi par count nahi badhega. Retry asli check-in skip kar sakti hai."
+     },
+     {
+      "text": "Pehle memory mein ID check karo, phir attendance aur ID alag save karo.",
+      "why": "Restart par memory ka record ja sakta hai aur dono writes ab bhi alag ho sakti hain."
+     },
+     {
+      "text": "Ek transaction mein unique event ID insert karo aur insert hone par count badhao.",
+      "why": "Dono changes saath commit honge. Event dobara deliver ho toh bhi repeated ID se count phir nahi badhega.",
+      "best": true
+     },
+     {
+      "text": "Dono commits alag rakho aur attendance update se pehle event ID check karo.",
+      "why": "Is crash ke baad ID missing hai. Check ke baad wahi increment dobara chal jaayega."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-2.4-est-1",
+    "prompt": "Page database calls ke wait mein kitna time lagaata hai?",
+    "given": [
+     "Ek query 249 repair jobs laati hai.",
+     "Har job ke liye ek technician lookup hota hai. Saari calls ek ke baad ek chalti hain.",
+     "Har call 6 ms leti hai. Baaki kaam ignore karo."
+    ],
+    "unit": "ms",
+    "answer": 1500,
+    "tolerance": 0.05,
+    "working": [
+     "Total calls = 1 + 249 = 250.",
+     "Ek ke baad ek calls ka wait = 250 × 6 ms = 1,500 ms."
+    ]
+   },
+   {
+    "id": "adv-2.4-est-2",
+    "prompt": "Poori service mein average kitne connections busy hain?",
+    "given": [
+     "Service steady rate par har second 1,600 queries poori karti hai.",
+     "Har query ek connection 15 ms tak rakhti hai. Phir connection turant pool mein laut jaata hai."
+    ],
+    "unit": "connections",
+    "answer": 24,
+    "tolerance": 0.05,
+    "working": [
+     "Hold time = 15 ÷ 1,000 = 0.015 seconds.",
+     "Average busy connections = 1,600 × 0.015 = 24.",
+     "Yeh average usage hai. Actual load par pool sizes test karo aur sab servers ke pools gino."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Workshop booking page ka flow banao",
+   "intro": "Har job ko ek component se match karo. Booking status current chahiye, seat total thoda late ho sakta hai.",
+   "given": "Ek learner workshop booking cancel karke turant workshop page kholta hai.",
+   "rows": [
+    [
+     "rules",
+     "publish"
+    ],
+    [
+     "consume",
+     "dedupe"
+    ],
+    [
+     "status",
+     "summary"
+    ]
+   ],
+   "rowLabels": [
+    "Cancellation record karo",
+    "Seat count update karo",
+    "Page dikhao"
+   ],
+   "slots": {
+    "rules": {
+     "role": "Cancellation rules check karke naya status save karo",
+     "answer": "bookings"
+    },
+    "publish": {
+     "role": "Booking update ke saath change ko delivery ke liye record karo",
+     "answer": "outbox"
+    },
+    "consume": {
+     "role": "Cancellation padhkar seat count ka change nikalo",
+     "answer": "worker"
+    },
+    "dedupe": {
+     "role": "Wahi event dobara aaye toh bhi adjustment ek baar lagao",
+     "answer": "atomic"
+    },
+    "status": {
+     "role": "Cancellation ke turant baad confirmed status seedha lao",
+     "answer": "direct"
+    },
+    "summary": {
+     "role": "Workshop name aur ready seat total saath do",
+     "answer": "flat"
+    }
+   },
+   "chips": [
+    {
+     "id": "bookings",
+     "label": "Booking write model",
+     "does": "booking rules check karke asli state save karne ke liye"
+    },
+    {
+     "id": "atomic",
+     "label": "Atomic event ID check",
+     "does": "unique ID aur count ka change ek transaction mein save karne ke liye"
+    },
+    {
+     "id": "flat",
+     "label": "Workshop read model",
+     "does": "copied display fields aur pehle se bana total dikhane ke liye"
+    },
+    {
+     "id": "snapshot",
+     "label": "History snapshot",
+     "does": "beech ki state save karke event replay chhota karne ke liye"
+    },
+    {
+     "id": "worker",
+     "label": "Event worker",
+     "does": "booking changes process karke adjustments nikaalne ke liye"
+    },
+    {
+     "id": "outbox",
+     "label": "Transactional outbox",
+     "does": "source update ke saath outgoing event save karne ke liye"
+    },
+    {
+     "id": "replica",
+     "label": "Read replica",
+     "does": "lag tolerate karne wali normal reads ka load baantne ke liye"
+    },
+    {
+     "id": "direct",
+     "label": "Source status query",
+     "does": "primary se latest committed booking status padhne ke liye"
+    }
+   ],
+   "done": "Booking record cancellation confirm karta hai. Worker repeated event ko do baar gine bina copied count update karta hai."
+  },
+  "canvas": {
+   "title": "Workshop booking ka flow draw karo",
+   "brief": "Learners booking cancel kar sakein aur confirmed status turant dekh sakein. Ek database mein booking records, outbox aur alag seat summary rakho. Outbox publisher server ke andar chalao. Background processing ke liye queue use karo. Summary mein thoda lag chalega.",
+   "parts": [
+    "client",
+    "server",
+    "database",
+    "queue",
+    "worker",
+    "cache",
+    "replica"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "app",
+      "part": "client",
+      "x": 0.12,
+      "y": 0.25
+     },
+     {
+      "id": "api",
+      "part": "server",
+      "x": 0.45,
+      "y": 0.25
+     },
+     {
+      "id": "db",
+      "part": "database",
+      "x": 0.8,
+      "y": 0.25
+     },
+     {
+      "id": "events",
+      "part": "queue",
+      "x": 0.45,
+      "y": 0.72
+     },
+     {
+      "id": "updater",
+      "part": "worker",
+      "x": 0.8,
+      "y": 0.72
+     }
+    ],
+    "edges": [
+     [
+      "app",
+      "api"
+     ],
+     [
+      "api",
+      "db"
+     ],
+     [
+      "api",
+      "events"
+     ],
+     [
+      "events",
+      "updater"
+     ],
+     [
+      "updater",
+      "db"
+     ]
+    ]
+   },
+   "why": {
+    "worker>database": "Worker har nayi event ID record karta hai aur usi transaction mein summary badalta hai.",
+    "queue>worker": "Queue booking changes background processing ke liye deliver karti hai.",
+    "server>queue": "Server mein chalne wala publisher committed outbox events queue mein bhejta hai.",
+    "server>database": "Server booking aur outbox saath likhta hai. Status bookings se aur totals summary se padhta hai.",
+    "client>server": "Learner cancellation bhejta hai aur page maangta hai."
+   },
+   "done": "Dono models ek database mein hain. Write commit hote hi booking status milta hai aur events se summary update hoti hai."
+  },
+  "design": {
+   "title": "Courier branch ka page tez karo",
+   "brief": "Branch page ke reads aur updates design karo. Batao recent parcels kaise laaoge, destination ke hisaab se monthly counts kaise dikhaaoge aur cancellation kaise handle karoge. Counts galat ho jaayein toh recovery bhi batao.",
+   "constraints": [
+    "Page 400 parcels laata hai aur har recipient ka alag lookup karta hai. Dikhte 25 parcels hain.",
+    "Ek branch ke 12 months mein 480,000 parcel records aur 60 destinations hain.",
+    "Commit ke baad pehli read par cancelled parcel ka status current chahiye. Counts kuch seconds late chalenge, par 5-minute refresh bahut slow hai.",
+    "4 app servers mein se har ek par branch pages aur parcel creation ke liye 30 connections ka shared pool hai."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Parcel list theek karo",
+     "points": [
+      "Query counts aur timings dekho. Har lookup fast ho tab bhi list 401 calls karti hai.",
+      "25 parcels recipients ke saath join ya ek extra batch lookup se lao. Recent list ke liye branch ID aur creation time par index lagao."
+     ]
+    },
+    {
+     "heading": "Monthly counts pehle se taiyaar rakho",
+     "points": [
+      "Index branch ke records dhoondh sakta hai, par har visit par count karne mein phir bhi bahut rows padhni padti hain.",
+      "Har branch, destination aur month ke liye ek row rakho. Is branch ke liye 60 × 12 se maximum 720 summary rows banti hain.",
+      "Page ko destination name chahiye toh summary mein copy karo. Writes aur recovery ke liye original parcel records rakho."
+     ]
+    },
+    {
+     "heading": "Changes aur lag handle karo",
+     "points": [
+      "Creation aur cancellation events outbox mein save karo. Worker relevant month aur destination ka count ek badhaata ya ghataata hai.",
+      "Unique event ID aur uska change ek transaction mein save karo. ID pehle se hai toh adjustment skip karo.",
+      "Status primary ki parcel table se padho. Counts kab tak ke hain dikhao, kyunki worker ka delay target se badh sakta hai."
+     ]
+    },
+    {
+     "heading": "Writes bachao aur recovery karo",
+     "points": [
+      "Abhi pools mein maximum 4 × 30 = 120 connections ho sakte hain. Parcel creation aur branch reads ke pools alag rakho, phir load par sizes test karo.",
+      "Branch queries ka runtime limit karo kyunki dono pools wahi database CPU use karte hain.",
+      "Parcel records ki ek point-in-time copy se nayi summary banao. Reads switch karne se pehle us point ke baad ke events lagao."
+     ]
+    }
+   ],
+   "checklist": [
+    "Maine 25 parcels ki list laane ke liye queries ki sankhya ghata kar ek ya do kar di.",
+    "Maine samjhaya ki yahan har branch ki summary mein maximum 720 rows kyun chahiye.",
+    "Maine current status ko lag waale counts se alag rakha.",
+    "Maine duplicate events handle kiye aur summary rebuild karna samjhaya.",
+    "Maine sab servers ke connections gine aur parcel creation ke liye connections bachaaye."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"Agar slow query log clean hai par page ab bhi do second leta hai toh?\"",
+    "answer": [
+     "Har page ki calls gino aur loop ke andar database lookup dhoondho.",
+     "Frequent queries ke liye pg_stat_statements dekho. Call counts ko page ki rows se compare karo.",
+     "IDs batch karo ya join lagao, phir dobara measure karo."
+    ],
+    "say": "\"Ek fast lookup saikdon baar chale toh page ka kaafi time le sakta hai, isliye main duration ke saath frequency bhi dekhunga.\""
+   },
+   {
+    "q": "\"Agar hamare paas ek database hai aur team CQRS chahti hai toh?\"",
+    "answer": [
+     "Rules aur asli records write tables mein rakho. Usi database mein screen queries ke liye alag tables rakho.",
+     "Yeh extra kaam jodne se pehle dekho ki screen ko alag data shape chahiye ya reads writes se bahut zyaada hain."
+    ],
+    "say": "\"Workload se zaroorat dikhe toh hum ek database mein hi write aur read models alag rakh sakte hain.\""
+   },
+   {
+    "q": "\"Agar reward points balance ka har change dobara dekhna ho toh?\"",
+    "answer": [
+     "Puri history zaroori hai toh event sourcing consider karo. Har points change save karo aur events se balance nikaalo.",
+     "Galti ke liye correction event jodo. Purane events waise hi rakho.",
+     "Replay chhota karne ke liye snapshots rakho. Purane event formats badalne ki mushkil ka bhi dhyaan rakho."
+    ],
+    "say": "\"Puri history ki zaroorat ki wajah se main event sourcing consider karunga. CQRS ka decision alag le sakte hain.\""
+   }
+  ],
+  "interview": [
+   "Main ek page load ka trace dekhunga, database calls ginunga aur check karunga ki har call kitni der connection rakhti hai, kyunki loop mein saikdon fast lookups page ko slow kar sakte hain bhale hi slow query log clean ho.",
+   "List ke liye main visible rows join ya batch lookup se laaunga, filter aur sort ke hisaab se index check karunga, phir dobara measure karunga aur critical writes ke liye alag pools rakhkar expensive reads par time limit lagaaunga.",
+   "Agar page ko ab bhi bada total chahiye toh main poochhunga ki woh kitna fresh hona chahiye, kyunki scheduled materialised view kaafi ho sakta hai, aur tighter target ke liye worker read model update kar sakta hai aur har unique event ID ko change ke saath usi transaction mein save kar sakta hai.",
+   "Main write tables ko asli source rakhunga, abhi badla status seedha wahin se padhunga, dikhaaunga ki copied totals kab tak ke hain aur samjhaaunga ki source ki consistent copy aur uske baad ke events se totals kaise rebuild honge."
+  ],
+  "cheatsheet": {
+   "title": "Asli source ka dhyaan rakhte hue fast reads",
+   "points": [
+    "Duration ke saath calls bhi gino. N+1 ko join ya batch lookup se hatao, phir pagination aur indexes check karo.",
+    "Average busy connections = queries per second × hold time seconds mein. Har server ka pool gino.",
+    "Alag pools connections bachaate hain. Query timeouts shared CPU par kaam limit karte hain.",
+    "Repeated answers cache karo. Alag-alag reads mein lag chale toh replicas use karo.",
+    "Heavy totals pehle se banaao. Data cutoff dikhao, kyunki refresh aur worker late ho sakte hain.",
+    "CQRS read aur write models alag karta hai. Event sourcing changes ki history rakhti hai. Dono ko alag bhi use kar sakte ho."
+   ]
+  }
+ }
+}

@@ -1,0 +1,894 @@
+{
+ "en": {
+  "pre": [
+   {
+    "id": "adv-1.2-pre-1",
+    "scenario": "A ticket app has six cache servers. Each holds about the same number of keys. One server gets eight times as many requests as the others.",
+    "prompt": "What would you check first?",
+    "choices": [
+     {
+      "text": "Count requests for each key on the busy server.",
+      "why": "One popular key could explain the extra traffic even when key counts are equal.",
+      "best": true
+     },
+     {
+      "text": "Compare the storage space available on each server.",
+      "why": "Storage space does not tell you which keys people are requesting."
+     },
+     {
+      "text": "Count the keys stored on each server again.",
+      "why": "You already know the counts are similar. The request counts could still differ widely."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.2-pre-2",
+    "scenario": "A shopping app picks a cache server using the remainder of 37 divided by the server count. It adds a sixth server. The item is still on server 2, where it was stored with five servers. Servers are numbered from 0.",
+    "prompt": "What happens on the next lookup?",
+    "choices": [
+     {
+      "text": "The app checks server 2 and finds the item.",
+      "why": "The number 37 stayed the same, but the divisor changed to six."
+     },
+     {
+      "text": "The app checks server 1 and misses the item.",
+      "why": "37 divided by six leaves 1. The stored item is still on server 2.",
+      "best": true
+     },
+     {
+      "text": "The app checks server 5 and misses the item.",
+      "why": "Server 5 is the new server. The remainder decides where the app looks."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-1.2-post-1",
+    "scenario": "An interviewer gives you a ring numbered 0 to 99. Servers P, Q and R sit at 12, 46 and 76. Keys sit at 8, 24, 61 and 85. R fails and all app servers get the updated ring.",
+    "prompt": "Which lookup changes its destination?",
+    "choices": [
+     {
+      "text": "Key 85 moves from R to P.",
+      "why": "Key 85 already wrapped around to P before R failed."
+     },
+     {
+      "text": "Key 61 moves from R to Q.",
+      "why": "Q is behind 61. The lookup follows the ring clockwise."
+     },
+     {
+      "text": "Key 61 moves from R to P.",
+      "why": "After 61, the lookup crosses 99 and reaches P at 12. The other keys keep their owners.",
+      "best": true
+     },
+     {
+      "text": "Key 24 moves from Q to P.",
+      "why": "Q at 46 is still the first server clockwise from 24."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.2-post-2",
+    "scenario": "In a design interview, a logistics team needs shipment records in timestamp order for a selected time interval. Most queries cover a narrow interval. New records arrive in timestamp order.",
+    "prompt": "Which design and trade-off would you explain?",
+    "choices": [
+     {
+      "text": "Hash shipment IDs to keep nearby timestamps on the same server.",
+      "why": "Hashing IDs can scatter nearby timestamps across servers. A time query may need every server."
+     },
+     {
+      "text": "Use timestamp ranges and watch for heavy writes on the newest range.",
+      "why": "Nearby timestamps stay together, which helps interval reads. Incoming writes can crowd the server holding the newest range.",
+      "best": true
+     },
+     {
+      "text": "Hash timestamps to keep each short interval within one server's share.",
+      "why": "Nearby timestamp values can have distant hash positions. Their original order is lost for placement."
+     },
+     {
+      "text": "Use timestamp ranges to spread incoming writes evenly across older ranges.",
+      "why": "Incoming timestamps belong to the newest range, so older ranges will not share those writes."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.2-post-3",
+    "scenario": "You are on call for a learning app. One of eight cache servers owns 38% of the ring. Requests are spread across many keys, with similar traffic per key. Each server has one ring position.",
+    "prompt": "Which change addresses the observed imbalance?",
+    "choices": [
+     {
+      "text": "Make extra copies of the most requested course title.",
+      "why": "No single title accounts for much traffic. Copies of one title would leave most of the load in place."
+     },
+     {
+      "text": "Split the busiest course title into several small counters.",
+      "why": "The workload spans many keys. Counters help when many writes increment one value."
+     },
+     {
+      "text": "Give the busy server more positions than its peers.",
+      "why": "Extra positions for that server can increase its share further. It already owns too much of the ring."
+     },
+     {
+      "text": "Give each server many scattered virtual nodes.",
+      "why": "Many small ranges per server tend to balance ownership. They can also spread a failed server's load across several peers.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-1.2-post-4",
+    "scenario": "A live poll receives 6,000 votes per second for one option. Each vote increments one counter. The results page can show a slightly older total.",
+    "prompt": "Which change spreads writes while counting each incoming vote once in the update step?",
+    "choices": [
+     {
+      "text": "Atomically increment one random shard and sum the shards for results.",
+      "why": "Each vote changes one small counter. Reading all shards costs more, so the app can cache their sum briefly.",
+      "best": true
+     },
+     {
+      "text": "Increment every full copy and read one random copy for results.",
+      "why": "Each copy receives all 6,000 updates per second. More copies multiply the write work."
+     },
+     {
+      "text": "Increment one random shard and read one random shard for results.",
+      "why": "One shard holds part of the vote count. Its value cannot represent the full total."
+     },
+     {
+      "text": "Add virtual nodes and keep incrementing the original vote counter key.",
+      "why": "The original key still has one owner. Its writes stay together."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.2-post-5",
+    "scenario": "A code review shows six copies of a popular event banner in Redis Cluster. The app picks n randomly from 1 to 6 and reads banner:{82}:n, replacing n with the number. All six copies land in one slot.",
+    "prompt": "Which review comment identifies the flaw?",
+    "choices": [
+     {
+      "text": "Six copies are too few. Raise the suffix limit to twelve.",
+      "why": "More suffixes outside the braces still leave the same hash tag."
+     },
+     {
+      "text": "Random reads cause collisions. Cycle through the six suffixes in order.",
+      "why": "The selection order does not change the slot assigned to a key."
+     },
+     {
+      "text": "The shared hash tag fixes the slot. Use keys like banner:82:3.",
+      "why": "Redis Cluster hashes the shared 82 inside the braces here. Removing the braces lets the suffix affect placement, though copies can still share a server.",
+      "best": true
+     },
+     {
+      "text": "The cluster needs more servers. Move this slot to another server.",
+      "why": "Moving the slot moves all six copies together. Their traffic stays concentrated."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-1.2-est-1",
+    "prompt": "How many keys are expected to change owners when the new cache server joins?",
+    "given": [
+     "The ring has 960,000 uniformly distributed keys.",
+     "The new server takes one eighth of the ring. Existing positions stay fixed."
+    ],
+    "unit": "keys",
+    "answer": 120000,
+    "tolerance": 0.05,
+    "working": [
+     "The new server takes 1/8 of the ring, so the expected moving fraction is 1/8.",
+     "960,000 ÷ 8 = 120,000 keys change owners on average."
+    ]
+   },
+   {
+    "id": "adv-1.2-est-2",
+    "prompt": "How many banner reads per second should the busiest server expect from this banner?",
+    "given": [
+     "The banner receives 24,000 reads per second.",
+     "Each read picks one of eight copies uniformly at random.",
+     "One server holds three copies. Each remaining copy sits on a separate server."
+    ],
+    "unit": "reads/s",
+    "answer": 9000,
+    "tolerance": 0.05,
+    "working": [
+     "Each copy gets 24,000 ÷ 8 = 3,000 reads per second on average.",
+     "The server with three copies expects 3 × 3,000 = 9,000 reads per second."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Fix two alerts on a concert page",
+   "intro": "Match each job to the action that handles it. Separate banner reads from applause updates.",
+   "given": "One cache server is overloaded. The key dashboard is missing. The page serves a banner and counts applause taps.",
+   "rows": [
+    [
+     "sample",
+     "classify"
+    ],
+    [
+     "place",
+     "route"
+    ],
+    [
+     "write",
+     "total"
+    ]
+   ],
+   "rowLabels": [
+    "Find the cause",
+    "Serve the popular banner",
+    "Count applause"
+   ],
+   "slots": {
+    "sample": {
+     "role": "Identify which keys appear most often in live traffic",
+     "answer": "count"
+    },
+    "classify": {
+     "role": "Tell repeated fetches apart from repeated increments",
+     "answer": "type"
+    },
+    "place": {
+     "role": "Give the same banner several possible cache destinations",
+     "answer": "copies"
+    },
+    "route": {
+     "role": "Choose one stored banner for each page view",
+     "answer": "pick"
+    },
+    "write": {
+     "role": "Record a tap in one part of the count without losing concurrent increments",
+     "answer": "atomic"
+    },
+    "total": {
+     "role": "Calculate the displayed count from all its parts",
+     "answer": "sum"
+    }
+   },
+   "chips": [
+    {
+     "id": "vnodes",
+     "label": "More virtual nodes",
+     "does": "balancing ring ownership across many distinct keys"
+    },
+    {
+     "id": "copies",
+     "label": "Distinct copy keys",
+     "does": "storing identical content under different cache keys"
+    },
+    {
+     "id": "pick",
+     "label": "Random copy selection",
+     "does": "sending each read to one randomly chosen copy"
+    },
+    {
+     "id": "type",
+     "label": "Check operation type",
+     "does": "distinguishing read traffic from counter writes"
+    },
+    {
+     "id": "range",
+     "label": "Time range sharding",
+     "does": "keeping records with nearby timestamps together"
+    },
+    {
+     "id": "count",
+     "label": "Count sampled requests",
+     "does": "ranking keys by frequency in a traffic sample"
+    },
+    {
+     "id": "sum",
+     "label": "Sum counter shards",
+     "does": "adding the partial counts to get the total"
+    },
+    {
+     "id": "atomic",
+     "label": "Atomic random-shard increment",
+     "does": "incrementing one randomly chosen counter in a single step"
+    }
+   ],
+   "done": "You found the busy keys, spread banner reads across copies and counted each tap in one shard. A banner edit needs every copy updated."
+  },
+  "canvas": {
+   "title": "Trace a banner lookup",
+   "brief": "A phone opens an event page. The app must pick a random banner copy, locate its cache owner and fetch the original from the database if that copy is missing. Draw the request paths. Use one cache box for the pool.",
+   "parts": [
+    "client",
+    "server",
+    "cache",
+    "database",
+    "queue",
+    "worker"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "phone",
+      "part": "client",
+      "x": 0.12,
+      "y": 0.5
+     },
+     {
+      "id": "app",
+      "part": "server",
+      "x": 0.45,
+      "y": 0.5
+     },
+     {
+      "id": "pool",
+      "part": "cache",
+      "x": 0.8,
+      "y": 0.25
+     },
+     {
+      "id": "db",
+      "part": "database",
+      "x": 0.8,
+      "y": 0.75
+     }
+    ],
+    "edges": [
+     [
+      "phone",
+      "app"
+     ],
+     [
+      "app",
+      "pool"
+     ],
+     [
+      "app",
+      "db"
+     ]
+    ]
+   },
+   "why": {
+    "server>database": "On a cache miss, the app asks the database for the original banner.",
+    "server>cache": "The app picks a copy key and looks it up on its assigned cache server.",
+    "client>server": "The phone asks the app for the event page."
+   },
+   "done": "The app chooses the copy and handles misses. Several copy keys may still lead to the same cache server."
+  },
+  "design": {
+   "title": "Keep a tournament page responsive",
+   "brief": "Design cache routing for a tournament page with a popular fixture card and a cheer counter. Explain how you would diagnose a busy server, handle growth and keep reads and writes manageable.",
+   "constraints": [
+    "The cache pool grows from 7 to 8 servers. The new server should own about 1/8 of the ring.",
+    "One fixture card gets 32,000 reads per second and changes twice per match.",
+    "One team receives 8,000 cheer increments per second.",
+    "The displayed cheer total may lag by up to 3 seconds."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Diagnose the busy server",
+     "points": [
+      "Compare requests per server, then count requests per key from a sample.",
+      "Check whether many keys share the load or one key dominates. Separate fixture reads from cheer writes."
+     ]
+    },
+    {
+     "heading": "Plan the eighth server",
+     "points": [
+      "Use consistent hashing with many virtual nodes per server. Give app servers the same updated ring.",
+      "With uniform keys and a 1/8 share, expect about 12.5% of keys to change owners.",
+      "Some requests may use the old ring during the update. A miss at a new owner can send a read to the database."
+     ]
+    },
+    {
+     "heading": "Spread fixture reads",
+     "points": [
+      "Start with eight distinct copy keys. Pick one uniformly for each read.",
+      "Expect 4,000 reads per second per copy. Check placement because a server may hold multiple copies.",
+      "Update all eight copies whenever the fixture changes."
+     ]
+    },
+    {
+     "heading": "Spread cheer writes",
+     "points": [
+      "Use eight counter shards. Atomically increment one random shard per cheer, averaging 1,000 increments per second per shard.",
+      "Read and sum all eight shards for a fresh calculation. This adds read work.",
+      "Cache the sum briefly. Keep its age within the 3-second limit, allowing time to recalculate and serve it."
+     ]
+    }
+   ],
+   "checklist": [
+    "I checked traffic per server and per key.",
+    "I explained why about 1/8 of the keys move under the stated assumptions.",
+    "I allowed for cache misses while owners change.",
+    "I covered random reads, shared placement and updating every copy.",
+    "I used one atomic increment per cheer and explained the cost of reading the total."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"What if the busiest Redis server returns an error when you check hot keys?\"",
+    "answer": [
+     "Keep the existing memory policy unchanged.",
+     "Sample requests briefly and count occurrences of each key. Check whether the leaders are reads or increments."
+    ],
+    "say": "\"I'd sample traffic and rank keys by request count before changing the server configuration.\""
+   },
+   {
+    "q": "\"What if two app servers disagree about where a key lives after a cache server joins?\"",
+    "answer": [
+     "Check whether both app servers received the new list of ring positions.",
+     "An app using the old list may still contact the previous owner. The new owner may need a database fetch on a miss."
+    ],
+    "say": "\"I'd compare their ring lists first and check for misses on the newly assigned server.\""
+   },
+   {
+    "q": "\"What if the team wants the cheer total to be recalculated on every read?\"",
+    "answer": [
+     "Read every counter shard and sum the values for each request.",
+     "Eight shards mean eight counter reads per calculation. A cached total saves reads if a slightly older value is acceptable."
+    ],
+    "say": "\"I'd explain the extra reads and ask how fresh the displayed number needs to be.\""
+   }
+  ],
+  "interview": [
+   "When one cache server is overloaded, I first compare request counts across servers, then sample requests on the busy server to see whether many different keys are active or one key accounts for most of the traffic.",
+   "If many keys are active and the server owns a large part of the ring, I'd give each server many virtual nodes, and if servers join or leave often, I'd use consistent hashing so that keys outside the affected ranges keep their owners.",
+   "If one item gets most of the reads, I'd store copies under distinct keys, pick one randomly for each request, check where those copies land and account for the work of updating every copy when the item changes.",
+   "For a counter with heavy writes, I'd atomically increment one random shard per event, sum the shards when someone needs the total and cache that sum briefly if the product can tolerate a slightly older number."
+  ],
+  "cheatsheet": {
+   "title": "One busy cache server, which fix?",
+   "points": [
+    "Check requests per server, then per key. Equal key counts can hide uneven traffic.",
+    "Fixed server count? Modulo is simple. Changing the divisor can remap most keys.",
+    "Frequent membership changes? Use the first server clockwise on a shared ring. Wrap around at the end.",
+    "Uneven ownership across many keys? Virtual nodes give each server many small ranges.",
+    "Hot reads? Use distinct copy keys, choose randomly and update every copy. Check for shared Redis hash tags.",
+    "Hot counter? Atomically increment one random shard. Sum all shards and cache the total if a little lag is fine."
+   ]
+  }
+ },
+ "hi": {
+  "pre": [
+   {
+    "id": "adv-1.2-pre-1",
+    "scenario": "Ek ticket app ke paas chhe cache servers hain. Sab par lagbhag barabar keys hain. Ek server par baaki servers se aath guna requests aa rahi hain.",
+    "prompt": "Tum sabse pehle kya check karoge?",
+    "choices": [
+     {
+      "text": "Busy server par har key ki requests gino.",
+      "why": "Keys ki ginti barabar hone par bhi ek popular key ki wajah se extra traffic aa sakta hai.",
+      "best": true
+     },
+     {
+      "text": "Har server ka available storage space compare karo.",
+      "why": "Storage space se pata nahi chalega ki log kaunsi keys maang rahe hain."
+     },
+     {
+      "text": "Har server par rakhi keys phir se gino.",
+      "why": "Tumhe pata hai ki keys ki ginti lagbhag barabar hai. Requests ki ginti mein phir bhi kaafi farak ho sakta hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.2-pre-2",
+    "scenario": "Ek shopping app 37 ko servers ki ginti se divide karke remainder se cache server chunta hai. Ab chhatha server judta hai. Item abhi bhi server 2 par hai, jahaan paanch servers ke waqt rakha tha. Server numbering 0 se shuru hoti hai.",
+    "prompt": "Agle lookup par kya hoga?",
+    "choices": [
+     {
+      "text": "App server 2 par dekhta hai aur item mil jaata hai.",
+      "why": "Number 37 wahi hai, lekin ab divide chhe se ho raha hai."
+     },
+     {
+      "text": "App server 1 par dekhta hai aur item nahi milta.",
+      "why": "37 ko chhe se divide karne par 1 bachta hai. Item abhi bhi server 2 par hai.",
+      "best": true
+     },
+     {
+      "text": "App server 5 par dekhta hai aur item nahi milta.",
+      "why": "Server 5 naya server hai. App kahaan dekhega, yeh remainder tay karta hai."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-1.2-post-1",
+    "scenario": "Interviewer tumhe 0 se 99 tak ki ring deta hai. Servers P, Q aur R ki positions 12, 46 aur 76 hain. Keys 8, 24, 61 aur 85 par hain. R band ho jaata hai aur sab app servers ko updated ring mil jaati hai.",
+    "prompt": "Kaunse lookup ka server badlega?",
+    "choices": [
+     {
+      "text": "Key 85 ab R se P par jaayegi.",
+      "why": "R band hone se pehle bhi key 85 ring par ghoom kar P par jaati thi."
+     },
+     {
+      "text": "Key 61 ab R se Q par jaayegi.",
+      "why": "Q position 61 se peeche hai. Lookup ring par clockwise aage badhta hai."
+     },
+     {
+      "text": "Key 61 ab R se P par jaayegi.",
+      "why": "61 ke baad lookup 99 paar karke 12 par P tak pahunchta hai. Baaki keys ke servers wahi rehte hain.",
+      "best": true
+     },
+     {
+      "text": "Key 24 ab Q se P par jaayegi.",
+      "why": "24 se clockwise chalne par ab bhi pehla server 46 par Q hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.2-post-2",
+    "scenario": "Design interview mein ek logistics team ko chune hue time interval ke shipment records timestamp order mein chahiye. Zyadatar queries chhote interval ki hain. Naye records timestamp order mein aate hain.",
+    "prompt": "Tum kaunsa design aur uska trade-off samjhaoge?",
+    "choices": [
+     {
+      "text": "Shipment IDs hash karo taaki paas ke timestamps ek server par rahein.",
+      "why": "IDs hash karne se paas ke timestamps alag servers par ja sakte hain. Time query ko har server se poochna pad sakta hai."
+     },
+     {
+      "text": "Timestamp ranges use karo aur newest range par heavy writes ka dhyaan rakho.",
+      "why": "Paas ke timestamps saath rehte hain, isliye interval reads aasaan hoti hain. Nayi writes newest range waale server par bheed kar sakti hain.",
+      "best": true
+     },
+     {
+      "text": "Timestamps hash karo taaki har chhota interval ek server ke hisse mein rahe.",
+      "why": "Paas ke timestamps ki hash positions door ho sakti hain. Placement mein unka asli order nahi bachta."
+     },
+     {
+      "text": "Timestamp ranges use karo taaki nayi writes puraani ranges mein barabar batein.",
+      "why": "Naye timestamps newest range mein aate hain, isliye puraani ranges par woh writes nahi batengi."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.2-post-3",
+    "scenario": "Tum ek learning app ke liye on call ho. Aath cache servers mein se ek ke paas ring ka 38% hissa hai. Requests bahut si keys par bati hui hain aur har key ka traffic lagbhag barabar hai. Har server ki ring par ek position hai.",
+    "prompt": "Is imbalance ko kam karne ke liye kya badloge?",
+    "choices": [
+     {
+      "text": "Sabse zyada maange gaye course title ki extra copies banao.",
+      "why": "Kisi ek title par bahut zyada traffic nahi hai. Ek title ki copies se zyadatar load wahi rahega."
+     },
+     {
+      "text": "Sabse busy course title ko kai chhote counters mein baanto.",
+      "why": "Load bahut si keys par hai. Counters tab kaam aate hain jab bahut si writes ek value badhaati hain."
+     },
+     {
+      "text": "Busy server ko baaki servers se zyada positions do.",
+      "why": "Us server ko extra positions dene se uska hissa aur badh sakta hai. Uske paas pehle hi ring ka bada hissa hai."
+     },
+     {
+      "text": "Har server ko kai jagah virtual nodes do.",
+      "why": "Har server ke kai chhote ranges hone se ownership zyada barabar bant sakti hai. Server fail ho toh uska load bhi kai servers par bant sakta hai.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-1.2-post-4",
+    "scenario": "Ek live poll mein ek option ko har second 6,000 votes milte hain. Har vote ek counter badhaata hai. Results page par thoda puraana total dikha sakte ho.",
+    "prompt": "Update step mein har vote ko ek baar ginte hue writes kaise baantoge?",
+    "choices": [
+     {
+      "text": "Ek random shard ko atomically badhao aur result ke liye shards jodo.",
+      "why": "Har vote ek chhota counter badhaata hai. Sab shards padhna mehenga hai, isliye app sum ko thodi der cache kar sakta hai.",
+      "best": true
+     },
+     {
+      "text": "Har full copy badhao aur result ke liye ek random copy padho.",
+      "why": "Har copy par har second poore 6,000 updates aate hain. Zyada copies se writes ka kaam badhta hai."
+     },
+     {
+      "text": "Ek random shard badhao aur result ke liye ek random shard padho.",
+      "why": "Ek shard mein votes ka ek hissa hai. Uski value se poora total nahi milega."
+     },
+     {
+      "text": "Virtual nodes jodo aur original vote counter key ko hi badhaate raho.",
+      "why": "Original key ka ab bhi ek hi owner hai. Uski saari writes saath hi rahengi."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.2-post-5",
+    "scenario": "Code review mein Redis Cluster par ek popular event banner ki chhe copies dikhti hain. App 1 se 6 tak random n chunta hai aur banner:{82}:n mein n ki jagah woh number daal kar padhta hai. Saari copies ek slot mein jaati hain.",
+    "prompt": "Kaunsa review comment design ki galti pakadta hai?",
+    "choices": [
+     {
+      "text": "Chhe copies kam hain. Suffix ki limit baarah tak badhao.",
+      "why": "Braces ke baahar aur suffixes jodne par bhi hash tag wahi rahega."
+     },
+     {
+      "text": "Random reads se collisions hote hain. Chhe suffixes ko order mein chuno.",
+      "why": "Selection ka order badalne se key ka assigned slot nahi badalta."
+     },
+     {
+      "text": "Same hash tag slot tay karta hai. Banner ki keys banner:82:3 jaisi rakho.",
+      "why": "Yahaan Redis Cluster braces ke andar waale 82 ko hash karta hai. Braces hataane par suffix ka bhi placement par asar pad sakta hai, phir bhi kuch copies ek hi server par aa sakti hain.",
+      "best": true
+     },
+     {
+      "text": "Cluster ko aur servers chahiye. Yeh slot doosre server par bhejo.",
+      "why": "Slot move karne se saari chhe copies saath jaayengi. Unka traffic ek hi jagah rahega."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-1.2-est-1",
+    "prompt": "Naya cache server judne par lagbhag kitni keys ka owner badlega?",
+    "given": [
+     "Ring par 960,000 keys uniformly phaili hain.",
+     "Naye server ko ring ka aathvaan hissa milta hai. Puraani positions wahi rehti hain."
+    ],
+    "unit": "keys",
+    "answer": 120000,
+    "tolerance": 0.05,
+    "working": [
+     "Naye server ko ring ka 1/8 hissa milta hai, isliye expected moving fraction 1/8 hai.",
+     "960,000 ÷ 8 = average mein 120,000 keys ka owner badlega."
+    ]
+   },
+   {
+    "id": "adv-1.2-est-2",
+    "prompt": "Is banner se sabse busy server par har second average mein kitni reads aayengi?",
+    "given": [
+     "Banner par har second 24,000 reads aati hain.",
+     "Har read aath copies mein se ek ko barabar chance ke saath random chunti hai.",
+     "Ek server par teen copies hain. Baaki har copy alag server par hai."
+    ],
+    "unit": "reads/s",
+    "answer": 9000,
+    "tolerance": 0.05,
+    "working": [
+     "Har copy par average mein 24,000 ÷ 8 = 3,000 reads per second aati hain.",
+     "Teen copies waale server par average mein 3 × 3,000 = 9,000 reads per second aayengi."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Concert page ke do alerts theek karo",
+   "intro": "Har kaam ke liye sahi action chuno. Banner reads aur applause updates ko alag rakho.",
+   "given": "Ek cache server overloaded hai. Key dashboard nahi hai. Page par banner dikhta hai aur applause taps gine jaate hain.",
+   "rows": [
+    [
+     "sample",
+     "classify"
+    ],
+    [
+     "place",
+     "route"
+    ],
+    [
+     "write",
+     "total"
+    ]
+   ],
+   "rowLabels": [
+    "Wajah dhoondho",
+    "Popular banner dikhao",
+    "Applause gino"
+   ],
+   "slots": {
+    "sample": {
+     "role": "Pata lagao ki live traffic mein kaunsi keys sabse zyada aati hain",
+     "answer": "count"
+    },
+    "classify": {
+     "role": "Baar baar fetch hone aur increment hone ka farak pakdo",
+     "answer": "type"
+    },
+    "place": {
+     "role": "Ek banner ke liye cache mein kai possible jagah banao",
+     "answer": "copies"
+    },
+    "route": {
+     "role": "Har page view ke liye ek stored banner chuno",
+     "answer": "pick"
+    },
+    "write": {
+     "role": "Saath aane waale increments khoye bina tap ko count ke ek hisse mein darj karo",
+     "answer": "atomic"
+    },
+    "total": {
+     "role": "Saare hisson se dikhane waala count nikaalo",
+     "answer": "sum"
+    }
+   },
+   "chips": [
+    {
+     "id": "vnodes",
+     "label": "Aur virtual nodes",
+     "does": "bahut si alag keys ke liye ring ownership balance karne ke liye"
+    },
+    {
+     "id": "copies",
+     "label": "Alag copy keys",
+     "does": "same content alag cache keys par rakhne ke liye"
+    },
+    {
+     "id": "pick",
+     "label": "Random copy chuno",
+     "does": "har read ko randomly chuni ek copy par bhejne ke liye"
+    },
+    {
+     "id": "type",
+     "label": "Operation type dekho",
+     "does": "read traffic aur counter writes ka farak samajhne ke liye"
+    },
+    {
+     "id": "range",
+     "label": "Time range sharding",
+     "does": "paas ke timestamps waale records saath rakhne ke liye"
+    },
+    {
+     "id": "count",
+     "label": "Sampled requests gino",
+     "does": "traffic sample mein frequency ke hisaab se keys ki ranking banaane ke liye"
+    },
+    {
+     "id": "sum",
+     "label": "Counter shards jodo",
+     "does": "partial counts jod kar total nikaalne ke liye"
+    },
+    {
+     "id": "atomic",
+     "label": "Random shard atomic increment",
+     "does": "randomly chune ek counter ko ek step mein badhaane ke liye"
+    }
+   ],
+   "done": "Tumne busy keys dhoondhi, banner reads copies mein baanti aur har tap ek shard mein gina. Banner edit hone par har copy update karni hogi."
+  },
+  "canvas": {
+   "title": "Banner lookup ka flow banao",
+   "brief": "Phone par event page khulta hai. App ko random banner copy chunni hai, uska cache owner dhoondhna hai aur copy na mile toh database se original laana hai. Request paths banao. Poore pool ke liye ek cache box use karo.",
+   "parts": [
+    "client",
+    "server",
+    "cache",
+    "database",
+    "queue",
+    "worker"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "phone",
+      "part": "client",
+      "x": 0.12,
+      "y": 0.5
+     },
+     {
+      "id": "app",
+      "part": "server",
+      "x": 0.45,
+      "y": 0.5
+     },
+     {
+      "id": "pool",
+      "part": "cache",
+      "x": 0.8,
+      "y": 0.25
+     },
+     {
+      "id": "db",
+      "part": "database",
+      "x": 0.8,
+      "y": 0.75
+     }
+    ],
+    "edges": [
+     [
+      "phone",
+      "app"
+     ],
+     [
+      "app",
+      "pool"
+     ],
+     [
+      "app",
+      "db"
+     ]
+    ]
+   },
+   "why": {
+    "server>database": "Cache miss par app database se original banner maangta hai.",
+    "server>cache": "App copy key chunta hai aur uske assigned cache server par dekhta hai.",
+    "client>server": "Phone app se event page maangta hai."
+   },
+   "done": "App copy chunta hai aur misses handle karta hai. Kai copy keys phir bhi ek hi cache server tak pahunch sakti hain."
+  },
+  "design": {
+   "title": "Tournament page ko fast rakho",
+   "brief": "Ek tournament page ke popular fixture card aur cheer counter ke liye cache routing design karo. Samjhao ki busy server ki wajah kaise dhoondhoge, growth kaise handle karoge aur reads aur writes ka load kaise sambhaaloge.",
+   "constraints": [
+    "Cache pool 7 se 8 servers ka hoga. Naye server ke paas ring ka lagbhag 1/8 hissa hona chahiye.",
+    "Ek fixture card par har second 32,000 reads aati hain aur woh har match mein do baar badalta hai.",
+    "Ek team ke liye har second 8,000 cheer increments aate hain.",
+    "Dikhne waala cheer total 3 seconds tak puraana ho sakta hai."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Busy server ki wajah dhoondho",
+     "points": [
+      "Har server ki requests compare karo, phir sample se har key ki requests gino.",
+      "Dekho load kai keys par hai ya ek key par zyada hai. Fixture reads aur cheer writes alag dekho."
+     ]
+    },
+    {
+     "heading": "Aathve server ka plan banao",
+     "points": [
+      "Har server ke liye kai virtual nodes ke saath consistent hashing use karo. App servers ko same updated ring do.",
+      "Uniform keys aur 1/8 share ke saath lagbhag 12.5% keys ka owner badlega.",
+      "Update ke dauraan kuch requests puraani ring use kar sakti hain. Naye owner par miss ho toh read database tak ja sakti hai."
+     ]
+    },
+    {
+     "heading": "Fixture reads baanto",
+     "points": [
+      "Aath alag copy keys se shuru karo. Har read ke liye ek ko barabar chance se chuno.",
+      "Har copy par average mein 4,000 reads per second aayengi. Placement dekho kyunki ek server par kai copies ho sakti hain.",
+      "Fixture badalne par saari aath copies update karo."
+     ]
+    },
+    {
+     "heading": "Cheer writes baanto",
+     "points": [
+      "Aath counter shards use karo. Har cheer par ek random shard atomically badhao. Har shard par average mein 1,000 increments per second aayenge.",
+      "Nayi calculation ke liye saare aath shards padho aur jodo. Isse reads ka kaam badhega.",
+      "Sum ko thodi der cache karo. Dobara calculate karke serve karne ka time mila kar uski age 3 seconds ke andar rakho."
+     ]
+    }
+   ],
+   "checklist": [
+    "Maine har server aur har key ka traffic check kiya.",
+    "Maine samjhaya ki di hui assumptions mein lagbhag 1/8 keys kyun move hoti hain.",
+    "Maine owner badalte waqt cache misses ka dhyaan rakha.",
+    "Maine random reads, ek server par kai copies aur har copy ke update ko cover kiya.",
+    "Maine har cheer ke liye ek atomic increment use kiya aur total padhne ka kharcha samjhaya."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"Agar sabse busy Redis server par hot keys check karte waqt error aaye toh?\"",
+    "answer": [
+     "Existing memory policy ko mat badlo.",
+     "Thodi der requests ka sample lo aur har key kitni baar aayi, yeh gino. Dekho top keys par reads hain ya increments."
+    ],
+    "say": "\"Main server configuration badalne se pehle traffic sample karke request count ke hisaab se keys ki ranking banaunga.\""
+   },
+   {
+    "q": "\"Agar cache server judne ke baad do app servers ek key ke liye alag owners bataayein toh?\"",
+    "answer": [
+     "Check karo ki dono app servers ko ring positions ki nayi list mili hai ya nahi.",
+     "Puraani list waala app ab bhi pichhle owner ko request bhej sakta hai. Naye owner par miss ho toh app ko database se data laana pad sakta hai."
+    ],
+    "say": "\"Main pehle unki ring lists compare karunga aur naye assigned server par misses check karunga.\""
+   },
+   {
+    "q": "\"Agar team har read par cheer total dobara calculate karna chaahe toh?\"",
+    "answer": [
+     "Har request par saare counter shards padho aur values jodo.",
+     "Aath shards ka matlab har calculation ke liye aath counter reads hain. Thoda puraana total chale toh cached total se reads bachti hain."
+    ],
+    "say": "\"Main extra reads ka kharcha samjhaunga aur poochhunga ki dikhne waala number kitna fresh chahiye.\""
+   }
+  ],
+  "interview": [
+   "Jab ek cache server overloaded ho, main pehle servers ke request counts compare karta hoon, phir busy server par requests ka sample lekar dekhta hoon ki bahut si alag keys active hain ya zyadatar traffic ek key par hai.",
+   "Agar bahut si keys active hain aur server ke paas ring ka bada hissa hai, toh main har server ko kai virtual nodes dunga, aur agar servers aksar judte ya hatte hain, toh consistent hashing use karunga taaki affected ranges ke baahar ki keys ke owners wahi rahein.",
+   "Agar ek item par zyadatar reads hain, toh main alag keys par copies rakhunga, har request ke liye ek random copy chununga, unki placement check karunga aur item badalne par har copy update karne ka kaam dhyaan mein rakhunga.",
+   "Heavy writes waale counter ke liye main har event par ek random shard atomically badhaunga, total chahiye toh saare shards jodunga aur agar thoda puraana number chale toh sum ko thodi der cache karunga."
+  ],
+  "cheatsheet": {
+   "title": "Ek busy cache server, kaunsa fix?",
+   "points": [
+    "Pehle har server ki requests dekho, phir har key ki. Barabar key counts ke peeche uneven traffic ho sakta hai.",
+    "Server count fixed hai? Modulo simple hai. Divisor badalne se zyadatar keys ka server badal sakta hai.",
+    "Servers aksar judte ya hatte hain? Shared ring par pehla clockwise server chuno. End par phir shuru se chalo.",
+    "Kai keys ki ownership uneven hai? Virtual nodes har server ko kai chhote ranges dete hain.",
+    "Hot reads hain? Alag copy keys rakho, randomly chuno aur har copy update karo. Same Redis hash tags check karo.",
+    "Hot counter hai? Ek random shard atomically badhao. Saare shards jodo aur thoda lag chale toh total cache karo."
+   ]
+  }
+ }
+}

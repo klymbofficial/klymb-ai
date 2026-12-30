@@ -1,0 +1,952 @@
+{
+ "en": {
+  "pre": [
+   {
+    "id": "adv-5.1-pre-1",
+    "scenario": "A college chatbot says the library closes at 6 pm. The updated library notice says 8 pm. The bot still reads the old notice.",
+    "prompt": "What would you fix first?",
+    "choices": [
+     {
+      "text": "Give the bot the updated library notice.",
+      "why": "The bot needs the new closing time from the notice that applies now.",
+      "best": true
+     },
+     {
+      "text": "Ask the bot to answer more confidently.",
+      "why": "A confident answer can still repeat the old time."
+     },
+     {
+      "text": "Train the bot on more past conversations.",
+      "why": "Past conversations may repeat the old time and miss the change."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.1-pre-2",
+    "scenario": "A travel app has a saved answer for 'Can I cancel a train ticket?' A user asks 'Can I cancel a bus ticket?' The two services have different rules.",
+    "prompt": "How should the app respond?",
+    "choices": [
+     {
+      "text": "Reuse the answer because both ask about cancellation.",
+      "why": "The type of ticket changes which rule applies."
+     },
+     {
+      "text": "Replace 'train' with 'bus' in the saved answer.",
+      "why": "Changing a word leaves the train cancellation conditions in place."
+     },
+     {
+      "text": "Look up the bus cancellation rule before answering.",
+      "why": "The app needs the rule for the service the user actually booked.",
+      "best": true
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-5.1-post-1",
+    "scenario": "An interviewer asks you to design a product support bot. Warranty terms change often. Replies must cite the manual and follow a fixed two-line format. You have 4,000 old replies.",
+    "prompt": "Which approach would you start with?",
+    "choices": [
+     {
+      "text": "Fine-tune on old replies for both terms and format.",
+      "why": "Old replies may teach outdated terms. You also haven't tested whether a prompt handles the format."
+     },
+     {
+      "text": "Use RAG for terms and prompt examples for format.",
+      "why": "Retrieval supplies the applicable manual page. Examples let you test the format before investing in training.",
+      "best": true
+     },
+     {
+      "text": "Put warranty terms in training and retrieve old reply styles.",
+      "why": "Each change would require more training, and the answer still needs a supporting manual page."
+     },
+     {
+      "text": "Prompt for current terms and fine-tune for manual citations.",
+      "why": "Asking for current terms gives the model no updated page to check or cite."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.1-post-2",
+    "scenario": "An interviewer shows you a search trace. Search returns 30 chunks. The correct chunk ranks 12th. The model gets four chunks. Sending more chunks is ruled out.",
+    "prompt": "Which change directly addresses this miss?",
+    "choices": [
+     {
+      "text": "Run a reranker on the first four chunks.",
+      "why": "The correct chunk is outside those four, so this reranker cannot see it."
+     },
+     {
+      "text": "Fetch 60 chunks and keep the original top four.",
+      "why": "Keeping the original top four still leaves out rank 12."
+     },
+     {
+      "text": "Rerank all 30 before selecting four chunks.",
+      "why": "A reranker reads each candidate with the question and can move rank 12 into the top four.",
+      "best": true
+     },
+     {
+      "text": "Ask the model to cite its strongest matching chunk.",
+      "why": "The model cannot cite the missing chunk from the four it receives."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.1-post-3",
+    "scenario": "Your on-call log shows 'answer generated from v3, v3 cache cleared, v4 active, v3 answer saved'. A user then receives the old rule. The cache currently checks similarity alone.",
+    "prompt": "Which fix covers both the late save and the next cache read?",
+    "choices": [
+     {
+      "text": "Check the applicable version on save and again on reuse.",
+      "why": "Reject the late v3 write and refuse stale hits. Reuse also requires matching intent and page permission.",
+      "best": true
+     },
+     {
+      "text": "Clear v3 entries once more when traffic becomes lighter.",
+      "why": "Users can receive stale answers before the second cleanup, and another late write can follow."
+     },
+     {
+      "text": "Increase the similarity threshold before returning a saved answer.",
+      "why": "Even identical questions can have different answers after a rule changes."
+     },
+     {
+      "text": "Check the page version when answer generation begins.",
+      "why": "The version can change while generation is still running, as the log shows."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.1-post-4",
+    "scenario": "Your team's model provider supports prompt caching. Every request starts with a unique booking ID, followed by 2,400 identical instruction tokens and a new question. Prefix cache hits are rare.",
+    "prompt": "Which change should you test first?",
+    "choices": [
+     {
+      "text": "Move the question first and keep the instructions last.",
+      "why": "A changing question still breaks the shared beginning."
+     },
+     {
+      "text": "Keep the ID first and shorten the repeated instructions.",
+      "why": "Shortening may reduce tokens, but the first input still changes on every request."
+     },
+     {
+      "text": "Reuse a saved reply for bookings with similar questions.",
+      "why": "That reuses a whole answer and may expose booking-specific details. It does not fix prefix reuse."
+     },
+     {
+      "text": "Place fixed instructions before the booking ID and question.",
+      "why": "An identical beginning lets a supporting provider reuse prior work while generating a fresh answer.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-5.1-post-5",
+    "scenario": "A design review shows a campus bot answering 'How many lab sessions do I have left?' It retrieves the correct, permitted handbook page stating that each student gets 24 sessions. It returns 24 as the remaining count.",
+    "prompt": "Where is the flaw in this design?",
+    "choices": [
+     {
+      "text": "The search should retrieve more handbook pages about lab usage.",
+      "why": "More general rules do not reveal how many sessions this student used."
+     },
+     {
+      "text": "The bot needs the student's balance from the live lab system.",
+      "why": "The handbook gives the allowance. The live record accounts for this student's usage.",
+      "best": true
+     },
+     {
+      "text": "The reranker should give the allowance page a higher score.",
+      "why": "The bot already found the relevant rule. Ranking cannot supply a personal balance."
+     },
+     {
+      "text": "The model needs training examples showing how to subtract usage.",
+      "why": "The design supplies no usage figure to subtract, even if the model knows the calculation."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-5.1-est-1",
+    "prompt": "How many model calls does the support bot avoid in one batch?",
+    "given": [
+     "The batch has 12,500 questions. Each would normally need one model call.",
+     "The semantic cache finds similar answers for 32% of questions.",
+     "Three out of four matches pass every reuse check. The rest require a model call."
+    ],
+    "unit": "calls",
+    "answer": 3000,
+    "tolerance": 0.05,
+    "working": [
+     "Similar matches = 12,500 × 0.32 = 4,000.",
+     "Safe matches = 4,000 × 3/4 = 3,000.",
+     "Each safe match avoids one call, so 3,000 calls are avoided."
+    ]
+   },
+   {
+    "id": "adv-5.1-est-2",
+    "prompt": "What percentage of test questions have the correct chunk in the final selection?",
+    "given": [
+     "There are 250 test questions, each with one known correct chunk.",
+     "Initial search finds the correct chunk for 200 questions.",
+     "For 85% of those 200 questions, reranking puts it in the top three sent to the model."
+    ],
+    "unit": "%",
+    "answer": 68,
+    "tolerance": 0.05,
+    "working": [
+     "Correct chunks in the final three = 200 × 0.85 = 170.",
+     "Across the full test set, 170 ÷ 250 × 100 = 68%.",
+     "The reranker cannot recover the 50 initial misses."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Build a reliable baggage help bot",
+   "intro": "Match each job to the step that handles it. The bot must answer from an airline manual and cite its page.",
+   "given": "A passenger asks which cabin bag rule applied on their travel date. No saved answer is available.",
+   "rows": [
+    [
+     "date",
+     "access"
+    ],
+    [
+     "find",
+     "order"
+    ],
+    [
+     "style",
+     "remove"
+    ]
+   ],
+   "rowLabels": [
+    "Choose eligible pages",
+    "Find the evidence",
+    "Write and maintain the reply"
+   ],
+   "slots": {
+    "date": {
+     "role": "Keep rules in force on the travel date",
+     "answer": "validity"
+    },
+    "access": {
+     "role": "Exclude pages this passenger cannot read",
+     "answer": "permission"
+    },
+    "find": {
+     "role": "Collect 40 possible matches from the index",
+     "answer": "search"
+    },
+    "order": {
+     "role": "Read each match with the question to select three",
+     "answer": "reranker"
+    },
+    "style": {
+     "role": "Request a short reply with a page reference",
+     "answer": "prompt"
+    },
+    "remove": {
+     "role": "Remove saved replies linked to a replaced page",
+     "answer": "invalidate"
+    }
+   },
+   "chips": [
+    {
+     "id": "search",
+     "label": "Initial retrieval",
+     "does": "finding candidate chunks in the index"
+    },
+    {
+     "id": "prompt",
+     "label": "Format prompt",
+     "does": "telling the model how to present the answer"
+    },
+    {
+     "id": "prefix",
+     "label": "Prompt caching",
+     "does": "reusing work on repeated input prefixes"
+    },
+    {
+     "id": "lora",
+     "label": "LoRA",
+     "does": "training small added components while keeping the base model fixed"
+    },
+    {
+     "id": "invalidate",
+     "label": "Page-based cache invalidation",
+     "does": "deleting cached answers tied to an outdated page"
+    },
+    {
+     "id": "reranker",
+     "label": "Reranker",
+     "does": "scoring question and chunk pairs together"
+    },
+    {
+     "id": "permission",
+     "label": "Permission filter",
+     "does": "checking who may read a page"
+    },
+    {
+     "id": "validity",
+     "label": "Validity date filter",
+     "does": "matching the requested date to a rule's effective period"
+    }
+   ],
+   "done": "The bot checks date and access, retrieves candidates, ranks them and follows the requested format. Page links help remove stale replies."
+  },
+  "canvas": {
+   "title": "Draw the university help bot",
+   "brief": "Students ask about changing course rules. The app checks saved general answers, finds permitted handbook chunks when needed and generates a cited reply. The search component uses a store of indexed handbook pages and handles reranking. The app coordinates these jobs.",
+   "parts": [
+    "client",
+    "server",
+    "cache",
+    "retrieval",
+    "source",
+    "model",
+    "queue",
+    "cdn"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "student",
+      "part": "client",
+      "x": 0.12,
+      "y": 0.5
+     },
+     {
+      "id": "app",
+      "part": "server",
+      "x": 0.39,
+      "y": 0.5
+     },
+     {
+      "id": "saved",
+      "part": "cache",
+      "x": 0.39,
+      "y": 0.17
+     },
+     {
+      "id": "find",
+      "part": "retrieval",
+      "x": 0.65,
+      "y": 0.5
+     },
+     {
+      "id": "pages",
+      "part": "source",
+      "x": 0.9,
+      "y": 0.5
+     },
+     {
+      "id": "write",
+      "part": "model",
+      "x": 0.39,
+      "y": 0.83
+     }
+    ],
+    "edges": [
+     [
+      "student",
+      "app"
+     ],
+     [
+      "app",
+      "saved"
+     ],
+     [
+      "app",
+      "find"
+     ],
+     [
+      "find",
+      "pages"
+     ],
+     [
+      "app",
+      "write"
+     ]
+    ]
+   },
+   "why": {
+    "server>model": "With supporting chunks available, the app sends them with the question and format instructions.",
+    "retrieval>source": "Retrieval searches indexed pages for eligible candidates to rerank.",
+    "server>retrieval": "If reuse is unsafe, the app requests relevant chunks for the user's permissions and requested date.",
+    "server>cache": "The app looks for a saved general answer and checks intent, version and access before reuse.",
+    "client>server": "The student submits a question to the app."
+   },
+   "done": "A safe saved answer can skip generation. Otherwise the app needs supporting pages before it asks the model to answer."
+  },
+  "design": {
+   "title": "Design a subscription support assistant",
+   "brief": "A learning app needs a bot for plan rules and personal session balances. Describe how you would find evidence, keep answers current and decide whether training and caching are worthwhile.",
+   "constraints": [
+    "There are 450 plan documents with about 9,000 chunks. The team already runs Postgres.",
+    "Search returns 35 chunks. The model can receive four.",
+    "Replies need a two-line Hinglish format. Prompt examples still leave 21 format failures in 150 held-out questions.",
+    "Of 8,000 requests, 2,400 repeat general questions. Plan access varies by user and rules can change during generation."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Separate rules from personal data",
+     "points": [
+      "Use RAG for plan rules. Filter pages by the date in the question and the user's access, then cite the supporting page.",
+      "Read remaining sessions from the live subscription system. Keep personal answers out of the semantic cache.",
+      "Once a rule changes, exclude the expired page for current questions. If the new page is missing, say the rule is unconfirmed and direct the user to support."
+     ]
+    },
+    {
+     "heading": "Test both search stages",
+     "points": [
+      "Start with pgvector in the existing Postgres setup. Test search speed under load before considering a separate vector database.",
+      "Measure how often the correct chunk appears in the 35 candidates. Inspect chunks and add keyword search if important matches are missing.",
+      "Rerank the 35 candidates and measure how often a retrieved correct chunk reaches the final four."
+     ]
+    },
+    {
+     "heading": "Improve the reply format",
+     "points": [
+      "The prompt baseline passes 129 of 150 format checks. Decide whether that meets the team's target.",
+      "If the gap matters, try fine-tuning on cleaned examples. LoRA can reduce training memory by training small added parts.",
+      "Keep the 150 test questions out of training. Compare format scores while continuing to retrieve changing facts."
+     ]
+    },
+    {
+     "heading": "Reuse answers safely",
+     "points": [
+      "Treat the 2,400 repeats as possible hits. Verify the same intent, applicable page version and permission before returning a saved answer.",
+      "Link answers to their source pages. Clear affected entries on updates and recheck the version when saving a generated reply.",
+      "Compare avoided model call costs with cache running costs. Put fixed instructions first for providers supporting prompt caching."
+     ]
+    }
+   ],
+   "checklist": [
+    "I separated general rules from live personal balances.",
+    "I checked date, access and the missing-page fallback.",
+    "I measured candidate coverage and final ranking separately.",
+    "I compared format results on questions excluded from training.",
+    "I checked cache safety on reads and writes and accounted for running costs."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"What if the correct product code is missing from all 35 search results?\"",
+    "answer": [
+     "Check whether the indexed chunks contain the code and its rule together.",
+     "Add keyword search for the code and measure candidate coverage again.",
+     "Reranking can reorder the candidates it receives. It cannot bring in a missing chunk."
+    ],
+    "say": "\"I'd check the chunks and initial search first because the reranker hasn't seen the correct code.\""
+   },
+   {
+    "q": "\"What if the bot follows the format on 148 of 150 questions after a prompt change?\"",
+    "answer": [
+     "Confirm the questions are held out and inspect the two failures.",
+     "If that result meets the target, keep the prompt. Consider training if the remaining gap matters."
+    ],
+    "say": "\"I'd judge the two failures against our format target before spending effort on fine-tuning.\""
+   },
+   {
+    "q": "\"What if just 1% of questions repeat but every request has a long fixed instruction block?\"",
+    "answer": [
+     "At most 1% of requests could reuse those repeated answers, and safety checks may reduce that further.",
+     "Compare the limited savings with semantic cache costs. Try prompt caching with the fixed block first if supported."
+    ],
+    "say": "\"I'd test prefix reuse because the instructions repeat even when the questions differ.\""
+   }
+  ],
+  "interview": [
+   "I'd split the problem into changing facts, personal data and reply style, then use RAG with dated, permitted pages for rules and the live system for a user's remaining balance.",
+   "For style, I'd start with a prompt and examples, measure failures on held-out questions and consider fine-tuning with cleaned examples if the gap still matters.",
+   "For retrieval, I'd measure whether the right chunk enters the candidate set and whether reranking moves it into the model's input, because those failures need different fixes.",
+   "For cost, I'd keep stable instructions first, reuse general answers after checking intent, version and access, recheck versions on save and compare avoided calls with cache costs."
+  ],
+  "cheatsheet": {
+   "title": "Choose the right fix for an AI answer",
+   "points": [
+    "Changing fact? Retrieve and cite a permitted page valid for the requested date.",
+    "Personal balance? Ask the live system and skip shared answer caching.",
+    "Format issue? Try prompt examples, measure on held-out questions, then consider fine-tuning.",
+    "Missing candidate? Check chunks and search. Low rank? Test reranking.",
+    "Prompt caching reuses prefix work. Put stable instructions first.",
+    "Semantic caching reuses answers. Check intent, version and access, clear stale entries and verify versions on save."
+   ]
+  }
+ },
+ "hi": {
+  "pre": [
+   {
+    "id": "adv-5.1-pre-1",
+    "scenario": "College ka chatbot bolta hai ki library 6 pm par band hoti hai. Updated notice mein 8 pm likha hai. Bot abhi bhi purana notice padh raha hai.",
+    "prompt": "Tum pehle kya theek karoge?",
+    "choices": [
+     {
+      "text": "Bot ko updated library notice doge.",
+      "why": "Bot ko abhi lagu notice se naya closing time chahiye.",
+      "best": true
+     },
+     {
+      "text": "Bot ko zyada confidence se jawab dene ko kahoge.",
+      "why": "Confidence se diya jawab bhi purana time bata sakta hai."
+     },
+     {
+      "text": "Bot ko aur purani chats par train karoge.",
+      "why": "Purani chats mein wahi purana time ho sakta hai aur naya change chhoot sakta hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.1-pre-2",
+    "scenario": "Travel app mein 'Kya main train ticket cancel kar sakta hoon?' ka jawab saved hai. User bus ticket cancel karne ka poochta hai. Dono services ke rules alag hain.",
+    "prompt": "App ko kya karna chahiye?",
+    "choices": [
+     {
+      "text": "Dono cancellation poochte hain, toh saved jawab do.",
+      "why": "Ticket ka type badalne se lagu rule bhi badal jaata hai."
+     },
+     {
+      "text": "Saved jawab mein 'train' ki jagah 'bus' likh do.",
+      "why": "Ek word badalne se train cancellation ki conditions wahi rahengi."
+     },
+     {
+      "text": "Jawab dene se pehle bus cancellation ka rule dekho.",
+      "why": "App ko usi service ka rule chahiye jo user ne book ki hai.",
+      "best": true
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-5.1-post-1",
+    "scenario": "Interviewer tumse product support bot design karne ko kehta hai. Warranty terms aksar badalti hain. Replies mein manual ka reference aur fixed two-line format chahiye. Tumhare paas 4,000 purane replies hain.",
+    "prompt": "Tum kis approach se shuru karoge?",
+    "choices": [
+     {
+      "text": "Terms aur format dono ke liye purane replies par fine-tune karo.",
+      "why": "Model purane replies se outdated terms seekh sakta hai. Tumne abhi format ke liye prompt bhi test nahi kiya."
+     },
+     {
+      "text": "Terms ke liye RAG aur format ke liye prompt examples lo.",
+      "why": "Retrieval se lagu manual page milta hai. Examples se tum training se pehle format test kar sakte ho.",
+      "best": true
+     },
+     {
+      "text": "Warranty terms training mein daalo aur purane reply styles retrieve karo.",
+      "why": "Har change par phir training karni padegi, aur jawab ke liye manual ka supporting page bhi chahiye."
+     },
+     {
+      "text": "Current terms prompt se maango aur manual citations ke liye fine-tune karo.",
+      "why": "Current terms maangne se model ko check ya cite karne ke liye updated page nahi milta."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.1-post-2",
+    "scenario": "Interviewer tumhe search trace dikhata hai. Search se 30 chunks milte hain. Sahi chunk 12th rank par hai. Model ko chaar chunks milte hain. Zyada chunks bhejne ka option nahi hai.",
+    "prompt": "Kaunsa change seedha is miss ko theek kar sakta hai?",
+    "choices": [
+     {
+      "text": "Pehle chaar chunks par reranker chalao.",
+      "why": "Sahi chunk un chaar ke bahar hai, toh reranker use dekh hi nahi paayega."
+     },
+     {
+      "text": "60 chunks laao aur original top four rakho.",
+      "why": "Original top four rakhne se rank 12 ab bhi bahar rahega."
+     },
+     {
+      "text": "30 chunks rerank karo, phir chaar chuno.",
+      "why": "Reranker har candidate ko sawaal ke saath padhta hai aur rank 12 ko top four mein la sakta hai.",
+      "best": true
+     },
+     {
+      "text": "Model se sabse relevant chunk cite karne ko kaho.",
+      "why": "Model ko jo chaar chunks mile hain, unse woh missing chunk cite nahi kar sakta."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.1-post-3",
+    "scenario": "Tumhare on-call log mein dikhta hai 'answer generated from v3, v3 cache cleared, v4 active, v3 answer saved'. Phir user ko purana rule milta hai. Cache abhi bas similarity check karti hai.",
+    "prompt": "Kaunsa fix late save aur agli cache read dono ko handle karega?",
+    "choices": [
+     {
+      "text": "Save aur reuse dono waqt lagu version check karo.",
+      "why": "Late v3 write reject karo aur stale hits mat do. Reuse ke liye same intent aur page permission bhi chahiye.",
+      "best": true
+     },
+     {
+      "text": "Traffic kam hone par v3 entries ek baar phir hatao.",
+      "why": "Doosri cleanup se pehle stale jawab mil sakte hain aur uske baad bhi late write aa sakti hai."
+     },
+     {
+      "text": "Saved jawab dene se pehle similarity threshold badha do.",
+      "why": "Rule badalne ke baad ek hi sawaal ka jawab bhi badal sakta hai."
+     },
+     {
+      "text": "Answer generation shuru hote waqt page version check karo.",
+      "why": "Log mein dikh raha hai ki generation ke beech version badal sakta hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.1-post-4",
+    "scenario": "Tumhari team ka model provider prompt caching support karta hai. Har request ek unique booking ID se shuru hoti hai, phir 2,400 same instruction tokens aur naya sawaal aata hai. Prefix cache hits bahut kam hain.",
+    "prompt": "Tum pehle kaunsa change test karoge?",
+    "choices": [
+     {
+      "text": "Sawaal pehle rakho aur instructions end mein rakho.",
+      "why": "Badalta sawaal ab bhi common beginning ko tod dega."
+     },
+     {
+      "text": "ID pehle rakho aur repeated instructions chhoti karo.",
+      "why": "Tokens kam ho sakte hain, par har request ka pehla input ab bhi badlega."
+     },
+     {
+      "text": "Similar sawaal wali bookings ke liye saved reply do.",
+      "why": "Isse poora jawab reuse hoga aur booking ki personal details dikh sakti hain. Prefix reuse ki dikkat rahegi."
+     },
+     {
+      "text": "Fixed instructions ko booking ID aur sawaal se pehle rakho.",
+      "why": "Same beginning se provider pehle ka kaam reuse kar sakta hai aur jawab phir bhi naya banta hai.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-5.1-post-5",
+    "scenario": "Design review mein campus bot se poochha gaya 'Mere kitne lab sessions bache hain?' Bot sahi handbook page laata hai jise student dekh sakta hai. Usmein likha hai ki har student ko 24 sessions milte hain. Bot 24 hi remaining count bata deta hai.",
+    "prompt": "Is design mein galti kahan hai?",
+    "choices": [
+     {
+      "text": "Search ko lab usage ke aur handbook pages laane chahiye.",
+      "why": "Aur general rules se pata nahi chalega ki is student ne kitne sessions use kiye."
+     },
+     {
+      "text": "Bot ko live lab system se student ka balance lena chahiye.",
+      "why": "Handbook allowance batati hai. Live record mein is student ka usage bhi hota hai.",
+      "best": true
+     },
+     {
+      "text": "Reranker ko allowance page ka score aur badhana chahiye.",
+      "why": "Bot ko relevant rule mil chuka hai. Ranking se personal balance nahi milega."
+     },
+     {
+      "text": "Model ko usage ghataane ke training examples chahiye.",
+      "why": "Model ko calculation aati bhi ho, toh design mein ghataane ke liye usage ka number hi nahi hai."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-5.1-est-1",
+    "prompt": "Ek batch mein support bot kitni model calls bachaata hai?",
+    "given": [
+     "Batch mein 12,500 sawaal hain. Normally har sawaal par ek model call lagti hai.",
+     "Semantic cache ko 32% sawaalon ke liye similar answers milte hain.",
+     "Har chaar mein se teen matches saare reuse checks pass karte hain. Baaki ko model call chahiye."
+    ],
+    "unit": "calls",
+    "answer": 3000,
+    "tolerance": 0.05,
+    "working": [
+     "Similar matches = 12,500 × 0.32 = 4,000.",
+     "Safe matches = 4,000 × 3/4 = 3,000.",
+     "Har safe match ek call bachaata hai, toh 3,000 calls bachti hain."
+    ]
+   },
+   {
+    "id": "adv-5.1-est-2",
+    "prompt": "Kitne percent test sawaalon ke final selection mein sahi chunk hai?",
+    "given": [
+     "250 test sawaal hain aur har sawaal ka ek sahi chunk pata hai.",
+     "Initial search ko 200 sawaalon ke liye sahi chunk milta hai.",
+     "Un 200 mein se 85% sawaalon ke liye reranking sahi chunk ko model ke top three mein le aati hai."
+    ],
+    "unit": "%",
+    "answer": 68,
+    "tolerance": 0.05,
+    "working": [
+     "Final three mein sahi chunks = 200 × 0.85 = 170.",
+     "Poore test set par 170 ÷ 250 × 100 = 68%.",
+     "Initial search mein chhoote 50 chunks reranker wapas nahi la sakta."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Bharosemand baggage help bot banao",
+   "intro": "Har kaam ko uske sahi step se match karo. Bot ko airline manual se jawab dena hai aur page cite karna hai.",
+   "given": "Passenger poochta hai ki uski travel date par kaunsa cabin bag rule lagu tha. Koi saved jawab nahi hai.",
+   "rows": [
+    [
+     "date",
+     "access"
+    ],
+    [
+     "find",
+     "order"
+    ],
+    [
+     "style",
+     "remove"
+    ]
+   ],
+   "rowLabels": [
+    "Eligible pages chuno",
+    "Sahi evidence dhoondho",
+    "Reply likho aur update rakho"
+   ],
+   "slots": {
+    "date": {
+     "role": "Travel date par lagu rules rakho",
+     "answer": "validity"
+    },
+    "access": {
+     "role": "Jo pages passenger nahi dekh sakta unhe hatao",
+     "answer": "permission"
+    },
+    "find": {
+     "role": "Index se 40 possible matches laao",
+     "answer": "search"
+    },
+    "order": {
+     "role": "Har match ko sawaal ke saath padhkar teen chuno",
+     "answer": "reranker"
+    },
+    "style": {
+     "role": "Page reference ke saath chhota reply maango",
+     "answer": "prompt"
+    },
+    "remove": {
+     "role": "Replace hue page se jude saved replies hatao",
+     "answer": "invalidate"
+    }
+   },
+   "chips": [
+    {
+     "id": "search",
+     "label": "Initial retrieval",
+     "does": "index mein candidate chunks dhoondhne ke liye"
+    },
+    {
+     "id": "prompt",
+     "label": "Format prompt",
+     "does": "model ko jawab ka format batane ke liye"
+    },
+    {
+     "id": "prefix",
+     "label": "Prompt caching",
+     "does": "same input prefix ka kaam reuse karne ke liye"
+    },
+    {
+     "id": "lora",
+     "label": "LoRA",
+     "does": "base model fixed rakhkar chhote naye parts train karne ke liye"
+    },
+    {
+     "id": "invalidate",
+     "label": "Page-based cache invalidation",
+     "does": "purane page se jude cached answers hataane ke liye"
+    },
+    {
+     "id": "reranker",
+     "label": "Reranker",
+     "does": "sawaal aur chunk ko saath score karne ke liye"
+    },
+    {
+     "id": "permission",
+     "label": "Permission filter",
+     "does": "kaun page dekh sakta hai ye check karne ke liye"
+    },
+    {
+     "id": "validity",
+     "label": "Validity date filter",
+     "does": "poochhi gayi date ko rule ke valid period se match karne ke liye"
+    }
+   ],
+   "done": "Bot date aur access check karta hai, candidates laakar rank karta hai aur maanga hua format follow karta hai. Page links se stale replies hataana aasaan hota hai."
+  },
+  "canvas": {
+   "title": "University help bot draw karo",
+   "brief": "Students badalte course rules poochte hain. App saved general answers check karti hai, zaroorat par permitted handbook chunks dhoondhti hai aur citation ke saath reply banwati hai. Search component indexed handbook pages ka store use karta hai aur reranking sambhaalta hai. App in kaamon ko coordinate karti hai.",
+   "parts": [
+    "client",
+    "server",
+    "cache",
+    "retrieval",
+    "source",
+    "model",
+    "queue",
+    "cdn"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "student",
+      "part": "client",
+      "x": 0.12,
+      "y": 0.5
+     },
+     {
+      "id": "app",
+      "part": "server",
+      "x": 0.39,
+      "y": 0.5
+     },
+     {
+      "id": "saved",
+      "part": "cache",
+      "x": 0.39,
+      "y": 0.17
+     },
+     {
+      "id": "find",
+      "part": "retrieval",
+      "x": 0.65,
+      "y": 0.5
+     },
+     {
+      "id": "pages",
+      "part": "source",
+      "x": 0.9,
+      "y": 0.5
+     },
+     {
+      "id": "write",
+      "part": "model",
+      "x": 0.39,
+      "y": 0.83
+     }
+    ],
+    "edges": [
+     [
+      "student",
+      "app"
+     ],
+     [
+      "app",
+      "saved"
+     ],
+     [
+      "app",
+      "find"
+     ],
+     [
+      "find",
+      "pages"
+     ],
+     [
+      "app",
+      "write"
+     ]
+    ]
+   },
+   "why": {
+    "server>model": "Supporting chunks milne par app unhe sawaal aur format instructions ke saath model ko bhejti hai.",
+    "retrieval>source": "Retrieval indexed pages mein eligible candidates dhoondhta hai taaki unhe rerank kar sake.",
+    "server>retrieval": "Reuse safe na ho toh app user ki permissions aur poochhi gayi date ke hisaab se relevant chunks maangti hai.",
+    "server>cache": "App saved general answer dhoondhti hai aur reuse se pehle intent, version aur access check karti hai.",
+    "client>server": "Student app ko sawaal bhejta hai."
+   },
+   "done": "Safe saved answer milne par generation skip ho sakti hai. Warna model se jawab maangne se pehle app ko supporting pages chahiye."
+  },
+  "design": {
+   "title": "Subscription support assistant design karo",
+   "brief": "Learning app ko plan rules aur personal session balances ke liye bot chahiye. Batao tum evidence kaise dhoondhoge, answers updated kaise rakhoge aur training aur caching ka fayda kaise check karoge.",
+   "constraints": [
+    "450 plan documents mein lagbhag 9,000 chunks hain. Team pehle se Postgres chalaati hai.",
+    "Search 35 chunks laati hai. Model ko chaar bhej sakte ho.",
+    "Replies two-line Hinglish format mein chahiye. Prompt examples ke baad bhi 150 held-out sawaalon mein 21 format failures hain.",
+    "8,000 requests mein 2,400 general sawaal repeat hote hain. Plan access user ke hisaab se badalta hai aur generation ke beech rules badal sakte hain."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Rules aur personal data alag rakho",
+     "points": [
+      "Plan rules ke liye RAG lo. Sawaal ki date aur user access se pages filter karo, phir supporting page cite karo.",
+      "Bache hue sessions live subscription system se lo. Personal answers semantic cache se bahar rakho.",
+      "Rule badalte hi current sawaalon ke liye expired page hatao. Naya page na mile toh bolo ki rule confirm nahi hai aur user ko support ke paas bhejo."
+     ]
+    },
+    {
+     "heading": "Search ke dono stages test karo",
+     "points": [
+      "Existing Postgres mein pgvector se shuru karo. Alag vector database sochne se pehle load mein search speed test karo.",
+      "Naapo ki 35 candidates mein sahi chunk kitni baar aata hai. Important matches chhoot rahe hain toh chunks check karo aur keyword search jodo.",
+      "35 candidates rerank karo aur naapo ki mila hua sahi chunk kitni baar final four tak pahunchta hai."
+     ]
+    },
+    {
+     "heading": "Reply format sudhaaro",
+     "points": [
+      "Prompt baseline 150 mein se 129 format checks pass karta hai. Dekho kya ye team ka target poora karta hai.",
+      "Agar gap important hai toh cleaned examples par fine-tuning try karo. LoRA mein chhote added parts train karne se training memory kam lag sakti hai.",
+      "150 test sawaalon ko training se alag rakho. Changing facts retrieve karte raho aur format scores compare karo."
+     ]
+    },
+    {
+     "heading": "Answers safely reuse karo",
+     "points": [
+      "2,400 repeats ko possible hits maano. Saved jawab dene se pehle same intent, lagu page version aur permission check karo.",
+      "Answers ko source pages se link karo. Update par affected entries hatao aur generated reply save karte waqt version phir check karo.",
+      "Model calls par hui bachat ko cache chalaane ke kharche se compare karo. Prompt caching support ho toh fixed instructions pehle rakho."
+     ]
+    }
+   ],
+   "checklist": [
+    "Maine general rules aur live personal balances alag rakhe.",
+    "Maine date, access aur page na milne ka fallback check kiya.",
+    "Maine candidate coverage aur final ranking alag naapi.",
+    "Maine training se alag rakhe sawaalon par format results compare kiye.",
+    "Maine cache reads aur writes ki safety check ki aur running costs bhi jode."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"Agar sahi product code 35 search results mein kahin bhi na mile toh?\"",
+    "answer": [
+     "Check karo ki indexed chunks mein code aur uska rule saath hain ya nahi.",
+     "Code ke liye keyword search jodo aur candidate coverage phir naapo.",
+     "Reranking mile hue candidates ka order badal sakti hai. Missing chunk bahar se nahi la sakti."
+    ],
+    "say": "\"Main pehle chunks aur initial search check karunga kyunki reranker ko sahi code mila hi nahi.\""
+   },
+   {
+    "q": "\"Agar prompt badalne ke baad bot 150 mein se 148 sawaalon par format follow kare toh?\"",
+    "answer": [
+     "Confirm karo ki sawaal held-out hain aur dono failures dekho.",
+     "Agar result target poora karta hai toh prompt rakho. Bacha hua gap important ho toh training socho."
+    ],
+    "say": "\"Fine-tuning par mehnat karne se pehle main dono failures ko format target ke hisaab se dekhunga.\""
+   },
+   {
+    "q": "\"Agar bas 1% sawaal repeat hon lekin har request mein lamba fixed instruction block ho toh?\"",
+    "answer": [
+     "Zyada se zyada 1% requests mein repeated answers reuse ho sakte hain. Safety checks ke baad ye aur kam ho sakta hai.",
+     "Limited savings ko semantic cache ke kharche se compare karo. Support ho toh fixed block shuru mein rakhkar prompt caching try karo."
+    ],
+    "say": "\"Main prefix reuse test karunga kyunki sawaal alag hone par bhi instructions repeat hoti hain.\""
+   }
+  ],
+  "interview": [
+   "Main problem ko changing facts, personal data aur reply style mein baantunga, phir rules ke liye date aur permission se filtered pages ke saath RAG aur user ke remaining balance ke liye live system use karunga.",
+   "Style ke liye main prompt aur examples se shuru karunga, held-out sawaalon par failures naapunga aur gap important raha toh cleaned examples se fine-tuning try karunga.",
+   "Retrieval mein main naapunga ki sahi chunk candidate set mein aaya ya nahi aur reranking use model ke input tak laayi ya nahi, kyunki dono failures ke fixes alag hain.",
+   "Cost ke liye main stable instructions pehle rakhunga, intent, version aur access check karke general answers reuse karunga, save par version phir check karunga aur model calls par hui bachat ko cache ke kharche se compare karunga."
+  ],
+  "cheatsheet": {
+   "title": "AI answer ke liye sahi fix chuno",
+   "points": [
+    "Fact badalta hai? Poochhi gayi date par valid aur permitted page retrieve karke cite karo.",
+    "Personal balance? Live system se poochho aur shared answer caching skip karo.",
+    "Format issue? Prompt examples try karo, held-out sawaalon par naapo, phir fine-tuning socho.",
+    "Candidate missing hai? Chunks aur search check karo. Rank low hai? Reranking test karo.",
+    "Prompt caching prefix ka kaam reuse karti hai. Stable instructions pehle rakho.",
+    "Semantic caching jawab reuse karti hai. Intent, version aur access check karo, stale entries hatao aur save par version verify karo."
+   ]
+  }
+ }
+}

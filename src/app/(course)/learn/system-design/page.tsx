@@ -75,7 +75,7 @@ function CourseOutline() {
           </ol>
         </div>
       ))}
-      <h2>{ADVANCED_TITLE} (launching soon)</h2>
+      <h2>{ADVANCED_TITLE}</h2>
       {ADVANCED_MODULES.map((m) => (
         <div key={m.title}>
           <h3>{m.title}</h3>

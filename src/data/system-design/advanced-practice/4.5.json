@@ -1,0 +1,780 @@
+{
+ "en": {
+  "pre": [
+   {
+    "id": "adv-4.5-pre-1",
+    "scenario": "You pay for a train ticket. The app loses its connection just after sending the payment request.",
+    "prompt": "What should the app show while it checks with the bank?",
+    "choices": [
+     {
+      "text": "Payment failed. Try paying again.",
+      "why": "The bank may have taken the money already. Another attempt could charge you twice."
+     },
+     {
+      "text": "Checking payment. Please wait.",
+      "why": "The connection dropped before the app learnt the result. This message makes that uncertainty clear.",
+      "best": true
+     },
+     {
+      "text": "Payment received. Ticket confirmed.",
+      "why": "Sending a request does not prove the bank accepted it."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.5-pre-2",
+    "scenario": "A customer pays ₹800 for a class. The booking platform keeps ₹40 and gives the tutor ₹760.",
+    "prompt": "Which record lets you trace the full ₹800 later?",
+    "choices": [
+     {
+      "text": "Record ₹800 paid and ₹760 to the tutor.",
+      "why": "The remaining ₹40 has no recorded destination."
+     },
+     {
+      "text": "Record ₹800 paid and ₹40 to the platform.",
+      "why": "The record leaves out the money that went to the tutor."
+     },
+     {
+      "text": "Record −₹800 paid, tutor +₹760, platform +₹40.",
+      "why": "The entries add to zero and show where every rupee went.",
+      "best": true
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-4.5-post-1",
+    "scenario": "An interviewer asks about a bus booking. A phone and a laptop submit different payment keys for the same order at nearly the same time.",
+    "prompt": "Which database rule prevents both payments from going ahead?",
+    "choices": [
+     {
+      "text": "Require a unique key for each payment request.",
+      "why": "Both keys are different, so both can pass this check."
+     },
+     {
+      "text": "Allow one active or successful payment per order.",
+      "why": "The order is common to both requests. The database can enforce this rule even when the requests race.",
+      "best": true
+     },
+     {
+      "text": "Require a unique payment number for each attempt.",
+      "why": "Two different payment numbers can still charge the same order."
+     },
+     {
+      "text": "Allow one pending payment per device and order.",
+      "why": "The devices differ, so each could start a payment."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.5-post-2",
+    "scenario": "An interviewer says a worker crashed after sending a payment. The replacement worker asks the bank and gets 'payment not found' on the first check.",
+    "prompt": "What should the replacement worker do next?",
+    "choices": [
+     {
+      "text": "Mark it failed and invite a fresh payment attempt.",
+      "why": "The first lookup may be too early. A fresh attempt could cause a second debit."
+     },
+     {
+      "text": "Send it again immediately with a new payment number.",
+      "why": "The bank may treat the new number as another charge."
+     },
+     {
+      "text": "Keep it pending and check the same number again later.",
+      "why": "A missing record on the first check is inconclusive. Resend only if the order is active and the bank guarantees no repeat debit for that number.",
+      "best": true
+     },
+     {
+      "text": "Resend the same number as soon as the order looks active.",
+      "why": "An active order alone is insufficient. The bank must also guarantee duplicate protection for that number."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.5-post-3",
+    "scenario": "On call, you see a verified success webhook for payment 842. The conditional update changed 0 rows. The payment is already succeeded and its ledger entries exist.",
+    "prompt": "How should the handler finish?",
+    "choices": [
+     {
+      "text": "Return OK and skip the ledger writes.",
+      "why": "The payment already succeeded. No state change means no new credit is due.",
+      "best": true
+     },
+     {
+      "text": "Write the ledger again and return OK.",
+      "why": "This would credit the recipient twice for one payment."
+     },
+     {
+      "text": "Return an error and request another webhook.",
+      "why": "The result is already recorded. Another delivery has no missing work to complete."
+     },
+     {
+      "text": "Reopen the payment and retry the update.",
+      "why": "Reopening a successful payment could trigger the credit again."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.5-post-4",
+    "scenario": "During reconciliation, the bank confirms a ₹1,250 debit for a cancelled sports booking. Your app shows failed, the ledger has no entry, and the customer got no booking.",
+    "prompt": "Which action accounts for both the debit and the money owed back?",
+    "choices": [
+     {
+      "text": "Mark the payment successful and reopen the cancelled booking.",
+      "why": "The booking was cancelled. Reopening it does not account for the refund owed."
+     },
+     {
+      "text": "Start a refund and leave the original debit out of the ledger.",
+      "why": "A refund without the original payment leaves an incomplete money trail."
+     },
+     {
+      "text": "Record the debit and wait for the customer to request a refund.",
+      "why": "You already know the customer paid and received no booking. The refund can start now."
+     },
+     {
+      "text": "Record the payment, then start a refund with its own ID.",
+      "why": "This preserves the debit and gives the refund a number to track. Add reversal entries when the bank confirms it.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-4.5-post-5",
+    "scenario": "In a design review, two support agents can each request a ₹600 refund on the same ₹900 payment. Each request reads ₹900 available before either reserves money. Each has a different refund ID.",
+    "prompt": "Which change fixes the flaw that could let ₹1,200 go out?",
+    "choices": [
+     {
+      "text": "Check that both refund IDs are unique before sending them.",
+      "why": "The IDs already differ. They cannot enforce the combined refund limit."
+     },
+     {
+      "text": "Lock the payment, check and reserve in one transaction.",
+      "why": "After the first reservation, the second request sees ₹300 available and cannot reserve ₹600.",
+      "best": true
+     },
+     {
+      "text": "Recheck the available amount just before each bank call.",
+      "why": "Both checks can still see ₹900 if neither request has reserved money yet."
+     },
+     {
+      "text": "Reduce the available amount when each bank confirmation arrives.",
+      "why": "Both requests could reach the bank before the first confirmation arrives."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-4.5-est-1",
+    "prompt": "How many paise should the venue receive for this payment?",
+    "given": [
+     "The bank debit is ₹1,275.50.",
+     "The platform keeps ₹25.75. The venue gets the rest.",
+     "₹1 equals 100 paise."
+    ],
+    "unit": "paise",
+    "answer": 124975,
+    "tolerance": 0.001,
+    "working": [
+     "Convert the debit to 127,550 paise and the fee to 2,575 paise.",
+     "The venue gets 127,550 − 2,575 = 124,975 paise.",
+     "Check the ledger sum. −127,550 + 124,975 + 2,575 = 0."
+    ]
+   },
+   {
+    "id": "adv-4.5-est-2",
+    "prompt": "How much can the next refund request reserve at most?",
+    "given": [
+     "The original payment succeeded for ₹2,400.",
+     "The bank has confirmed a ₹650 refund.",
+     "A separate ₹450 refund is reserved and awaiting confirmation."
+    ],
+    "unit": "₹",
+    "answer": 1300,
+    "tolerance": 0.05,
+    "working": [
+     "After the confirmed refund, ₹2,400 − ₹650 = ₹1,750 remains.",
+     "Subtract the reservation too. ₹1,750 − ₹450 = ₹1,300 available."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Handle a delayed payment confirmation",
+   "intro": "Match each job to the step that handles it. A status check and a webhook can report the same success.",
+   "given": "A customer starts a ₹650 museum booking. The bank response gets lost, then a success webhook arrives.",
+   "rows": [
+    [
+     "repeat",
+     "recover"
+    ],
+    [
+     "lookup",
+     "verify"
+    ],
+    [
+     "guard",
+     "notify"
+    ]
+   ],
+   "rowLabels": [
+    "Before the bank call",
+    "While waiting",
+    "On confirmed success"
+   ],
+   "slots": {
+    "repeat": {
+     "role": "Recognise another tap for the same checkout",
+     "answer": "key"
+    },
+    "recover": {
+     "role": "Save the waiting state and send task together",
+     "answer": "pending"
+    },
+    "lookup": {
+     "role": "Find the result if the bank message goes missing",
+     "answer": "poll"
+    },
+    "verify": {
+     "role": "Check that the incoming message is genuine",
+     "answer": "signature"
+    },
+    "guard": {
+     "role": "Allow credit when the waiting row actually changes",
+     "answer": "update"
+    },
+    "notify": {
+     "role": "Save a message for the order service alongside the ledger",
+     "answer": "outbox"
+    }
+   },
+   "chips": [
+    {
+     "id": "update",
+     "label": "Conditional update result",
+     "does": "checking that pending changed to succeeded before posting credit"
+    },
+    {
+     "id": "fresh",
+     "label": "Fresh attempt key",
+     "does": "starting a new attempt after confirmed failure"
+    },
+    {
+     "id": "balance",
+     "label": "Saved balance",
+     "does": "showing a total without summing every ledger entry again"
+    },
+    {
+     "id": "key",
+     "label": "Unique idempotency key",
+     "does": "linking repeated checkout requests to one payment"
+    },
+    {
+     "id": "poll",
+     "label": "Bank status polling",
+     "does": "asking the bank periodically for the result"
+    },
+    {
+     "id": "pending",
+     "label": "Pending plus send task",
+     "does": "preserving both records in one transaction before sending"
+    },
+    {
+     "id": "outbox",
+     "label": "Outbox entry",
+     "does": "recording a message for a worker to deliver"
+    },
+    {
+     "id": "signature",
+     "label": "Webhook signature check",
+     "does": "verifying who sent the message"
+    }
+   ],
+   "done": "The payment survives a crash. Whichever confirmation changes the pending row writes the ledger and outbox in that same transaction."
+  },
+  "design": {
+   "title": "Design payments for a workshop booking app",
+   "brief": "A customer may retry from another device, and a booking may be cancelled while the bank is silent. Explain how you collect money, confirm the booking and resolve a late debit.",
+   "constraints": [
+    "Each booking costs ₹1,600. The platform keeps ₹80 and the organiser gets the rest.",
+    "Two devices can submit different keys for one booking.",
+    "The bank call times out after 20 seconds. A success webhook may arrive twice or go missing.",
+    "Flag payments pending for more than 12 minutes. A cancelled booking with a confirmed debit needs a full refund."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Protect the checkout",
+     "points": [
+      "Create a key at checkout. Save it with the booking ID and amount. Reject reuse with changed details.",
+      "Return the existing payment for a matching retry. Enforce one active or successful payment per booking across devices.",
+      "Send card details directly to the provider. Keep the token and last four digits, and log employee access."
+     ]
+    },
+    {
+     "heading": "Recover from silence",
+     "points": [
+      "Move created to pending and save the send task in one transaction before calling the bank. Send your payment number.",
+      "At 20 seconds, show that payment is being checked. Poll the bank and verify webhook signatures. Ignore repeated webhook IDs after processing.",
+      "After a crash, check bank status first. Recheck a missing result later. Resend with the same number only for an active booking with bank duplicate protection."
+     ]
+    },
+    {
+     "heading": "Record a confirmed payment",
+     "points": [
+      "For an active booking, conditionally change pending to succeeded. If zero rows change, check the current state. Return OK for succeeded and alert on failed.",
+      "When the row changes, post −160,000, +152,000 and +8,000 paise for the bank side, organiser and platform. The sum is zero.",
+      "Commit the state, ledger, saved balance and outbox message together. A worker delivers the message to the booking service."
+     ]
+    },
+    {
+     "heading": "Resolve late debits",
+     "points": [
+      "Graph and alert on payments pending over 12 minutes. Compare each payment number, amount and status with the bank report. Record each mismatch and assign an owner.",
+      "For a cancelled booking, record the confirmed debit first. Lock the payment row, check the refundable amount and reserve ₹1,600 in one transaction if available.",
+      "Give the refund its own ID. If the reply is lost, check that ID. On confirmation, append opposite entries and update the state and balance together."
+     ]
+    }
+   ],
+   "checklist": [
+    "I covered matching retries, changed amounts and two devices.",
+    "I saved pending and the send task before the bank call.",
+    "I explained how the conditional update avoids a second credit when polling and webhooks both report success.",
+    "I checked the ledger sum and grouped the related writes in one transaction.",
+    "I traced a cancelled booking from late debit to confirmed refund."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"What if the same key comes back with ₹2,100 instead of ₹1,600?\"",
+    "answer": [
+     "Compare the incoming booking ID and amount with the saved values. Reject the mismatch.",
+     "Keep the original payment intact. After a confirmed failure, use a fresh key for a new attempt."
+    ],
+    "say": "\"The key belongs to a specific booking and amount, so I reject the changed request.\""
+   },
+   {
+    "q": "\"What if the bank and our app show the same number of successes?\"",
+    "answer": [
+     "Equal counts can hide different payment IDs or amounts.",
+     "Match number, amount and status for each payment. Track each difference with an owner."
+    ],
+    "say": "\"Even if both counts are 850, I still need to check that the same 850 payments match in amount and status.\""
+   },
+   {
+    "q": "\"What if the organiser's saved balance differs from the ledger total?\"",
+    "answer": [
+     "Recompute the organiser's total from ledger entries and investigate the difference.",
+     "Check that balance changes commit with ledger entries. Require a second person's approval and a full record for any manual correction."
+    ],
+    "say": "\"I use the ledger to verify the saved total and keep an audit record of any manual fix.\""
+   }
+  ],
+  "interview": [
+   "I start with a checkout key tied to the order and amount, return the existing payment on a matching retry, and enforce one active or successful payment per order so two devices cannot start competing charges.",
+   "Before calling the bank, I save pending and the send task together, and if the call times out, I show that we are checking, verify incoming webhooks and poll by payment number because the bank may already have taken the money.",
+   "When success is confirmed, I check that the pending row actually changed before writing balanced ledger entries in integer paise, updating the saved balance and adding the order message to the outbox, all in one transaction.",
+   "I monitor old pending payments and compare each record with the bank report, and if a cancelled order was charged, I record the payment, reserve the refundable amount under a row lock and track a separate refund until I can append the confirmed reversal."
+  ],
+  "cheatsheet": {
+   "title": "Payment checks before you ship",
+   "points": [
+    "Save pending and the send task together before calling the bank. A timeout leaves the result unknown.",
+    "Bind the key to order and amount. Enforce one active or successful payment per order.",
+    "Verify webhook signatures, skip processed IDs and poll for missing results.",
+    "Check rows changed before crediting. Commit state, ledger, balance and outbox together.",
+    "Use integer paise. Entries sum to zero. Reserve refunds under a lock and append confirmed reversals.",
+    "Compare payment number, amount and status with the bank. Assign each mismatch an owner."
+   ]
+  }
+ },
+ "hi": {
+  "pre": [
+   {
+    "id": "adv-4.5-pre-1",
+    "scenario": "Tum train ticket ke liye pay karte ho. Payment request bhejte hi app ka connection toot jaata hai.",
+    "prompt": "Bank se check karte waqt app ko kya dikhana chahiye?",
+    "choices": [
+     {
+      "text": "Payment fail hui. Dobara pay karo.",
+      "why": "Ho sakta hai bank pehle hi paise kaat chuka ho. Dobara pay karne se do baar paise kat sakte hain."
+     },
+     {
+      "text": "Payment check ho rahi hai. Thoda ruko.",
+      "why": "Result milne se pehle connection toot gaya. Is message se saaf hai ki result abhi pata nahi hai.",
+      "best": true
+     },
+     {
+      "text": "Payment mil gayi. Ticket confirm hai.",
+      "why": "Request bhejne se yeh pakka nahi hota ki bank ne use accept kiya."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.5-pre-2",
+    "scenario": "Ek customer class ke liye ₹800 deta hai. Booking platform ₹40 rakhta hai aur tutor ko ₹760 deta hai.",
+    "prompt": "Baad mein poore ₹800 ka hisaab kis record se milega?",
+    "choices": [
+     {
+      "text": "₹800 ki payment aur tutor ke ₹760 likho.",
+      "why": "Baaki ₹40 kahan gaye, iska record nahi hai."
+     },
+     {
+      "text": "₹800 ki payment aur platform ke ₹40 likho.",
+      "why": "Tutor ko mile paison ka record chhoot gaya."
+     },
+     {
+      "text": "Payment −₹800, tutor +₹760, platform +₹40 likho.",
+      "why": "Entries ka sum zero hai aur har rupaye ka hisaab milta hai.",
+      "best": true
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-4.5-post-1",
+    "scenario": "Interviewer bus booking ka case deta hai. Phone aur laptop lagbhag ek saath same order ke liye alag payment keys bhejte hain.",
+    "prompt": "Kaunsa database rule dono payments ko saath aage badhne se rokega?",
+    "choices": [
+     {
+      "text": "Har payment request ki key unique rakho.",
+      "why": "Dono keys alag hain, isliye dono check pass kar sakti hain."
+     },
+     {
+      "text": "Har order par sirf ek active ya successful payment allow karo.",
+      "why": "Dono requests ka order same hai. Requests saath aane par bhi database yeh rule laga sakta hai.",
+      "best": true
+     },
+     {
+      "text": "Har attempt ka payment number unique rakho.",
+      "why": "Do alag payment numbers se bhi same order ke paise do baar kat sakte hain."
+     },
+     {
+      "text": "Har device aur order par ek pending payment rakho.",
+      "why": "Devices alag hain, toh dono ek-ek payment shuru kar sakte hain."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.5-post-2",
+    "scenario": "Interviewer kehta hai ki payment bhejne ke baad worker crash ho gaya. Naya worker bank se poochta hai aur pehle check par 'payment not found' milta hai.",
+    "prompt": "Naye worker ko ab kya karna chahiye?",
+    "choices": [
+     {
+      "text": "Failed mark karo aur nayi payment ka option do.",
+      "why": "Pehla lookup shayad jaldi hua ho. Nayi koshish se dobara paise kat sakte hain."
+     },
+     {
+      "text": "Naye payment number se turant dobara bhejo.",
+      "why": "Bank naye number ko doosra charge maan sakta hai."
+     },
+     {
+      "text": "Pending rakho aur thodi der baad wahi number phir check karo.",
+      "why": "Pehle check mein record na milne se faisla pakka nahi hota. Dobara tabhi bhejo jab order active ho aur bank us number par repeat debit rokne ki guarantee de.",
+      "best": true
+     },
+     {
+      "text": "Order active dikhte hi same number se dobara bhejo.",
+      "why": "Sirf order active hona kaafi nahi hai. Bank ko us number par duplicate debit rokne ki guarantee bhi deni hogi."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.5-post-3",
+    "scenario": "On-call par payment 842 ka verified success webhook aata hai. Conditional update se 0 rows badli. Payment pehle se succeeded hai aur ledger entries maujood hain.",
+    "prompt": "Handler ko ab kya karna chahiye?",
+    "choices": [
+     {
+      "text": "OK bhejo aur ledger mein kuch aur mat likho.",
+      "why": "Payment pehle hi succeeded hai. State nahi badli, toh naya credit bhi nahi banta.",
+      "best": true
+     },
+     {
+      "text": "Ledger dobara likho aur OK bhejo.",
+      "why": "Isse ek payment ke liye recipient ko do baar credit milega."
+     },
+     {
+      "text": "Error bhejo aur ek aur webhook maango.",
+      "why": "Result pehle hi record ho chuka hai. Agle webhook ke liye koi kaam baaki nahi hai."
+     },
+     {
+      "text": "Payment phir pending karo aur update retry karo.",
+      "why": "Successful payment ko phir pending karne se dobara credit ho sakta hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.5-post-4",
+    "scenario": "Reconciliation mein bank cancelled sports booking ka ₹1,250 debit confirm karta hai. App mein failed hai, ledger entry nahi hai aur customer ko booking nahi mili.",
+    "prompt": "Kis action se debit aur customer ko lautane wale paison ka poora hisaab rahega?",
+    "choices": [
+     {
+      "text": "Payment successful mark karo aur cancelled booking phir kholo.",
+      "why": "Booking cancel ho chuki thi. Use phir kholne se refund ka hisaab nahi banta."
+     },
+     {
+      "text": "Refund shuru karo aur original debit ledger se bahar rakho.",
+      "why": "Original payment ke bina refund likhne se paison ka record adhoora rahega."
+     },
+     {
+      "text": "Debit record karo aur customer ki refund request ka wait karo.",
+      "why": "Tumhe pata hai ki paise kate aur booking nahi mili. Refund abhi shuru kar sakte ho."
+     },
+     {
+      "text": "Payment record karo, phir alag ID se refund shuru karo.",
+      "why": "Debit ka record rahega aur refund track karne ke liye number milega. Bank confirm kare tab reversal entries jodo.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-4.5-post-5",
+    "scenario": "Design review mein do support agents same ₹900 payment par ₹600 ka refund maang sakte hain. Paise reserve hone se pehle dono ko ₹900 available dikhte hain. Dono refund IDs alag hain.",
+    "prompt": "Kaunsa change woh galti theek karega jisse ₹1,200 nikal sakte hain?",
+    "choices": [
+     {
+      "text": "Bhejne se pehle check karo ki dono refund IDs unique hain.",
+      "why": "IDs pehle se alag hain. Unse total refund ki limit enforce nahi hoti."
+     },
+     {
+      "text": "Payment lock karke ek hi transaction mein check aur reserve karo.",
+      "why": "Pehle reservation ke baad doosri request ko ₹300 available dikhenge aur woh ₹600 reserve nahi kar paayegi.",
+      "best": true
+     },
+     {
+      "text": "Har bank call se theek pehle available amount ek baar phir check karo.",
+      "why": "Agar kisi ne paise reserve nahi kiye, toh dono checks mein phir bhi ₹900 dikh sakte hain."
+     },
+     {
+      "text": "Har bank confirmation aane par available amount kam karo.",
+      "why": "Pehla confirmation aane se pehle dono requests bank tak pahunch sakti hain."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-4.5-est-1",
+    "prompt": "Is payment mein venue ko kitne paise milne chahiye?",
+    "given": [
+     "Bank debit ₹1,275.50 hai.",
+     "Platform ₹25.75 rakhta hai. Baaki venue ko milta hai.",
+     "₹1 mein 100 paise hote hain."
+    ],
+    "unit": "paise",
+    "answer": 124975,
+    "tolerance": 0.001,
+    "working": [
+     "Debit ko 127,550 paise aur fee ko 2,575 paise mein badlo.",
+     "Venue ko 127,550 − 2,575 = 124,975 paise milte hain.",
+     "Ledger ka sum check karo. −127,550 + 124,975 + 2,575 = 0."
+    ]
+   },
+   {
+    "id": "adv-4.5-est-2",
+    "prompt": "Agli refund request zyada se zyada kitne rupaye reserve kar sakti hai?",
+    "given": [
+     "Original payment ₹2,400 ki succeeded thi.",
+     "Bank ₹650 ka refund confirm kar chuka hai.",
+     "Alag ₹450 ka refund reserve hai aur confirmation ka wait hai."
+    ],
+    "unit": "₹",
+    "answer": 1300,
+    "tolerance": 0.05,
+    "working": [
+     "Confirmed refund ke baad ₹2,400 − ₹650 = ₹1,750 bachte hain.",
+     "Reservation bhi ghatao. ₹1,750 − ₹450 = ₹1,300 available hain."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Late payment confirmation handle karo",
+   "intro": "Har kaam ko uske step se match karo. Status check aur webhook dono same success bata sakte hain.",
+   "given": "Customer ₹650 ki museum booking shuru karta hai. Bank ka response kho jaata hai, phir success webhook aata hai.",
+   "rows": [
+    [
+     "repeat",
+     "recover"
+    ],
+    [
+     "lookup",
+     "verify"
+    ],
+    [
+     "guard",
+     "notify"
+    ]
+   ],
+   "rowLabels": [
+    "Bank call se pehle",
+    "Wait karte waqt",
+    "Success confirm hone par"
+   ],
+   "slots": {
+    "repeat": {
+     "role": "Same checkout ka doosra tap pehchaano",
+     "answer": "key"
+    },
+    "recover": {
+     "role": "Waiting state aur bhejne ka kaam saath save karo",
+     "answer": "pending"
+    },
+    "lookup": {
+     "role": "Bank ka message kho jaaye toh result pata karo",
+     "answer": "poll"
+    },
+    "verify": {
+     "role": "Check karo ki aaya hua message asli hai",
+     "answer": "signature"
+    },
+    "guard": {
+     "role": "Waiting row sach mein badle tabhi credit do",
+     "answer": "update"
+    },
+    "notify": {
+     "role": "Ledger ke saath order service ke liye message save karo",
+     "answer": "outbox"
+    }
+   },
+   "chips": [
+    {
+     "id": "update",
+     "label": "Conditional update result",
+     "does": "credit se pehle dekhna ki pending se succeeded hua"
+    },
+    {
+     "id": "fresh",
+     "label": "Nayi attempt key",
+     "does": "failure confirm hone ke baad nayi koshish karna"
+    },
+    {
+     "id": "balance",
+     "label": "Saved balance",
+     "does": "saari ledger entries phir se jode bina total dikhana"
+    },
+    {
+     "id": "key",
+     "label": "Unique idempotency key",
+     "does": "repeat checkout requests ko ek payment se jodna"
+    },
+    {
+     "id": "poll",
+     "label": "Bank status polling",
+     "does": "har thodi der mein bank se result poochte rehna"
+    },
+    {
+     "id": "pending",
+     "label": "Pending aur send task",
+     "does": "bhejne se pehle dono records ek transaction mein save karna"
+    },
+    {
+     "id": "outbox",
+     "label": "Outbox entry",
+     "does": "worker ke bhejne ke liye message likhna"
+    },
+    {
+     "id": "signature",
+     "label": "Webhook signature check",
+     "does": "message kisne bheja, yeh verify karna"
+    }
+   ],
+   "done": "Crash ke baad bhi payment ka record rahega. Jo confirmation pending row badlega, wahi us transaction mein ledger aur outbox likhega."
+  },
+  "design": {
+   "title": "Workshop booking app ke payments design karo",
+   "brief": "Customer doosre device se retry kar sakta hai aur bank ka jawab aane se pehle booking cancel ho sakti hai. Samjhao ki tum payment kaise loge, booking kaise confirm karoge aur late debit kaise handle karoge.",
+   "constraints": [
+    "Har booking ₹1,600 ki hai. Platform ₹80 rakhta hai aur baaki organiser ko milta hai.",
+    "Do devices ek booking ke liye alag keys bhej sakte hain.",
+    "Bank call 20 seconds mein timeout hoti hai. Success webhook do baar aa sakta hai ya kho sakta hai.",
+    "12 minutes se zyada pending payments ko flag karo. Cancelled booking ka debit confirm ho toh poora refund chahiye."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Checkout par duplicate payment roko",
+     "points": [
+      "Checkout par key banao. Use booking ID aur amount ke saath save karo. Details badli hon toh wahi key reject karo.",
+      "Matching retry par purani payment dikhao. Sab devices mila kar ek booking par ek active ya successful payment ka rule lagao.",
+      "Card details seedha provider ko bhejo. Token aur last four digits rakho aur employee access log karo."
+     ]
+    },
+    {
+     "heading": "Bank ka jawab na aaye toh sambhalo",
+     "points": [
+      "Bank call se pehle ek transaction mein created se pending karo aur send task save karo. Apna payment number bhejo.",
+      "20 seconds par dikhao ki payment check ho rahi hai. Bank ko poll karo aur webhook signatures verify karo. Process ho chuki webhook ID phir aaye toh chhod do.",
+      "Crash ke baad pehle bank status check karo. Result na mile toh baad mein phir poochho. Same number se tabhi dobara bhejo jab booking active ho aur bank duplicate debit rokta ho."
+     ]
+    },
+    {
+     "heading": "Confirmed payment record karo",
+     "points": [
+      "Active booking ke liye condition laga kar pending se succeeded karo. Zero rows badlein toh current state dekho. Succeeded par OK bhejo aur failed par alert karo.",
+      "Row badle toh bank side, organiser aur platform ke liye −160,000, +152,000 aur +8,000 paise likho. Sum zero hai.",
+      "State, ledger, saved balance aur outbox message saath commit karo. Worker message booking service tak pahunchata hai."
+     ]
+    },
+    {
+     "heading": "Late debit ka hisaab karo",
+     "points": [
+      "12 minutes se zyada pending payments ka graph aur alert banao. Bank report se har payment ka number, amount aur status milao. Har mismatch record karo aur owner tay karo.",
+      "Cancelled booking ka confirmed debit pehle record karo. Ek transaction mein payment row lock karo, refundable amount check karo aur available ho toh ₹1,600 reserve karo.",
+      "Refund ko apni ID do. Jawab kho jaaye toh us ID se status poochho. Confirmation par ulti entries jodo aur state aur balance saath update karo."
+     ]
+    }
+   ],
+   "checklist": [
+    "Maine matching retries, badle hue amount aur do devices ka case cover kiya.",
+    "Maine bank call se pehle pending aur send task save kiye.",
+    "Maine samjhaya ki polling aur webhook dono success batayein, tab bhi conditional update se doosra credit kaise rukega.",
+    "Maine ledger ka sum check kiya aur related writes ek transaction mein rakhi.",
+    "Maine cancelled booking ka late debit se confirmed refund tak ka hisaab dikhaya."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"Agar wahi key ₹1,600 ki jagah ₹2,100 ke saath aaye toh?\"",
+    "answer": [
+     "Aayi hui booking ID aur amount ko saved values se milao. Mismatch reject karo.",
+     "Original payment ko waise hi rakho. Failure confirm hone ke baad nayi koshish ke liye nayi key lo."
+    ],
+    "say": "\"Key ek khaas booking aur amount ke liye hai, isliye main badli hui request reject karunga.\""
+   },
+   {
+    "q": "\"Agar bank aur app mein successful payments ki ginti same ho toh?\"",
+    "answer": [
+     "Same ginti ke peeche alag payment IDs ya amounts ho sakte hain.",
+     "Har payment ka number, amount aur status milao. Har fark ke liye owner tay karke use track karo."
+    ],
+    "say": "\"Dono taraf ginti 850 ho, tab bhi main check karunga ki wahi 850 payments amount aur status mein match karti hain.\""
+   },
+   {
+    "q": "\"Agar organiser ka saved balance ledger ke total se alag ho toh?\"",
+    "answer": [
+     "Ledger entries se organiser ka total phir jodo aur fark ki wajah dekho.",
+     "Check karo ki balance changes ledger entries ke saath commit hote hain. Manual correction ke liye doosre insaan ka approval lo aur poora record rakho."
+    ],
+    "say": "\"Main ledger se saved total verify karunga aur manual fix ka audit record rakhunga.\""
+   }
+  ],
+  "interview": [
+   "Main checkout key ko order aur amount se jodunga, matching retry par purani payment dikhaunga aur har order par ek active ya successful payment ka rule lagaunga taaki do devices se alag charges shuru na hon.",
+   "Bank call se pehle main pending aur send task saath save karunga, aur timeout par dikhaunga ki payment check ho rahi hai, webhook verify karunga aur payment number se status poochunga kyunki paise pehle hi kat chuke ho sakte hain.",
+   "Success confirm hone par main ek hi transaction mein pending row ko succeeded karke check karunga ki row sach mein badli hai, phir integer paise mein balanced ledger entries likhunga, saved balance update karunga aur order ka message outbox mein daalunga.",
+   "Main der se pending payments monitor karunga aur har record bank report se milaunga, aur agar cancelled order ke paise kate hain toh payment record karunga, row lock lekar refundable amount reserve karunga aur alag refund ko track karke confirmation par reversal entries jodunga."
+  ],
+  "cheatsheet": {
+   "title": "Release se pehle payment checks",
+   "points": [
+    "Bank call se pehle pending aur send task saath save karo. Timeout par result abhi pata nahi hai.",
+    "Key ko order aur amount se jodo. Har order par ek active ya successful payment ka rule lagao.",
+    "Webhook signatures verify karo, processed IDs chhodo aur missing results ke liye poll karo.",
+    "Credit se pehle badli hui rows check karo. State, ledger, balance aur outbox saath commit karo.",
+    "Integer paise use karo. Entries ka sum zero rakho. Lock lekar refund reserve karo aur confirmation par reversal jodo.",
+    "Bank se payment number, amount aur status milao. Har mismatch ka owner tay karo."
+   ]
+  }
+ }
+}

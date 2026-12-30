@@ -1,0 +1,944 @@
+{
+ "en": {
+  "pre": [
+   {
+    "id": "adv-4.12-pre-1",
+    "scenario": "In a college club chat, a reply appears above the question. The replying phone's clock is five minutes slow.",
+    "prompt": "What would give everyone the same sensible order?",
+    "choices": [
+     {
+      "text": "Sort by the time each sender's phone reports.",
+      "why": "The slow clock can put the reply before the question."
+     },
+     {
+      "text": "Sort by numbers the server assigns within the group.",
+      "why": "Every device gets the same order even when clocks disagree.",
+      "best": true
+     },
+     {
+      "text": "Sort by the time each receiving phone gets messages.",
+      "why": "Network delays can give different phones different arrival orders."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.12-pre-2",
+    "scenario": "A delivery team's chat sends a route change while a rider's phone is off. The push notification gets lost.",
+    "prompt": "How can the app recover the update when the rider returns?",
+    "choices": [
+     {
+      "text": "Ask the server for saved messages after the phone's last number.",
+      "why": "The saved history is available even if the alert was lost.",
+      "best": true
+     },
+     {
+      "text": "Reconnect the phone and wait for the next live message.",
+      "why": "A new connection does not itself bring back the missed update."
+     },
+     {
+      "text": "Check the phone's notification list for the latest route change.",
+      "why": "The lost push never reached that list."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-4.12-post-1",
+    "scenario": "An interviewer asks about a jobs group with 8,000 members and 60 posts per session. Database writes are expensive. Members usually open this group directly.",
+    "prompt": "Which storage plan would you defend?",
+    "choices": [
+     {
+      "text": "Write each post into every member's inbox on arrival.",
+      "why": "That costs 4,80,000 inbox writes. A combined inbox offers little benefit here."
+     },
+     {
+      "text": "Keep a separate post history for each connected device.",
+      "why": "This duplicates content and leaves disconnected devices needing another recovery path."
+     },
+     {
+      "text": "Store each post once in the group's numbered history.",
+      "why": "That takes 60 post writes. Devices can fetch the shared history when needed.",
+      "best": true
+     },
+     {
+      "text": "Copy each post into inboxes when members open the group.",
+      "why": "This delays the duplicate writes. They still add up as members open the group."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.12-post-2",
+    "scenario": "An interviewer says one member's tablet has received through 420 and read through 410. Their phone has received through 390 and reports reading through 385.",
+    "prompt": "Which numbers should the system use for phone recovery and the member's read status?",
+    "choices": [
+     {
+      "text": "Fetch after 420 and keep the read number at 410.",
+      "why": "The phone would skip 391 through 420 because that progress belongs to the tablet."
+     },
+     {
+      "text": "Fetch after 390 and keep the read number at 410.",
+      "why": "Recovery is per device. The member's read number is the larger read report across devices.",
+      "best": true
+     },
+     {
+      "text": "Fetch after 390 and lower the read number to 385.",
+      "why": "A slower device would undo reading progress already reported by the tablet."
+     },
+     {
+      "text": "Fetch after 410 and raise the read number to 420.",
+      "why": "The phone would skip messages, and receiving 420 does not mean it was read."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.12-post-3",
+    "scenario": "On call, you see a phone synced through 612. Message 613 was saved, but its live update was lost. The group has gone quiet.",
+    "prompt": "How can the connected phone discover the missing message?",
+    "choices": [
+     {
+      "text": "Wait for a later message to reveal a gap in numbering.",
+      "why": "The group may stay quiet, so a later number may not arrive."
+     },
+     {
+      "text": "Compare the phone clock with the timestamp on message 612.",
+      "why": "Elapsed time cannot tell the phone whether anyone posted."
+     },
+     {
+      "text": "Check the member's read number whenever the chat screen opens.",
+      "why": "An unread message can exist beyond the member's read number."
+     },
+     {
+      "text": "Have the server periodically announce the latest group number.",
+      "why": "Seeing 613 tells the phone to fetch after 612 even without another post.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-4.12-post-4",
+    "scenario": "A support group has 240 eligible online devices across six chat servers. Logs show 240 separate alerts going from the delivery process to those servers for each message.",
+    "prompt": "How would you reduce alerts between servers while reaching every connected device?",
+    "choices": [
+     {
+      "text": "Send six alerts and let each server deliver to its local devices.",
+      "why": "The shared device list identifies the six servers. Each can reach its own eligible connections.",
+      "best": true
+     },
+     {
+      "text": "Send one alert per member to their most recently connected device.",
+      "why": "A member's other connected devices would miss the live update."
+     },
+     {
+      "text": "Send one alert to the server handling the sender's current connection.",
+      "why": "That server cannot deliver directly over connections held by the other five servers."
+     },
+     {
+      "text": "Send 240 smaller alerts with the message number instead of the body.",
+      "why": "This reduces payload size but leaves the alert count at 240."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.12-post-5",
+    "scenario": "A design uses nextval('chat_no') inside a transaction that saves a message and its delivery job. A failed insert rolls back, but the sequence keeps the allocated number. Devices repeatedly request that missing number.",
+    "prompt": "Which change fixes the flaw while keeping gap detection useful?",
+    "choices": [
+     {
+      "text": "Give each group its own sequence with the same rollback behaviour.",
+      "why": "A failed insert can still leave a permanent gap within that group."
+     },
+     {
+      "text": "Let devices skip missing numbers after three unsuccessful fetch attempts.",
+      "why": "A real saved message might be temporarily unavailable and get skipped."
+     },
+     {
+      "text": "Update the group row's counter inside the same save transaction.",
+      "why": "A rollback undoes the counter change along with the message and delivery job.",
+      "best": true
+     },
+     {
+      "text": "Commit the next group number before starting the message save transaction.",
+      "why": "The committed number survives a failed save, leaving the same hole."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-4.12-est-1",
+    "prompt": "How many message-copy writes does shared group history save during one workshop?",
+    "given": [
+     "There are 750 members and 80 messages.",
+     "The inbox plan writes every message to all 750 inboxes. Shared history writes each message once. Ignore other writes."
+    ],
+    "unit": "writes",
+    "answer": 59920,
+    "tolerance": 0.05,
+    "working": [
+     "Inbox copies = 750 × 80 = 60,000.",
+     "Shared copies = 80 × 1 = 80.",
+     "Writes saved = 60,000 - 80 = 59,920."
+    ]
+   },
+   {
+    "id": "adv-4.12-est-2",
+    "prompt": "How many outgoing device bundles does the server send per second at peak?",
+    "given": [
+     "Each of 1,600 connected devices receives all 120 messages per second.",
+     "Messages arrive evenly. Each device gets one bundle every 250 milliseconds."
+    ],
+    "unit": "bundles/s",
+    "answer": 6400,
+    "tolerance": 0.05,
+    "working": [
+     "Each device gets 1,000 ÷ 250 = 4 bundles per second.",
+     "Each bundle carries 120 ÷ 4 = 30 messages.",
+     "Total = 1,600 × 4 = 6,400 bundles per second."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Trace a group message through a restart",
+   "intro": "Match each job to the step that handles it. The three save operations share one transaction.",
+   "given": "A trekking group sends a meeting point. The server restarts after commit, before the sender gets a tick. A receiving phone has 71 and gets 73 next.",
+   "rows": [
+    [
+     "order",
+     "content",
+     "pending"
+    ],
+    [
+     "repeat",
+     "ack"
+    ],
+    [
+     "pause",
+     "recover"
+    ]
+   ],
+   "rowLabels": [
+    "Save together",
+    "Handle the retry",
+    "Repair the gap"
+   ],
+   "slots": {
+    "order": {
+     "role": "Assign the next position without a rollback gap",
+     "answer": "counter"
+    },
+    "content": {
+     "role": "Keep the text available for later fetches",
+     "answer": "message"
+    },
+    "pending": {
+     "role": "Remember unfinished delivery across a restart",
+     "answer": "job"
+    },
+    "repeat": {
+     "role": "Recognise the sender's repeated submission",
+     "answer": "clientid"
+    },
+    "ack": {
+     "role": "Confirm the save to the sender after commit",
+     "answer": "tick"
+    },
+    "pause": {
+     "role": "Keep the later arrival off screen for now",
+     "answer": "hold"
+    },
+    "recover": {
+     "role": "Request the missing range from the last complete position",
+     "answer": "fetch"
+    }
+   },
+   "chips": [
+    {
+     "id": "read",
+     "label": "Read count",
+     "does": "showing how many members have read a message"
+    },
+    {
+     "id": "tick",
+     "label": "One tick",
+     "does": "showing the sender that the save succeeded"
+    },
+    {
+     "id": "job",
+     "label": "Delivery job",
+     "does": "recording work that remains after a restart"
+    },
+    {
+     "id": "message",
+     "label": "Saved message",
+     "does": "keeping a durable copy of the text"
+    },
+    {
+     "id": "clock",
+     "label": "Phone timestamp",
+     "does": "recording the sender's local clock time"
+    },
+    {
+     "id": "fetch",
+     "label": "Fetch after 71",
+     "does": "retrieving the missing entries starting at 72"
+    },
+    {
+     "id": "clientid",
+     "label": "Same client ID",
+     "does": "identifying a retry of the original message"
+    },
+    {
+     "id": "hold",
+     "label": "Hold 73",
+     "does": "delaying display until the gap is filled"
+    },
+    {
+     "id": "counter",
+     "label": "Group row counter",
+     "does": "assigning a number that rolls back with a failed save"
+    }
+   ],
+   "done": "The retry reuses the saved message. Delivery can resume, and the phone shows 72 before 73."
+  },
+  "canvas": {
+   "title": "Route a photo in a group chat",
+   "brief": "A phone sends a photo through a chat server. Keep the file separately, save the numbered message with its file address and delivery job, and record which server holds each device connection. The phone must also be able to request missed messages.",
+   "parts": [
+    "client",
+    "server",
+    "database",
+    "session",
+    "objects",
+    "cdn",
+    "replica"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "phone",
+      "part": "client",
+      "x": 0.13,
+      "y": 0.5
+     },
+     {
+      "id": "chat",
+      "part": "server",
+      "x": 0.45,
+      "y": 0.5
+     },
+     {
+      "id": "history",
+      "part": "database",
+      "x": 0.8,
+      "y": 0.2
+     },
+     {
+      "id": "connections",
+      "part": "session",
+      "x": 0.8,
+      "y": 0.5
+     },
+     {
+      "id": "media",
+      "part": "objects",
+      "x": 0.8,
+      "y": 0.8
+     }
+    ],
+    "edges": [
+     [
+      "phone",
+      "chat"
+     ],
+     [
+      "chat",
+      "media"
+     ],
+     [
+      "chat",
+      "history"
+     ],
+     [
+      "chat",
+      "connections"
+     ]
+    ]
+   },
+   "why": {
+    "server>session": "The server records connections and looks up which chat servers need a live alert.",
+    "server>database": "The server saves the counter update, message and job together. It also reads history and membership events here.",
+    "server>objects": "The server stores the photo here and uses its address in the message.",
+    "client>server": "The phone sends the photo and message ID, and requests history after its last number."
+   },
+   "done": "The file stays separate from the chat history. The connection list supports live routing, and saved messages support recovery."
+  },
+  "design": {
+   "title": "Design chat for a coding contest",
+   "brief": "Design a contest group where participants share questions and replies. Explain how a send survives a restart, how devices catch up and how leaving changes access.",
+   "constraints": [
+    "The group has 4,000 members and 5,200 connected devices across 8 chat servers.",
+    "Peak traffic is 90 messages per second. Send live updates in 2 bundles per second per connected device.",
+    "A returning phone has entries through 320. The latest number is 1,120. Show the newest 40 entries first.",
+    "A different member leaves at 875 and later requests history after 870. New members get messages after joining."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Accept and order a send",
+     "points": [
+      "Have the sending device reuse its message ID on retry. Check for a saved copy before creating another entry.",
+      "In one transaction, advance the group row counter and save one message plus its delivery job. Send one tick after commit.",
+      "If writers queue up on the group row, save several messages together with consecutive numbers."
+     ]
+    },
+    {
+     "heading": "Deliver to active devices",
+     "points": [
+      "Use the shared device list to alert each relevant server once per update. Each server handles its local eligible devices.",
+      "At a steady peak, each bundle carries about 45 messages. Bundling reduces separate sends while preserving the messages.",
+      "Attempt push for disconnected devices. Keep history available if the alert is lost."
+     ]
+    },
+    {
+     "heading": "Recover missing entries",
+     "points": [
+      "For the returning member with continuous access, show 1,081 through 1,120 first. Fetch 321 through 1,080 in pages as they scroll up.",
+      "Track the older missing range separately so loading the newest page does not mark the entire history as received.",
+      "For a live gap, hold the later message and fetch after the last complete number. Periodically share the latest number to reveal a missed final update."
+     ]
+    },
+    {
+     "heading": "Enforce membership boundaries",
+     "points": [
+      "Number joins and leaves in the same group order as messages. Check access on the server for live delivery, push and history.",
+      "Return 871 through the leave event at 875 to the former member. Exclude 876 onward and exclude pre-join messages for new members."
+     ]
+    }
+   ],
+   "checklist": [
+    "I explained how a retry avoids a second saved message.",
+    "I put the counter, message and delivery job in one transaction.",
+    "I separated server alerts from device bundles.",
+    "I covered live gaps, a lost final update and paged recovery.",
+    "I checked membership on all three delivery paths."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"What if the sender retries because the server crashed after commit but before the tick?\"",
+    "answer": [
+     "Use the same device-generated message ID to find the committed message and acknowledge it without assigning another number.",
+     "The saved job lets delivery resume. A single saved copy does not guarantee a single network delivery."
+    ],
+    "say": "\"I can recognise the retry and confirm the existing save while the pending delivery job resumes.\""
+   },
+   {
+    "q": "\"What if the group switches to end-to-end encryption and a member leaves?\"",
+    "answer": [
+     "The remaining members' devices create a new key and share it among themselves for future messages.",
+     "Keep server-side membership checks. Search message content on devices because the server cannot read it.",
+     "Bringing old history to a new device becomes harder."
+    ],
+    "say": "\"I'd change the group key for future messages and explain why search moves to the device.\""
+   },
+   {
+    "q": "\"What if this becomes a university announcement channel with 6 lakh subscribers and two notices per event?\"",
+    "answer": [
+     "Keep one numbered copy per notice. Check permission before serving it through a CDN.",
+     "Spread push notifications across batches to reduce the burst of simultaneous opens.",
+     "Show an approximate reader count instead of listing individual readers."
+    ],
+    "say": "\"I'd keep the numbered history and plan for many readers opening the same notice together.\""
+   }
+  ],
+  "interview": [
+   "I'd start with a disconnected phone, because even if a push gets lost, the phone must be able to return with its own last received number, load a recent page quickly and fetch older missing entries as the user scrolls.",
+   "For each new send, I'd use the device's message ID to recognise retries, advance a per-group counter in the same transaction as the message and delivery job, and acknowledge after commit so a restart cannot erase pending work.",
+   "For a large group, I'd store one shared copy, use the device connection list to alert each relevant chat server once, and bundle live messages for its local devices, which can hold out-of-order arrivals and request gaps or compare progress with the latest server number.",
+   "I'd put membership changes in that same numbered history, enforce access for live sends, push and recovery, and keep the highest read number per member separate from each device's recovery position so a laptop cannot make a phone skip messages."
+  ],
+  "cheatsheet": {
+   "title": "Group chat under load",
+   "points": [
+    "Reuse the client message ID on retry. One tick confirms a committed save.",
+    "Save the group counter, message and delivery job together. Batch writes if the group row gets busy.",
+    "Large groups can share one copy. Small groups can benefit from a combined inbox.",
+    "Alert each relevant server once. Bundle live sends and use push for offline devices.",
+    "Track recovery per device and the highest read number per member. Share the latest group number to expose silent gaps.",
+    "Number membership changes. Check access for live delivery, push and history."
+   ]
+  }
+ },
+ "hi": {
+  "pre": [
+   {
+    "id": "adv-4.12-pre-1",
+    "scenario": "College club ki chat mein reply sawaal ke upar dikh raha hai. Reply bhejne wale phone ki clock paanch minute peeche hai.",
+    "prompt": "Sabko ek hi sahi order kaise dikhega?",
+    "choices": [
+     {
+      "text": "Har sender ke phone ke time se sort karo.",
+      "why": "Slow clock ki wajah se reply sawaal se pehle aa sakta hai."
+     },
+     {
+      "text": "Group mein server ke diye numbers se sort karo.",
+      "why": "Clocks alag hon tab bhi har device ko ek hi order milta hai.",
+      "best": true
+     },
+     {
+      "text": "Har phone par message milne ke time se sort karo.",
+      "why": "Network delay ki wajah se alag phones par messages alag order mein aa sakte hain."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.12-pre-2",
+    "scenario": "Delivery team ki chat mein route change aata hai jab rider ka phone band hai. Push notification kho jaati hai.",
+    "prompt": "Rider ke wapas aane par app update kaise laa sakti hai?",
+    "choices": [
+     {
+      "text": "Phone ke last number ke baad ke saved messages server se maango.",
+      "why": "Alert kho jaaye tab bhi saved history mil sakti hai.",
+      "best": true
+     },
+     {
+      "text": "Phone reconnect karo aur agle live message ka wait karo.",
+      "why": "Naya connection apne aap chhoota hua update wapas nahi laata."
+     },
+     {
+      "text": "Latest route change ke liye phone ki notification list dekho.",
+      "why": "Jo push kho gayi thi woh list tak pahunchi hi nahi."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-4.12-post-1",
+    "scenario": "Interviewer ek jobs group ke baare mein poochta hai. Ismein 8,000 members hain aur ek session mein 60 posts aati hain. Database writes mehengi hain. Members aksar seedha yahi group kholte hain.",
+    "prompt": "Tum kaunsa storage plan defend karoge?",
+    "choices": [
+     {
+      "text": "Har post aate hi har member ke inbox mein likho.",
+      "why": "Ismein 4,80,000 inbox writes lagengi. Yahan combined inbox ka fayda kam hai."
+     },
+     {
+      "text": "Har connected device ke liye alag post history rakho.",
+      "why": "Isse content duplicate hoga aur disconnected devices ke liye alag recovery chahiye hogi."
+     },
+     {
+      "text": "Har post group ki numbered history mein ek baar rakho.",
+      "why": "Ismein 60 post writes lagengi. Devices zaroorat par shared history laa sakte hain.",
+      "best": true
+     },
+     {
+      "text": "Members group kholein tab har post inbox mein copy karo.",
+      "why": "Isse duplicate writes baad mein hoti hain. Members group kholte jaayenge toh writes badhti jaayengi."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.12-post-2",
+    "scenario": "Interviewer kehta hai ki ek member ke tablet par 420 tak messages aaye aur 410 tak padhe gaye. Phone par 390 tak aaye aur phone ne 385 tak padhne ki report bheji.",
+    "prompt": "Phone ki recovery aur member ke read status ke liye kaunse numbers use karoge?",
+    "choices": [
+     {
+      "text": "420 ke baad fetch karo aur read number 410 rakho.",
+      "why": "Phone 391 se 420 tak skip kar dega kyunki woh progress tablet ki hai."
+     },
+     {
+      "text": "390 ke baad fetch karo aur read number 410 rakho.",
+      "why": "Recovery har device ki alag hoti hai. Member ka read number dono devices ki read reports mein se bada number hai.",
+      "best": true
+     },
+     {
+      "text": "390 ke baad fetch karo aur read number 385 kar do.",
+      "why": "Slow device tablet ki report ki hui reading progress peeche kar dega."
+     },
+     {
+      "text": "410 ke baad fetch karo aur read number 420 kar do.",
+      "why": "Phone kuch messages skip karega aur 420 milne ka matlab yeh nahi ki woh padha gaya."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.12-post-3",
+    "scenario": "On-call par tum dekhte ho ki phone 612 tak sync hai. Message 613 save hua, par uska live update kho gaya. Ab group mein koi naya message nahi aa raha.",
+    "prompt": "Connected phone ko chhoote hue message ka pata kaise chalega?",
+    "choices": [
+     {
+      "text": "Numbering mein gap pata chalne ke liye agle message ka wait karo.",
+      "why": "Group shaant reh sakta hai, isliye agla number shayad aaye hi nahi."
+     },
+     {
+      "text": "Phone ki clock ko message 612 ke timestamp se compare karo.",
+      "why": "Kitna time beeta usse phone ko pata nahi chalega ki koi post aayi ya nahi."
+     },
+     {
+      "text": "Chat screen khulte hi member ka read number check karo.",
+      "why": "Member ke read number ke aage bhi unread message ho sakta hai."
+     },
+     {
+      "text": "Server se beech beech mein latest group number bhijwao.",
+      "why": "613 dekhkar phone 612 ke baad ka data maangega, chahe koi aur post na aaye.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-4.12-post-4",
+    "scenario": "Ek support group ke 240 eligible online devices chhe chat servers par hain. Logs mein har message ke liye delivery process se un servers ko 240 alag alerts ja rahe hain.",
+    "prompt": "Har connected device tak pahunchte hue servers ke beech alerts kaise ghataoge?",
+    "choices": [
+     {
+      "text": "Chhe alerts bhejo aur har server apne connected devices ko message de.",
+      "why": "Shared device list se chhe servers ka pata chalta hai. Har server apne eligible connections tak pahunch sakta hai.",
+      "best": true
+     },
+     {
+      "text": "Har member ke sabse recently connected device ko ek alert bhejo.",
+      "why": "Member ke baaki connected devices ko live update nahi milega."
+     },
+     {
+      "text": "Sender ka current connection sambhaalne wale server ko ek alert bhejo.",
+      "why": "Woh server baaki paanch servers ke connections par seedha deliver nahi kar sakta."
+     },
+     {
+      "text": "Body ki jagah message number daal kar 240 chhote alerts bhejo.",
+      "why": "Payload chhota hoga par alerts ki ginti 240 hi rahegi."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.12-post-5",
+    "scenario": "Ek design mein message aur delivery job save karne wale transaction ke andar nextval('chat_no') use hota hai. Insert fail hone par rollback hota hai, par sequence diya hua number wapas nahi leta. Devices baar baar wahi missing number maangte hain.",
+    "prompt": "Kaunsa change flaw ko theek karega aur gap detection ko useful rakhega?",
+    "choices": [
+     {
+      "text": "Har group ko wahi rollback behaviour wala alag sequence do.",
+      "why": "Failed insert ab bhi us group mein permanent gap chhod sakta hai."
+     },
+     {
+      "text": "Teen failed fetch attempts ke baad devices ko missing number skip karne do.",
+      "why": "Asli saved message kuch waqt ke liye unavailable ho sakta hai aur skip ho jaayega."
+     },
+     {
+      "text": "Usi save transaction mein group row ka counter update karo.",
+      "why": "Rollback message aur delivery job ke saath counter ka change bhi undo kar deta hai.",
+      "best": true
+     },
+     {
+      "text": "Message save transaction shuru karne se pehle agla group number commit karo.",
+      "why": "Save fail hone par committed number bach jaayega aur wahi gap rahega."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-4.12-est-1",
+    "prompt": "Ek workshop mein shared group history se kitni message-copy writes bachti hain?",
+    "given": [
+     "750 members aur 80 messages hain.",
+     "Inbox plan har message ko 750 inboxes mein likhta hai. Shared history har message ek baar likhti hai. Baaki writes mat gino."
+    ],
+    "unit": "writes",
+    "answer": 59920,
+    "tolerance": 0.05,
+    "working": [
+     "Inbox copies = 750 × 80 = 60,000.",
+     "Shared copies = 80 × 1 = 80.",
+     "Bachi hui writes = 60,000 - 80 = 59,920."
+    ]
+   },
+   {
+    "id": "adv-4.12-est-2",
+    "prompt": "Peak par server har second devices ko kitne bundles bhejta hai?",
+    "given": [
+     "1,600 connected devices mein se har ek ko har second saare 120 messages milte hain.",
+     "Messages barabar rate se aate hain. Har device ko har 250 milliseconds mein ek bundle milta hai."
+    ],
+    "unit": "bundles/s",
+    "answer": 6400,
+    "tolerance": 0.05,
+    "working": [
+     "Har device ko 1,000 ÷ 250 = 4 bundles per second milte hain.",
+     "Har bundle mein 120 ÷ 4 = 30 messages hain.",
+     "Total = 1,600 × 4 = 6,400 bundles per second."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Restart ke beech group message ka flow banao",
+   "intro": "Har kaam ko uske step se match karo. Save ke teenon operations ek hi transaction mein hote hain.",
+   "given": "Trekking group mein meeting point bheja jaata hai. Commit ke baad sender ko tick milne se pehle server restart ho jaata hai. Ek receiving phone ke paas 71 hai aur phir 73 aata hai.",
+   "rows": [
+    [
+     "order",
+     "content",
+     "pending"
+    ],
+    [
+     "repeat",
+     "ack"
+    ],
+    [
+     "pause",
+     "recover"
+    ]
+   ],
+   "rowLabels": [
+    "Saath save karo",
+    "Retry sambhaalo",
+    "Gap bharo"
+   ],
+   "slots": {
+    "order": {
+     "role": "Agli position do taaki rollback se gap na bane",
+     "answer": "counter"
+    },
+    "content": {
+     "role": "Text ko baad mein fetch karne ke liye rakho",
+     "answer": "message"
+    },
+    "pending": {
+     "role": "Restart ke baad bhi pending delivery yaad rakho",
+     "answer": "job"
+    },
+    "repeat": {
+     "role": "Sender ki dobara bheji hui request pehchaano",
+     "answer": "clientid"
+    },
+    "ack": {
+     "role": "Commit ke baad sender ko save hone ka signal do",
+     "answer": "tick"
+    },
+    "pause": {
+     "role": "Baad wala message abhi screen par mat dikhao",
+     "answer": "hold"
+    },
+    "recover": {
+     "role": "Jahan tak sab mila hai uske aage ka data maango",
+     "answer": "fetch"
+    }
+   },
+   "chips": [
+    {
+     "id": "read",
+     "label": "Read count",
+     "does": "kitne members ne message padha hai woh dikhana"
+    },
+    {
+     "id": "tick",
+     "label": "Ek tick",
+     "does": "sender ko successful save dikhana"
+    },
+    {
+     "id": "job",
+     "label": "Delivery job",
+     "does": "restart ke baad bacha kaam yaad rakhna"
+    },
+    {
+     "id": "message",
+     "label": "Saved message",
+     "does": "text ki pakki copy rakhna"
+    },
+    {
+     "id": "clock",
+     "label": "Phone timestamp",
+     "does": "sender ki local clock ka time likhna"
+    },
+    {
+     "id": "fetch",
+     "label": "71 ke baad maango",
+     "does": "72 se chhooti entries laana"
+    },
+    {
+     "id": "clientid",
+     "label": "Wahi client ID",
+     "does": "original message ka retry pehchaanna"
+    },
+    {
+     "id": "hold",
+     "label": "73 roko",
+     "does": "gap bharne tak display rokna"
+    },
+    {
+     "id": "counter",
+     "label": "Group row counter",
+     "does": "save fail hone par number bhi rollback karna"
+    }
+   ],
+   "done": "Retry par wahi saved message milta hai. Delivery phir chal sakti hai aur phone 73 se pehle 72 dikhata hai."
+  },
+  "canvas": {
+   "title": "Group chat mein photo ka route banao",
+   "brief": "Phone chat server ke through photo bhejta hai. File alag rakho, numbered message ke saath file ka address aur delivery job save karo, aur record rakho ki har device kis server se connected hai. Phone chhoote messages bhi maang sake.",
+   "parts": [
+    "client",
+    "server",
+    "database",
+    "session",
+    "objects",
+    "cdn",
+    "replica"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "phone",
+      "part": "client",
+      "x": 0.13,
+      "y": 0.5
+     },
+     {
+      "id": "chat",
+      "part": "server",
+      "x": 0.45,
+      "y": 0.5
+     },
+     {
+      "id": "history",
+      "part": "database",
+      "x": 0.8,
+      "y": 0.2
+     },
+     {
+      "id": "connections",
+      "part": "session",
+      "x": 0.8,
+      "y": 0.5
+     },
+     {
+      "id": "media",
+      "part": "objects",
+      "x": 0.8,
+      "y": 0.8
+     }
+    ],
+    "edges": [
+     [
+      "phone",
+      "chat"
+     ],
+     [
+      "chat",
+      "media"
+     ],
+     [
+      "chat",
+      "history"
+     ],
+     [
+      "chat",
+      "connections"
+     ]
+    ]
+   },
+   "why": {
+    "server>session": "Server connections record karta hai aur dekhta hai ki kin chat servers ko live alert chahiye.",
+    "server>database": "Server counter update, message aur job saath save karta hai. History aur membership events bhi yahin se padhta hai.",
+    "server>objects": "Server photo yahan rakhta hai aur uska address message mein daalta hai.",
+    "client>server": "Phone photo aur message ID bhejta hai aur apne last number ke baad ki history maangta hai."
+   },
+   "done": "File chat history se alag rehti hai. Connection list live routing mein aur saved messages recovery mein kaam aate hain."
+  },
+  "design": {
+   "title": "Coding contest ke liye chat design karo",
+   "brief": "Contest group design karo jahan participants sawaal aur replies share karte hain. Samjhao ki restart ke baad send kaise bachega, devices kaise catch up karenge aur group chhodne se access kaise badlega.",
+   "constraints": [
+    "Group mein 4,000 members hain aur 8 chat servers par 5,200 connected devices hain.",
+    "Peak traffic 90 messages per second hai. Har connected device ko har second 2 bundles mein live updates bhejo.",
+    "Wapas aaye phone ke paas 320 tak entries hain. Latest number 1,120 hai. Pehle sabse nayi 40 entries dikhao.",
+    "Ek aur member 875 par group chhodta hai aur baad mein 870 ke baad ki history maangta hai. Naye members ko join karne ke baad ke messages milte hain."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Send accept karo aur order do",
+     "points": [
+      "Retry par sending device wahi message ID bheje. Nayi entry banane se pehle saved copy check karo.",
+      "Ek transaction mein group row counter badhao aur ek message ke saath delivery job save karo. Commit ke baad ek tick bhejo.",
+      "Agar writers group row par wait kar rahe hain toh kai messages consecutive numbers ke saath ek saath save karo."
+     ]
+    },
+    {
+     "heading": "Active devices tak pahunchao",
+     "points": [
+      "Shared device list se har relevant server ko ek update ka ek alert bhejo. Har server apne eligible devices ko deliver kare.",
+      "Steady peak par har bundle mein lagbhag 45 messages honge. Bundling se alag sends kam honge aur messages saare milenge.",
+      "Disconnected devices ke liye push try karo. Alert kho jaaye toh history available rakho."
+     ]
+    },
+    {
+     "heading": "Chhooti entries laao",
+     "points": [
+      "Jis returning member ka access bana raha, use pehle 1,081 se 1,120 dikhao. Upar scroll karne par 321 se 1,080 tak pages mein laao.",
+      "Purani missing range alag track karo taaki newest page load hone se poori history received mark na ho.",
+      "Live gap par baad wala message roko aur last complete number ke baad ka data maango. Last update chhootne ka pata lagane ke liye beech beech mein latest number bhejo."
+     ]
+    },
+    {
+     "heading": "Membership ki limits lagao",
+     "points": [
+      "Joins aur leaves ko messages ke saath usi group order mein number do. Live delivery, push aur history ke liye server par access check karo.",
+      "Purane member ko 871 se lekar 875 ke leave event tak do. 876 se aage ka data rok do aur naye members ko join se pehle ke messages mat do."
+     ]
+    }
+   ],
+   "checklist": [
+    "Maine samjhaya ki retry par doosra message save hone se kaise bachta hai.",
+    "Maine counter, message aur delivery job ek transaction mein rakhe.",
+    "Maine server alerts aur device bundles ka farq samjhaya.",
+    "Maine live gaps, chhoota hua last update aur pages mein recovery cover ki.",
+    "Maine delivery ke teenon raaston par membership check ki."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"Agar commit ke baad tick se pehle server crash ho gaya aur sender ne retry kiya toh?\"",
+    "answer": [
+     "Device ki banayi wahi message ID se committed message dhoondo aur naya number diye bina acknowledge karo.",
+     "Saved job se delivery phir chal sakti hai. Ek saved copy se network par ek hi baar delivery ki guarantee nahi milti."
+    ],
+    "say": "\"Main retry pehchaan kar pehle se saved message confirm kar sakta hoon aur pending delivery job phir chal sakti hai.\""
+   },
+   {
+    "q": "\"Agar group end-to-end encryption use karne lage aur ek member group chhod de toh?\"",
+    "answer": [
+     "Bache hue members ke devices aage ke messages ke liye nayi key banakar aapas mein share karte hain.",
+     "Server par membership checks rakho. Message content devices par search karo kyunki server use padh nahi sakta.",
+     "Naye device par purani history laana mushkil ho jaata hai."
+    ],
+    "say": "\"Main aage ke messages ke liye group key badlunga aur samjhaunga ki search device par kyun hogi.\""
+   },
+   {
+    "q": "\"Agar yeh 6 lakh subscribers wala university announcement channel ban jaaye aur har event ke liye do notices aayein toh?\"",
+    "answer": [
+     "Har notice ki ek numbered copy rakho. CDN se dene se pehle permission check karo.",
+     "Push notifications batches mein bhejo taaki ek saath app kholne ka load kam ho.",
+     "Har reader ka naam dikhane ki jagah approximate reader count dikhao."
+    ],
+    "say": "\"Main numbered history rakhunga aur ek saath wahi notice kholne wale bahut saare readers ka load sambhaalunga.\""
+   }
+  ],
+  "interview": [
+   "Main disconnected phone se shuru karunga, kyunki push kho jaaye tab bhi phone ko apna last received number lekar wapas aana hai, recent page jaldi kholna hai, aur user ke scroll karne par purani chhooti entries laani hain.",
+   "Har naye send par main device ki message ID se retry pehchaanunga, message aur delivery job ke saath usi transaction mein group ka counter badhaunga aur commit ke baad acknowledge karunga taaki restart se pending kaam na kho jaaye.",
+   "Bade group mein main ek shared copy rakhunga, device connection list se har relevant chat server ko ek baar alert karunga aur uske local devices ke liye live messages bundle karunga. Devices galat order mein aaye messages rok sakte hain, gaps bhar sakte hain aur latest server number se progress compare kar sakte hain.",
+   "Main membership changes ko usi numbered history mein rakhunga, live sends, push aur recovery par access check karunga aur member ka sabse bada read number har device ki recovery position se alag rakhunga taaki laptop ki wajah se phone messages skip na kare."
+  ],
+  "cheatsheet": {
+   "title": "Load mein group chat",
+   "points": [
+    "Retry par wahi client message ID bhejo. Ek tick committed save confirm karta hai.",
+    "Group counter, message aur delivery job saath save karo. Group row busy ho toh writes batch karo.",
+    "Bade groups ek copy share kar sakte hain. Chhote groups mein combined inbox useful ho sakta hai.",
+    "Har relevant server ko ek baar alert karo. Live sends bundle karo aur offline devices ke liye push use karo.",
+    "Recovery har device ki alag rakho aur member ka sabse bada read number rakho. Chhoota last message pakadne ke liye latest group number bhejo.",
+    "Membership changes ko number do. Live delivery, push aur history par access check karo."
+   ]
+  }
+ }
+}

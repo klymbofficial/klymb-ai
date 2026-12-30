@@ -1,0 +1,778 @@
+{
+ "en": {
+  "pre": [
+   {
+    "id": "adv-2.8-pre-1",
+    "scenario": "A university portal checks whether a certificate is ready every 3 seconds. Processing usually takes an hour. Students are fine seeing the result a minute late.",
+    "prompt": "How would you cut unnecessary requests while meeting that need?",
+    "choices": [
+     {
+      "text": "Check every 60 seconds with slightly different start times.",
+      "why": "A minute of polling delay is acceptable. Spreading requests also reduces sudden spikes.",
+      "best": true
+     },
+     {
+      "text": "Keep checking every 3 seconds with shorter responses.",
+      "why": "Smaller responses save data, but the server still handles as many requests."
+     },
+     {
+      "text": "Check every 10 minutes with slightly different start times.",
+      "why": "A certificate could be ready for nearly 10 minutes before the portal notices."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.8-pre-2",
+    "scenario": "A parking display shows 18 vacant spots. Its network drops briefly. While offline, the count changes to 16, then 12, then 9.",
+    "prompt": "What should drivers see when the display reconnects?",
+    "choices": [
+     {
+      "text": "Show each missed count for a few seconds.",
+      "why": "Replaying old counts briefly advertises spots that are no longer available."
+     },
+     {
+      "text": "Show the latest count of 9 straight away.",
+      "why": "Drivers need the current availability. Earlier counts do not help them park.",
+      "best": true
+     },
+     {
+      "text": "Keep showing 18 until another spot changes.",
+      "why": "The display could stay inaccurate for a long time if no more cars move."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-2.8-post-1",
+    "scenario": "An interviewer asks you to design a live auction page for spectators. New bids arrive every 4 seconds. Spectators cannot bid and should see changes as they arrive. The browser supports SSE.",
+    "prompt": "Which approach meets the need with the simplest communication pattern?",
+    "choices": [
+     {
+      "text": "Poll for the highest bid every 4 seconds.",
+      "why": "A bid arriving just after a poll could wait nearly 4 seconds before appearing."
+     },
+     {
+      "text": "Open an SSE stream for incoming bids.",
+      "why": "The server can send frequent updates over one HTTP stream. Spectators have no messages to send back.",
+      "best": true
+     },
+     {
+      "text": "Open a WebSocket for two-way bid traffic.",
+      "why": "WebSocket would work, but this spectator page has no need for frequent two-way communication."
+     },
+     {
+      "text": "Start another long poll after each bid.",
+      "why": "Long polling can deliver bids promptly, but it needs a fresh request after every response."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.8-post-2",
+    "scenario": "An interviewer adds a collaborative drawing room. Each participant sends pen movements several times a second and receives everyone else's movements immediately.",
+    "prompt": "Which design best fits this traffic?",
+    "choices": [
+     {
+      "text": "Send strokes by HTTP and poll for incoming strokes.",
+      "why": "Polling adds delay between checks and frequent requests during drawing."
+     },
+     {
+      "text": "Send and receive strokes on the same SSE stream.",
+      "why": "SSE carries events from the server to the client. It cannot carry pen movements back on that stream."
+     },
+     {
+      "text": "Use one WebSocket for strokes in both directions.",
+      "why": "Both sides frequently have new data. Either side can send a message on the open connection.",
+      "best": true
+     },
+     {
+      "text": "Send strokes by HTTP and long poll for replies.",
+      "why": "This can work, but frequent strokes create repeated HTTP sends and renewed long polls."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.8-post-3",
+    "scenario": "On call, you find 'upstream timed out' in Nginx logs. An SSE dashboard disconnects after 45 quiet seconds. Updates also appear in batches when traffic resumes. Nginx buffering is on.",
+    "prompt": "Which change addresses both symptoms?",
+    "choices": [
+     {
+      "text": "Send heartbeats every 60 seconds and disable buffering.",
+      "why": "The 45-second timeout can close the stream before the first heartbeat arrives."
+     },
+     {
+      "text": "Send heartbeats every 12 seconds and keep buffering.",
+      "why": "Heartbeats address idle timeouts, but buffering can still hold back updates."
+     },
+     {
+      "text": "Raise the timeout to 90 seconds and keep buffering.",
+      "why": "Longer quiet periods can still break the stream, and updates may still arrive in batches."
+     },
+     {
+      "text": "Send heartbeats every 12 seconds and disable buffering.",
+      "why": "Regular traffic arrives before the idle timeout. Disabling buffering lets Nginx forward events promptly.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-2.8-post-4",
+    "scenario": "A release restarts a connection server. Its 32,000 mobile clients reconnect together. Several attempts fail, and the next wave hits the remaining servers together again.",
+    "prompt": "Which client retry policy reduces both repeated load and synchronised spikes?",
+    "choices": [
+     {
+      "text": "Double retry delays up to a cap and add jitter.",
+      "why": "Backoff reduces retry frequency during failures. Jitter spreads attempts across different moments.",
+      "best": true
+     },
+     {
+      "text": "Double retry delays up to a cap on identical schedules.",
+      "why": "Retries become less frequent, but clients that failed together can still retry together."
+     },
+     {
+      "text": "Retry every 2 seconds with a little random variation.",
+      "why": "Variation spreads attempts, but the retry rate stays high throughout a prolonged failure."
+     },
+     {
+      "text": "Wait 10 seconds together before restarting rapid retries.",
+      "why": "A common wait shifts the spike to a later moment. Rapid retries then add pressure again."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.8-post-5",
+    "scenario": "A design review shows this reconnect flow for a live water-level gauge. Read saved update 81, then subscribe to the gauge's Redis pub/sub channel. Update 82 is saved and published between those steps. No more readings arrive.",
+    "prompt": "Which change fixes the gap that leaves the gauge at 81?",
+    "choices": [
+     {
+      "text": "Read the store first and request a replay from pub/sub.",
+      "why": "Redis pub/sub does not retain missed readings for replay."
+     },
+     {
+      "text": "Subscribe first, then read the latest saved reading.",
+      "why": "Once the subscription is active, the store covers earlier updates and the channel can carry new ones. Keep the highest update number.",
+      "best": true
+     },
+     {
+      "text": "Read the store first and increase the heartbeat frequency.",
+      "why": "Heartbeats help detect silent connections. They do not recover a missed reading."
+     },
+     {
+      "text": "Read the store first and reconnect with a longer delay.",
+      "why": "Waiting changes the timing but leaves a gap between reading and subscribing."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-2.8-est-1",
+    "prompt": "How many polling requests per second bring back no new reading on average?",
+    "given": [
+     "240,000 open dashboards each poll once every 3 seconds.",
+     "Each dashboard gets one new reading every 12 seconds. Exactly one of its four polls sees that new reading."
+    ],
+    "unit": "requests/s",
+    "answer": 60000,
+    "tolerance": 0.05,
+    "working": [
+     "240,000 ÷ 3 = 80,000 polling requests per second on average.",
+     "Three out of four polls return no new reading.",
+     "80,000 × 3 ÷ 4 = 60,000 requests per second with no change."
+    ]
+   },
+   {
+    "id": "adv-2.8-est-2",
+    "prompt": "How many connection servers should you provision, including the agreed spares?",
+    "given": [
+     "There are 375,000 viewers with one open stream each.",
+     "Tests support 30,000 open streams per server under this workload. Assume even distribution.",
+     "Keep 2 additional servers as spares."
+    ],
+    "unit": "servers",
+    "answer": 15,
+    "tolerance": 0.05,
+    "working": [
+     "375,000 ÷ 30,000 = 12.5 servers of capacity.",
+     "Round up to 13 servers to cover every connection.",
+     "13 + 2 spare servers = 15 servers."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Wire up a live print queue",
+   "intro": "Match each job to the step that handles it. The server receiving the printer's report and the student's connection server are different machines.",
+   "given": "A campus printer reports job 74 at 65% completion. The student has a live progress page open. The page needs the latest percentage.",
+   "rows": [
+    [
+     "sender",
+     "save",
+     "route"
+    ],
+    [
+     "stream",
+     "order",
+     "slow"
+    ]
+   ],
+   "rowLabels": [
+    "Accept the report",
+    "Update the page"
+   ],
+   "slots": {
+    "sender": {
+     "role": "Confirm this printer was assigned job 74",
+     "answer": "assignment"
+    },
+    "save": {
+     "role": "Keep the current percentage available for reconnects",
+     "answer": "store"
+    },
+    "route": {
+     "role": "Notify servers listening for job 74 after saving",
+     "answer": "publish"
+    },
+    "stream": {
+     "role": "Deliver repeated one-way updates over open HTTP",
+     "answer": "sse"
+    },
+    "order": {
+     "role": "Reject a late event numbered below the displayed event",
+     "answer": "compare"
+    },
+    "slow": {
+     "role": "Limit pending progress data for a slow phone",
+     "answer": "latest"
+    }
+   },
+   "chips": [
+    {
+     "id": "push",
+     "label": "Push notification",
+     "does": "alerting a user after the app has closed"
+    },
+    {
+     "id": "sse",
+     "label": "SSE stream",
+     "does": "carrying server events to the open page over HTTP"
+    },
+    {
+     "id": "assignment",
+     "label": "Printer assignment check",
+     "does": "checking whether the reporting printer can update this job"
+    },
+    {
+     "id": "compare",
+     "label": "Event ID comparison",
+     "does": "displaying an event if its number exceeds the last displayed number"
+    },
+    {
+     "id": "replay",
+     "label": "Full history replay",
+     "does": "restoring every missed item when each one matters"
+    },
+    {
+     "id": "publish",
+     "label": "Job channel publish",
+     "does": "sending a live update across servers listening for that job"
+    },
+    {
+     "id": "store",
+     "label": "Latest state store",
+     "does": "saving the current progress before publishing it"
+    },
+    {
+     "id": "latest",
+     "label": "Latest pending value",
+     "does": "replacing older unsent percentages with the newest one"
+    }
+   ],
+   "done": "The printer is checked before writing. Saving before publishing gives reconnecting students a current value, and slow phones can skip obsolete percentages."
+  },
+  "design": {
+   "title": "Design live progress for private video exports",
+   "brief": "A video editing app shows export progress in a browser and a mobile app. Explain your transport choice, how a worker's report reaches the right viewer, and what happens when the viewer loses connectivity or closes the app.",
+   "constraints": [
+    "180,000 viewers each watch 1 private export. Each viewer may see their own export alone.",
+    "A worker reports progress every 6 seconds. Viewers send 0 live commands and want updates as they arrive.",
+    "One server handled 24,000 streams in testing. Include 2 spare servers.",
+    "A viewer may disconnect for 40 seconds. The latest percentage and completion status are enough."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Choose the live connection",
+     "points": [
+      "Polling every 6 seconds costs 30,000 requests per second on average and can add nearly 6 seconds of delay.",
+      "Use SSE for frequent one-way updates. A WebSocket becomes more useful if frequent commands also flow back.",
+      "Check export ownership before opening the stream. Native browser SSE commonly uses a login cookie because it cannot set a custom login header."
+     ]
+    },
+    {
+     "heading": "Route each progress report",
+     "points": [
+      "Accept an HTTP report after checking that the worker was assigned this export.",
+      "Save the numbered progress and status in a fast store before publishing to the export's channel.",
+      "The subscribed connection server forwards the event to the viewer. Keep the latest pending value for a slow viewer."
+     ]
+    },
+    {
+     "heading": "Recover the current state",
+     "points": [
+      "On reconnect, the browser sends Last-Event-ID if it has an event ID. A mobile library can handle reconnects and report the last ID.",
+      "Check access again, subscribe first, then read the saved state. Display the highest event ID seen so far.",
+      "If progress goes quiet unexpectedly, fetch current status. Pub/sub can lose events even while the stream looks open.",
+      "For a closed app, send a completion push. Fetch saved status on reopen because push may be delayed or disabled."
+     ]
+    },
+    {
+     "heading": "Plan capacity and restarts",
+     "points": [
+      "180,000 ÷ 24,000 = 7.5. Round up to 8 and add 2 spares for 10 servers. Idle streams also use memory.",
+      "Close connections gradually during releases. Use jitter and capped exponential backoff where the client controls retries.",
+      "Send heartbeats more frequently than the proxy's idle timeout and disable SSE buffering."
+     ]
+    }
+   ],
+   "checklist": [
+    "I explained the polling delay and why SSE fits this traffic.",
+    "I checked both worker assignment and viewer ownership.",
+    "I saved progress before publishing and explained cross-server routing.",
+    "I handled missing events, late events and a closed app.",
+    "I calculated capacity and planned for reconnect spikes."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"What if the export page also gets a live team chat?\"",
+    "answer": [
+     "Frequent messages now travel both ways. One WebSocket can carry chat and progress.",
+     "Recover the latest progress but restore every missed chat message. Redis pub/sub alone cannot replay them."
+    ],
+    "say": "\"I'd share a WebSocket but give chat and progress different recovery rules.\""
+   },
+   {
+    "q": "\"What if a browser opens eight live panels and some requests stall under HTTP/1.1?\"",
+    "answer": [
+     "Browsers often allow about six HTTP/1.1 connections per website. Open streams can occupy those connections.",
+     "Use HTTP/2 so multiple requests can share a connection."
+    ],
+    "say": "\"I'd check the browser's connection limit and use HTTP/2 for concurrent streams.\""
+   },
+   {
+    "q": "\"What if an older client supports HTTP requests but cannot consume an SSE stream?\"",
+    "answer": [
+     "For prompt updates, hold a long poll open until progress changes or a timeout expires.",
+     "Return an empty response on timeout. The client starts a fresh request after each response, including an empty timeout response.",
+     "If extra delay is acceptable, use periodic polling with staggered start times."
+    ],
+    "say": "\"I'd use long polling for prompt updates and account for a new request after each response.\""
+   }
+  ],
+  "interview": [
+   "I'd first ask how fresh the screen must be, who sends updates and whether missed items matter, because a slow-changing status can use staggered polling, while frequent two-way traffic makes WebSocket a good fit.",
+   "For 180,000 viewers watching private exports, polling every 6 seconds gives 30,000 requests per second and can add nearly 6 seconds of delay, so I'd check ownership and open an SSE stream for each viewer.",
+   "I'd verify the reporting worker, save numbered progress before publishing it to the export channel, and have the subscribed server forward it, keeping just the newest pending percentage for a slow viewer.",
+   "On reconnect I'd use the last event ID, subscribe before reading current progress and ignore older events, then cover silent gaps with a status fetch, spread retries with jitter and backoff, and fetch saved status when the app reopens even if a completion push was sent."
+  ],
+  "cheatsheet": {
+   "title": "Choose and recover live updates",
+   "points": [
+    "Average polling requests per second = active clients ÷ interval in seconds. Stagger the checks.",
+    "Long polling holds a request until news or timeout. Start a new request after the response.",
+    "Use SSE for frequent server updates and WebSocket for frequent messages both ways.",
+    "Check access, save before publishing, then route through the relevant pub/sub channel.",
+    "On reconnect, subscribe before reading state. Keep newer IDs for current state and recover every required history item.",
+    "Budget memory for open streams. Use heartbeats, jitter and capped backoff. Refresh saved status after reopening."
+   ]
+  }
+ },
+ "hi": {
+  "pre": [
+   {
+    "id": "adv-2.8-pre-1",
+    "scenario": "Ek university portal har 3 second mein check karta hai ki certificate ready hai ya nahi. Processing mein usually ek ghanta lagta hai. Students ko result ek minute late dikhe toh bhi chalega.",
+    "prompt": "Students ki zaroorat poori karte hue tum faltu requests kaise kam karoge?",
+    "choices": [
+     {
+      "text": "Har 60 second mein check karo aur start times thode alag rakho.",
+      "why": "Ek minute ka polling delay chalega. Requests alag waqt par aayengi toh achanak load bhi kam badhega.",
+      "best": true
+     },
+     {
+      "text": "Har 3 second mein check karo aur responses chhote rakho.",
+      "why": "Chhote responses se data bachega, lekin server ko utni hi requests sambhalni padengi."
+     },
+     {
+      "text": "Har 10 minute mein check karo aur start times thode alag rakho.",
+      "why": "Certificate ready hone ke baad portal ko pata chalne mein lagbhag 10 minute lag sakte hain."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.8-pre-2",
+    "scenario": "Parking display par 18 spots khaali dikh rahe hain. Network thodi der ke liye chala jaata hai. Is beech count 16, phir 12, phir 9 ho jaata hai.",
+    "prompt": "Display dobara connect ho toh drivers ko kya dikhna chahiye?",
+    "choices": [
+     {
+      "text": "Har missed count kuch second ke liye dikhao.",
+      "why": "Purane counts dikhane se kuch der tak aise spots khaali lagenge jo ab bhar chuke hain."
+     },
+     {
+      "text": "Seedha latest count 9 dikha do.",
+      "why": "Drivers ko abhi ki availability chahiye. Purane counts se parking dhoondhne mein madad nahi milegi.",
+      "best": true
+     },
+     {
+      "text": "Agla spot badalne tak 18 hi dikhao.",
+      "why": "Agar aur gaadiyan nahi hilti hain toh display kaafi der tak galat count dikha sakta hai."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-2.8-post-1",
+    "scenario": "Interviewer tumse spectators ke liye live auction page design karne ko kehta hai. Har 4 second mein nayi bid aati hai. Spectators bid nahi kar sakte aur unhe changes aate hi dikhne chahiye. Browser SSE support karta hai.",
+    "prompt": "Kaunsa approach sabse simple communication pattern se ye zaroorat poori karega?",
+    "choices": [
+     {
+      "text": "Har 4 second mein highest bid ke liye poll karo.",
+      "why": "Poll ke turant baad aayi bid dikhne mein lagbhag 4 second lag sakte hain."
+     },
+     {
+      "text": "Nayi bids ke liye SSE stream kholo.",
+      "why": "Server ek HTTP stream par baar-baar updates bhej sakta hai. Spectators ko wapas koi message nahi bhejna hai.",
+      "best": true
+     },
+     {
+      "text": "Dono taraf bid bhejne ke liye WebSocket kholo.",
+      "why": "WebSocket kaam karega, lekin spectator page par dono taraf baar-baar messages bhejne ki zaroorat nahi hai."
+     },
+     {
+      "text": "Har bid ke baad naya long poll shuru karo.",
+      "why": "Long polling se bid jaldi mil sakti hai, lekin har response ke baad nayi request chahiye."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.8-post-2",
+    "scenario": "Interviewer ek collaborative drawing room add karta hai. Har participant ek second mein kai baar pen movements bhejta hai aur baaki sabki movements turant dekhta hai.",
+    "prompt": "Is traffic ke liye kaunsa design sabse achha rahega?",
+    "choices": [
+     {
+      "text": "Strokes HTTP se bhejo aur incoming strokes ke liye poll karo.",
+      "why": "Polling mein do checks ke beech delay aata hai aur drawing ke waqt bahut requests banti hain."
+     },
+     {
+      "text": "Ek hi SSE stream par strokes bhejo aur receive karo.",
+      "why": "SSE par events server se client tak jaate hain. Usi stream par pen movements wapas nahi bhej sakte."
+     },
+     {
+      "text": "Dono taraf strokes ke liye ek WebSocket use karo.",
+      "why": "Dono taraf baar-baar naya data aata hai. Khule connection par koi bhi side message bhej sakti hai.",
+      "best": true
+     },
+     {
+      "text": "Strokes HTTP se bhejo aur replies ke liye long poll karo.",
+      "why": "Ye chal sakta hai, lekin frequent strokes ki wajah se baar-baar HTTP requests aur naye long polls banenge."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.8-post-3",
+    "scenario": "On call tumhe Nginx logs mein 'upstream timed out' milta hai. SSE dashboard 45 second tak data na aane par disconnect hota hai. Traffic lautne par updates batches mein bhi dikhte hain. Nginx buffering on hai.",
+    "prompt": "Kaunsa change dono problems ko address karega?",
+    "choices": [
+     {
+      "text": "Har 60 second heartbeat bhejo aur buffering band karo.",
+      "why": "Pehli heartbeat aane se pehle hi 45-second timeout stream band kar sakta hai."
+     },
+     {
+      "text": "Har 12 second heartbeat bhejo aur buffering on rakho.",
+      "why": "Heartbeats se idle timeout ki problem kam hogi, lekin buffering ab bhi updates rok sakti hai."
+     },
+     {
+      "text": "Timeout 90 second karo aur buffering on rakho.",
+      "why": "Zyada der tak data na aaye toh stream phir toot sakti hai aur updates ab bhi batches mein aa sakte hain."
+     },
+     {
+      "text": "Har 12 second heartbeat bhejo aur buffering band karo.",
+      "why": "Idle timeout se pehle regular traffic aa jaata hai. Buffering band hone par Nginx events jaldi forward kar sakta hai.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-2.8-post-4",
+    "scenario": "Release ke waqt ek connection server restart hota hai. Uske 32,000 mobile clients ek saath reconnect karte hain. Kai attempts fail hote hain aur agli wave phir ek saath baaki servers par aati hai.",
+    "prompt": "Kaunsi client retry policy baar-baar aane wala load aur ek saath aane wale spikes dono kam karegi?",
+    "choices": [
+     {
+      "text": "Retry delay ek limit tak double karo aur jitter lagao.",
+      "why": "Backoff se failures ke waqt retries kam hoti hain. Jitter se attempts alag-alag waqt par hote hain.",
+      "best": true
+     },
+     {
+      "text": "Sabka retry delay ek hi schedule par limit tak double karo.",
+      "why": "Retries kam hongi, lekin saath fail hue clients phir saath hi retry kar sakte hain."
+     },
+     {
+      "text": "Har 2 second mein thode random fark ke saath retry karo.",
+      "why": "Random fark se attempts phailenge, lekin failure lamba chala toh retry rate high hi rahega."
+     },
+     {
+      "text": "Sab 10 second saath ruko aur phir tez retries shuru karo.",
+      "why": "Sabka wait same hone se spike bas baad mein aayega. Tez retries phir load badha dengi."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.8-post-5",
+    "scenario": "Design review mein live water-level gauge ka reconnect flow ye hai. Pehle saved update 81 padho, phir gauge ke Redis pub/sub channel ko subscribe karo. In dono steps ke beech update 82 save aur publish hota hai. Uske baad koi reading nahi aati.",
+    "prompt": "Kaunsa change us gap ko band karega jiski wajah se gauge 81 par atka hai?",
+    "choices": [
+     {
+      "text": "Pehle store padho aur pub/sub se replay maango.",
+      "why": "Redis pub/sub missed readings ko replay ke liye save karke nahi rakhta."
+     },
+     {
+      "text": "Pehle subscribe karo, phir latest saved reading padho.",
+      "why": "Subscription active hone par pehle ke updates store se aur naye updates channel se mil sakte hain. Sabse bada update number rakho.",
+      "best": true
+     },
+     {
+      "text": "Pehle store padho aur heartbeat ki frequency badhao.",
+      "why": "Heartbeats se chupchaap toote connections ka pata lagta hai. Unse missed reading wapas nahi milti."
+     },
+     {
+      "text": "Pehle store padho aur zyada delay ke saath reconnect karo.",
+      "why": "Wait karne se timing badlegi, lekin read aur subscribe ke beech gap rahega."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-2.8-est-1",
+    "prompt": "Average mein har second kitni polling requests ko koi nayi reading nahi milti?",
+    "given": [
+     "240,000 khule dashboards mein se har ek 3 second mein ek baar poll karta hai.",
+     "Har dashboard ko 12 second mein ek nayi reading milti hai. Uske chaar polls mein se ek ko ye nayi reading milti hai."
+    ],
+    "unit": "requests/s",
+    "answer": 60000,
+    "tolerance": 0.05,
+    "working": [
+     "240,000 ÷ 3 = average mein 80,000 polling requests per second.",
+     "Chaar mein se teen polls ko nayi reading nahi milti.",
+     "80,000 × 3 ÷ 4 = har second 60,000 requests mein koi change nahi milta."
+    ]
+   },
+   {
+    "id": "adv-2.8-est-2",
+    "prompt": "Tay kiye gaye spare servers mila kar tumhe kitne connection servers chahiye?",
+    "given": [
+     "375,000 viewers hain aur har viewer ki ek stream khuli hai.",
+     "Is workload ke test mein ek server 30,000 open streams sambhalta hai. Maano load barabar distribute hota hai.",
+     "2 aur servers spare rakho."
+    ],
+    "unit": "servers",
+    "answer": 15,
+    "tolerance": 0.05,
+    "working": [
+     "375,000 ÷ 30,000 = 12.5 servers ki capacity.",
+     "Saare connections ke liye round up karke 13 servers lo.",
+     "13 + 2 spare servers = 15 servers."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Live print queue ka flow banao",
+   "intro": "Har job ko uske sahi step se match karo. Printer ki report lene wala server aur student ka connection server alag machines hain.",
+   "given": "Campus printer batata hai ki job 74 ka 65% kaam ho gaya hai. Student ka live progress page khula hai. Page ko latest percentage chahiye.",
+   "rows": [
+    [
+     "sender",
+     "save",
+     "route"
+    ],
+    [
+     "stream",
+     "order",
+     "slow"
+    ]
+   ],
+   "rowLabels": [
+    "Report accept karo",
+    "Page update karo"
+   ],
+   "slots": {
+    "sender": {
+     "role": "Check karo ki job 74 isi printer ko mili thi",
+     "answer": "assignment"
+    },
+    "save": {
+     "role": "Reconnect ke liye current percentage sambhal kar rakho",
+     "answer": "store"
+    },
+    "route": {
+     "role": "Save karne ke baad job 74 sun rahe servers ko batao",
+     "answer": "publish"
+    },
+    "stream": {
+     "role": "Khule HTTP connection par baar-baar one-way updates bhejo",
+     "answer": "sse"
+    },
+    "order": {
+     "role": "Displayed event se chhote number wala late event hatao",
+     "answer": "compare"
+    },
+    "slow": {
+     "role": "Slow phone ke liye pending progress data kam rakho",
+     "answer": "latest"
+    }
+   },
+   "chips": [
+    {
+     "id": "push",
+     "label": "Push notification",
+     "does": "App band hone ke baad user ko alert bhejna"
+    },
+    {
+     "id": "sse",
+     "label": "SSE stream",
+     "does": "HTTP par server events khule page tak bhejna"
+    },
+    {
+     "id": "assignment",
+     "label": "Printer assignment check",
+     "does": "Check karna ki ye printer job update kar sakta hai ya nahi"
+    },
+    {
+     "id": "compare",
+     "label": "Event ID comparison",
+     "does": "Event ka number pichhle displayed number se bada ho toh use dikhana"
+    },
+    {
+     "id": "replay",
+     "label": "Poori history replay",
+     "does": "Har item zaroori ho toh saare missed items wapas dena"
+    },
+    {
+     "id": "publish",
+     "label": "Job channel publish",
+     "does": "Us job ko sun rahe servers tak live update pahunchana"
+    },
+    {
+     "id": "store",
+     "label": "Latest state store",
+     "does": "Publish karne se pehle current progress save karna"
+    },
+    {
+     "id": "latest",
+     "label": "Latest pending value",
+     "does": "Purane unsent percentages ki jagah latest percentage rakhna"
+    }
+   ],
+   "done": "Write se pehle printer check hota hai. Publish se pehle save karne par reconnect karne wale students ko current value milti hai aur slow phones purane percentages skip kar sakte hain."
+  },
+  "design": {
+   "title": "Private video exports ke liye live progress design karo",
+   "brief": "Ek video editing app browser aur mobile app mein export progress dikhati hai. Samjhao ki tum kaunsa transport chunoge, worker ki report sahi viewer tak kaise pahunchegi aur network jaane ya app band hone par kya hoga.",
+   "constraints": [
+    "180,000 viewers mein se har ek 1 private export dekhta hai. Har viewer sirf apna export dekh sakta hai.",
+    "Worker har 6 second mein progress bhejta hai. Viewers 0 live commands bhejte hain aur updates aate hi dekhna chahte hain.",
+    "Test mein ek server ne 24,000 streams sambhali. 2 spare servers bhi rakho.",
+    "Viewer 40 second ke liye disconnect ho sakta hai. Latest percentage aur completion status kaafi hain."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Live connection chuno",
+     "points": [
+      "Har 6 second polling se average 30,000 requests per second aayengi aur lagbhag 6 second ka extra delay ho sakta hai.",
+      "Frequent one-way updates ke liye SSE use karo. Agar baar-baar commands wapas bhi jaayen toh WebSocket zyada useful hoga.",
+      "Stream kholne se pehle export ownership check karo. Native browser SSE mein custom login header set nahi kar sakte, isliye login cookie common hai."
+     ]
+    },
+    {
+     "heading": "Har progress report route karo",
+     "points": [
+      "Check karo ki export isi worker ko mila hai, phir uski HTTP report accept karo.",
+      "Export ke channel par publish karne se pehle numbered progress aur status fast store mein save karo.",
+      "Subscribed connection server event viewer tak bhejta hai. Slow viewer ke liye latest pending value rakho."
+     ]
+    },
+    {
+     "heading": "Current state wapas lao",
+     "points": [
+      "Reconnect par browser ke paas event ID ho toh woh Last-Event-ID bhejta hai. Mobile library reconnect sambhal kar last ID bhej sakti hai.",
+      "Access phir check karo, pehle subscribe karo aur phir saved state padho. Ab tak ki sabse badi event ID wala update dikhao.",
+      "Agar progress achanak kaafi der tak na aaye toh current status fetch karo. Stream khuli dikhne par bhi pub/sub events kho sakta hai.",
+      "Band app ke liye completion push bhejo. App khulne par saved status fetch karo kyunki push late aa sakta hai ya disabled ho sakta hai."
+     ]
+    },
+    {
+     "heading": "Capacity aur restarts plan karo",
+     "points": [
+      "180,000 ÷ 24,000 = 7.5. Round up karke 8 lo aur 2 spare jodo, toh 10 servers chahiye. Idle streams bhi memory leti hain.",
+      "Release ke waqt connections dheere-dheere band karo. Jahan client retries control karta hai, wahan jitter aur capped exponential backoff lagao.",
+      "Proxy ke idle timeout se chhote interval par heartbeats bhejo aur SSE buffering band karo."
+     ]
+    }
+   ],
+   "checklist": [
+    "Maine polling delay aur is traffic ke liye SSE chunne ki wajah samjhayi.",
+    "Maine worker assignment aur viewer ownership dono check kiye.",
+    "Maine publish se pehle progress save ki aur cross-server routing samjhayi.",
+    "Maine missed events, late events aur band app handle kiye.",
+    "Maine capacity calculate ki aur reconnect spikes ka plan banaya."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"Agar export page par live team chat bhi aa jaaye toh?\"",
+    "answer": [
+     "Ab frequent messages dono taraf jaate hain. Ek WebSocket chat aur progress dono sambhal sakta hai.",
+     "Latest progress wapas lao, lekin har missed chat message bhi do. Akela Redis pub/sub unhe replay nahi kar sakta."
+    ],
+    "say": "\"Main ek WebSocket share karunga, lekin chat aur progress ke recovery rules alag rakhunga.\""
+   },
+   {
+    "q": "\"Agar browser mein aath live panels khulne par HTTP/1.1 ki kuch requests atak jaayen toh?\"",
+    "answer": [
+     "Browsers aksar ek website ke liye lagbhag chhe HTTP/1.1 connections dete hain. Open streams unhe busy rakh sakti hain.",
+     "HTTP/2 use karo taaki kai requests ek connection share kar saken."
+    ],
+    "say": "\"Main browser ki connection limit check karunga aur concurrent streams ke liye HTTP/2 use karunga.\""
+   },
+   {
+    "q": "\"Agar purana client HTTP requests bhej sakta hai lekin SSE stream nahi padh sakta toh?\"",
+    "answer": [
+     "Jaldi updates ke liye long poll ko progress badalne ya timeout hone tak khula rakho.",
+     "Timeout par khaali response do. Har response ke baad, timeout wale khaali response par bhi, client nayi request shuru kare.",
+     "Agar extra delay chalega toh alag-alag start times ke saath periodic polling use karo."
+    ],
+    "say": "\"Main jaldi updates ke liye long polling use karunga aur har response ke baad nayi request ka load bhi ginunga.\""
+   }
+  ],
+  "interview": [
+   "Main pehle poochunga ki screen kitni fresh chahiye, updates kaun bhejta hai aur missed items kitne zaroori hain, kyunki dheere badalne wale status ke liye staggered polling chalti hai aur frequent two-way traffic ke liye WebSocket achha hai.",
+   "180,000 viewers ke private exports mein har 6 second polling se 30,000 requests per second aati hain aur lagbhag 6 second extra delay ho sakta hai, isliye main ownership check karke har viewer ke liye SSE stream kholunga.",
+   "Main report bhejne wale worker ko verify karunga, numbered progress ko export channel par publish karne se pehle save karunga aur subscribed server se viewer tak bhejunga, slow viewer ke liye bas latest pending percentage rakhunga.",
+   "Reconnect par main last event ID use karunga, current progress padhne se pehle subscribe karunga aur purane events ignore karunga, phir der tak koi update na aaye toh status fetch karunga, jitter aur backoff se retries phailaunga aur completion push bhejne ke baad bhi app khulne par saved status launga."
+  ],
+  "cheatsheet": {
+   "title": "Live updates chuno aur recover karo",
+   "points": [
+    "Average polling requests per second = active clients ÷ interval in seconds. Checks alag waqt par rakho.",
+    "Long polling mein update ya timeout tak request khuli rehti hai. Response ke baad nayi request shuru karo.",
+    "Frequent server updates ke liye SSE aur dono taraf frequent messages ke liye WebSocket use karo.",
+    "Access check karo, publish se pehle save karo, phir sahi pub/sub channel se route karo.",
+    "Reconnect par state padhne se pehle subscribe karo. Current state ke liye nayi IDs rakho aur history ka har zaroori item recover karo.",
+    "Open streams ke liye memory ka hisaab rakho. Heartbeats, jitter aur capped backoff use karo. App dobara khulne par saved status refresh karo."
+   ]
+  }
+ }
+}

@@ -1,0 +1,768 @@
+{
+ "en": {
+  "pre": [
+   {
+    "id": "adv-1.4-pre-1",
+    "scenario": "A ticketing app puts each booking in a shared work queue. The email worker finishes a booking and removes it. The reporting worker still needs that booking.",
+    "prompt": "Which change would let both teams read every booking at their own pace?",
+    "choices": [
+     {
+      "text": "Keep the bookings and track each team's reading position.",
+      "why": "Each team can return to its own position even after the other team finishes.",
+      "best": true
+     },
+     {
+      "text": "Add more reporting workers to the shared work queue.",
+      "why": "More workers can divide the work, but they cannot read a booking that has been removed."
+     },
+     {
+      "text": "Make the email worker wait before removing each booking.",
+      "why": "A slow reporting worker can still miss the booking when the wait ends."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.4-pre-2",
+    "scenario": "A gym app adds 8 sessions to a membership. The worker crashes before recording its progress. After restart, it gets the same purchase again.",
+    "prompt": "What should the worker check before adding another 8 sessions?",
+    "choices": [
+     {
+      "text": "Whether the member already has 8 sessions left.",
+      "why": "The member could have 8 sessions left from a different purchase."
+     },
+     {
+      "text": "Whether this purchase ID was already applied.",
+      "why": "The ID distinguishes a repeated purchase record from a genuine second purchase.",
+      "best": true
+     },
+     {
+      "text": "Whether the same worker handled the previous request.",
+      "why": "A different worker could receive the same purchase after a crash."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-1.4-post-1",
+    "scenario": "An interviewer asks you to design a stream for 20,000 ride events per second. Billing and analytics both need every event. Analytics also needs to rerun reports from retained events.",
+    "prompt": "Which setup fits these requirements?",
+    "choices": [
+     {
+      "text": "Use Kafka with both teams in one consumer group.",
+      "why": "Workers in one group divide partitions. Each team would miss some events."
+     },
+     {
+      "text": "Use one SQS queue with workers from both teams.",
+      "why": "The workers compete for jobs. Once a job is removed, analytics cannot replay it from that queue."
+     },
+     {
+      "text": "Use Kafka with a consumer group per team.",
+      "why": "Both groups can read the full stream independently. Analytics can revisit events within retention.",
+      "best": true
+     },
+     {
+      "text": "Use RabbitMQ to route each ride to one team.",
+      "why": "Routing each ride to one team leaves the other team without that ride."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.4-post-2",
+    "scenario": "An interviewer shows you a document editor. Many users edit the same document. The service publishes edits in save order. A large organisation owns most documents.",
+    "prompt": "Which key preserves edit order per document while spreading that organisation's documents across partitions?",
+    "choices": [
+     {
+      "text": "Use the editing user's ID.",
+      "why": "Different editors of the same document could send edits to different partitions."
+     },
+     {
+      "text": "Use the document's own ID.",
+      "why": "Edits for one document stay together. Different documents can use different partitions.",
+      "best": true
+     },
+     {
+      "text": "Use the owning organisation's ID.",
+      "why": "The largest organisation would put most traffic on one partition."
+     },
+     {
+      "text": "Use each edit's unique ID.",
+      "why": "Successive edits can land in different partitions, where processing order can differ."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.4-post-3",
+    "scenario": "A food delivery app has two Kafka workers. One updates the rider's position on the map, and a new position comes every 3 seconds. The other adds refunds to wallets. Either worker can crash at any moment.",
+    "prompt": "When should each worker save its offset?",
+    "choices": [
+     {
+      "text": "Before the work in both, so that no event is ever processed twice.",
+      "why": "If the refund worker crashes after saving the offset, the customer never gets the refund."
+     },
+     {
+      "text": "After the work in both, so that no refund needs a duplicate check.",
+      "why": "A crash before the offset is saved brings the same refund again. Without a check, the wallet gets it twice."
+     },
+     {
+      "text": "After the work for positions, and before the work for refunds.",
+      "why": "This is the wrong way round. A lost position is soon replaced, but a lost refund is lost money."
+     },
+     {
+      "text": "Before the work for positions. After it for refunds, with an ID check.",
+      "why": "Positions can use at most once, because the next one comes in 3 seconds. Refunds need at least once, and the ID check stops a second payment.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-1.4-post-4",
+    "scenario": "On call, you find a library loan event missing its book ID. The loan ID is present. Repeated attempts fail. Later events for this loan and other loans are waiting in the same partition.",
+    "prompt": "How do you unblock other loans while protecting this loan's event order?",
+    "choices": [
+     {
+      "text": "Save it to a dead-letter queue, alert, and hold later events for this loan.",
+      "why": "Once the bad event is saved, unrelated loans can continue. The affected loan can resume in order after repair.",
+      "best": true
+     },
+     {
+      "text": "Retry it with longer waits and keep later events in the partition blocked.",
+      "why": "Waiting cannot supply the missing book ID. Other loans remain blocked."
+     },
+     {
+      "text": "Save it to a dead-letter queue, alert, and process every later event immediately.",
+      "why": "Later events for this loan could take effect before the missing event is fixed."
+     },
+     {
+      "text": "Record the failure in logs, advance the offset, and discard this loan's later events.",
+      "why": "Discarding those events loses the sequence needed to recover the loan."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.4-post-5",
+    "scenario": "A design review shows this worker flow for adding prepaid data. It commits the unique event ID, adds 2 GB in a separate transaction, then saves the offset. On a duplicate ID it skips the event.",
+    "prompt": "Which flaw can leave a customer without the 2 GB after a crash?",
+    "choices": [
+     {
+      "text": "Saving the offset last prevents the worker from reading the event again.",
+      "why": "A crash before that save can cause the event to be read again."
+     },
+     {
+      "text": "A unique event ID blocks later purchases made by the same customer.",
+      "why": "A separate purchase has a different event ID and can be applied."
+     },
+     {
+      "text": "The ID can commit before the data credit takes effect.",
+      "why": "A crash in that gap makes the retry look complete. Save the ID and credit in one transaction.",
+      "best": true
+     },
+     {
+      "text": "Reading the event again removes the credit from the previous attempt.",
+      "why": "A repeated read does not undo a committed credit. The risk comes from the two separate commits."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-1.4-est-1",
+    "prompt": "How many workers in the indexing group will have no partition?",
+    "given": [
+     "The stream has 8 partitions and the indexing group has 13 workers.",
+     "Each partition goes to a different worker in this group. A separate audit group has 4 workers."
+    ],
+    "unit": "workers",
+    "answer": 5,
+    "tolerance": 0.05,
+    "working": [
+     "The 8 partitions give work to 8 indexing workers.",
+     "13 - 8 = 5 idle workers. The audit group has its own assignments."
+    ]
+   },
+   {
+    "id": "adv-1.4-est-2",
+    "prompt": "How long will one partition take to clear its lag while events keep arriving?",
+    "given": [
+     "The partition has 3,600 unread events.",
+     "It receives 90 events per second. Its worker processes 150 events per second. Both rates stay constant."
+    ],
+    "unit": "s",
+    "answer": 60,
+    "tolerance": 0.05,
+    "working": [
+     "Lag falls by 150 - 90 = 60 events per second.",
+     "3,600 / 60 = 60 seconds."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Rebuild a cinema's ticket counts",
+   "intro": "Match each recovery job to the step that does it. Keep live sales running during the rebuild.",
+   "given": "A bug counted cancellations as sales. You have fixed the code. A snapshot from before the bug includes counts, processed IDs and each partition's next offset. The stream still holds every event since then.",
+   "rows": [
+    [
+     "base",
+     "seen",
+     "start"
+    ],
+    [
+     "quiet",
+     "apply",
+     "switch"
+    ]
+   ],
+   "rowLabels": [
+    "Prepare the new table",
+    "Rebuild and switch"
+   ],
+   "slots": {
+    "base": {
+     "role": "Set the starting ticket totals",
+     "answer": "counts"
+    },
+    "seen": {
+     "role": "Mark work already included in those totals",
+     "answer": "ids"
+    },
+    "start": {
+     "role": "Find where each partition should resume",
+     "answer": "offsets"
+    },
+    "quiet": {
+     "role": "Prevent old booking alerts reaching customers",
+     "answer": "mute"
+    },
+    "apply": {
+     "role": "Recalculate changes since the snapshot",
+     "answer": "replay"
+    },
+    "switch": {
+     "role": "Show corrected totals once caught up",
+     "answer": "reads"
+    }
+   },
+   "chips": [
+    {
+     "id": "reads",
+     "label": "Switch app reads",
+     "does": "directing the app to the rebuilt table"
+    },
+    {
+     "id": "counts",
+     "label": "Snapshot counts",
+     "does": "setting the new table's initial totals"
+    },
+    {
+     "id": "offsets",
+     "label": "Saved next offsets",
+     "does": "locating the first unread event per partition"
+    },
+    {
+     "id": "latest",
+     "label": "Live processed IDs",
+     "does": "identifying work the live worker has completed, including events after the snapshot"
+    },
+    {
+     "id": "ids",
+     "label": "Snapshot event IDs",
+     "does": "recognising events already reflected in the snapshot"
+    },
+    {
+     "id": "mute",
+     "label": "Disable replay notifications",
+     "does": "suppressing customer messages during the rebuild"
+    },
+    {
+     "id": "end",
+     "label": "Latest stream offsets",
+     "does": "starting at the stream's current end and skipping the history"
+    },
+    {
+     "id": "replay",
+     "label": "Replay fixed code",
+     "does": "applying retained events with the corrected logic"
+    }
+   ],
+   "done": "The new table starts from a consistent snapshot. Replay catches up silently, then the app switches reads and the new worker keeps processing incoming events."
+  },
+  "design": {
+   "title": "Design a live match score stream",
+   "brief": "A sports app records score changes and corrections. Design how the scoreboard and statistics teams consume them. Explain how you keep scores accurate through crashes and bad events.",
+   "constraints": [
+    "The service publishes 12,000 events per second across 800 matches, in save order per match.",
+    "Both teams need every event. Statistics must be able to rebuild the last 6 hours.",
+    "There are 12 partitions and 16 scoreboard workers in one group.",
+    "One scoring event adds 4 runs. A retry must leave the total increase at 4 runs."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Choose the stream and key",
+     "points": [
+      "Use Kafka with enough retention to cover the 6-hour rebuild and the time needed to replay it.",
+      "Key by match ID. Publish increasing sequence numbers in save order and process each partition sequentially.",
+      "Have the app ignore an older score version if a newer one is already visible."
+     ]
+    },
+    {
+     "heading": "Divide the work",
+     "points": [
+      "Give scoreboard and statistics separate consumer groups with independent offsets.",
+      "At most 12 scoreboard workers can own partitions at once. At least 4 will be idle.",
+      "Alert on rising lag per group and partition. Check the processing cost of each event."
+     ]
+    },
+    {
+     "heading": "Handle repeats and failures",
+     "points": [
+      "Insert the unique event ID and add 4 runs in one database transaction. Save the next offset after commit.",
+      "On a duplicate in the processed event ID table, roll back the attempt and advance the offset. Other errors need separate handling.",
+      "Retry temporary failures a limited number of times with increasing waits. Save malformed events to a dead-letter queue and alert.",
+      "Hold later events for the affected match. Let other matches continue after the failed event is safely stored."
+     ]
+    },
+    {
+     "heading": "Rebuild statistics",
+     "points": [
+      "Start a new table from a snapshot before the affected period, with its processed IDs and next offset per partition.",
+      "Replay with fixed code and messages disabled. Switch reads after catching up and keep the new worker running."
+     ]
+    }
+   ],
+   "checklist": [
+    "I explained why both teams get every event.",
+    "I kept one match's changes in save order.",
+    "I accounted for idle workers and rising lag.",
+    "I showed why a retry cannot add another 4 runs to the database.",
+    "I covered bad events and a safe statistics rebuild."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"What if we increase the partition count from 12 to 24 during a match?\"",
+    "answer": [
+     "The same match ID may map to a different partition after the change. Newer events could finish first.",
+     "Pause publishing, finish pending work on the old partitions, increase the count, then resume publishing in order."
+    ],
+    "say": "\"I'd drain the old partitions before changing the count so a newer score can't overtake pending updates.\""
+   },
+   {
+    "q": "\"What if the SMS provider accepts a score alert and the worker crashes before saving its offset?\"",
+    "answer": [
+     "The event may be delivered again, so the worker may repeat the SMS request.",
+     "Reuse the same message ID if the provider guarantees one send per ID. Without that guarantee, duplicate SMS messages are possible."
+    ],
+    "say": "\"I can protect the database update with a transaction, but a single SMS also depends on the provider's guarantee.\""
+   },
+   {
+    "q": "\"What if a healthy worker keeps losing its partition while processing large batches?\"",
+    "answer": [
+     "Check how long it takes to request more events. Kafka may reassign the partition if the worker waits too long.",
+     "Reduce the batch size so the worker can finish in time. Keep duplicate handling in place for repeated events."
+    ],
+    "say": "\"I'd measure the gap between requests for events and size each batch so the worker can finish before it loses the partition.\""
+   }
+  ],
+  "interview": [
+   "When several teams need the same high-volume events and may need to replay them, I'd use a retained Kafka stream with a separate consumer group for each team, so a slow report doesn't hold up live updates.",
+   "For live scores, I'd publish changes in save order with match ID as the key, process each partition sequentially, and use increasing version numbers so a late update can't take the screen back to an older score.",
+   "I'd save offsets after processing and expect at-least-once delivery, so I'd commit the unique event ID and score change together, and check the SMS provider's duplicate handling before promising a single alert.",
+   "I'd watch lag by group and partition, retry temporary failures with increasing waits, and send malformed events to a dead-letter queue with an alert while holding later updates for the affected match so other matches can continue."
+  ],
+  "cheatsheet": {
+   "title": "Kafka decisions to remember",
+   "points": [
+    "A queue divides jobs. A retained stream lets independent groups read and replay events.",
+    "Key by the entity that needs order. Publish in order and process each partition sequentially.",
+    "One partition has one active owner per group. Watch lag before adding workers.",
+    "At most once can lose an event. At least once can repeat it, so save its ID with the database change, then save the offset. Kafka's exactly once does not cover an outside database or SMS.",
+    "Limit retries, increase waits, and alert on dead letters. Hold later events for the affected entity.",
+    "Replay from matching snapshot data, IDs and offsets. Disable messages and switch reads after catching up."
+   ]
+  }
+ },
+ "hi": {
+  "pre": [
+   {
+    "id": "adv-1.4-pre-1",
+    "scenario": "Ek ticketing app har booking ko shared work queue mein daalta hai. Email worker booking ka kaam karke use hata deta hai. Reporting worker ko bhi woh booking chahiye.",
+    "prompt": "Kis change se dono teams har booking apni speed se padh paayengi?",
+    "choices": [
+     {
+      "text": "Bookings rakho aur har team ki reading position track karo.",
+      "why": "Doosri team ka kaam khatam hone ke baad bhi har team apni position se padh sakti hai.",
+      "best": true
+     },
+     {
+      "text": "Shared work queue mein aur reporting workers lagao.",
+      "why": "Zyada workers kaam baant sakte hain, par hati hui booking nahi padh sakte."
+     },
+     {
+      "text": "Email worker ko har booking hatane se pehle thoda rukne do.",
+      "why": "Wait khatam hone par slow reporting worker ab bhi booking miss kar sakta hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.4-pre-2",
+    "scenario": "Gym app ek membership mein 8 sessions jodta hai. Worker apni progress save karne se pehle crash ho jaata hai. Restart par use wahi purchase phir milti hai.",
+    "prompt": "Aur 8 sessions jodne se pehle worker ko kya check karna chahiye?",
+    "choices": [
+     {
+      "text": "Kya member ke paas pehle se 8 sessions bache hain.",
+      "why": "Member ke 8 sessions kisi aur purchase se bhi bache ho sakte hain."
+     },
+     {
+      "text": "Kya is purchase ID ke sessions pehle jud chuke hain.",
+      "why": "ID se pata chalega ki wahi record dobara aaya hai ya sach mein doosri purchase hui hai.",
+      "best": true
+     },
+     {
+      "text": "Kya pichhli request bhi isi worker ne handle ki thi.",
+      "why": "Crash ke baad wahi purchase kisi doosre worker ko bhi mil sakti hai."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-1.4-post-1",
+    "scenario": "Interviewer tumse 20,000 ride events per second ke liye stream design karne ko kehta hai. Billing aur analytics dono ko har event chahiye. Analytics ko purane events se reports dobara bhi banani hain.",
+    "prompt": "Kaunsa setup in requirements ke liye sahi hai?",
+    "choices": [
+     {
+      "text": "Kafka mein dono teams ko ek consumer group mein rakho.",
+      "why": "Ek group ke workers partitions baant lete hain. Har team ke kuch events chhoot jaayenge."
+     },
+     {
+      "text": "Ek SQS queue mein dono teams ke workers lagao.",
+      "why": "Workers aapas mein jobs baantenge. Job hatne ke baad analytics use us queue se replay nahi kar paayegi."
+     },
+     {
+      "text": "Kafka mein har team ka alag consumer group rakho.",
+      "why": "Dono groups poori stream apni speed se padh sakte hain. Retention ke andar analytics purane events dobara padh sakti hai.",
+      "best": true
+     },
+     {
+      "text": "RabbitMQ se har ride kisi ek team ko route karo.",
+      "why": "Har ride ek team ko bhejne se doosri team ko woh ride nahi milegi."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.4-post-2",
+    "scenario": "Interviewer tumhe ek document editor dikhata hai. Kai users ek hi document edit karte hain. Service edits ko save hone ke order mein publish karti hai. Zyaadatar documents ek badi organisation ke hain.",
+    "prompt": "Kaunsi key har document ke edits ka order rakhegi aur us organisation ke documents ko partitions mein baant sakegi?",
+    "choices": [
+     {
+      "text": "Edit karne wale user ki ID lo.",
+      "why": "Ek document ke alag editors ke edits alag partitions mein ja sakte hain."
+     },
+     {
+      "text": "Us document ki apni ID lo.",
+      "why": "Ek document ke edits saath rahenge. Alag documents alag partitions mein ja sakte hain.",
+      "best": true
+     },
+     {
+      "text": "Document ki organisation ki ID lo.",
+      "why": "Sabse badi organisation ka zyaadatar traffic ek hi partition par aa jaayega."
+     },
+     {
+      "text": "Har edit ki unique ID lo.",
+      "why": "Lagaataar aaye edits alag partitions mein ja sakte hain, jahan processing ka order badal sakta hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.4-post-3",
+    "scenario": "Food delivery app mein do Kafka workers hain. Ek map par rider ki position update karta hai, aur har 3 second mein nayi position aati hai. Doosra wallet mein refund jodta hai. Dono mein se koi bhi worker kabhi bhi crash ho sakta hai.",
+    "prompt": "Har worker ko apna offset kab save karna chahiye?",
+    "choices": [
+     {
+      "text": "Dono mein kaam se pehle, taaki koi event do baar process na ho.",
+      "why": "Refund worker offset save karke crash ho jaaye, toh customer ko refund kabhi nahi milega."
+     },
+     {
+      "text": "Dono mein kaam ke baad, taaki refund mein duplicate check na karna pade.",
+      "why": "Offset save hone se pehle crash hua, toh wahi refund phir aayega. Check na ho toh wallet mein paise do baar judenge."
+     },
+     {
+      "text": "Position mein kaam ke baad, aur refund mein kaam se pehle.",
+      "why": "Yeh ulta hai. Position kho jaaye toh jaldi nayi aa jaati hai, lekin refund kho jaaye toh customer ka paisa gaya."
+     },
+     {
+      "text": "Position mein kaam se pehle. Refund mein kaam ke baad, ID check ke saath.",
+      "why": "Position ke liye at most once theek hai, kyunki agli position 3 second mein aa jaati hai. Refund ke liye at least once chahiye, aur ID check paise do baar judne se rokta hai.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-1.4-post-4",
+    "scenario": "On call tumhe library ka ek loan event milta hai jismein book ID missing hai. Loan ID maujood hai. Baar baar try karne par bhi failure aa raha hai. Isi partition mein is loan aur doosre loans ke events ruke hain.",
+    "prompt": "Is loan ka event order bachaate hue doosre loans ka kaam kaise chalaoge?",
+    "choices": [
+     {
+      "text": "Ise dead-letter queue mein save karo, alert bhejo aur is loan ke agle events roko.",
+      "why": "Kharab event save hote hi doosre loans ka kaam chal sakta hai. Fix ke baad is loan ke events order mein chal sakte hain.",
+      "best": true
+     },
+     {
+      "text": "Lambe gap ke saath retry karo aur partition ke agle events ko roke rakho.",
+      "why": "Wait karne se missing book ID nahi aayegi. Doosre loans bhi ruke rahenge."
+     },
+     {
+      "text": "Ise dead-letter queue mein save karo, alert bhejo aur saare agle events turant chalao.",
+      "why": "Isi loan ke agle events kharab event fix hone se pehle apply ho sakte hain."
+     },
+     {
+      "text": "Failure log karo, offset aage badhao aur is loan ke agle events hata do.",
+      "why": "Events hata doge toh loan ko recover karne ke liye poora sequence nahi bachega."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.4-post-5",
+    "scenario": "Design review mein prepaid data jodne ka worker flow dikhta hai. Pehle unique event ID commit hoti hai, phir alag transaction mein 2 GB judta hai, phir offset save hota hai. Duplicate ID par worker event skip karta hai.",
+    "prompt": "Kis kami ki wajah se crash ke baad customer ko 2 GB nahi mil paayega?",
+    "choices": [
+     {
+      "text": "Offset aakhir mein save karne se worker event dobara nahi padh paata.",
+      "why": "Offset save hone se pehle crash hua toh event phir padha ja sakta hai."
+     },
+     {
+      "text": "Unique event ID us customer ki baad ki purchases ko rok deti hai.",
+      "why": "Alag purchase ki event ID alag hogi aur woh apply ho sakti hai."
+     },
+     {
+      "text": "Data judne se pehle hi ID commit ho sakti hai.",
+      "why": "Beech mein crash hua toh retry par kaam poora lagega. ID aur data credit ek transaction mein save karo.",
+      "best": true
+     },
+     {
+      "text": "Event dobara padhne se pichhli koshish ka data credit hat jaata hai.",
+      "why": "Dobara padhne se committed credit nahi hatta. Risk dono alag commits ke beech hai."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-1.4-est-1",
+    "prompt": "Indexing group mein kitne workers ko koi partition nahi milega?",
+    "given": [
+     "Stream mein 8 partitions hain aur indexing group mein 13 workers hain.",
+     "Is group mein har partition alag worker ko milta hai. Alag audit group mein 4 workers hain."
+    ],
+    "unit": "workers",
+    "answer": 5,
+    "tolerance": 0.05,
+    "working": [
+     "8 partitions se 8 indexing workers ko kaam milta hai.",
+     "13 - 8 = 5 workers khaali hain. Audit group ke assignments alag hain."
+    ]
+   },
+   {
+    "id": "adv-1.4-est-2",
+    "prompt": "Naye events aate rahein toh ek partition ka lag kitni der mein khatam hoga?",
+    "given": [
+     "Partition mein 3,600 unread events hain.",
+     "Har second 90 events aate hain. Worker har second 150 events process karta hai. Dono rates same rehte hain."
+    ],
+    "unit": "s",
+    "answer": 60,
+    "tolerance": 0.05,
+    "working": [
+     "Lag har second 150 - 90 = 60 events se ghatta hai.",
+     "3,600 / 60 = 60 seconds lagenge."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Cinema ke ticket counts dobara banao",
+   "intro": "Har recovery job ko uske sahi step se match karo. Rebuild ke dauraan live sales chalne do.",
+   "given": "Ek bug ne cancellations ko sales mein gin liya. Tumne code fix kar diya hai. Bug se pehle ke snapshot mein counts, processed IDs aur har partition ka next offset hai. Tab se ab tak ke saare events stream mein hain.",
+   "rows": [
+    [
+     "base",
+     "seen",
+     "start"
+    ],
+    [
+     "quiet",
+     "apply",
+     "switch"
+    ]
+   ],
+   "rowLabels": [
+    "Nayi table taiyaar karo",
+    "Rebuild karke switch karo"
+   ],
+   "slots": {
+    "base": {
+     "role": "Shuruaati ticket totals set karo",
+     "answer": "counts"
+    },
+    "seen": {
+     "role": "Totals mein pehle se jude events pehchaano",
+     "answer": "ids"
+    },
+    "start": {
+     "role": "Har partition mein padhna kahan se shuru hoga",
+     "answer": "offsets"
+    },
+    "quiet": {
+     "role": "Customers ko purane booking alerts jaane se roko",
+     "answer": "mute"
+    },
+    "apply": {
+     "role": "Snapshot ke baad ke changes dobara gino",
+     "answer": "replay"
+    },
+    "switch": {
+     "role": "Latest event tak pahunchne par sahi totals dikhao",
+     "answer": "reads"
+    }
+   },
+   "chips": [
+    {
+     "id": "reads",
+     "label": "App reads switch karo",
+     "does": "app ko nayi table par bhejne ke liye"
+    },
+    {
+     "id": "counts",
+     "label": "Snapshot ke counts",
+     "does": "nayi table ke shuruaati totals bharne ke liye"
+    },
+    {
+     "id": "offsets",
+     "label": "Saved next offsets",
+     "does": "har partition ka pehla unread event dhoondhne ke liye"
+    },
+    {
+     "id": "latest",
+     "label": "Live processed IDs",
+     "does": "live worker ke processed events pehchaanne ke liye, snapshot ke baad wale bhi"
+    },
+    {
+     "id": "ids",
+     "label": "Snapshot ki event IDs",
+     "does": "snapshot mein jud chuke events pehchaanne ke liye"
+    },
+    {
+     "id": "mute",
+     "label": "Replay notifications band karo",
+     "does": "rebuild mein customer messages rokne ke liye"
+    },
+    {
+     "id": "end",
+     "label": "Latest stream offsets",
+     "does": "purani history chhodkar stream ke current end se shuru karne ke liye"
+    },
+    {
+     "id": "replay",
+     "label": "Fixed code se replay",
+     "does": "stream mein rakhe hue events par sahi logic lagaane ke liye"
+    }
+   ],
+   "done": "Nayi table ek consistent snapshot se shuru hoti hai. Replay bina messages bheje latest events tak pahunchta hai. Phir app nayi table padhta hai aur naya worker incoming events process karta rehta hai."
+  },
+  "design": {
+   "title": "Live match score stream design karo",
+   "brief": "Ek sports app score changes aur corrections record karta hai. Design karo ki scoreboard aur statistics teams inhe kaise consume karengi. Samjhao ki crashes aur kharab events ke baad bhi score sahi kaise rahega.",
+   "constraints": [
+    "Service 800 matches ke liye har second 12,000 events publish karti hai. Har match ke events save hone ke order mein aate hain.",
+    "Dono teams ko har event chahiye. Statistics team ke paas pichhle 6 hours ka data dobara banaane ki suvidha honi chahiye.",
+    "12 partitions hain aur ek group mein 16 scoreboard workers hain.",
+    "Ek scoring event 4 runs jodta hai. Retry ke baad bhi total 4 runs hi badhna chahiye."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Stream aur key chuno",
+     "points": [
+      "Kafka mein itni retention rakho ki 6 hours ka data aur replay mein lagne wala time cover ho.",
+      "Match ID ko key banao. Save order mein badhte sequence numbers bhejo aur har partition ke events ek ek karke process karo.",
+      "Agar naya score version dikh raha hai toh app purana version ignore kare."
+     ]
+    },
+    {
+     "heading": "Kaam baanto",
+     "points": [
+      "Scoreboard aur statistics ko alag consumer groups do, dono ke offsets alag honge.",
+      "Ek waqt par zyaada se zyaada 12 scoreboard workers ko partitions milenge. Kam se kam 4 khaali rahenge.",
+      "Har group aur partition ka lag badhne par alert lagao. Dekho har event ko process karne mein kitna kaam lagta hai."
+     ]
+    },
+    {
+     "heading": "Repeats aur failures sambhaalo",
+     "points": [
+      "Unique event ID insert karo aur 4 runs usi database transaction mein jodo. Commit ke baad next offset save karo.",
+      "Processed event ID table mein duplicate aaye toh attempt rollback karo aur offset aage badhao. Doosre errors alag se handle karo.",
+      "Temporary failures par badhte gaps ke saath limited retries karo. Malformed events dead-letter queue mein save karo aur alert bhejo.",
+      "Us match ke agle events rok kar rakho. Failed event safely save ho jaaye toh doosre matches ka kaam chalne do."
+     ]
+    },
+    {
+     "heading": "Statistics dobara banao",
+     "points": [
+      "Affected period se pehle ka snapshot lekar nayi table shuru karo. Usi snapshot ki processed IDs aur har partition ka next offset lo.",
+      "Fixed code se replay karo aur messages band rakho. Latest events tak pahunchne par reads switch karo aur naya worker chalaate raho."
+     ]
+    }
+   ],
+   "checklist": [
+    "Maine samjhaya ki dono teams ko har event kaise milega.",
+    "Maine ek match ke changes save order mein rakhe.",
+    "Maine khaali workers aur badhte lag ka hisaab rakha.",
+    "Maine dikhaya ki retry se database mein 4 runs dobara kyun nahi judenge.",
+    "Maine kharab events aur statistics ka safe rebuild cover kiya."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"Agar match ke beech partition count 12 se 24 kar dein toh kya hoga?\"",
+    "answer": [
+     "Change ke baad wahi match ID kisi aur partition mein ja sakti hai. Naye events pehle process ho sakte hain.",
+     "Publishing roko, purane partitions ka pending kaam khatam karo, count badhao aur phir order mein publishing shuru karo."
+    ],
+    "say": "\"Main count badhaane se pehle purane partitions ka kaam poora karunga taaki naya score pending updates se pehle apply na ho.\""
+   },
+   {
+    "q": "\"Agar SMS provider score alert accept kar le aur worker offset save karne se pehle crash ho jaaye toh?\"",
+    "answer": [
+     "Event phir mil sakta hai, isliye worker SMS request dobara bhej sakta hai.",
+     "Agar provider ek ID par ek SMS ki guarantee deta hai toh wahi message ID dobara bhejo. Warna duplicate SMS ja sakte hain."
+    ],
+    "say": "\"Database update ko main transaction se safe rakh sakta hoon, par ek hi SMS jaane ke liye provider ki guarantee bhi chahiye.\""
+   },
+   {
+    "q": "\"Agar healthy worker bade batches process karte waqt baar baar apna partition kho raha ho toh?\"",
+    "answer": [
+     "Check karo ki worker agle events maangne mein kitna time leta hai. Zyaada der lagi toh Kafka partition doosre worker ko de sakta hai.",
+     "Batch size ghatao taaki worker time par kaam poora kar sake. Repeat events ke liye duplicate handling rakho."
+    ],
+    "say": "\"Main event requests ke beech ka gap naapunga aur batch itna chhota rakhunga ki partition jaane se pehle kaam poora ho sake.\""
+   }
+  ],
+  "interview": [
+   "Jab kai teams ko wahi high-volume events chahiye aur replay bhi karna ho, toh main Kafka stream mein events retain karunga aur har team ko alag consumer group dunga, taaki slow report se live updates na rukein.",
+   "Live scores ke liye main match ID ko key banaakar changes save order mein bhejunga, har partition ko sequence mein process karunga aur badhte version numbers rakhunga taaki late update screen par purana score na dikha de.",
+   "Main processing ke baad offsets save karunga aur at-least-once delivery maan kar chalunga, isliye unique event ID aur score change saath commit karunga aur ek hi alert ka vaada karne se pehle SMS provider ki duplicate handling check karunga.",
+   "Main har group aur partition ka lag dekhunga, temporary failures par badhte gaps ke saath retry karunga aur malformed events ko dead-letter queue mein bhejkar alert lagaunga. Us match ke agle updates rokunga taaki doosre matches ka kaam chalta rahe."
+  ],
+  "cheatsheet": {
+   "title": "Kafka ke zaroori decisions",
+   "points": [
+    "Queue jobs baantti hai. Retained stream se alag groups events padh aur replay kar sakte hain.",
+    "Jis entity ka order chahiye uski key lo. Order mein publish karo aur har partition sequence mein process karo.",
+    "Har group mein ek partition ka ek active owner hota hai. Workers badhaane se pehle lag dekho.",
+    "At most once mein event kho sakta hai. At least once mein woh dobara aa sakta hai, isliye uski ID database change ke saath save karo, phir offset save karo. Kafka ka exactly once bahar ke database ya SMS par laagu nahi hota.",
+    "Retries limited rakho, gap badhao aur dead letters par alert lagao. Affected entity ke agle events rok kar rakho.",
+    "Replay ke liye ek hi snapshot ka data, IDs aur offsets lo. Messages band rakho aur latest events tak pahunchkar reads switch karo."
+   ]
+  }
+ }
+}

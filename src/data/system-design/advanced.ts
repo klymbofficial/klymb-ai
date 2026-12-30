@@ -1,8 +1,8 @@
 /**
  * Advanced System Design: the follow-on course that comes free with System
  * Design Essentials for everyone who joins while the year-end offer runs
- * (SD_OFFER.endsAt). It isn't on the site yet, so this is its outline only, for
- * the offer page and the course page, and both say "Launching soon".
+ * (SD_OFFER.endsAt). This is its outline, for the offer page, the course page and
+ * the lessons themselves; lib/advanced-access says who may open them.
  *
  * The final 48 lessons, in the order approved on 25 Dec 2026. It is separate
  * from the 21-day schedule, the refund and the final assessment.

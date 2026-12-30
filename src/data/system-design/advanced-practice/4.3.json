@@ -1,0 +1,952 @@
+{
+ "en": {
+  "pre": [
+   {
+    "id": "adv-4.3-pre-1",
+    "scenario": "A music festival shares one short link. Thousands of fans tap it together. The festival site is healthy, but the short link times out.",
+    "prompt": "Which check would help you find the bottleneck first?",
+    "choices": [
+     {
+      "text": "Check how fast the festival site loads images.",
+      "why": "Fans are getting stuck before they reach that site."
+     },
+     {
+      "text": "Check how fast the shortener looks up that code.",
+      "why": "Every tap needs the same destination. Looking it up could be slowing everyone down.",
+      "best": true
+     },
+     {
+      "text": "Check how fast organisers can create new links.",
+      "why": "The fans are opening an existing link. Creating new ones is a different operation."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.3-pre-2",
+    "scenario": "A payroll app sends a hard-to-guess short link to a payslip. An employee forwards it to a colleague by mistake.",
+    "prompt": "What should protect the payslip when the colleague opens the link?",
+    "choices": [
+     {
+      "text": "Ask for login and check access to this payslip.",
+      "why": "The app needs to verify who is asking and whether they can view this record.",
+      "best": true
+     },
+     {
+      "text": "Make the random code a few characters longer.",
+      "why": "The colleague already has the full link. There is nothing left to guess."
+     },
+     {
+      "text": "Ask for login with any company account.",
+      "why": "The colleague also has a company account. Login alone does not establish access to this payslip."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-4.3-post-1",
+    "scenario": "In an interview, two app servers generate the same random code for different URLs. Both read the database before either writes. Both see that the code is unused.",
+    "prompt": "How would you keep both links working without overwriting a mapping?",
+    "choices": [
+     {
+      "text": "Read the code again just before each ordinary write.",
+      "why": "Both servers can pass the second check before either writes."
+     },
+     {
+      "text": "Use longer random codes and keep the ordinary writes.",
+      "why": "More combinations reduce collisions. They do not resolve the collision that already happened."
+     },
+     {
+      "text": "Insert if absent and retry conflicts with fresh codes.",
+      "why": "The database checks uniqueness as part of the insert. One write wins and the other server tries a new code.",
+      "best": true
+     },
+     {
+      "text": "Let both writes finish and compare their saved URLs.",
+      "why": "By then the second write may have replaced the first destination."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.3-post-2",
+    "scenario": "An interviewer adds a message service. Its servers need to generate IDs independently, with roughly time-ordered results. One machine's clock moves backwards.",
+    "prompt": "Which ID plan fits these requirements?",
+    "choices": [
+     {
+      "text": "Use time, machine ID and serial. Wait for the clock to catch up.",
+      "why": "With distinct machine IDs and a fresh serial for each ID in a time slot, machines can work independently. Waiting past the last used timestamp avoids reusing an earlier combination.",
+      "best": true
+     },
+     {
+      "text": "Use time and machine ID. Wait for the clock to catch up.",
+      "why": "Two messages on that machine in the same millisecond can get the same ID."
+     },
+     {
+      "text": "Use time and a local serial. Reset it when the clock moves back.",
+      "why": "Two machines can choose the same pair. Resetting the serial can also repeat a pair on one machine."
+     },
+     {
+      "text": "Use random short codes. Sort the messages by their codes after insertion.",
+      "why": "Random codes do not tell you which message was created earlier."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.3-post-3",
+    "scenario": "On call, you see MySQL reject 'Km4pR8x' as a duplicate of 'km4pR8x'. The product treats uppercase and lowercase letters as distinct. The code column ignores case.",
+    "prompt": "Which change preserves the intended 62-character alphabet?",
+    "choices": [
+     {
+      "text": "Convert incoming codes to lowercase before every lookup.",
+      "why": "That merges codes that the product needs to keep separate."
+     },
+     {
+      "text": "Increase the code column length by one character.",
+      "why": "A longer column still compares the two letters as equal."
+     },
+     {
+      "text": "Remove the unique rule from the code column.",
+      "why": "Lookups would still ignore case, and conflicting mappings could now be stored."
+     },
+     {
+      "text": "Use binary collation on the unique code column.",
+      "why": "A binary collation such as utf8mb4_bin distinguishes 'K' from 'k' while keeping the uniqueness check.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-4.3-post-4",
+    "scenario": "A travel app changes a short link's destination from one boarding gate map to another. Returning users still see the old map. A previous response showed '301 Moved Permanently'. Repeat visits matter for analytics.",
+    "prompt": "Which response should the service send for future requests that reach it?",
+    "choices": [
+     {
+      "text": "Send 301 with the new Location and allow caching.",
+      "why": "Browsers may remember the new mapping too. Later visits can bypass the shortener again."
+     },
+     {
+      "text": "Send 302 with the new Location and no-store.",
+      "why": "The redirect is temporary and no-store tells caches not to save the response. This cannot recall a 301 already saved by a browser.",
+      "best": true
+     },
+     {
+      "text": "Send 302 with the old Location and no-store.",
+      "why": "The browser follows Location on this visit, so it still opens the old map."
+     },
+     {
+      "text": "Send 302 with the new Location and allow long caching.",
+      "why": "A cached response can hide repeat visits and later map changes."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.3-post-5",
+    "scenario": "A design review shows a worker processing click ID 417. It commits the count increase, then saves 417 in a separate transaction. It crashes between the two commits. The queue delivers 417 again.",
+    "prompt": "Which change fixes the counting flaw, even if the worker crashes again?",
+    "choices": [
+     {
+      "text": "Save each ID first, then commit its count separately.",
+      "why": "A crash after saving the ID could leave the click marked as counted without increasing the total."
+     },
+     {
+      "text": "Give each delivery a fresh ID before updating the count.",
+      "why": "A retry would look like a new click and increase the total again."
+     },
+     {
+      "text": "Commit each new unique ID and its count together.",
+      "why": "One transaction saves both changes or neither. A repeated ID cannot add to the count again.",
+      "best": true
+     },
+     {
+      "text": "Write totals less often and save IDs in separate batches.",
+      "why": "Batching reduces writes but leaves a crash window between the two saves."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-4.3-est-1",
+    "prompt": "How many redirect requests per second should the service expect on average during the announcement?",
+    "given": [
+     "A results portal gets 18 lakh taps in 3 minutes.",
+     "Each tap sends one request to the shortener."
+    ],
+    "unit": "requests/s",
+    "answer": 10000,
+    "tolerance": 0.05,
+    "working": [
+     "18 lakh taps give 1,800,000 requests.",
+     "3 × 60 = 180 seconds.",
+     "1,800,000 ÷ 180 = 10,000 requests/s on average. The peak can be higher."
+    ]
+   },
+   {
+    "id": "adv-4.3-est-2",
+    "prompt": "How much storage do the saved mappings need across all copies?",
+    "given": [
+     "There are 80 crore mappings at 400 bytes each.",
+     "Keep 3 copies in total. Ignore extra storage overhead.",
+     "1 GB = 1,000,000,000 bytes."
+    ],
+    "unit": "GB",
+    "answer": 960,
+    "tolerance": 0.05,
+    "working": [
+     "80 crore = 800,000,000 mappings.",
+     "800,000,000 × 400 = 320,000,000,000 bytes, or 320 GB per copy.",
+     "320 × 3 = 960 GB across all copies."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Handle a rush on one link",
+   "intro": "Match each job to one action. Keep the shared cache healthy and let the analytics report catch up later.",
+   "given": "A concert app sends a seating map link. Twelve app servers start asking one shared cache machine for the same code.",
+   "rows": [
+    [
+     "near",
+     "spread",
+     "merge"
+    ],
+    [
+     "send",
+     "sum",
+     "retry"
+    ]
+   ],
+   "rowLabels": [
+    "Serve the hot code",
+    "Record the visits"
+   ],
+   "slots": {
+    "near": {
+     "role": "Answer repeat lookups inside each app server",
+     "answer": "local"
+    },
+    "spread": {
+     "role": "Prevent all servers' copies from expiring together",
+     "answer": "jitter"
+    },
+    "merge": {
+     "role": "Combine simultaneous refreshes on one server",
+     "answer": "single"
+    },
+    "send": {
+     "role": "Hand off click events after the redirect",
+     "answer": "queue"
+    },
+    "sum": {
+     "role": "Reduce writes to the popular link's total",
+     "answer": "batch"
+    },
+    "retry": {
+     "role": "Keep a redelivered click from increasing the total",
+     "answer": "atomic"
+    }
+   },
+   "chips": [
+    {
+     "id": "batch",
+     "label": "Minute totals",
+     "does": "combining many clicks into one total write per minute"
+    },
+    {
+     "id": "missing",
+     "label": "Cache missing codes",
+     "does": "avoiding repeated lookups for the same invalid code"
+    },
+    {
+     "id": "local",
+     "label": "Local memory copy",
+     "does": "serving a popular mapping from the app server's memory"
+    },
+    {
+     "id": "limit",
+     "label": "Creation rate limit",
+     "does": "restricting how many links a user creates"
+    },
+    {
+     "id": "jitter",
+     "label": "Varied expiry times",
+     "does": "spreading local refreshes across a 20 to 30 second window"
+    },
+    {
+     "id": "single",
+     "label": "One refresh request",
+     "does": "sharing one in-flight lookup across waiting requests"
+    },
+    {
+     "id": "atomic",
+     "label": "Transactional ID check",
+     "does": "saving a new click ID and its count together"
+    },
+    {
+     "id": "queue",
+     "label": "Click queue",
+     "does": "passing click messages to a background worker"
+    }
+   ],
+   "done": "Each server handles repeat taps locally. Refreshes are spread out, and the worker counts each received click ID once even if it arrives again."
+  },
+  "canvas": {
+   "title": "Draw a redirect with background analytics",
+   "brief": "A fan opens a team schedule link. Show how the system accepts the tap, looks up a popular destination, reads a saved mapping on a miss and records click totals in the background. Use one database for mappings and totals. Treat local memory as part of the app server.",
+   "parts": [
+    "client",
+    "server",
+    "cache",
+    "database",
+    "queue",
+    "worker",
+    "cdn",
+    "replica"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "phone",
+      "part": "client",
+      "x": 0.12,
+      "y": 0.28
+     },
+     {
+      "id": "app",
+      "part": "server",
+      "x": 0.4,
+      "y": 0.28
+     },
+     {
+      "id": "shared",
+      "part": "cache",
+      "x": 0.4,
+      "y": 0.1
+     },
+     {
+      "id": "store",
+      "part": "database",
+      "x": 0.86,
+      "y": 0.28
+     },
+     {
+      "id": "events",
+      "part": "queue",
+      "x": 0.4,
+      "y": 0.72
+     },
+     {
+      "id": "counter",
+      "part": "worker",
+      "x": 0.86,
+      "y": 0.72
+     }
+    ],
+    "edges": [
+     [
+      "phone",
+      "app"
+     ],
+     [
+      "app",
+      "shared"
+     ],
+     [
+      "app",
+      "store"
+     ],
+     [
+      "app",
+      "events"
+     ],
+     [
+      "events",
+      "counter"
+     ],
+     [
+      "counter",
+      "store"
+     ]
+    ]
+   },
+   "why": {
+    "worker>database": "The worker saves new click IDs and their contribution to the total in one transaction.",
+    "queue>worker": "The queue delivers click messages for background counting.",
+    "server>queue": "After redirecting, the app sends the code, time and click ID for counting.",
+    "server>database": "On a shared cache miss, the app reads the saved destination by code.",
+    "server>cache": "The app asks for the mapping when its local copy is missing or expired.",
+    "client>server": "The phone requests the short code and gets a redirect in the response."
+   },
+   "done": "The redirect can finish before the count is written. A crash before the event is saved can still lose a click."
+  },
+  "design": {
+   "title": "Design short links for a railway enquiry app",
+   "brief": "Passengers tap a short link for a station's platform map. The operator can replace the map URL or disable a misleading link. Sketch creation, redirect, counting and disabling a link. Explain what passengers may see during an update.",
+   "constraints": [
+    "Use 7-character random codes drawn from 62 distinct characters.",
+    "One station link can receive 36,000 taps/s across 18 app servers.",
+    "Aim to stop serving a disabled mapping within about 30 seconds.",
+    "Write analytics totals once per minute. A few missed clicks are acceptable."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Create a mapping safely",
+     "points": [
+      "Check the destination against the dangerous-site list and limit link creation per user.",
+      "Generate a random code and partition the key-value store by code. Keep uppercase and lowercase distinct.",
+      "Insert if the code is absent. On conflict, generate another code and retry."
+     ]
+    },
+    {
+     "heading": "Handle the busy station",
+     "points": [
+      "Check local memory, then the shared cache, then the database on a miss.",
+      "Keep local copies for 20 to 30 seconds with different expiry times. Allow one refresh at a time per code per server.",
+      "Check link expiry before redirecting. Send 302, the current Location and Cache-Control: no-store so browsers can ask again."
+     ]
+    },
+    {
+     "heading": "Update or disable a link",
+     "points": [
+      "Change the database record first, then update the shared cache with the new version and status.",
+      "Reject older responses that arrive late. Keep the link's own expiry with every cached mapping.",
+      "A passenger may see the old map until a local copy expires. The 30-second target assumes the shared cache is updated promptly."
+     ]
+    },
+    {
+     "heading": "Count without delaying passengers",
+     "points": [
+      "Redirect first, then queue the code, timestamp and click ID. A crash in between can lose the event.",
+      "Have a worker group clicks by code and minute. Commit new unique click IDs and the corresponding total change together."
+     ]
+    }
+   ],
+   "checklist": [
+    "I showed how a collision leaves the existing link intact.",
+    "I explained how one hot code can overload a shared cache machine.",
+    "I chose a redirect response that supports map changes.",
+    "I explained when a disabled link might still open.",
+    "I covered both lost events and repeated deliveries."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"What if two clubs request the same custom code, 'finals', at the same time?\"",
+    "answer": [
+     "Apply the same database uniqueness rule used for generated codes.",
+     "Let one insert succeed. Tell the other club the name is taken so it can choose another."
+    ],
+    "say": "\"I'll claim 'finals' with a conditional insert and ask the other club for a different name if it conflicts.\""
+   },
+   {
+    "q": "\"What if the clicks are used for billing and the queue stops accepting messages?\"",
+    "answer": [
+     "Confirm that the click ID and event are durably saved before redirecting. This adds latency.",
+     "If every redirect requires a saved event, pause redirects while that save is unavailable. Agree on this behaviour in advance.",
+     "Use the same click ID on retries and count it once for billing."
+    ],
+    "say": "\"If billing requires a saved event for every redirect, I'll wait for confirmation and pause redirects when the queue can't save it.\""
+   },
+   {
+    "q": "\"What if invalid codes are flooding the database, and many are different on every request?\"",
+    "answer": [
+     "Briefly cache a missing result for repeated requests to the same invalid code.",
+     "Limit requests from senders trying many new codes. A cached miss for one code cannot answer a different one."
+    ],
+    "say": "\"I'll cache repeated misses briefly and rate-limit senders who keep changing the code.\""
+   }
+  ],
+  "interview": [
+   "I'd start by asking how many links we create, how many taps we expect at peak, whether destinations can change and whether a missing click affects billing.",
+   "For public links I'd generate seven random characters from a case-sensitive alphabet of 62, insert the mapping if the code is unused and retry collisions, while private destinations would still check login and permission for that record.",
+   "For a popular link I'd keep a local copy on each app server for 20 to 30 seconds, stagger refreshes, check expiry and return 302 with Location and no-store so returning browsers can see changes.",
+   "For analytics I'd redirect first and accept some loss on crashes, but for billing I'd wait for a durable event save, agree on queue outage behaviour and have the worker commit each new click ID with its count so retries don't inflate totals."
+  ],
+  "cheatsheet": {
+   "title": "Short links and unique IDs",
+   "points": [
+    "Seven characters from 62 options (a-z, A-Z, 0-9) give 62 times as many codes as six. Keep case distinct.",
+    "Counter blocks avoid overlap if assigned disjointly. Neighbouring codes can be predictable.",
+    "Use random codes, insert if absent and retry collisions. Private records still need access checks.",
+    "Snowflake uses time, machine ID and serial for rough time order. Wait out clock rollback.",
+    "For changing links, send 302 and no-store. Cache hot mappings locally with staggered expiry.",
+    "Redirect first for speed or save first for billing. Commit click IDs and counts together to handle retries."
+   ]
+  }
+ },
+ "hi": {
+  "pre": [
+   {
+    "id": "adv-4.3-pre-1",
+    "scenario": "Ek music festival ne ek short link share kiya. Hazaaron fans us par ek saath tap karte hain. Festival ki site theek hai, par short link time out ho raha hai.",
+    "prompt": "Bottleneck dhoondhne ke liye tum pehle kya check karoge?",
+    "choices": [
+     {
+      "text": "Check karo ki festival site ki images kitni jaldi load hoti hain.",
+      "why": "Fans us site tak pahunchne se pehle hi atak rahe hain."
+     },
+     {
+      "text": "Check karo ki shortener us code ko kitni jaldi lookup karta hai.",
+      "why": "Har tap ko wahi destination chahiye. Uska lookup sabko slow kar sakta hai.",
+      "best": true
+     },
+     {
+      "text": "Check karo ki organisers kitni jaldi naye links bana sakte hain.",
+      "why": "Fans pehle se bana link khol rahe hain. Naye links banana alag kaam hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.3-pre-2",
+    "scenario": "Ek payroll app payslip ke liye aisa short link bhejta hai jiska andaaza lagana mushkil hai. Ek employee galti se woh link ek colleague ko forward kar deta hai.",
+    "prompt": "Colleague link khole toh payslip ko kaise protect karoge?",
+    "choices": [
+     {
+      "text": "Login karao aur is payslip ka access check karo.",
+      "why": "App ko dekhna hai ki kaun maang raha hai aur kya woh ye record dekh sakta hai.",
+      "best": true
+     },
+     {
+      "text": "Random code mein kuch aur characters jod do.",
+      "why": "Colleague ke paas poora link hai. Ab kuch guess karna hi nahi hai."
+     },
+     {
+      "text": "Kisi bhi company account se login karao.",
+      "why": "Colleague ka bhi company account hai. Sirf login se is payslip ki permission pata nahi chalti."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-4.3-post-1",
+    "scenario": "Interview mein do app servers alag URLs ke liye ek hi random code banate hain. Dono write se pehle database padhte hain. Dono ko code khaali dikhta hai.",
+    "prompt": "Kisi mapping ko overwrite kiye bina tum dono links kaise chalaoge?",
+    "choices": [
+     {
+      "text": "Har normal write se turant pehle code dobara padho.",
+      "why": "Doosra check bhi dono servers kisi bhi write se pehle pass kar sakte hain."
+     },
+     {
+      "text": "Lambe random codes lo aur normal writes jaari rakho.",
+      "why": "Zyada combinations se collisions kam honge. Jo collision ho chuka hai woh solve nahi hoga."
+     },
+     {
+      "text": "Code khaali ho toh insert karo, conflict par naya code lo.",
+      "why": "Database insert ke saath hi uniqueness check karta hai. Ek write hoti hai aur doosra server naya code try karta hai.",
+      "best": true
+     },
+     {
+      "text": "Dono writes hone do aur phir saved URLs compare karo.",
+      "why": "Tab tak doosri write pehla destination badal chuki ho sakti hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.3-post-2",
+    "scenario": "Interviewer ek message service jodta hai. Servers ko khud IDs banani hain jo lagbhag time order mein hon. Ek machine ki clock peeche chali jaati hai.",
+    "prompt": "Kaunsa ID plan in requirements ko poora karta hai?",
+    "choices": [
+     {
+      "text": "Time, machine ID aur serial lo. Clock ke catch up karne tak ruko.",
+      "why": "Alag machine IDs aur ek time slot mein har ID ke liye naye serial se machines khud kaam kar sakti hain. Pichhla timestamp paar hone tak rukne se purana combination repeat nahi hota.",
+      "best": true
+     },
+     {
+      "text": "Time aur machine ID lo. Clock ke catch up karne tak ruko.",
+      "why": "Us machine par ek hi millisecond mein do messages ko same ID mil sakti hai."
+     },
+     {
+      "text": "Time aur local serial lo. Clock peeche jaaye toh serial reset karo.",
+      "why": "Do machines same pair chun sakti hain. Serial reset karne se ek machine par bhi pair repeat ho sakta hai."
+     },
+     {
+      "text": "Random short codes lo. Insert ke baad messages ko code se sort karo.",
+      "why": "Random codes se pata nahi chalta ki kaunsa message pehle bana tha."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.3-post-3",
+    "scenario": "On call tum dekhte ho ki MySQL ne 'Km4pR8x' ko 'km4pR8x' ka duplicate bataya. Product mein uppercase aur lowercase alag hain. Code column case ignore karta hai.",
+    "prompt": "Kaunsa change 62 characters ke poore alphabet ko bachaayega?",
+    "choices": [
+     {
+      "text": "Har lookup se pehle incoming codes lowercase mein badlo.",
+      "why": "Isse woh codes ek ho jaayenge jinhe product ko alag rakhna hai."
+     },
+     {
+      "text": "Code column ki length ek character badha do.",
+      "why": "Lamba column bhi dono letters ko same hi maanega."
+     },
+     {
+      "text": "Code column se unique rule hata do.",
+      "why": "Lookup ab bhi case ignore karega aur conflicting mappings bhi save ho sakengi."
+     },
+     {
+      "text": "Unique code column par binary collation lagao.",
+      "why": "utf8mb4_bin jaisi binary collation 'K' aur 'k' ko alag maanti hai aur uniqueness check bhi rehta hai.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-4.3-post-4",
+    "scenario": "Ek travel app short link ka destination badalkar doosre boarding gate ka map lagaata hai. Lautne waale users ko purana map dikh raha hai. Pehle response mein '301 Moved Permanently' tha. Analytics ke liye repeat visits zaroori hain.",
+    "prompt": "Ab jo requests service tak pahunchein, unke liye kaunsa response bhejna chahiye?",
+    "choices": [
+     {
+      "text": "Nayi Location ke saath 301 bhejo aur caching allow karo.",
+      "why": "Browser nayi mapping bhi yaad rakh sakta hai. Baad ki visits phir shortener ko bypass kar sakti hain."
+     },
+     {
+      "text": "Nayi Location aur no-store ke saath 302 bhejo.",
+      "why": "Redirect temporary hai aur no-store caches ko response save karne se rokta hai. Browser mein pehle se saved 301 isse wapas nahi liya ja sakta.",
+      "best": true
+     },
+     {
+      "text": "Purani Location aur no-store ke saath 302 bhejo.",
+      "why": "Browser is visit par Location follow karega, toh purana map hi khulega."
+     },
+     {
+      "text": "Nayi Location ke saath 302 bhejo aur lambi caching allow karo.",
+      "why": "Cached response ki wajah se repeat visits aur baad ke map changes miss ho sakte hain."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.3-post-5",
+    "scenario": "Design review mein worker click ID 417 process karta hai. Pehle count badhakar commit karta hai, phir alag transaction mein 417 save karta hai. Dono commits ke beech worker crash ho jaata hai. Queue phir 417 bhejti hai.",
+    "prompt": "Kaunsa change counting ki galti theek karega, chahe worker phir crash ho jaaye?",
+    "choices": [
+     {
+      "text": "Pehle har ID save karo, phir uska count alag commit karo.",
+      "why": "ID save karne ke baad crash hua toh total badhe bina click counted dikh sakta hai."
+     },
+     {
+      "text": "Count update karne se pehle har delivery ko nayi ID do.",
+      "why": "Retry naya click lagega aur total phir badh jaayega."
+     },
+     {
+      "text": "Har nayi unique ID aur uska count saath commit karo.",
+      "why": "Ek transaction mein dono changes save hote hain ya koi bhi nahi. Repeat ID se count dobara nahi badhta.",
+      "best": true
+     },
+     {
+      "text": "Totals kam baar likho aur IDs alag batches mein save karo.",
+      "why": "Batching se writes kam hoti hain, par dono saves ke beech crash ka risk rehta hai."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-4.3-est-1",
+    "prompt": "Announcement ke dauraan service ko average kitni redirect requests per second expect karni chahiye?",
+    "given": [
+     "Ek results portal ko 3 minute mein 18 lakh taps milte hain.",
+     "Har tap se shortener ko ek request jaati hai."
+    ],
+    "unit": "requests/s",
+    "answer": 10000,
+    "tolerance": 0.05,
+    "working": [
+     "18 lakh taps se 1,800,000 requests aati hain.",
+     "3 × 60 = 180 seconds.",
+     "1,800,000 ÷ 180 = average 10,000 requests/s. Peak isse zyada ho sakta hai."
+    ]
+   },
+   {
+    "id": "adv-4.3-est-2",
+    "prompt": "Saari copies milaakar saved mappings ko kitni storage chahiye?",
+    "given": [
+     "80 crore mappings hain aur har mapping 400 bytes ki hai.",
+     "Kul 3 copies rakho. Extra storage overhead ignore karo.",
+     "1 GB = 1,000,000,000 bytes."
+    ],
+    "unit": "GB",
+    "answer": 960,
+    "tolerance": 0.05,
+    "working": [
+     "80 crore = 800,000,000 mappings.",
+     "800,000,000 × 400 = 320,000,000,000 bytes, yaani har copy 320 GB.",
+     "320 × 3 = saari copies milaakar 960 GB."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Ek link par aayi bheed sambhaalo",
+   "intro": "Har kaam ko ek action se match karo. Shared cache ko overload se bachaao aur analytics report ko baad mein update hone do.",
+   "given": "Ek concert app seating map ka link bhejta hai. Baarah app servers ek hi shared cache machine se wahi code maangne lagte hain.",
+   "rows": [
+    [
+     "near",
+     "spread",
+     "merge"
+    ],
+    [
+     "send",
+     "sum",
+     "retry"
+    ]
+   ],
+   "rowLabels": [
+    "Hot code serve karo",
+    "Visits record karo"
+   ],
+   "slots": {
+    "near": {
+     "role": "Repeat lookups ka jawab har app server ke andar do",
+     "answer": "local"
+    },
+    "spread": {
+     "role": "Sab servers ki copies ko ek saath expire hone se bachaao",
+     "answer": "jitter"
+    },
+    "merge": {
+     "role": "Ek server par saath aaye refreshes ko jodo",
+     "answer": "single"
+    },
+    "send": {
+     "role": "Redirect ke baad click events aage bhejo",
+     "answer": "queue"
+    },
+    "sum": {
+     "role": "Popular link ke total par writes kam karo",
+     "answer": "batch"
+    },
+    "retry": {
+     "role": "Dobara aaye click se total badhne se roko",
+     "answer": "atomic"
+    }
+   },
+   "chips": [
+    {
+     "id": "batch",
+     "label": "Har minute ka total",
+     "does": "kai clicks jodkar har minute ek total likhna"
+    },
+    {
+     "id": "missing",
+     "label": "Missing codes cache karo",
+     "does": "ek hi invalid code ke repeat lookups rokna"
+    },
+    {
+     "id": "local",
+     "label": "Local memory copy",
+     "does": "popular mapping app server ki memory se dena"
+    },
+    {
+     "id": "limit",
+     "label": "Creation rate limit",
+     "does": "ek user kitne links bana sakta hai use limit karna"
+    },
+    {
+     "id": "jitter",
+     "label": "Alag expiry times",
+     "does": "local refreshes ko 20 se 30 second ke beech phailaana"
+    },
+    {
+     "id": "single",
+     "label": "Ek refresh request",
+     "does": "wait kar rahi requests ke liye ek hi lookup karna"
+    },
+    {
+     "id": "atomic",
+     "label": "Transactional ID check",
+     "does": "nayi click ID aur count saath save karna"
+    },
+    {
+     "id": "queue",
+     "label": "Click queue",
+     "does": "click messages background worker ko bhejna"
+    }
+   ],
+   "done": "Har server repeat taps locally sambhaalta hai. Refreshes alag waqt par hote hain aur worker har aayi hui click ID ko ek baar ginta hai, chahe woh phir aaye."
+  },
+  "canvas": {
+   "title": "Background analytics ke saath redirect draw karo",
+   "brief": "Ek fan team schedule ka link kholta hai. Dikhaao ki system tap kaise leta hai, popular destination kaise dhoondhta hai, miss par saved mapping kaise padhta hai aur background mein click totals kaise record karta hai. Mappings aur totals ke liye ek database lo. Local memory ko app server ka hissa maano.",
+   "parts": [
+    "client",
+    "server",
+    "cache",
+    "database",
+    "queue",
+    "worker",
+    "cdn",
+    "replica"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "phone",
+      "part": "client",
+      "x": 0.12,
+      "y": 0.28
+     },
+     {
+      "id": "app",
+      "part": "server",
+      "x": 0.4,
+      "y": 0.28
+     },
+     {
+      "id": "shared",
+      "part": "cache",
+      "x": 0.4,
+      "y": 0.1
+     },
+     {
+      "id": "store",
+      "part": "database",
+      "x": 0.86,
+      "y": 0.28
+     },
+     {
+      "id": "events",
+      "part": "queue",
+      "x": 0.4,
+      "y": 0.72
+     },
+     {
+      "id": "counter",
+      "part": "worker",
+      "x": 0.86,
+      "y": 0.72
+     }
+    ],
+    "edges": [
+     [
+      "phone",
+      "app"
+     ],
+     [
+      "app",
+      "shared"
+     ],
+     [
+      "app",
+      "store"
+     ],
+     [
+      "app",
+      "events"
+     ],
+     [
+      "events",
+      "counter"
+     ],
+     [
+      "counter",
+      "store"
+     ]
+    ]
+   },
+   "why": {
+    "worker>database": "Worker nayi click IDs aur unse total mein hua badlaav ek transaction mein save karta hai.",
+    "queue>worker": "Queue background counting ke liye click messages bhejti hai.",
+    "server>queue": "Redirect ke baad app counting ke liye code, time aur click ID bhejta hai.",
+    "server>database": "Shared cache miss par app code se saved destination padhta hai.",
+    "server>cache": "Local copy na mile ya expire ho jaaye toh app mapping maangta hai.",
+    "client>server": "Phone short code maangta hai aur response mein redirect milta hai."
+   },
+   "done": "Count likhne se pehle redirect poora ho sakta hai. Event save hone se pehle crash hua toh click miss ho sakta hai."
+  },
+  "design": {
+   "title": "Railway enquiry app ke short links design karo",
+   "brief": "Passengers station ka platform map dekhne ke liye short link tap karte hain. Operator map ka URL badal sakta hai ya misleading link band kar sakta hai. Creation, redirect, counting aur link band karne ka flow banaao. Samjhaao ki update ke dauraan passengers ko kya dikh sakta hai.",
+   "constraints": [
+    "62 alag characters se 7-character random codes banaao.",
+    "Ek station link par 18 app servers milaakar 36,000 taps/s aa sakte hain.",
+    "Disabled mapping ko lagbhag 30 seconds ke andar serve karna band karne ka target rakho.",
+    "Analytics totals har minute ek baar likho. Kuch clicks miss hona chalega."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Mapping safely banaao",
+     "points": [
+      "Destination ko dangerous sites ki list se check karo aur har user ke link creation par limit lagaao.",
+      "Random code banaao aur key-value store ko code ke hisaab se baanto. Uppercase aur lowercase alag rakho.",
+      "Code khaali ho toh insert karo. Conflict par doosra code banaakar retry karo."
+     ]
+    },
+    {
+     "heading": "Busy station ka load sambhaalo",
+     "points": [
+      "Pehle local memory dekho, phir shared cache aur miss par database.",
+      "Local copies 20 se 30 seconds tak rakho aur expiry times alag rakho. Har server par ek code ke liye ek waqt mein ek refresh hone do.",
+      "Redirect se pehle link expiry check karo. 302, current Location aur Cache-Control: no-store bhejo taaki browser phir pooch sake."
+     ]
+    },
+    {
+     "heading": "Link update ya disable karo",
+     "points": [
+      "Pehle database record badlo, phir shared cache mein naya version aur status daalo.",
+      "Der se aaye purane responses reject karo. Har cached mapping ke saath link ki apni expiry rakho.",
+      "Local copy expire hone tak passenger ko purana map dikh sakta hai. 30-second target ke liye shared cache ka jaldi update hona zaroori hai."
+     ]
+    },
+    {
+     "heading": "Passengers ko roke bina count karo",
+     "points": [
+      "Pehle redirect do, phir code, timestamp aur click ID queue mein daalo. Beech mein crash hua toh event miss ho sakta hai.",
+      "Worker clicks ko code aur minute ke hisaab se jode. Nayi unique click IDs aur total mein unka badlaav saath commit kare."
+     ]
+    }
+   ],
+   "checklist": [
+    "Maine dikhaaya ki collision ke baad bhi purana link kaise bachta hai.",
+    "Maine samjhaaya ki ek hot code shared cache machine ko kaise overload kar sakta hai.",
+    "Maine aisa redirect response chuna jisse map badla ja sake.",
+    "Maine samjhaaya ki disabled link kab tak khul sakta hai.",
+    "Maine missed events aur repeat deliveries dono cover kiye."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"Agar do clubs ek hi waqt par 'finals' custom code maangein toh?\"",
+    "answer": [
+     "Generated codes waala database uniqueness rule yahan bhi lagaao.",
+     "Ek insert hone do. Doosre club ko bataao ki naam liya ja chuka hai taaki woh doosra chun sake."
+    ],
+    "say": "\"Main conditional insert se 'finals' reserve karunga aur conflict par doosre club se alag naam maangunga.\""
+   },
+   {
+    "q": "\"Agar clicks se billing hoti ho aur queue messages lena band kar de toh?\"",
+    "answer": [
+     "Redirect se pehle confirm karo ki click ID aur event durably save ho gaye hain. Isse latency badhegi.",
+     "Agar har redirect ke liye saved event zaroori hai, toh save na ho paane tak redirects roko. Ye behaviour pehle tay karo.",
+     "Retries par wahi click ID rakho aur billing mein use ek baar gino."
+    ],
+    "say": "\"Agar billing ke liye har redirect ka event save hona zaroori hai, toh main confirmation ka wait karunga aur queue save na kar paaye toh redirects rokunga.\""
+   },
+   {
+    "q": "\"Agar invalid codes se database par bahut load aa raha ho aur har request par kai naye codes aa rahe hon toh?\"",
+    "answer": [
+     "Ek hi invalid code baar-baar aaye toh uska missing result thodi der cache karo.",
+     "Bahut saare naye codes try karne waalon ki requests limit karo. Ek code ka cached miss doosre code ke kaam nahi aayega."
+    ],
+    "say": "\"Main repeat misses thodi der cache karunga aur baar-baar code badalne waalon par rate limit lagaunga.\""
+   }
+  ],
+  "interview": [
+   "Main pehle poochunga ki kitne links bante hain, peak par kitne taps aate hain, destination badal sakta hai ya nahi aur click miss hone se billing par kya asar padega.",
+   "Public links ke liye main 62 case-sensitive characters mein se saat random characters chununga, code khaali ho toh mapping insert karunga aur collision par retry karunga, jabki private destination par login aur us record ki permission bhi check hogi.",
+   "Popular link ke liye main har app server par 20 se 30 seconds ki local copy rakhunga, refreshes alag waqt par karunga, expiry check karunga aur Location aur no-store ke saath 302 bhejunga taaki lautne waale browsers ko changes dikh sakein.",
+   "Analytics ke liye main pehle redirect dunga aur crash par kuch loss maanunga, par billing ke liye event durably save hone ka wait karunga, queue outage ka behaviour tay karunga aur worker se har nayi click ID aur count saath commit karaunga taaki retries se total na badhe."
+  ],
+  "cheatsheet": {
+   "title": "Short links aur unique IDs",
+   "points": [
+    "62 characters (a-z, A-Z, 0-9) mein se saat lene par chhe ke mukaable 62 guna codes milte hain. Case alag rakho.",
+    "Alag-alag counter blocks dene se overlap bachta hai. Paas ke codes guess ho sakte hain.",
+    "Random codes lo, khaali ho toh insert karo aur collision par retry karo. Private records ka access bhi check karo.",
+    "Snowflake lagbhag time order ke liye time, machine ID aur serial leta hai. Clock peeche jaaye toh ruko.",
+    "Badalte links ke liye 302 aur no-store bhejo. Hot mappings locally cache karo aur expiry alag rakho.",
+    "Speed ke liye pehle redirect do ya billing ke liye pehle save karo. Retries sambhaalne ke liye click IDs aur counts saath commit karo."
+   ]
+  }
+ }
+}

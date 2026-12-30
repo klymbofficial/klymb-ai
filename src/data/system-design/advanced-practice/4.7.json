@@ -1,0 +1,906 @@
+{
+ "en": {
+  "pre": [
+   {
+    "id": "adv-4.7-pre-1",
+    "scenario": "Your field recorder uploads a 600 MB recording in 60 equal parts. The server confirms 48 parts before the signal drops.",
+    "prompt": "When the signal returns, how can you finish with the least data transfer?",
+    "choices": [
+     {
+      "text": "Send all 60 parts in a new upload.",
+      "why": "The server already has 48 confirmed parts. Sending them again wastes bandwidth."
+     },
+     {
+      "text": "Send the 12 parts still missing on the server.",
+      "why": "The confirmed parts are already stored. The remaining 12 complete the recording.",
+      "best": true
+     },
+     {
+      "text": "Send the last 20 parts for extra safety.",
+      "why": "Eight of those parts are already confirmed. The extra transfer adds no benefit here."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.7-pre-2",
+    "scenario": "Two architects edit separate copies of the same floor plan offline. One moves a staircase. The other adds a room. The app cannot combine their edits.",
+    "prompt": "Both reconnect. Which action protects their work?",
+    "choices": [
+     {
+      "text": "Keep the copy that reaches the server last.",
+      "why": "Arrival order tells you nothing about which edits matter. The earlier upload would lose its changes."
+     },
+     {
+      "text": "Keep the larger copy and notify both architects.",
+      "why": "A larger file may still lack the staircase edit. A notification cannot recover the discarded work."
+     },
+     {
+      "text": "Keep both copies and flag the conflict.",
+      "why": "Both edits survive. The architects can inspect the copies and decide what to keep.",
+      "best": true
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-4.7-post-1",
+    "scenario": "An interviewer shows you a publishing app. It cuts large manuscripts into fixed 4 MB blocks. Adding a short preface changes nearly every block hash. This edit happens often.",
+    "prompt": "Which change addresses the cause, and what does it cost?",
+    "choices": [
+     {
+      "text": "Use smaller fixed blocks and store a longer hash list.",
+      "why": "The insertion still shifts the content across fixed boundaries. Smaller blocks can leave many hashes changed."
+     },
+     {
+      "text": "Use larger fixed blocks and retry more bytes per failure.",
+      "why": "Fewer boundaries do not stop content from shifting. Most of the file may still need uploading."
+     },
+     {
+      "text": "Cut by content and spend more CPU on the laptop.",
+      "why": "Boundaries can move with the content, so many later blocks can be reused. Finding those cuts takes more work and produces variable sizes.",
+      "best": true
+     },
+     {
+      "text": "Hash the whole manuscript and compare fewer fingerprints per edit.",
+      "why": "A whole-file hash detects a change but cannot identify reusable sections of an edited manuscript."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.7-post-2",
+    "scenario": "An interviewer asks about a shared animation project. Two editors start from version 31. One saves version 32. The other submits an edit based on 31. The file format has no reliable merge.",
+    "prompt": "How should the server handle the second save without losing work?",
+    "choices": [
+     {
+      "text": "Check the base version, save a separate copy and notify both editors.",
+      "why": "The conditional update fails because 31 is stale. A separate copy preserves the second edit without replacing version 32.",
+      "best": true
+     },
+     {
+      "text": "Accept the later upload, replace the current file and notify both editors.",
+      "why": "The later upload was built on 31. It can silently omit work from 32 even if the app announces the save."
+     },
+     {
+      "text": "Reject the stale upload, discard its contents and show the latest file.",
+      "why": "This protects version 32 but discards the second editor's work."
+     },
+     {
+      "text": "Combine the changed blocks, publish one file and ask both editors to review.",
+      "why": "Block boundaries do not tell you whether two animation edits work together. The combined file may be unusable."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.7-post-3",
+    "scenario": "On call, you find a tablet missed change 706. Two saves reserved 706 and 707 before committing. The tablet saw 707 first and now asks for number > 707. Then 706 committed.",
+    "prompt": "Which fix prevents this gap on future saves?",
+    "choices": [
+     {
+      "text": "Sort every changes response by number before sending it to the tablet.",
+      "why": "Sorting cannot include 706 in a response sent before 706 committed."
+     },
+     {
+      "text": "Send a second WebSocket alert after each save finishes on the server.",
+      "why": "The tablet still asks for numbers above 707. Another alert cannot bring 706 into that range."
+     },
+     {
+      "text": "Reserve each drive's next number before uploading its missing file blocks.",
+      "why": "An upload can stall after reserving its number. A later save could still commit first."
+     },
+     {
+      "text": "Increment the drive's counter row inside the save transaction.",
+      "why": "Saves on that drive take turns updating the same row. Numbers follow commit order when the change entry is written in that transaction.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-4.7-post-4",
+    "scenario": "A cleanup job flags block B as unused by the latest version of a map. Version 14 still references B, and a running upload is reusing it.",
+    "prompt": "What should you change in the cleanup job?",
+    "choices": [
+     {
+      "text": "Delete B once the running upload finishes, after checking the latest version again.",
+      "why": "Version 14 may still need B for a restore. Checking the latest version misses that reference."
+     },
+     {
+      "text": "Block new reuse of B, let all references and uploads clear, then recheck before deletion.",
+      "why": "Both retained versions and active uploads need protection. Marking the unused copy prevents new reuse during the wait.",
+      "best": true
+     },
+     {
+      "text": "Wait until version 14 expires, then delete B after checking retained versions again.",
+      "why": "A running upload can still depend on B even when no saved version references it."
+     },
+     {
+      "text": "Mark B for deletion now, then remove it after a fixed waiting period.",
+      "why": "Waiting does not establish that the references have gone away. The job needs a fresh check before removal."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.7-post-5",
+    "scenario": "In a design review, a payroll drive accepts a list of hashes. If a block exists anywhere in the company, the server adds it to the caller's file. The caller can then download that file.",
+    "prompt": "Which flaw needs fixing before this design ships?",
+    "choices": [
+     {
+      "text": "The server treats a matching hash as permission to reuse private data.",
+      "why": "Knowing a hash does not grant access. Check the caller's permission before reuse and request an upload for blocks they cannot reuse.",
+      "best": true
+     },
+     {
+      "text": "The server stores shared blocks instead of separate copies for each employee.",
+      "why": "Shared storage can save space safely when reuse is permission-checked. Separate copies are unnecessary for that purpose."
+     },
+     {
+      "text": "The client sends block hashes before sending the actual bytes of the file.",
+      "why": "Sending hashes first lets the server identify missing blocks. The faulty step is granting reuse without checking access."
+     },
+     {
+      "text": "The server checks hashes across folders within the same company drive.",
+      "why": "Folder boundaries alone do not determine access. Users may have permission across folders or lack it within one company."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-4.7-est-1",
+    "prompt": "How much block data must a designer upload after editing a catalogue?",
+    "given": [
+     "The catalogue is 960 MB, cut into full 4 MB blocks.",
+     "Six same-length replacements fall in three distinct blocks. No boundaries shift.",
+     "The server needs all three changed blocks and can reuse the rest. Ignore metadata."
+    ],
+    "unit": "MB",
+    "answer": 12,
+    "tolerance": 0.05,
+    "working": [
+     "There are 960 ÷ 4 = 240 blocks.",
+     "Three blocks need uploading, so 240 - 3 = 237 are reused.",
+     "The upload is 3 × 4 = 12 MB."
+    ]
+   },
+   {
+    "id": "adv-4.7-est-2",
+    "prompt": "How much block storage does deduplication save for a studio?",
+    "given": [
+     "18 team members each save the same 160 MB audio pack.",
+     "Everyone has permission to reuse the pack. Its blocks are distinct within one copy.",
+     "Compare 18 full copies with one shared copy. Ignore metadata."
+    ],
+    "unit": "MB",
+    "answer": 2720,
+    "tolerance": 0.05,
+    "working": [
+     "Separate copies use 18 × 160 = 2880 MB.",
+     "The shared blocks use 160 MB.",
+     "Storage saved is 2880 - 160 = 2720 MB."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Publish a recording and sync a tablet",
+   "intro": "Place each action where it belongs. Follow the save through to the tablet's local copy.",
+   "given": "An editor saves a revised podcast recording. The laptop has cut it into blocks. A tablet has the previous version and a valid saved change number.",
+   "rows": [
+    [
+     "identify",
+     "transfer"
+    ],
+    [
+     "verify",
+     "publish"
+    ],
+    [
+     "discover",
+     "fetch"
+    ]
+   ],
+   "rowLabels": [
+    "Find and transfer changes",
+    "Publish safely",
+    "Catch up on the tablet"
+   ],
+   "slots": {
+    "identify": {
+     "role": "Let the server identify reusable content before bytes move",
+     "answer": "hashes"
+    },
+    "transfer": {
+     "role": "Send the data the server still needs",
+     "answer": "upload"
+    },
+    "verify": {
+     "role": "Check new data and confirm every required piece is present",
+     "answer": "check"
+    },
+    "publish": {
+     "role": "Make the version and its sync record visible together",
+     "answer": "commit"
+    },
+    "discover": {
+     "role": "Find every saved change since the tablet last synced",
+     "answer": "changes"
+    },
+    "fetch": {
+     "role": "Fill gaps in the tablet's local recording",
+     "answer": "download"
+    }
+   },
+   "chips": [
+    {
+     "id": "check",
+     "label": "Verify hashes and presence",
+     "does": "checking uploaded bytes and the complete block list"
+    },
+    {
+     "id": "hashes",
+     "label": "Send block hashes",
+     "does": "comparing block fingerprints against permitted stored content"
+    },
+    {
+     "id": "download",
+     "label": "Download missing blocks",
+     "does": "fetching bytes absent from the tablet"
+    },
+    {
+     "id": "upload",
+     "label": "Upload requested blocks",
+     "does": "transferring required bytes from the laptop to storage"
+    },
+    {
+     "id": "alert",
+     "label": "WebSocket alert",
+     "does": "telling an online device something changed"
+    },
+    {
+     "id": "commit",
+     "label": "One database transaction",
+     "does": "saving the version and change entry together"
+    },
+    {
+     "id": "clean",
+     "label": "Delayed cleanup",
+     "does": "removing unused blocks after a fresh safety check"
+    },
+    {
+     "id": "changes",
+     "label": "Query after saved number",
+     "does": "reading changes after the saved number in order"
+    }
+   ],
+   "done": "The new version points to verified blocks. The tablet can catch up from the change list even if it misses an alert."
+  },
+  "canvas": {
+   "title": "Draw a shared media drive",
+   "brief": "A laptop must upload edits and catch up after going offline. The app must check reuse permissions, store large blocks separately from version details, return saved changes in order, and alert an online laptop when something changes. Use the same device for upload and sync. Route block transfers through the app server in this sketch.",
+   "parts": [
+    "client",
+    "server",
+    "database",
+    "objects",
+    "cache",
+    "queue"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "device",
+      "part": "client",
+      "x": 0.13,
+      "y": 0.5
+     },
+     {
+      "id": "app",
+      "part": "server",
+      "x": 0.45,
+      "y": 0.5
+     },
+     {
+      "id": "meta",
+      "part": "database",
+      "x": 0.8,
+      "y": 0.26
+     },
+     {
+      "id": "blocks",
+      "part": "objects",
+      "x": 0.8,
+      "y": 0.74
+     }
+    ],
+    "edges": [
+     [
+      "device",
+      "app"
+     ],
+     [
+      "app",
+      "blocks"
+     ],
+     [
+      "app",
+      "meta"
+     ],
+     [
+      "app",
+      "device"
+     ]
+    ]
+   },
+   "why": {
+    "server>client": "A WebSocket message tells a connected laptop to check for changes.",
+    "server>database": "The server checks permissions and versions, commits the block list with the change entry, and reads ordered changes.",
+    "server>objects": "The server stores new blocks, checks their presence and fetches missing bytes for the device.",
+    "client>server": "The laptop sends hashes, requested blocks and its base version. It also asks for changes after its saved number."
+   },
+   "done": "Block storage holds the bytes. The database keeps versions and the change history that makes missed alerts recoverable."
+  },
+  "design": {
+   "title": "Design sync for a sound studio",
+   "brief": "Sketch how editors save large audio projects and how a review tablet catches up. Explain what happens during a failed upload, a missed notification and a conflicting edit.",
+   "constraints": [
+    "A project is 800 MB. Start with 4 MB fixed blocks.",
+    "A typical edit changes 2 full blocks without shifting later content. Both new blocks are missing on the server.",
+    "Two editors can submit changes based on version 45. The format cannot be merged reliably.",
+    "The tablet has seen change 890. Changes 891 through 894 are still available, but it missed every alert."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Reduce the upload",
+     "points": [
+      "Split 800 MB into 200 blocks. Send their hashes and check which stored blocks the editor can reuse.",
+      "The typical edit sends 2 × 4 = 8 MB of block data. After a disconnect, ask which blocks are still missing."
+     ]
+    },
+    {
+     "heading": "Publish a complete version",
+     "points": [
+      "Store new blocks in object storage. Verify each new hash and check that every listed block exists before publishing.",
+      "In one short transaction, conditionally update the version with its block list, increment the drive counter and write the change entry.",
+      "If an upload stops halfway, keep the previous version visible. Clean up abandoned blocks after checking for other users of those blocks."
+     ]
+    },
+    {
+     "heading": "Handle concurrent edits",
+     "points": [
+      "The first save can move version 45 to 46. The second conditional update must fail if it still expects 45.",
+      "Save the second edit under a separate name and notify both editors. A person can choose between the copies."
+     ]
+    },
+    {
+     "heading": "Recover missed changes",
+     "points": [
+      "On reconnect, request changes above 890 in number order. Apply 891 through 894 and fetch blocks missing locally.",
+      "Save progress through the changes processed. If the saved number is too old and the server returns 410 Gone, reload the full list with a fresh number."
+     ]
+    }
+   ],
+   "checklist": [
+    "I calculated the typical upload and explained how to resume it.",
+    "I checked permission before reusing a stored block.",
+    "I verified all blocks before publishing the version and change entry together.",
+    "I used a conditional save and preserved both conflicting edits.",
+    "I explained how the tablet recovers with a valid or expired change number."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"What if thousands of saves target one shared drive?\"",
+    "answer": [
+     "The drive's counter row makes saves take turns. A busy drive can become a bottleneck.",
+     "Finish block uploads and verification before the transaction. Keep the counter update, version write and change entry together in a short transaction."
+    ],
+    "say": "\"I'd keep the per-drive counter for commit order and keep large transfers outside the transaction.\""
+   },
+   {
+    "q": "\"What if the tablet's saved number is older than the available change history?\"",
+    "answer": [
+     "Return 410 Gone so the tablet knows incremental sync cannot cover the gap.",
+     "Fetch the full file list and a fresh change number. Use that number for later sync requests."
+    ],
+    "say": "\"I'd rebuild the tablet's file list and restart incremental sync from the fresh number.\""
+   },
+   {
+    "q": "\"What if the studio also backs up small, finished cover images that nobody edits?\"",
+    "answer": [
+     "Compare one hash per image to spot an identical backup the user may reuse.",
+     "Keep block uploads for large recordings so interrupted transfers can resume."
+    ],
+    "say": "\"I'd hash each finished image as a whole and keep resumable blocks for large recordings.\""
+   }
+  ],
+  "interview": [
+   "I'd start by asking how large the files are, where edits usually happen and whether two people can change the same version, because those answers guide how I split files and handle conflicts.",
+   "For large editable files, I'd start with fixed 4 MB blocks, compare hashes against blocks the user can access and upload the missing ones, then consider content-based cuts if frequent insertions near the start cause most blocks to change.",
+   "Once the server verifies the uploaded blocks and confirms the full list is present, I'd check the base version in a conditional update and commit the version, the drive's counter update and the change entry together, keeping a separate copy if a conflicting binary edit cannot be merged.",
+   "I'd use WebSocket alerts to prompt a sync, let each device read changes in commit order from its saved number and fetch missing blocks, and reload the full list with a fresh number if the old history has expired."
+  ],
+  "cheatsheet": {
+   "title": "File sync checks for a design review",
+   "points": [
+    "Start with fixed blocks. Compare hashes and resume from missing blocks.",
+    "Frequent insertions can shift fixed cuts. Content-based cuts cost more CPU.",
+    "Check permission before deduplication. A hash alone grants no access.",
+    "Verify blocks first. Commit the version, drive counter and change entry together.",
+    "Sync from the saved number in commit order. On 410 Gone, reload the full list and fetch a fresh change number.",
+    "Preserve conflicting work. Before deletion, check retained versions and active uploads, prevent reuse and recheck later."
+   ]
+  }
+ },
+ "hi": {
+  "pre": [
+   {
+    "id": "adv-4.7-pre-1",
+    "scenario": "Tumhara field recorder 600 MB ki recording 60 barabar parts mein upload karta hai. Signal jaane se pehle server 48 parts confirm karta hai.",
+    "prompt": "Signal wapas aaye toh sabse kam data bhej kar upload kaise poora karoge?",
+    "choices": [
+     {
+      "text": "Naye upload mein saare 60 parts bhejo.",
+      "why": "Server ke paas 48 confirmed parts hain. Unhe dobara bhejne se bandwidth waste hogi."
+     },
+     {
+      "text": "Server par jo 12 parts missing hain, unhe bhejo.",
+      "why": "Confirmed parts pehle se store hain. Baaki 12 se recording poori ho jaayegi.",
+      "best": true
+     },
+     {
+      "text": "Safety ke liye aakhri 20 parts dobara bhejo.",
+      "why": "Inmein se 8 parts pehle hi confirm ho chuke hain. Yahan extra transfer ka koi fayda nahi hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.7-pre-2",
+    "scenario": "Do architects offline ek hi floor plan ki alag copies edit karte hain. Ek staircase shift karta hai. Doosra room jodta hai. App edits ko mila nahi sakti.",
+    "prompt": "Dono reconnect karte hain. Kis action se dono ka kaam bachega?",
+    "choices": [
+     {
+      "text": "Jo copy server par last aaye, use rakho.",
+      "why": "Pahunchne ke order se edits ki importance nahi pata chalti. Pehle upload ke changes kho jaayenge."
+     },
+     {
+      "text": "Badi copy rakho aur dono architects ko batao.",
+      "why": "Badi file mein bhi staircase wala edit missing ho sakta hai. Notification se hataya hua kaam wapas nahi aayega."
+     },
+     {
+      "text": "Dono copies rakho aur conflict dikhao.",
+      "why": "Dono edits bachenge. Architects copies dekh kar decide kar sakte hain ki kya rakhna hai.",
+      "best": true
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-4.7-post-1",
+    "scenario": "Interviewer tumhe ek publishing app dikhata hai. Ye bade manuscripts ko fixed 4 MB blocks mein kaatti hai. Chhota sa preface jodne par lagbhag har block ka hash badal jaata hai. Aisa aksar hota hai.",
+    "prompt": "Kaunsa change asli wajah ko solve karega, aur uski cost kya hogi?",
+    "choices": [
+     {
+      "text": "Chhote fixed blocks lo aur lambi hash list store karo.",
+      "why": "Insertion se content ab bhi fixed boundaries ke paar khiskega. Chhote blocks ke bhi bahut saare hashes badal sakte hain."
+     },
+     {
+      "text": "Bade fixed blocks lo aur failure par zyada bytes retry karo.",
+      "why": "Boundaries kam karne se content ka khisakna nahi rukta. File ka zyada hissa phir bhi upload karna pad sakta hai."
+     },
+     {
+      "text": "Content dekh kar cuts lagao aur laptop par zyada CPU lagao.",
+      "why": "Boundaries content ke saath khisak sakti hain, toh baad ke kai blocks reuse ho sakte hain. Cuts dhoondhne mein zyada kaam lagta hai aur sizes alag hote hain.",
+      "best": true
+     },
+     {
+      "text": "Poore manuscript ka hash lo aur har edit par kam fingerprints milao.",
+      "why": "Whole-file hash se change pata chalega, par edited manuscript ke reusable hisse nahi milenge."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.7-post-2",
+    "scenario": "Interviewer ek shared animation project ke baare mein poochta hai. Do editors version 31 se shuru karte hain. Ek version 32 save karta hai. Doosra 31 par bana edit bhejta hai. Is format mein reliable merge nahi hota.",
+    "prompt": "Server doosre save ko kaise handle kare taaki kaam na khoye?",
+    "choices": [
+     {
+      "text": "Base version check karo, alag copy rakho aur dono editors ko batao.",
+      "why": "31 purana hai, isliye conditional update fail hoga. Alag copy se version 32 ko replace kiye bina doosra edit bach jaayega.",
+      "best": true
+     },
+     {
+      "text": "Baad wala upload lo, current file replace karo aur dono editors ko batao.",
+      "why": "Baad wala upload 31 par bana tha. Save ki notification ke baad bhi usmein 32 ka kaam missing ho sakta hai."
+     },
+     {
+      "text": "Purana upload reject karo, uska data hatao aur latest file dikhao.",
+      "why": "Isse version 32 bachega, par doosre editor ka kaam chala jaayega."
+     },
+     {
+      "text": "Changed blocks jodo, ek file publish karo aur dono editors se review karao.",
+      "why": "Block boundaries se pata nahi chalta ki dono animation edits saath chalenge ya nahi. Judi hui file bekaar ho sakti hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.7-post-3",
+    "scenario": "On call tum dekhte ho ki tablet se change 706 chhoot gaya. Do saves ne commit se pehle 706 aur 707 le liye the. Tablet ko pehle 707 dikha aur ab woh number > 707 maangta hai. Phir 706 commit hua.",
+    "prompt": "Aage ke saves mein ye gap kis fix se rukega?",
+    "choices": [
+     {
+      "text": "Tablet ko bhejne se pehle har changes response ko number se sort karo.",
+      "why": "706 commit hone se pehle bheje gaye response mein sorting se 706 nahi aa sakta."
+     },
+     {
+      "text": "Server par har save poora hone ke baad doosra WebSocket alert bhejo.",
+      "why": "Tablet ab bhi 707 se bade numbers maangega. Doosra alert 706 ko us range mein nahi laayega."
+     },
+     {
+      "text": "Missing file blocks upload karne se pehle drive ka agla number le lo.",
+      "why": "Number lene ke baad upload atak sakta hai. Baad wala save phir bhi pehle commit ho sakta hai."
+     },
+     {
+      "text": "Save transaction mein drive ki counter row badhao.",
+      "why": "Us drive ke saves ek hi row ko baari-baari update karte hain. Usi transaction mein change entry likhne se numbers commit order mein milte hain.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-4.7-post-4",
+    "scenario": "Cleanup job ko map ke latest version mein block B nahi dikhta. Version 14 ab bhi B use karta hai aur ek chalta hua upload bhi use reuse kar raha hai.",
+    "prompt": "Tum cleanup job mein kya badloge?",
+    "choices": [
+     {
+      "text": "Upload poora hone par latest version dobara check karke B delete karo.",
+      "why": "Restore ke liye version 14 ko ab bhi B chahiye ho sakta hai. Latest version check karne se woh reference chhootega."
+     },
+     {
+      "text": "B ka naya reuse roko, saare references aur uploads hatne do, phir dobara check karke delete karo.",
+      "why": "Purane rakhe hue versions aur active uploads dono ko bachana hai. Unused copy mark karne se wait ke dauraan naya reuse rukta hai.",
+      "best": true
+     },
+     {
+      "text": "Version 14 expire hone do, phir rakhe hue versions dobara check karke B delete karo.",
+      "why": "Kisi saved version mein B na ho, tab bhi chalta hua upload us par depend kar sakta hai."
+     },
+     {
+      "text": "B ko abhi deletion ke liye mark karo, phir fixed wait ke baad hata do.",
+      "why": "Wait karne se ye pakka nahi hota ki references hat gaye hain. Hatane se pehle job ko dobara check karna hoga."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.7-post-5",
+    "scenario": "Design review mein payroll drive hashes ki list leti hai. Company mein kahin bhi block mile toh server use request bhejne wale ki file mein jod deta hai. Phir woh file download kar sakta hai.",
+    "prompt": "Is design ko release karne se pehle kaunsi kami theek karni hogi?",
+    "choices": [
+     {
+      "text": "Server matching hash ko private data reuse karne ki permission maan raha hai.",
+      "why": "Hash pata hone se access nahi milta. Reuse se pehle user ki permission check karo aur jo blocks woh reuse nahi kar sakta, unka upload maango.",
+      "best": true
+     },
+     {
+      "text": "Server har employee ki alag copy rakhne ke bajay shared blocks rakhta hai.",
+      "why": "Permission check karke shared storage se safely jagah bach sakti hai. Iske liye alag copies zaroori nahi hain."
+     },
+     {
+      "text": "Client file ke actual bytes se pehle block hashes bhejta hai.",
+      "why": "Pehle hashes bhejne se server missing blocks pehchaan leta hai. Galti access check kiye bina reuse dene mein hai."
+     },
+     {
+      "text": "Server ek hi company drive ke alag folders mein hashes check karta hai.",
+      "why": "Sirf folder ki boundary se access decide nahi hota. User ko kai folders ka access ho sakta hai ya ek company ke andar bhi access nahi ho sakta."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-4.7-est-1",
+    "prompt": "Catalogue edit karne ke baad designer ko kitna block data upload karna hoga?",
+    "given": [
+     "Catalogue 960 MB ka hai aur saare blocks 4 MB ke hain.",
+     "Same length ke 6 replacements 3 alag blocks mein hain. Boundaries nahi khisakti hain.",
+     "Server ko teeno changed blocks chahiye aur baaki reuse ho sakte hain. Metadata ko ignore karo."
+    ],
+    "unit": "MB",
+    "answer": 12,
+    "tolerance": 0.05,
+    "working": [
+     "960 ÷ 4 = 240 blocks hain.",
+     "3 blocks upload honge, toh 240 - 3 = 237 reuse honge.",
+     "Upload 3 × 4 = 12 MB ka hai."
+    ]
+   },
+   {
+    "id": "adv-4.7-est-2",
+    "prompt": "Deduplication se studio ki kitni block storage bachegi?",
+    "given": [
+     "18 team members ek hi 160 MB ka audio pack save karte hain.",
+     "Sabko pack reuse karne ki permission hai. Ek copy ke andar saare blocks alag hain.",
+     "18 full copies ko ek shared copy se compare karo. Metadata ignore karo."
+    ],
+    "unit": "MB",
+    "answer": 2720,
+    "tolerance": 0.05,
+    "working": [
+     "Alag copies 18 × 160 = 2880 MB leti hain.",
+     "Shared blocks 160 MB lete hain.",
+     "2880 - 160 = 2720 MB storage bachegi."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Recording publish karo aur tablet sync karo",
+   "intro": "Har action ko uski sahi jagah rakho. Save se lekar tablet ki local copy tak ka flow banao.",
+   "given": "Editor podcast recording ka naya edit save karta hai. Laptop ne blocks bana liye hain. Tablet ke paas pichhla version aur valid saved change number hai.",
+   "rows": [
+    [
+     "identify",
+     "transfer"
+    ],
+    [
+     "verify",
+     "publish"
+    ],
+    [
+     "discover",
+     "fetch"
+    ]
+   ],
+   "rowLabels": [
+    "Changes dhoondo aur bhejo",
+    "Safely publish karo",
+    "Tablet ko update karo"
+   ],
+   "slots": {
+    "identify": {
+     "role": "Bytes bhejne se pehle server ko reusable content pehchanne do",
+     "answer": "hashes"
+    },
+    "transfer": {
+     "role": "Server ko jo data abhi chahiye woh bhejo",
+     "answer": "upload"
+    },
+    "verify": {
+     "role": "Naya data jaancho aur dekho ki har zaroori hissa maujood hai",
+     "answer": "check"
+    },
+    "publish": {
+     "role": "Version aur uska sync record ek saath dikhao",
+     "answer": "commit"
+    },
+    "discover": {
+     "role": "Tablet ke pichhle sync ke baad ke saare saved changes dhoondo",
+     "answer": "changes"
+    },
+    "fetch": {
+     "role": "Tablet ki local recording ke missing hisse lao",
+     "answer": "download"
+    }
+   },
+   "chips": [
+    {
+     "id": "check",
+     "label": "Hashes aur presence jaancho",
+     "does": "uploaded bytes aur poori block list check karne ke liye"
+    },
+    {
+     "id": "hashes",
+     "label": "Block hashes bhejo",
+     "does": "allowed stored content se block fingerprints milaane ke liye"
+    },
+    {
+     "id": "download",
+     "label": "Missing blocks download karo",
+     "does": "tablet par missing bytes laane ke liye"
+    },
+    {
+     "id": "upload",
+     "label": "Requested blocks upload karo",
+     "does": "laptop se zaroori bytes storage mein bhejne ke liye"
+    },
+    {
+     "id": "alert",
+     "label": "WebSocket alert",
+     "does": "online device ko change ki khabar dene ke liye"
+    },
+    {
+     "id": "commit",
+     "label": "Ek database transaction",
+     "does": "version aur change entry saath save karne ke liye"
+    },
+    {
+     "id": "clean",
+     "label": "Baad mein cleanup",
+     "does": "dobara check karke unused blocks hatane ke liye"
+    },
+    {
+     "id": "changes",
+     "label": "Saved number ke baad poochho",
+     "does": "saved number ke baad ke changes order mein padhne ke liye"
+    }
+   ],
+   "done": "Naya version verified blocks ko point karta hai. Alert chhoot jaaye tab bhi tablet change list se update ho sakta hai."
+  },
+  "canvas": {
+   "title": "Shared media drive draw karo",
+   "brief": "Laptop ko edits upload karne hain aur offline rehne ke baad sync karna hai. App ko reuse permissions check karni hain, bade blocks ko version details se alag rakhna hai, saved changes order mein dene hain, aur laptop online ho toh badlaav ka alert bhejna hai. Upload aur sync ke liye ek hi device dikhao. Is sketch mein block transfer app server ke through rakho.",
+   "parts": [
+    "client",
+    "server",
+    "database",
+    "objects",
+    "cache",
+    "queue"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "device",
+      "part": "client",
+      "x": 0.13,
+      "y": 0.5
+     },
+     {
+      "id": "app",
+      "part": "server",
+      "x": 0.45,
+      "y": 0.5
+     },
+     {
+      "id": "meta",
+      "part": "database",
+      "x": 0.8,
+      "y": 0.26
+     },
+     {
+      "id": "blocks",
+      "part": "objects",
+      "x": 0.8,
+      "y": 0.74
+     }
+    ],
+    "edges": [
+     [
+      "device",
+      "app"
+     ],
+     [
+      "app",
+      "blocks"
+     ],
+     [
+      "app",
+      "meta"
+     ],
+     [
+      "app",
+      "device"
+     ]
+    ]
+   },
+   "why": {
+    "server>client": "WebSocket message connected laptop ko changes check karne ko kehta hai.",
+    "server>database": "Server permissions aur versions check karta hai, block list aur change entry saath commit karta hai aur changes order mein padhta hai.",
+    "server>objects": "Server naye blocks store karta hai, unki presence check karta hai aur device ke liye missing bytes laata hai.",
+    "client>server": "Laptop hashes, requested blocks aur base version bhejta hai. Woh saved number ke baad ke changes bhi maangta hai."
+   },
+   "done": "Block storage mein bytes hain. Database mein versions aur change history hain, jisse alert chhootne par bhi sync ho sakta hai."
+  },
+  "design": {
+   "title": "Sound studio ke liye sync design karo",
+   "brief": "Sketch banao ki editors bade audio projects kaise save karenge aur review tablet kaise update hoga. Batao ki upload fail hone, notification chhootne aur edits takraane par kya hoga.",
+   "constraints": [
+    "Project 800 MB ka hai. Shuruaat 4 MB ke fixed blocks se karo.",
+    "Aam edit mein 2 poore blocks badalte hain aur baad ka content nahi khisakta. Dono naye blocks server par missing hain.",
+    "2 editors version 45 par bane changes bhej sakte hain. Format reliably merge nahi hota.",
+    "Tablet change 890 tak dekh chuka hai. Changes 891 se 894 ab bhi available hain, par saare alerts chhoot gaye."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Upload chhota rakho",
+     "points": [
+      "800 MB ko 200 blocks mein baanto. Hashes bhejo aur check karo ki editor kaunse stored blocks reuse kar sakta hai.",
+      "Aam edit mein 2 × 4 = 8 MB block data jaata hai. Disconnect ke baad poochho ki kaunse blocks ab bhi missing hain."
+     ]
+    },
+    {
+     "heading": "Poora version publish karo",
+     "points": [
+      "Naye blocks object storage mein rakho. Publish karne se pehle har naya hash milao aur list ke saare blocks ki presence check karo.",
+      "Ek chhoti transaction mein version conditionally update karo, drive counter badhao aur version ki block list ke saath change entry likho.",
+      "Upload beech mein ruke toh pichhla version dikhate raho. Adhoore upload ke blocks hatane se pehle check karo ki unhe aur koi use toh nahi kar raha."
+     ]
+    },
+    {
+     "heading": "Saath aaye edits sambhalo",
+     "points": [
+      "Pehla save version 45 ko 46 bana sakta hai. Doosra conditional update ab bhi 45 maange toh fail hona chahiye.",
+      "Doosra edit alag naam se save karo aur dono editors ko batao. Koi editor copies dekh kar chun sakta hai."
+     ]
+    },
+    {
+     "heading": "Chhoote hue changes lao",
+     "points": [
+      "Reconnect par 890 ke baad ke changes number order mein maango. 891 se 894 tak apply karo aur locally missing blocks lao.",
+      "Jitne changes process ho gaye hain, wahaan tak progress save karo. Saved number bahut purana ho aur server 410 Gone de toh poori list aur naya number lo."
+     ]
+    }
+   ],
+   "checklist": [
+    "Maine aam upload ka size nikala aur resume karna samjhaya.",
+    "Maine stored block reuse karne se pehle permission check ki.",
+    "Maine version aur change entry saath publish karne se pehle saare blocks check kiye.",
+    "Maine conditional save use kiya aur dono conflicting edits bachaye.",
+    "Maine samjhaya ki valid ya expired change number se tablet kaise sync karega."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"Agar hazaaron saves ek hi shared drive par aayein toh?\"",
+    "answer": [
+     "Drive ki counter row ki wajah se saves baari-baari hote hain. Busy drive bottleneck ban sakti hai.",
+     "Transaction se pehle block uploads aur verification poore karo. Counter update, version write aur change entry ek chhoti transaction mein saath rakho."
+    ],
+    "say": "\"Main commit order ke liye per-drive counter rakhunga aur bade transfers transaction ke bahar karunga.\""
+   },
+   {
+    "q": "\"Agar tablet ka saved number available change history se bhi purana ho toh?\"",
+    "answer": [
+     "410 Gone bhejo taaki tablet ko pata chale ki incremental sync se gap cover nahi hoga.",
+     "Poori file list aur naya change number lo. Agli sync requests mein wahi number use karo."
+    ],
+    "say": "\"Main tablet ki file list dobara banaunga aur naye number se incremental sync shuru karunga.\""
+   },
+   {
+    "q": "\"Agar studio chhoti final cover images bhi back up kare jinhe koi edit nahi karta toh?\"",
+    "answer": [
+     "Har image ka ek hash milao taaki wahi backup pehchaan sako jise user reuse kar sakta hai.",
+     "Badi recordings ke liye block uploads rakho taaki transfer rukne par resume ho sake."
+    ],
+    "say": "\"Main har final image ka ek hash lunga aur badi recordings ke liye resumable blocks rakhunga.\""
+   }
+  ],
+  "interview": [
+   "Main pehle poochhunga ki files kitni badi hain, edits aam taur par kahaan hote hain aur kya do log ek hi version badal sakte hain, kyunki isse file split aur conflicts ka tareeka decide hoga.",
+   "Badi editable files ke liye main fixed 4 MB blocks se shuru karunga, user ke access wale blocks se hashes milaunga aur missing blocks upload karunga. Agar shuruaat mein baar-baar insertions se zyadatar blocks badalte hain toh content-based cuts consider karunga.",
+   "Server uploaded blocks verify karke poori list ki presence confirm karega. Phir main conditional update mein base version check karunga aur version, drive counter update aur change entry saath commit karunga. Conflicting binary edit merge na ho sake toh alag copy rakhunga.",
+   "Main sync shuru karne ke liye WebSocket alerts use karunga. Har device apne saved number ke baad ke changes commit order mein padhega aur missing blocks laayega. Purani history expire ho gayi ho toh poori list aur naya number lega."
+  ],
+  "cheatsheet": {
+   "title": "Design review ke liye file sync checks",
+   "points": [
+    "Fixed blocks se shuru karo. Hashes milao aur missing blocks se resume karo.",
+    "Baar-baar insertions se fixed cuts par data khisak sakta hai. Content-based cuts mein zyada CPU lagta hai.",
+    "Deduplication se pehle permission check karo. Sirf hash se access nahi milta.",
+    "Pehle blocks verify karo. Version, drive counter aur change entry saath commit karo.",
+    "Saved number se commit order mein sync karo. 410 Gone par poori list aur naya number lo.",
+    "Conflicting kaam bachao. Delete karne se pehle retained versions aur active uploads check karo, reuse roko aur baad mein dobara jaancho."
+   ]
+  }
+ }
+}

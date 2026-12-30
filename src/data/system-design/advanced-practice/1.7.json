@@ -1,0 +1,782 @@
+{
+ "en": {
+  "pre": [
+   {
+    "id": "adv-1.7-pre-1",
+    "scenario": "A food delivery app reports an average checkout time of 220 ms. Several customers say checkout takes over 3 seconds.",
+    "prompt": "What would you check first?",
+    "choices": [
+     {
+      "text": "The response times of the slowest requests",
+      "why": "A small group of slow requests can hide behind a low average.",
+      "best": true
+     },
+     {
+      "text": "The average response time over a longer period",
+      "why": "A longer interval can hide the same slow requests even further."
+     },
+     {
+      "text": "The number of app servers currently running",
+      "why": "Running servers can still take a long time to answer some requests."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.7-pre-2",
+    "scenario": "An engineer accidentally deletes a table of saved addresses. The second database copies every change within seconds.",
+    "prompt": "Which resource would help recover the deleted addresses?",
+    "choices": [
+     {
+      "text": "A fresh copy of the current database",
+      "why": "A fresh copy would contain the state after deletion."
+     },
+     {
+      "text": "A separate backup from before the deletion",
+      "why": "The older backup can still contain the missing addresses.",
+      "best": true
+     },
+     {
+      "text": "A switch to the updated second database",
+      "why": "The second database has likely copied the deletion too."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-1.7-post-1",
+    "scenario": "An interviewer asks about a ride app. Riders tap 'Find ride' 10,000 times. A driver appears within 4 seconds on 9,600 attempts, later on 250 attempts, and 150 attempts fail.",
+    "prompt": "Which SLI measures the share of attempts that show a driver within 4 seconds?",
+    "choices": [
+     {
+      "text": "9,600 divided by 9,850 completed attempts",
+      "why": "This leaves failed attempts out of the total and makes the experience look better."
+     },
+     {
+      "text": "9,850 divided by 10,000 total attempts",
+      "why": "This counts late results as good even though they missed the time target."
+     },
+     {
+      "text": "9,600 divided by 10,000 total attempts",
+      "why": "The SLI is 96%. Every attempt counts, and both late results and failures count as bad.",
+      "best": true
+     },
+     {
+      "text": "9,600 divided by 9,750 selected attempts",
+      "why": "This excludes the 250 late results from the total, even though riders waited for them."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.7-post-2",
+    "scenario": "An interviewer asks how to protect confirmed orders against the loss of one data centre. Three centres are available. New orders must continue when one centre is down and the other two can communicate.",
+    "prompt": "When should the app confirm an order?",
+    "choices": [
+     {
+      "text": "After one centre saves it and starts copying",
+      "why": "That centre could fail before another centre saves the order."
+     },
+     {
+      "text": "After two centres have saved the order",
+      "why": "One centre can fail without losing both saved copies. The two remaining centres can still accept new writes.",
+      "best": true
+     },
+     {
+      "text": "After three centres have saved the order",
+      "why": "This protects the record but stops new confirmations when one centre is down."
+     },
+     {
+      "text": "After one centre saves two local copies",
+      "why": "Both local copies can become unavailable together if that centre fails."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.7-post-3",
+    "scenario": "You are on call for a parcel tracking app. Its p99 jumps to 3.2 seconds. A slow request's trace shows tracking took 120 ms and map preview took 2.9 seconds. The map is optional.",
+    "prompt": "What should you do to protect the page and investigate the delay?",
+    "choices": [
+     {
+      "text": "Extend the map timeout and inspect the tracking service logs",
+      "why": "A longer wait can keep the page slow. The trace points to the map service."
+     },
+     {
+      "text": "Hide the tracking details and inspect the app's average latency",
+      "why": "Tracking is fast and essential. The average will not explain this map delay."
+     },
+     {
+      "text": "Wait for the map and inspect the total incoming traffic",
+      "why": "Traffic gives useful context but leaves users waiting and does not explain this request's delay."
+     },
+     {
+      "text": "Limit the map wait and inspect its logs by trace ID",
+      "why": "The page can show tracking without the map. Matching logs can reveal why the map took so long.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-1.7-post-4",
+    "scenario": "Your team's paging rule checks whether 2% of the monthly error budget was used in an hour and whether that pace continues over the latest 5 minutes. Four alerts arrive for a ticket search app.",
+    "prompt": "Which alert meets the paging rule?",
+    "choices": [
+     {
+      "text": "Budget use reached 2.4% in an hour and remains that fast",
+      "why": "Both windows show fast budget use, so the engineer should act now.",
+      "best": true
+     },
+     {
+      "text": "Budget use reached 2.4% in an hour and has since stopped",
+      "why": "The hourly threshold was crossed, but the latest window shows recovery."
+     },
+     {
+      "text": "Budget use reached 0.4% in an hour and remains that fast",
+      "why": "The hourly use is below the team's threshold."
+     },
+     {
+      "text": "CPU reached 92% for 2 minutes and search results stayed fast",
+      "why": "The CPU spike alone does not show that the error budget is being used quickly."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.7-post-5",
+    "scenario": "In a design review, a team proposes averaging the p99 values from six servers. One server handles half the traffic. The team wants a p99 estimate for all requests combined.",
+    "prompt": "Which change fixes the flaw?",
+    "choices": [
+     {
+      "text": "Weight each server's p99 by its request count before averaging",
+      "why": "Even weighted percentiles lose information about how individual request times are distributed."
+     },
+     {
+      "text": "Use the busiest server's p99 for the combined traffic",
+      "why": "Half the requests go elsewhere, and those requests can change the combined p99."
+     },
+     {
+      "text": "Merge matching histogram counts before estimating the combined p99",
+      "why": "Shared bucket boundaries let you add counts across servers for the same interval. The boundaries affect the estimate's precision.",
+      "best": true
+     },
+     {
+      "text": "Average each server's p99 over a longer measurement interval",
+      "why": "Changing the interval does not recover the request counts behind each percentile."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-1.7-est-1",
+    "prompt": "What percentage of product page visits encounter at least one slow request?",
+    "given": [
+     "Each visit sends 4 independent requests.",
+     "Each request has a 10% chance of being slow.",
+     "The page waits for all 4 requests."
+    ],
+    "unit": "%",
+    "answer": 34.39,
+    "tolerance": 0.05,
+    "working": [
+     "One request is fast with probability 1 - 0.10 = 0.90.",
+     "All four are fast with probability 0.90 × 0.90 × 0.90 × 0.90 = 0.6561.",
+     "At least one is slow on (1 - 0.6561) × 100 = 34.39% of visits."
+    ]
+   },
+   {
+    "id": "adv-1.7-est-2",
+    "prompt": "How many minutes of downtime remain in the availability error budget?",
+    "given": [
+     "The measurement window contains 40,000 minutes.",
+     "The availability SLO is 99.8%.",
+     "The service has already been unavailable for 53 minutes."
+    ],
+    "unit": "min",
+    "answer": 27,
+    "tolerance": 0.05,
+    "working": [
+     "Allowed downtime is 100% - 99.8% = 0.2% of the window.",
+     "The full budget is 40,000 × 0.002 = 80 minutes.",
+     "The remaining budget is 80 - 53 = 27 minutes."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Investigate a slow grocery order page",
+   "intro": "Match each job to the tool or action that handles it.",
+   "given": "The order page waits for an optional coupon panel. Customers report delays, but the average looks normal. The panel uses a database connection pool.",
+   "rows": [
+    [
+     "tail",
+     "capacity"
+    ],
+    [
+     "path",
+     "cause"
+    ],
+    [
+     "limit",
+     "alternative"
+    ]
+   ],
+   "rowLabels": [
+    "Check system health",
+    "Find the delay",
+    "Keep orders usable"
+   ],
+   "slots": {
+    "tail": {
+     "role": "Track the time within which at least 99% of requests finish",
+     "answer": "percentile"
+    },
+    "capacity": {
+     "role": "Check how close the pool is to its connection limit",
+     "answer": "saturation"
+    },
+    "path": {
+     "role": "Locate the slow step in one request's journey",
+     "answer": "trace"
+    },
+    "cause": {
+     "role": "Read the service's recorded reason for the wait",
+     "answer": "logs"
+    },
+    "limit": {
+     "role": "Stop waiting for coupons after 350 ms",
+     "answer": "timeout"
+    },
+    "alternative": {
+     "role": "Show the order without coupons when the wait ends",
+     "answer": "fallback"
+    }
+   },
+   "chips": [
+    {
+     "id": "traffic",
+     "label": "Traffic count",
+     "does": "counting incoming requests"
+    },
+    {
+     "id": "timeout",
+     "label": "Coupon timeout",
+     "does": "limiting how long the page waits"
+    },
+    {
+     "id": "logs",
+     "label": "Service logs",
+     "does": "reading recorded events for the matching trace ID"
+    },
+    {
+     "id": "saturation",
+     "label": "Pool saturation",
+     "does": "comparing busy connections with total capacity"
+    },
+    {
+     "id": "fallback",
+     "label": "Order-only view",
+     "does": "displaying essential details without the optional panel"
+    },
+    {
+     "id": "average",
+     "label": "Mean latency",
+     "does": "summarising request times in one average"
+    },
+    {
+     "id": "trace",
+     "label": "Request trace",
+     "does": "showing time spent at each step of a request"
+    },
+    {
+     "id": "percentile",
+     "label": "p99 latency",
+     "does": "tracking the 99th percentile of request times"
+    }
+   ],
+   "done": "You found where to investigate and protected the order page. Keep checking why connections stay busy even after adding the timeout."
+  },
+  "design": {
+   "title": "Run a parcel tracking service in production",
+   "brief": "Customers open a tracking page to see their latest parcel status. A map preview is optional. Design the monitoring, incident response and recovery plan. Explain what you would measure and how you would handle a lost data centre or an accidental deletion.",
+   "constraints": [
+    "At least 99.5% of all tracking attempts must show the latest status within 1.5 seconds each month.",
+    "Eight app servers handle unequal traffic. The map may hold up the page for at most 300 ms.",
+    "After a centre fails, at most 3 minutes of tracking updates may be lost. Service must resume within 12 minutes.",
+    "The current backup runs every 6 hours. Restoring it takes 45 minutes, and tracking needs its data to run."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Measure what the customer sees",
+     "points": [
+      "Measure from the tap until the latest status appears. Divide attempts that meet 1.5 seconds by all attempts, including failures.",
+      "Compare the measured SLI with the 99.5% monthly SLO. Late and failed attempts share the 0.5% error budget."
+     ]
+    },
+    {
+     "heading": "Build the dashboard",
+     "points": [
+      "Track p99 latency, request traffic, errors and database connection saturation. Separate failed request latency from successful request latency.",
+      "Use matching histogram boundaries on all eight servers, including 1.5 seconds. Add counts for the same interval before estimating p99.",
+      "Keep user IDs out of metric labels. Put them in logs with trace IDs so individual requests can be investigated."
+     ]
+    },
+    {
+     "heading": "Respond to user impact",
+     "points": [
+      "Page the engineer for major user impact or rapid budget use that continues in the short window. Prioritise repairs if the budget runs out.",
+      "Keep traces for slow and failed requests and a sample of the rest. Use a trace to find the slow service and its logs to investigate why.",
+      "Stop waiting for the map after 300 ms and show the parcel status without it. Investigate the map delay separately."
+     ]
+    },
+    {
+     "heading": "Plan for two kinds of data loss",
+     "points": [
+      "A backup can be nearly 6 hours old. Its 45-minute restore alone exceeds the 12-minute RTO.",
+      "Save updates in another centre within 3 minutes to meet the RPO. Keep the app ready there and test whether failover finishes within 12 minutes.",
+      "Keep separate older backups and a change log to recover up to just before a deletion. Test a restore each month."
+     ]
+    }
+   ],
+   "checklist": [
+    "I counted failed attempts in the SLI denominator.",
+    "I combined histogram counts across all eight servers.",
+    "I linked paging and release decisions to user impact and budget use.",
+    "I explained how the page works when the map is slow.",
+    "I checked both recovery targets and planned for accidental deletion."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "'What if average latency falls while customers report more failures?'",
+    "answer": [
+     "Check whether requests are failing quickly and pulling down the average.",
+     "Separate successful and failed request latency. Check the error count and the user-facing SLI together."
+    ],
+    "say": "I'd check whether fast failures are making the dashboard look healthier than the customer experience."
+   },
+   {
+    "q": "'What if support wants a separate metric label for every customer ID?'",
+    "answer": [
+     "Each distinct ID creates a separate set of counts, which can exhaust monitoring memory as the customer base grows.",
+     "Record the customer ID and trace ID in logs. Use them to follow the affected request across services."
+    ],
+    "say": "I'd use metrics to spot the problem and searchable logs to investigate an individual customer's request."
+   },
+   {
+    "q": "'What if our live copy also received the accidental deletion?'",
+    "answer": [
+     "Recover a separate backup taken before the deletion.",
+     "Apply the separately saved changes up to the moment before the deletion.",
+     "Test the restore each month to check that the backup works."
+    ],
+    "say": "I'd use the live copy for failover and the older backup plus change log to recover from deletion."
+   }
+  ],
+  "interview": [
+   "For a parcel tracking app, I'd start with a monthly SLO of showing the latest status within 1.5 seconds on at least 99.5% of attempts, measured from the customer's tap and counting failures as bad attempts.",
+   "I'd watch p99 latency, traffic, errors and saturation, keep failed request times separate, and estimate the overall p99 by combining matching histogram counts across servers.",
+   "If users are seriously affected or the error budget is disappearing quickly, I'd page the engineer, use traces and logs to find the cause, and limit the wait for optional features like the map so the status can still appear.",
+   "For recovery, I'd agree on how much data we can lose and how quickly service must return, test failover to a ready second centre, and check that separate backups and change logs can recover data from just before an accidental deletion."
+  ],
+  "cheatsheet": {
+   "title": "Production monitoring and recovery",
+   "points": [
+    "At least 99% of requests finish within p99. Merge matching histogram counts before estimating it across servers.",
+    "Watch latency, traffic, errors and saturation. Track failed request times separately.",
+    "Metrics flag trouble, traces locate the delay, and logs help explain it.",
+    "SLI measures the experience. SLO sets the target. SLA records the customer promise.",
+    "Page for serious user impact or rapid budget use. When the budget runs out, prioritise repairs.",
+    "RPO limits data loss. RTO limits recovery time. Test failover and separate backup restores."
+   ]
+  }
+ },
+ "hi": {
+  "pre": [
+   {
+    "id": "adv-1.7-pre-1",
+    "scenario": "Food delivery app ka average checkout time 220 ms hai. Kai customers bol rahe hain ki checkout mein 3 seconds se zyada lagte hain.",
+    "prompt": "Tum sabse pehle kya check karoge?",
+    "choices": [
+     {
+      "text": "Sabse slow requests ke response times",
+      "why": "Kam average ke peeche kuch slow requests chhup sakti hain.",
+      "best": true
+     },
+     {
+      "text": "Lambe interval ka average response time",
+      "why": "Lambe interval mein wahi slow requests aur bhi chhup sakti hain."
+     },
+     {
+      "text": "Abhi chal rahe app servers ki ginti",
+      "why": "Chalte hue servers bhi kuch requests ka jawab dene mein kaafi time le sakte hain."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.7-pre-2",
+    "scenario": "Ek engineer galti se saved addresses ki table delete kar deta hai. Doosra database har change kuch seconds mein copy kar leta hai.",
+    "prompt": "Delete hue addresses wapas laane mein kya kaam aayega?",
+    "choices": [
+     {
+      "text": "Abhi ke database ki nayi copy",
+      "why": "Nayi copy mein deletion ke baad wala data hoga."
+     },
+     {
+      "text": "Deletion se pehle ka alag backup",
+      "why": "Purane backup mein missing addresses ab bhi mil sakte hain.",
+      "best": true
+     },
+     {
+      "text": "Updated doosre database par switch karna",
+      "why": "Doosre database mein bhi deletion copy ho chuka hoga."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-1.7-post-1",
+    "scenario": "Interviewer ride app ke baare mein poochta hai. Riders 10,000 baar 'Find ride' dabate hain. 9,600 attempts mein driver 4 seconds ke andar dikhta hai, 250 mein der se aur 150 attempts fail ho jaate hain.",
+    "prompt": "Kaunsa SLI batayega ki kitne percent attempts mein driver 4 seconds ke andar dikha?",
+    "choices": [
+     {
+      "text": "9,600 ko 9,850 completed attempts se divide karo",
+      "why": "Ismein failed attempts total se nikal jaate hain aur experience behtar dikhta hai."
+     },
+     {
+      "text": "9,850 ko 10,000 total attempts se divide karo",
+      "why": "Ismein late results bhi achhe gine jaate hain, jabki woh time target se bahar hain."
+     },
+     {
+      "text": "9,600 ko 10,000 total attempts se divide karo",
+      "why": "SLI 96% hai. Har attempt total mein aata hai aur late results aur failures dono kharab gine jaate hain.",
+      "best": true
+     },
+     {
+      "text": "9,600 ko 9,750 selected attempts se divide karo",
+      "why": "Ismein 250 late results total se nikal jaate hain, jabki riders ne unka intezaar kiya tha."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.7-post-2",
+    "scenario": "Interviewer poochta hai ki ek data centre band hone par confirmed orders kaise bachaoge. Teen centres hain. Ek band ho aur baaki do aapas mein baat kar sakein, toh naye orders bhi chalte rehne chahiye.",
+    "prompt": "App ko order kab confirm karna chahiye?",
+    "choices": [
+     {
+      "text": "Ek centre save karke copy karna shuru kare tab",
+      "why": "Doosre centre mein order save hone se pehle pehla centre band ho sakta hai."
+     },
+     {
+      "text": "Do centres mein order save ho jaaye tab",
+      "why": "Ek centre band hone par dono saved copies nahi khoyengi. Bache hue do centres naye writes bhi le sakte hain.",
+      "best": true
+     },
+     {
+      "text": "Teenon centres mein order save ho jaaye tab",
+      "why": "Record bach jaayega, lekin ek centre band hote hi naye confirmations ruk jaayenge."
+     },
+     {
+      "text": "Ek centre mein do local copies save ho jaayein tab",
+      "why": "Woh centre band hua toh dono local copies ek saath unavailable ho sakti hain."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.7-post-3",
+    "scenario": "Tum parcel tracking app ke liye on call ho. p99 badhkar 3.2 seconds ho gaya. Ek slow request ke trace mein tracking ne 120 ms aur map preview ne 2.9 seconds liye. Map optional hai.",
+    "prompt": "Page ko bachane aur delay ki wajah dhoondhne ke liye tum kya karoge?",
+    "choices": [
+     {
+      "text": "Map ka timeout badhao aur tracking service ke logs dekho",
+      "why": "Zyada intezaar se page slow reh sakta hai. Trace map service ki taraf ishara karta hai."
+     },
+     {
+      "text": "Tracking details chhupao aur app ki average latency dekho",
+      "why": "Tracking fast aur zaroori hai. Average se is map delay ki wajah nahi milegi."
+     },
+     {
+      "text": "Map ka intezaar karo aur total incoming traffic dekho",
+      "why": "Traffic se context milega, lekin users intezaar karte rahenge aur is request ke delay ki wajah nahi milegi."
+     },
+     {
+      "text": "Map ka wait limit karo aur trace ID se uske logs dekho",
+      "why": "Page map ke bina tracking dikha sakta hai. Matching logs se pata chal sakta hai ki map mein itni der kyun lagi.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-1.7-post-4",
+    "scenario": "Tumhari team ka paging rule check karta hai ki ek ghante mein monthly error budget ka 2% kharch hua ya nahi aur latest 5 minutes mein bhi wahi raftaar hai ya nahi. Ticket search app ke chaar alerts aate hain.",
+    "prompt": "Kaunsa alert paging rule poora karta hai?",
+    "choices": [
+     {
+      "text": "Ek ghante mein 2.4% budget kharch hua aur ab bhi wahi raftaar hai",
+      "why": "Dono windows mein budget tezi se kharch ho raha hai, isliye engineer ko abhi action lena chahiye.",
+      "best": true
+     },
+     {
+      "text": "Ek ghante mein 2.4% budget kharch hua aur ab kharch ruk gaya hai",
+      "why": "Hourly threshold cross hua tha, lekin latest window mein recovery dikh rahi hai."
+     },
+     {
+      "text": "Ek ghante mein 0.4% budget kharch hua aur ab bhi wahi raftaar hai",
+      "why": "Hourly use team ke threshold se neeche hai."
+     },
+     {
+      "text": "CPU 2 minutes ke liye 92% hua aur search results fast rahe",
+      "why": "Akele CPU spike se pata nahi chalta ki error budget tezi se kharch ho raha hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.7-post-5",
+    "scenario": "Design review mein team chhe servers ke p99 ka average lene ko kehti hai. Ek server aadha traffic sambhalta hai. Team ko saari requests ka combined p99 estimate chahiye.",
+    "prompt": "Kaunsa change is galti ko theek karega?",
+    "choices": [
+     {
+      "text": "Average se pehle har server ke p99 ko request count se weight do",
+      "why": "Weighted percentiles mein bhi individual request times ka distribution kho jaata hai."
+     },
+     {
+      "text": "Combined traffic ke liye busiest server ka p99 lo",
+      "why": "Aadhi requests doosre servers par jaati hain aur woh combined p99 badal sakti hain."
+     },
+     {
+      "text": "Combined p99 estimate karne se pehle matching histogram counts jodo",
+      "why": "Same bucket boundaries se ek hi interval ke counts sab servers par jod sakte ho. Estimate ki precision boundaries par depend karti hai.",
+      "best": true
+     },
+     {
+      "text": "Har server ke p99 ka lambe measurement interval mein average lo",
+      "why": "Interval badalne se har percentile ke peeche ke request counts wapas nahi milte hain."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-1.7-est-1",
+    "prompt": "Kitne percent product page visits mein kam se kam ek slow request aayegi?",
+    "given": [
+     "Har visit mein 4 independent requests jaati hain.",
+     "Har request ke slow hone ka chance 10% hai.",
+     "Page chaaron requests ka intezaar karta hai."
+    ],
+    "unit": "%",
+    "answer": 34.39,
+    "tolerance": 0.05,
+    "working": [
+     "Ek request ke fast hone ka chance 1 - 0.10 = 0.90 hai.",
+     "Chaaron ke fast hone ka chance 0.90 × 0.90 × 0.90 × 0.90 = 0.6561 hai.",
+     "(1 - 0.6561) × 100 = 34.39% visits mein kam se kam ek request slow hogi."
+    ]
+   },
+   {
+    "id": "adv-1.7-est-2",
+    "prompt": "Availability error budget mein kitne minutes ka downtime baaki hai?",
+    "given": [
+     "Measurement window mein 40,000 minutes hain.",
+     "Availability SLO 99.8% hai.",
+     "Service pehle hi 53 minutes band reh chuki hai."
+    ],
+    "unit": "min",
+    "answer": 27,
+    "tolerance": 0.05,
+    "working": [
+     "Allowed downtime window ka 100% - 99.8% = 0.2% hai.",
+     "Poora budget 40,000 × 0.002 = 80 minutes hai.",
+     "Bacha hua budget 80 - 53 = 27 minutes hai."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Slow grocery order page ki jaanch karo",
+   "intro": "Har kaam ko uske sahi tool ya action se match karo.",
+   "given": "Order page optional coupon panel ka intezaar karta hai. Customers delay bata rahe hain, lekin average normal hai. Panel database connection pool use karta hai.",
+   "rows": [
+    [
+     "tail",
+     "capacity"
+    ],
+    [
+     "path",
+     "cause"
+    ],
+    [
+     "limit",
+     "alternative"
+    ]
+   ],
+   "rowLabels": [
+    "System ki health dekho",
+    "Delay dhoondho",
+    "Order page kaam karta rahe"
+   ],
+   "slots": {
+    "tail": {
+     "role": "Woh time track karo jiske andar kam se kam 99% requests poori hoti hain",
+     "answer": "percentile"
+    },
+    "capacity": {
+     "role": "Dekho pool apni connection limit ke kitne paas hai",
+     "answer": "saturation"
+    },
+    "path": {
+     "role": "Ek request ke raaste mein slow step dhoondho",
+     "answer": "trace"
+    },
+    "cause": {
+     "role": "Wait ki wajah ke baare mein service ki entry padho",
+     "answer": "logs"
+    },
+    "limit": {
+     "role": "350 ms ke baad coupons ka intezaar band karo",
+     "answer": "timeout"
+    },
+    "alternative": {
+     "role": "Wait khatam hone par coupons ke bina order dikhao",
+     "answer": "fallback"
+    }
+   },
+   "chips": [
+    {
+     "id": "traffic",
+     "label": "Traffic count",
+     "does": "Aane wali requests ginne ke liye"
+    },
+    {
+     "id": "timeout",
+     "label": "Coupon timeout",
+     "does": "Page ka wait limit karne ke liye"
+    },
+    {
+     "id": "logs",
+     "label": "Service logs",
+     "does": "Matching trace ID ke recorded events padhne ke liye"
+    },
+    {
+     "id": "saturation",
+     "label": "Pool saturation",
+     "does": "Busy connections ko total capacity se compare karne ke liye"
+    },
+    {
+     "id": "fallback",
+     "label": "Sirf order wala view",
+     "does": "Optional panel ke bina zaroori details dikhane ke liye"
+    },
+    {
+     "id": "average",
+     "label": "Average latency",
+     "does": "Request times ka ek average nikaalne ke liye"
+    },
+    {
+     "id": "trace",
+     "label": "Request trace",
+     "does": "Request ke har step ka time dikhane ke liye"
+    },
+    {
+     "id": "percentile",
+     "label": "p99 latency",
+     "does": "Request times ka 99th percentile track karne ke liye"
+    }
+   ],
+   "done": "Tumne jaanch ki jagah dhoondh li aur order page ko bacha liya. Timeout lagane ke baad bhi dekho ki connections itni der busy kyun rehte hain."
+  },
+  "design": {
+   "title": "Parcel tracking service ko production mein chalao",
+   "brief": "Customers parcel ka latest status dekhne ke liye tracking page kholte hain. Map preview optional hai. Monitoring, incident response aur recovery ka plan banao. Samjhao ki tum kya naapoge aur data centre band hone ya galti se data delete hone par kya karoge.",
+   "constraints": [
+    "Har mahine kam se kam 99.5% tracking attempts mein latest status 1.5 seconds ke andar dikhna chahiye.",
+    "Aath app servers par traffic barabar nahi hai. Map page ko zyada se zyada 300 ms rok sakta hai.",
+    "Centre band hone par zyada se zyada 3 minutes ke tracking updates kho sakte hain. Service 12 minutes ke andar dobara chalu honi chahiye.",
+    "Abhi har 6 ghante mein backup banta hai. Restore mein 45 minutes lagte hain aur tracking ko chalne ke liye data chahiye."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Customer ko jo dikhta hai use naapo",
+     "points": [
+      "Tap se latest status dikhne tak ka time naapo. 1.5 seconds ke andar poore hue attempts ko failures samet saare attempts se divide karo.",
+      "Measured SLI ko 99.5% monthly SLO se compare karo. Late aur failed attempts milkar 0.5% error budget use karte hain."
+     ]
+    },
+    {
+     "heading": "Dashboard banao",
+     "points": [
+      "p99 latency, request traffic, errors aur database connection saturation track karo. Failed aur successful requests ki latency alag dekho.",
+      "Aathon servers par same histogram boundaries rakho, jinmein 1.5 seconds bhi ho. p99 estimate karne se pehle same interval ke counts jodo.",
+      "Metric labels mein user IDs mat rakho. Unhe trace IDs ke saath logs mein rakho taaki individual requests ki jaanch ho sake."
+     ]
+    },
+    {
+     "heading": "Users par asar ke hisaab se action lo",
+     "points": [
+      "Users ko badi dikkat ho ya short window mein bhi budget tezi se kharch ho raha ho toh engineer ko page karo. Budget khatam ho toh pehle system theek karo.",
+      "Slow aur failed requests ke traces rakho aur baaki mein se kuch sample karo. Trace se slow service dhoondho aur uske logs se wajah samjho.",
+      "300 ms ke baad map ka wait band karo aur uske bina parcel status dikhao. Map ke delay ki alag se jaanch karo."
+     ]
+    },
+    {
+     "heading": "Data loss ki do situations ka plan banao",
+     "points": [
+      "Backup lagbhag 6 ghante purana ho sakta hai. Sirf restore ke 45 minutes hi 12-minute RTO se zyada hain.",
+      "RPO ke liye updates 3 minutes ke andar doosre centre mein save karo. Wahan app ready rakho aur test karo ki failover 12 minutes mein hota hai ya nahi.",
+      "Deletion se theek pehle tak data laane ke liye alag purane backups aur change log rakho. Har mahine restore test karo."
+     ]
+    }
+   ],
+   "checklist": [
+    "Maine SLI ke denominator mein failed attempts bhi gine.",
+    "Maine aathon servers ke histogram counts jode.",
+    "Maine paging aur release decisions ko user impact aur budget use se joda.",
+    "Maine samjhaya ki map slow ho toh page kaise chalega.",
+    "Maine dono recovery targets check kiye aur accidental deletion ka plan banaya."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "'Agar average latency gire lekin customers zyada failures report karein toh?'",
+    "answer": [
+     "Dekho kya requests jaldi fail hokar average neeche la rahi hain.",
+     "Successful aur failed requests ki latency alag karo. Error count aur user-facing SLI saath dekho."
+    ],
+    "say": "Main check karunga ki kahin fast failures ki wajah se dashboard customer experience se behtar toh nahi dikh raha."
+   },
+   {
+    "q": "'Agar support har customer ID ke liye alag metric label maange toh?'",
+    "answer": [
+     "Har alag ID ke liye counts ka alag set banega. Customers badhne par monitoring ki memory bhar sakti hai.",
+     "Customer ID aur trace ID logs mein likho. Inse affected request ko alag-alag services mein follow karo."
+    ],
+    "say": "Main problem pakadne ke liye metrics aur kisi customer ki request ki jaanch ke liye searchable logs use karunga."
+   },
+   {
+    "q": "'Agar live copy mein bhi galti wala deletion pahunch gaya toh?'",
+    "answer": [
+     "Deletion se pehle ka alag backup restore karo.",
+     "Alag se save kiye changes deletion se theek pehle tak apply karo.",
+     "Backup kaam karta hai ya nahi, yeh dekhne ke liye har mahine restore test karo."
+    ],
+    "say": "Main failover ke liye live copy aur deletion se recovery ke liye purana backup aur change log use karunga."
+   }
+  ],
+  "interview": [
+   "Parcel tracking app ke liye main monthly SLO rakhunga ki kam se kam 99.5% attempts mein customer ke tap se 1.5 seconds ke andar latest status dikhe, aur failures ko kharab attempts ginunga.",
+   "Main p99 latency, traffic, errors aur saturation dekhunga, failed requests ka time alag rakhunga aur servers ke matching histogram counts jodkar overall p99 estimate karunga.",
+   "Agar users ko badi dikkat ho ya error budget tezi se khatam ho raha ho, toh main engineer ko page karunga, traces aur logs se wajah dhoondhunga aur map jaise optional features ka wait limit karunga taaki status dikh sake.",
+   "Recovery ke liye main tay karunga ki kitna data kho sakte hain aur service kitni jaldi wapas chahiye, ready doosre centre par failover test karunga aur check karunga ki alag backups aur change logs se accidental deletion se theek pehle ka data wapas aa sakta hai."
+  ],
+  "cheatsheet": {
+   "title": "Production monitoring aur recovery",
+   "points": [
+    "Kam se kam 99% requests p99 ke andar poori hoti hain. Servers ka combined p99 estimate karne se pehle matching histogram counts jodo.",
+    "Latency, traffic, errors aur saturation dekho. Failed requests ka time alag track karo.",
+    "Metrics dikkat dikhate hain, traces delay ki jagah batate hain aur logs wajah samajhne mein madad karte hain.",
+    "SLI experience naapta hai. SLO target tay karta hai. SLA customer se kiya likhit vaada hai.",
+    "Users ko badi dikkat ho ya budget tezi se kharch ho toh page karo. Budget khatam ho toh pehle system theek karo.",
+    "RPO data loss ki limit hai. RTO recovery time ki limit hai. Failover aur alag backup se restore dono test karo."
+   ]
+  }
+ }
+}

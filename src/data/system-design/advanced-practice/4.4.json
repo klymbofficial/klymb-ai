@@ -1,0 +1,930 @@
+{
+ "en": {
+  "pre": [
+   {
+    "id": "adv-4.4-pre-1",
+    "scenario": "A music contest has 2 lakh prediction teams. One singer gets a bonus. That singer is in 80,000 teams. Looking up a team's rank is already fast.",
+    "prompt": "Which task is most likely to delay the new ranks?",
+    "choices": [
+     {
+      "text": "Reading the bonus for one singer",
+      "why": "The bonus arrives as one update. Its effect spreads across many teams."
+     },
+     {
+      "text": "Updating scores for 80,000 teams",
+      "why": "One bonus creates 80,000 score changes. Fast rank reads do little to speed up those writes.",
+      "best": true
+     },
+     {
+      "text": "Looking up one team's current rank",
+      "why": "That lookup is already fast. It can still return an old rank while scores are changing."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.4-pre-2",
+    "scenario": "A shopping app sends a sponsored product click. The response gets lost, so the app sends the click again. A shopper can also tap the same product twice on purpose.",
+    "prompt": "What would help the server tell a retry from a fresh tap?",
+    "choices": [
+     {
+      "text": "Send the same product ID for both taps",
+      "why": "Two genuine taps on the product share that ID too."
+     },
+     {
+      "text": "Make a new ID for each network request",
+      "why": "A retry would look like another tap because its ID would change."
+     },
+     {
+      "text": "Make an ID per tap and reuse it on retries",
+      "why": "A retry keeps the original ID. A fresh tap gets a different one.",
+      "best": true
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-4.4-post-1",
+    "scenario": "In a design interview, you learn that a coding contest has 30 lakh participants but just 4,000 distinct scores. Most users accept a few seconds of lag. Each app server can hold a small table.",
+    "prompt": "How would you serve most rank requests during a traffic spike?",
+    "choices": [
+     {
+      "text": "Cache each user's position and rewrite every position after each score change",
+      "why": "One score change can shift many positions. Rewriting them adds work during the spike."
+     },
+     {
+      "text": "Count higher database rows for each request using an index on scores",
+      "why": "Even with an index, a request may need to count lakhs of entries."
+     },
+     {
+      "text": "Look up the cached score and add one to its local higher-score count",
+      "why": "Refresh the 4,000 counts every few seconds. Users with the same score share a lookup and a rank.",
+      "best": true
+     },
+     {
+      "text": "Copy the full ordered participant list into memory on every app server",
+      "why": "Each server would need to keep 30 lakh entries updated when 4,000 counts cover the common requests."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.4-post-2",
+    "scenario": "An interviewer asks for an exact rank for every team after each race result. Updating all affected teams takes 7 seconds. A user refreshes 2 seconds into the update.",
+    "prompt": "What can you promise if everyone must see a complete result?",
+    "choices": [
+     {
+      "text": "Show the last complete ranks until the new updates finish",
+      "why": "The earlier result is complete. The new exact ranks become available after all affected scores are saved and counted.",
+      "best": true
+     },
+     {
+      "text": "Read the changing sorted set whenever a user refreshes",
+      "why": "At 2 seconds, the set can contain a mix of old and new scores."
+     },
+     {
+      "text": "Refresh the local score table every second during updates",
+      "why": "A faster refresh can still capture an incomplete result."
+     },
+     {
+      "text": "Publish each team's rank as soon as its score is saved",
+      "why": "Other teams can still move above it as their updates finish."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.4-post-3",
+    "scenario": "Support reports that two gamers with 915 points see different ranks. The code uses ZREVRANK arena userId and adds one. Both gamers should share a rank.",
+    "prompt": "Which expression should replace the current calculation?",
+    "choices": [
+     {
+      "text": "ZCOUNT arena 915 +inf, then add 1",
+      "why": "The inclusive lower bound counts everyone tied at 915 too."
+     },
+     {
+      "text": "ZCOUNT arena (915 +inf, then add 1",
+      "why": "The open bound excludes 915. Adding one to the number above gives both gamers the same rank.",
+      "best": true
+     },
+     {
+      "text": "ZCOUNT arena (915 +inf, then add 0",
+      "why": "This gives the number of gamers above them. The highest scorer would see rank zero."
+     },
+     {
+      "text": "ZCOUNT arena -inf (915, then add 1",
+      "why": "This counts lower scores. The contest ranks higher scores first."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.4-post-4",
+    "scenario": "An ad report shows a click made at 14:26:54 and received at 14:27:09. Its retry arrives at 14:28:03 with the same click ID. The first copy passed fraud checks.",
+    "prompt": "How should the minute report count these records?",
+    "choices": [
+     {
+      "text": "Count one click in the 14:27 bucket",
+      "why": "That is the first arrival minute. The tap happened in the preceding minute."
+     },
+     {
+      "text": "Count two clicks in the 14:26 bucket",
+      "why": "The minute is accurate, but both records describe the same tap."
+     },
+     {
+      "text": "Count one click each at 14:27 and 14:28",
+      "why": "This counts network deliveries and puts both in arrival-time buckets."
+     },
+     {
+      "text": "Count one click in the 14:26 bucket",
+      "why": "Use the tap time for the bucket and the shared ID to skip the retry.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-4.4-post-5",
+    "scenario": "A worker gets a dancer's total of 68 points at version 24. It saves version 24 first, writes 3 of 8 team batches, then crashes. On restart it skips version 24 as a repeat.",
+    "prompt": "Which change fixes the design flaw that leaves five batches stale?",
+    "choices": [
+     {
+      "text": "Save the version after writing the first full batch",
+      "why": "A crash after that batch still makes unfinished work look complete."
+     },
+     {
+      "text": "Give the retried event a higher version on restart",
+      "why": "A retry would pretend to be a new update and could conflict with a genuine newer version."
+     },
+     {
+      "text": "Save the version after all eight batches are stored",
+      "why": "A crash leaves the event eligible for replay. Recomputing full team totals lets completed batches be written again safely.",
+      "best": true
+     },
+     {
+      "text": "Send smaller batches and keep the version write first",
+      "why": "Batch size changes the amount of work per write. The premature version still blocks recovery."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-4.4-est-1",
+    "prompt": "How many team score batches does each worker send for one bonus?",
+    "given": [
+     "The bonus changes 9,60,000 team scores.",
+     "24 workers split the affected teams equally.",
+     "Each batch holds 800 scores. There are no retries."
+    ],
+    "unit": "batches",
+    "answer": 50,
+    "tolerance": 0.05,
+    "working": [
+     "Each worker updates 9,60,000 ÷ 24 = 40,000 teams.",
+     "40,000 ÷ 800 = 50 batches per worker."
+    ]
+   },
+   {
+    "id": "adv-4.4-est-2",
+    "prompt": "What is the global rank of a player with 642 points?",
+    "given": [
+     "The two higher score ranges contain 6,400 and 18,200 players.",
+     "In the player's own range, 2,399 players have more than 642 points.",
+     "Another 80 players have 642 points. Ties share a rank. All counts are from the same complete result."
+    ],
+    "unit": "rank",
+    "answer": 27000,
+    "tolerance": 0.05,
+    "working": [
+     "Higher ranges contain 6,400 + 18,200 = 24,600 players.",
+     "24,600 + 2,399 = 26,999 players are strictly above. Exclude the 80 ties.",
+     "26,999 + 1 = rank 27,000."
+    ]
+   }
+  ],
+  "build": {
+   "title": "From a sponsored tap to a settled bill",
+   "intro": "Match each job to the step that handles it. Keep the live report and the billing checks separate.",
+   "given": "A travel app receives a sponsored hotel tap, a network retry and several rapid taps with distinct IDs. Some records arrive after billing.",
+   "rows": [
+    [
+     "tap",
+     "raw"
+    ],
+    [
+     "repeat",
+     "minute"
+    ],
+    [
+     "abuse",
+     "late"
+    ]
+   ],
+   "rowLabels": [
+    "Capture",
+    "Live report",
+    "Billing"
+   ],
+   "slots": {
+    "tap": {
+     "role": "Link repeated sends of one physical tap",
+     "answer": "identity"
+    },
+    "raw": {
+     "role": "Keep original records for a later recount",
+     "answer": "archive"
+    },
+    "repeat": {
+     "role": "Skip a delivery already counted in the stream",
+     "answer": "dedup"
+    },
+    "minute": {
+     "role": "Place a delayed tap in its original minute",
+     "answer": "event"
+    },
+    "abuse": {
+     "role": "Flag suspicious activity across different IDs",
+     "answer": "fraud"
+    },
+    "late": {
+     "role": "Check whether a late valid tap was charged before",
+     "answer": "billed"
+    }
+   },
+   "chips": [
+    {
+     "id": "event",
+     "label": "Event time",
+     "does": "grouping clicks by when they happened"
+    },
+    {
+     "id": "viewers",
+     "label": "HyperLogLog",
+     "does": "estimating distinct viewers with little memory"
+    },
+    {
+     "id": "fraud",
+     "label": "Fraud rules",
+     "does": "flagging suspicious patterns across distinct taps"
+    },
+    {
+     "id": "arrival",
+     "label": "Arrival time",
+     "does": "grouping records by when the server received them"
+    },
+    {
+     "id": "archive",
+     "label": "Raw click storage",
+     "does": "preserving original click entries for billing"
+    },
+    {
+     "id": "dedup",
+     "label": "Stream deduplication",
+     "does": "discarding repeated click IDs during live counting"
+    },
+    {
+     "id": "billed",
+     "label": "Billed ID lookup",
+     "does": "checking past bills before adding a late click"
+    },
+    {
+     "id": "identity",
+     "label": "Stable click ID",
+     "does": "identifying one tap across network retries"
+    }
+   ],
+   "done": "Recount the raw records, remove repeats and exclude fraud before billing. Carry a valid late click into the next bill if its ID has not been billed."
+  },
+  "canvas": {
+   "title": "Draw the ad-click counting flow",
+   "brief": "A shopping app sends taps with stable IDs. Accept them through an app server, which sends them to a stream buffer and also saves the raw entries in storage. Count clicks from the stream by their original minute. The counting worker also needs to read the raw entries for the billing recount.",
+   "parts": [
+    "client",
+    "server",
+    "queue",
+    "worker",
+    "objects",
+    "cdn",
+    "replica"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "phone",
+      "part": "client",
+      "x": 0.12,
+      "y": 0.3
+     },
+     {
+      "id": "api",
+      "part": "server",
+      "x": 0.38,
+      "y": 0.3
+     },
+     {
+      "id": "stream",
+      "part": "queue",
+      "x": 0.65,
+      "y": 0.3
+     },
+     {
+      "id": "counter",
+      "part": "worker",
+      "x": 0.65,
+      "y": 0.72
+     },
+     {
+      "id": "raw",
+      "part": "objects",
+      "x": 0.38,
+      "y": 0.72
+     }
+    ],
+    "edges": [
+     [
+      "phone",
+      "api"
+     ],
+     [
+      "api",
+      "stream"
+     ],
+     [
+      "stream",
+      "counter"
+     ],
+     [
+      "api",
+      "raw"
+     ],
+     [
+      "counter",
+      "raw"
+     ]
+    ]
+   },
+   "why": {
+    "worker>objects": "The worker reads raw entries to remove repeats and fraud when preparing the bill.",
+    "server>objects": "The server also saves original records so a later job can recount them.",
+    "queue>worker": "The stream delivers clicks for deduplication and minute counting.",
+    "server>queue": "The server sends incoming records into the click stream.",
+    "client>server": "The app sends the tap time and reuses the click ID on retries."
+   },
+   "done": "Trace a retry through both paths. The archive can contain both copies, but the bill should count one valid tap."
+  },
+  "design": {
+   "title": "Design a live dance contest leaderboard",
+   "brief": "Fans pick squads of dancers. A judge's update changes one dancer's total points. Explain how you would update squads, serve ranks and settle prizes. Include recovery from a worker crash and an empty Redis cache.",
+   "constraints": [
+    "There are 48 lakh squads and 6,000 distinct team scores.",
+    "One update can affect 12 lakh squads across 30 workers.",
+    "Check the top 500 every second. Other ranks may lag by 5 seconds.",
+    "Equal scores share 1 rank. Prizes require a complete final count."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Size the update",
+     "points": [
+      "Split squads among workers. Each worker tracks which of its squads contain each dancer.",
+      "An even split gives 12,00,000 ÷ 30 = 40,000 affected squads per worker. Send scores in batches."
+     ]
+    },
+    {
+     "heading": "Make retries safe",
+     "points": [
+      "Send the dancer's total and version. Skip versions at or below the worker's last completed version for that dancer.",
+      "Recompute full squad scores from the latest dancer totals. Save scores in the database and update the sorted sets.",
+      "Advance the completed version after all batches succeed. Replay unfinished work after a crash and rebuild empty sets from database scores."
+     ]
+    },
+    {
+     "heading": "Serve shared ranks",
+     "points": [
+      "If one sorted set gets too busy, split by score range. Use smaller ranges where scores cluster.",
+      "For the top 500, check every second. Add higher-range counts, the strictly higher count in the current range and one.",
+      "For other users, get the cached score and use a local table of 6,000 higher-score counts. Budget for both update time and table refresh within 5 seconds."
+     ]
+    },
+    {
+     "heading": "Settle prizes",
+     "points": [
+      "A squad moving between ranges can briefly change live counts. A one-second check does not guarantee a complete result.",
+      "Finish all updates and recount the full standings before awarding prizes."
+     ]
+    }
+   ],
+   "checklist": [
+    "I estimated the work created by one judge's update.",
+    "I explained when a worker can mark a version complete.",
+    "I showed how to rebuild Redis from saved scores.",
+    "I counted strictly higher scores across ranges for ties.",
+    "I separated live rank checks from the final prize count."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"What if the contest has 350 teams and scores change once per round?\"",
+    "answer": [
+     "Start with a database query that counts higher scores and adds one.",
+     "Consider a sorted set when frequent live requests make that count expensive."
+    ],
+    "say": "\"At this size, I'd start with one database query and check how it performs under actual traffic.\""
+   },
+   {
+    "q": "\"What if the same shopper taps an ad 35 times with different click IDs?\"",
+    "answer": [
+     "ID deduplication treats those as distinct taps.",
+     "Use fraud rules to flag the pattern. Exclude clicks identified as fraud during the billing recount."
+    ],
+    "say": "\"The IDs tell me these are separate taps. I still need fraud checks to decide which ones belong on the bill.\""
+   },
+   {
+    "q": "\"What if we use HyperLogLog for both the audience display and the click bill?\"",
+    "answer": [
+     "Redis HyperLogLog can estimate distinct viewers in about 12 KB with typical error around 1%.",
+     "For billing, recount raw clicks, remove repeated IDs and exclude fraud. Check late IDs against billed clicks."
+    ],
+    "say": "\"I'd use the estimate for audience size and keep the original click records for the bill.\""
+   }
+  ],
+  "interview": [
+   "I'd first ask how many team scores one event changes, how often users check their ranks and who needs a complete result before they can act.",
+   "For large updates, I'd split teams across workers, send versioned player totals, recompute full team scores in batches and mark a version complete after all its scores are saved, so a crash can be retried safely.",
+   "I'd count strictly higher scores plus one for shared ranks, check leaders frequently in sorted sets, serve most users from a small local table and recount the complete standings before giving prizes.",
+   "For ads, I'd reuse each click ID on retries, group live clicks by event time and prepare the bill from raw records after removing repeats and fraud, checking late arrivals against IDs already billed."
+  ],
+  "cheatsheet": {
+   "title": "Live ranks and billable clicks",
+   "points": [
+    "Size the writes first. One event can change lakhs of team scores.",
+    "Replay full totals safely. Mark the version complete after all batches succeed.",
+    "Shared rank = ZCOUNT board (score +inf plus 1. ZREVRANK gives tied members different positions.",
+    "Use local score counts for busy live reads. Recount complete standings for prizes.",
+    "Reuse click IDs on retries. Group by event time and check distinct taps for fraud.",
+    "Estimate viewers with HyperLogLog. Recount raw clicks for bills and check late IDs against past bills."
+   ]
+  }
+ },
+ "hi": {
+  "pre": [
+   {
+    "id": "adv-4.4-pre-1",
+    "scenario": "Ek music contest mein 2 lakh prediction teams hain. Ek singer ko bonus milta hai. Woh singer 80,000 teams mein hai. Team ki rank dekhna pehle se fast hai.",
+    "prompt": "Kis kaam ki wajah se nayi ranks dikhne mein sabse zyada der ho sakti hai?",
+    "choices": [
+     {
+      "text": "Ek singer ka bonus padhna",
+      "why": "Bonus ek update mein aata hai. Uska asar bahut saari teams par padta hai."
+     },
+     {
+      "text": "80,000 teams ke scores badalna",
+      "why": "Ek bonus se 80,000 scores badalte hain. Fast rank reads se ye writes khaas tez nahi hoti.",
+      "best": true
+     },
+     {
+      "text": "Ek team ki current rank dekhna",
+      "why": "Ye lookup pehle se fast hai. Scores badalte waqt phir bhi purani rank mil sakti hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.4-pre-2",
+    "scenario": "Shopping app ek sponsored product ka click bhejti hai. Response kho jaata hai, toh app click dobara bhejti hai. Shopper jaan kar bhi usi product par do baar tap kar sakta hai.",
+    "prompt": "Server ko retry aur naye tap mein farq kaise pata chalega?",
+    "choices": [
+     {
+      "text": "Dono taps ke liye wahi product ID bhejo",
+      "why": "Product par do asli taps ki bhi yahi ID hogi."
+     },
+     {
+      "text": "Har network request ki nayi ID banao",
+      "why": "Retry ki ID badal jaayegi, toh woh naya tap lagega."
+     },
+     {
+      "text": "Har tap ki ID banao aur retry par wahi bhejo",
+      "why": "Retry mein purani ID rehti hai. Naye tap ko alag ID milti hai.",
+      "best": true
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-4.4-post-1",
+    "scenario": "Design interview mein pata chalta hai ki coding contest mein 30 lakh participants hain, par sirf 4,000 alag scores hain. Zyadaatar users ko kuch seconds ka lag chalega. Har app server mein ek chhoti table aa sakti hai.",
+    "prompt": "Traffic spike ke waqt tum zyadaatar rank requests kaise handle karoge?",
+    "choices": [
+     {
+      "text": "Har user ki position cache karo aur har score change par saari positions dobara likho",
+      "why": "Ek score change se kai positions badal sakti hain. Unhe dobara likhne se spike ke waqt kaam badhega."
+     },
+     {
+      "text": "Har request par score index se database mein upar wali rows gino",
+      "why": "Index ke saath bhi ek request ke liye lakhon entries ginni pad sakti hain."
+     },
+     {
+      "text": "Cached score lo aur local table mein usse upar ki ginti mein ek jodo",
+      "why": "Har kuch seconds mein 4,000 counts refresh karo. Same score wale users ko ek hi lookup se same rank milti hai.",
+      "best": true
+     },
+     {
+      "text": "Har app server ki memory mein participants ki poori ordered list copy karo",
+      "why": "Har server ko 30 lakh entries updated rakhni padengi, jabki aam requests ke liye 4,000 counts kaafi hain."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.4-post-2",
+    "scenario": "Interviewer har race result ke baad har team ki exact rank maangta hai. Saari affected teams update karne mein 7 seconds lagte hain. Update shuru hone ke 2 seconds baad ek user refresh karta hai.",
+    "prompt": "Agar sabko poora result dikhana hai, toh tum kya promise kar sakte ho?",
+    "choices": [
+     {
+      "text": "Naye updates poore hone tak pichhli complete ranks dikhao",
+      "why": "Pichhla result poora hai. Nayi exact ranks tab milengi jab saare affected scores save ho jaayen aur ginti poori ho.",
+      "best": true
+     },
+     {
+      "text": "User ke refresh karte hi badalte sorted set se rank padho",
+      "why": "2 seconds par set mein purane aur naye scores saath ho sakte hain."
+     },
+     {
+      "text": "Updates ke dauraan local score table har second refresh karo",
+      "why": "Tez refresh mein bhi adhoora result aa sakta hai."
+     },
+     {
+      "text": "Har team ka score save hote hi uski rank publish karo",
+      "why": "Baaki teams ke updates poore hone par woh isse upar ja sakti hain."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.4-post-3",
+    "scenario": "Support batata hai ki 915 points wale do gamers ko alag ranks dikh rahi hain. Code ZREVRANK arena userId ke result mein ek jodta hai. Dono ki rank same honi chahiye.",
+    "prompt": "Current calculation ki jagah kaunsa expression lagana chahiye?",
+    "choices": [
+     {
+      "text": "ZCOUNT arena 915 +inf, phir 1 jodo",
+      "why": "Inclusive lower bound ki wajah se 915 wale sabhi gamers bhi gin liye jaayenge."
+     },
+     {
+      "text": "ZCOUNT arena (915 +inf, phir 1 jodo",
+      "why": "Open bound se 915 wale bahar rehte hain. Upar walon ki ginti mein ek jodne se dono ko same rank milti hai.",
+      "best": true
+     },
+     {
+      "text": "ZCOUNT arena (915 +inf, phir 0 jodo",
+      "why": "Isse unse upar wale gamers ki ginti milti hai. Sabse zyada score wale ko rank zero dikhegi."
+     },
+     {
+      "text": "ZCOUNT arena -inf (915, phir 1 jodo",
+      "why": "Ye kam scores ginta hai. Contest mein zyada score wale pehle aate hain."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.4-post-4",
+    "scenario": "Ad report mein ek click 14:26:54 par hua aur 14:27:09 par mila. Uski retry same click ID ke saath 14:28:03 par aayi. Pehli copy fraud checks pass kar chuki hai.",
+    "prompt": "Minute report mein in records ko kaise ginna chahiye?",
+    "choices": [
+     {
+      "text": "14:27 ke bucket mein ek click gino",
+      "why": "Ye pehli copy ke aane ka minute hai. Tap usse pichhle minute mein hua tha."
+     },
+     {
+      "text": "14:26 ke bucket mein do clicks gino",
+      "why": "Minute sahi hai, par dono records ek hi tap ke hain."
+     },
+     {
+      "text": "14:27 aur 14:28 mein ek-ek click gino",
+      "why": "Ismein network deliveries gin rahe ho aur dono ko arrival time ke hisaab se rakh rahe ho."
+     },
+     {
+      "text": "14:26 ke bucket mein ek click gino",
+      "why": "Bucket ke liye tap ka time lo aur same ID se retry ko skip karo.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-4.4-post-5",
+    "scenario": "Worker ko dancer ke total 68 points version 24 par milte hain. Woh pehle version 24 save karta hai, phir 8 mein se 3 team batches likhkar crash ho jaata hai. Restart par woh version 24 ko repeat samajhkar chhod deta hai.",
+    "prompt": "Design mein kya badalne se baaki paanch batches purane reh jaane ki problem solve hogi?",
+    "choices": [
+     {
+      "text": "Pehla poora batch likhne ke baad version save karo",
+      "why": "Us batch ke baad crash hua toh adhoora kaam phir bhi poora lagega."
+     },
+     {
+      "text": "Restart par retry wale event ko bada version de do",
+      "why": "Retry naya update lagegi aur asli naye version se takra sakti hai."
+     },
+     {
+      "text": "Saare aath batches save hone ke baad version likho",
+      "why": "Crash ke baad event dobara process ho sakta hai. Poore team totals dobara nikaalne se pehle wale batches bhi safely likh sakte ho.",
+      "best": true
+     },
+     {
+      "text": "Chhote batches bhejo aur version pehle hi save karo",
+      "why": "Batch size se har write ka kaam badlega. Jaldi save hua version ab bhi recovery rokega."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-4.4-est-1",
+    "prompt": "Ek bonus ke liye har worker team scores ke kitne batches bhejega?",
+    "given": [
+     "Bonus se 9,60,000 team scores badalte hain.",
+     "24 workers affected teams ko barabar baantte hain.",
+     "Har batch mein 800 scores hain. Koi retry nahi hai."
+    ],
+    "unit": "batches",
+    "answer": 50,
+    "tolerance": 0.05,
+    "working": [
+     "Har worker 9,60,000 ÷ 24 = 40,000 teams update karta hai.",
+     "40,000 ÷ 800 = har worker ke 50 batches."
+    ]
+   },
+   {
+    "id": "adv-4.4-est-2",
+    "prompt": "642 points wale player ki global rank kya hai?",
+    "given": [
+     "Upar ki do score ranges mein 6,400 aur 18,200 players hain.",
+     "Player ki apni range mein 2,399 players ke points 642 se zyada hain.",
+     "80 aur players ke 642 points hain. Tie par same rank milti hai. Saare counts ek hi complete result ke hain."
+    ],
+    "unit": "rank",
+    "answer": 27000,
+    "tolerance": 0.05,
+    "working": [
+     "Upar ki ranges mein 6,400 + 18,200 = 24,600 players hain.",
+     "24,600 + 2,399 = 26,999 players ke points zyada hain. Tie wale 80 ko mat gino.",
+     "26,999 + 1 = rank 27,000."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Sponsored tap se final bill tak",
+   "intro": "Har kaam ko uske sahi step se match karo. Live report aur billing checks ko alag rakho.",
+   "given": "Travel app ko sponsored hotel ka ek tap, ek network retry aur alag IDs wale kai tez taps milte hain. Kuch records billing ke baad aate hain.",
+   "rows": [
+    [
+     "tap",
+     "raw"
+    ],
+    [
+     "repeat",
+     "minute"
+    ],
+    [
+     "abuse",
+     "late"
+    ]
+   ],
+   "rowLabels": [
+    "Record karo",
+    "Live report",
+    "Billing"
+   ],
+   "slots": {
+    "tap": {
+     "role": "Ek hi tap ki baar-baar bheji gayi requests ko jodo",
+     "answer": "identity"
+    },
+    "raw": {
+     "role": "Dobara ginne ke liye original records rakho",
+     "answer": "archive"
+    },
+    "repeat": {
+     "role": "Stream mein gini hui delivery dobara aaye toh chhodo",
+     "answer": "dedup"
+    },
+    "minute": {
+     "role": "Der se aaye tap ko uske asli minute mein rakho",
+     "answer": "event"
+    },
+    "abuse": {
+     "role": "Alag IDs mein suspicious activity pehchaano",
+     "answer": "fraud"
+    },
+    "late": {
+     "role": "Dekho ki late aaye valid tap ka charge pehle laga tha ya nahi",
+     "answer": "billed"
+    }
+   },
+   "chips": [
+    {
+     "id": "event",
+     "label": "Event time",
+     "does": "Clicks ko unke hone ke time se group karna"
+    },
+    {
+     "id": "viewers",
+     "label": "HyperLogLog",
+     "does": "Kam memory mein alag viewers ka andaaza lagana"
+    },
+    {
+     "id": "fraud",
+     "label": "Fraud rules",
+     "does": "alag alag taps mein suspicious patterns pakadna"
+    },
+    {
+     "id": "arrival",
+     "label": "Arrival time",
+     "does": "Records ko server par milne ke time se group karna"
+    },
+    {
+     "id": "archive",
+     "label": "Raw click storage",
+     "does": "Billing ke liye original click entries rakhna"
+    },
+    {
+     "id": "dedup",
+     "label": "Stream deduplication",
+     "does": "Live counting mein repeat click IDs chhodna"
+    },
+    {
+     "id": "billed",
+     "label": "Billed ID lookup",
+     "does": "Late click jodne se pehle purane bills check karna"
+    },
+    {
+     "id": "identity",
+     "label": "Same click ID",
+     "does": "Network retries mein ek tap ko pehchaanna"
+    }
+   ],
+   "done": "Billing se pehle raw records dobara gino, repeats hatao aur fraud waale clicks nikaalo. Late aaya valid click pehle bill nahi hua hai toh agle bill mein jodo."
+  },
+  "canvas": {
+   "title": "Ad-click counting ka flow banao",
+   "brief": "Shopping app stable IDs ke saath taps bhejti hai. App server par taps lo, wahin se unhe stream buffer mein bhejo aur raw entries storage mein bhi save karo. Stream se clicks ko unke asli minute mein gino. Billing ke liye dobara ginte waqt counting worker ko raw entries padhni bhi hain.",
+   "parts": [
+    "client",
+    "server",
+    "queue",
+    "worker",
+    "objects",
+    "cdn",
+    "replica"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "phone",
+      "part": "client",
+      "x": 0.12,
+      "y": 0.3
+     },
+     {
+      "id": "api",
+      "part": "server",
+      "x": 0.38,
+      "y": 0.3
+     },
+     {
+      "id": "stream",
+      "part": "queue",
+      "x": 0.65,
+      "y": 0.3
+     },
+     {
+      "id": "counter",
+      "part": "worker",
+      "x": 0.65,
+      "y": 0.72
+     },
+     {
+      "id": "raw",
+      "part": "objects",
+      "x": 0.38,
+      "y": 0.72
+     }
+    ],
+    "edges": [
+     [
+      "phone",
+      "api"
+     ],
+     [
+      "api",
+      "stream"
+     ],
+     [
+      "stream",
+      "counter"
+     ],
+     [
+      "api",
+      "raw"
+     ],
+     [
+      "counter",
+      "raw"
+     ]
+    ]
+   },
+   "why": {
+    "worker>objects": "Bill banaate waqt worker raw entries padhta hai aur repeats aur fraud hataata hai.",
+    "server>objects": "Server original records bhi save karta hai taaki baad mein job unhe dobara gin sake.",
+    "queue>worker": "Stream clicks ko deduplication aur minute ki ginti ke liye bhejti hai.",
+    "server>queue": "Server aane wale records click stream mein bhejta hai.",
+    "client>server": "App tap ka time bhejti hai aur retry par wahi click ID use karti hai."
+   },
+   "done": "Dono paths par retry ko trace karo. Archive mein dono copies ho sakti hain, par bill mein ek valid tap ginna chahiye."
+  },
+  "design": {
+   "title": "Live dance contest ka leaderboard design karo",
+   "brief": "Fans dancers ki squads banaate hain. Judge ke update se ek dancer ke total points badalte hain. Samjhao ki tum squads kaise update karoge, ranks kaise dikhaoge aur prizes kaise tay karoge. Worker crash aur Redis cache khaali hone par recovery bhi batao.",
+   "constraints": [
+    "48 lakh squads hain aur 6,000 alag team scores hain.",
+    "Ek update se 30 workers mein baanti gayi 12 lakh squads affect ho sakti hain.",
+    "Top 500 ko har second check karo. Baaki ranks 5 seconds peeche ho sakti hain.",
+    "Same score par 1 hi rank milti hai. Prizes ke liye poori final ginti chahiye."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Update ka size nikaalo",
+     "points": [
+      "Squads ko workers mein baanto. Har worker track kare ki uski kaunsi squads mein kaunsa dancer hai.",
+      "Barabar baantne par 12,00,000 ÷ 30 = har worker ki 40,000 affected squads. Scores batches mein bhejo."
+     ]
+    },
+    {
+     "heading": "Retries safe banao",
+     "points": [
+      "Dancer ka total aur version bhejo. Us dancer ke liye worker ka last completed version ya usse purana version aaye toh chhod do.",
+      "Latest dancer totals se poore squad scores dobara nikaalo. Scores database mein save karo aur sorted sets update karo.",
+      "Saare batches successful hone ke baad completed version badhao. Crash ke baad adhoora kaam dobara karo aur database scores se khaali sets phir banao."
+     ]
+    },
+    {
+     "heading": "Same score par same rank dikhao",
+     "points": [
+      "Ek sorted set par load zyada ho toh score ranges mein baanto. Jahan scores zyada jama hon wahan chhoti ranges rakho.",
+      "Top 500 ko har second check karo. Upar ki ranges ke counts, apni range mein zyada score walon ki ginti aur ek jodo.",
+      "Baaki users ka cached score lo aur 6,000 scores ki local table se upar walon ki ginti dekho. Update aur table refresh dono ka time 5 seconds ke andar rakhne ka plan banao."
+     ]
+    },
+    {
+     "heading": "Prizes tay karo",
+     "points": [
+      "Squad ke range badalne par live counts thodi der hil sakte hain. Har second check karne se complete result ki guarantee nahi milti.",
+      "Saare updates poore karo aur prizes dene se pehle poori standings dobara gino."
+     ]
+    }
+   ],
+   "checklist": [
+    "Maine ek judge ke update se hone wala kaam calculate kiya.",
+    "Maine bataya ki worker version ko kab complete maan sakta hai.",
+    "Maine saved scores se Redis dobara banana samjhaya.",
+    "Maine ties ke liye saari ranges mein zyada score wale hi gine.",
+    "Maine live rank checks aur prizes ki final ginti alag rakhi."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"Agar contest mein 350 teams hain aur scores har round mein ek baar badalte hain toh?\"",
+    "answer": [
+     "Database query se zyada score wale gino aur ek jodo.",
+     "Jab baar-baar live requests se ginti mehengi padne lage, tab sorted set socho."
+    ],
+    "say": "\"Is size par main ek database query se shuru karunga aur actual traffic mein uski performance dekhunga.\""
+   },
+   {
+    "q": "\"Agar wahi shopper alag click IDs ke saath ek ad par 35 baar tap kare toh?\"",
+    "answer": [
+     "ID deduplication inhe alag taps maanega.",
+     "Pattern flag karne ke liye fraud rules lagao. Billing ki dobara ginti mein fraud paaye gaye clicks hatao."
+    ],
+    "say": "\"IDs se pata chalta hai ki ye alag taps hain. Bill mein kaunse taps jodna hai, uske liye fraud checks bhi chahiye.\""
+   },
+   {
+    "q": "\"Agar audience display aur click bill dono ke liye HyperLogLog use karein toh?\"",
+    "answer": [
+     "Redis HyperLogLog lagbhag 12 KB mein alag viewers ka andaaza de sakta hai. Aam taur par error kareeb 1% hota hai.",
+     "Billing ke liye raw clicks dobara gino, repeat IDs aur fraud hatao. Late IDs ko billed clicks se check karo."
+    ],
+    "say": "\"Audience size ke liye main estimate use karunga aur bill ke liye original click records rakhunga.\""
+   }
+  ],
+  "interview": [
+   "Main pehle poochunga ki ek event se kitni teams ke scores badalte hain, users kitni baar rank dekhte hain aur kisko faisla lene se pehle complete result chahiye.",
+   "Bade updates ke liye main teams ko workers mein baantunga, version ke saath player totals bhejunga, batches mein poore team scores dobara nikaalunga aur saare scores save hone par version complete maanunga, taaki crash ke baad safely retry kar sakein.",
+   "Same score par same rank ke liye main zyada score walon ki ginti mein ek jodunga, leaders ko sorted sets mein baar-baar check karunga, baaki users ko chhoti local table se rank dunga aur prizes se pehle poori standings dobara ginunga.",
+   "Ads ke liye main retry par wahi click ID bhejunga, live clicks ko event time se group karunga aur raw records se repeats aur fraud hata kar bill banaunga. Late clicks ko pehle bill ho chuki IDs se check karunga."
+  ],
+  "cheatsheet": {
+   "title": "Live ranks aur bill mein judne wale clicks",
+   "points": [
+    "Pehle writes ka size dekho. Ek event se lakhon team scores badal sakte hain.",
+    "Poore totals safely replay karo. Saare batches successful hone par version complete karo.",
+    "Same score ki rank = ZCOUNT board (score +inf ka result plus 1. ZREVRANK ties ko alag positions deta hai.",
+    "Bahut saari live reads ke liye local score counts use karo. Prizes ke liye poori standings dobara gino.",
+    "Retry par wahi click ID bhejo. Event time se group karo aur alag taps par fraud check lagao.",
+    "HyperLogLog se viewers ka andaaza lo. Bill ke liye raw clicks dobara gino aur late IDs ko purane bills se check karo."
+   ]
+  }
+ }
+}

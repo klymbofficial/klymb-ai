@@ -1,0 +1,946 @@
+{
+ "en": {
+  "pre": [
+   {
+    "id": "adv-4.6-pre-1",
+    "scenario": "A concert has one ticket left. Two buyers see it at the same time. Each server reads 1, saves 0 and confirms a ticket.",
+    "prompt": "What will the organiser see?",
+    "choices": [
+     {
+      "text": "Two bookings for one ticket",
+      "why": "Both servers used the same starting count. Saving 0 twice hid the extra booking.",
+      "best": true
+     },
+     {
+      "text": "One booking and one rejection",
+      "why": "Neither server checked whether the ticket was still available when it saved the count."
+     },
+     {
+      "text": "Two bookings and stock of -1",
+      "why": "Both servers calculated 1 minus 1. Neither started from 0."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.6-pre-2",
+    "scenario": "A workshop has 80 seats. All 80 are on hold while buyers pay. Unpaid holds expire after four minutes.",
+    "prompt": "What should the waiting page say now?",
+    "choices": [
+     {
+      "text": "Sold out, all seats are booked",
+      "why": "Some buyers may leave without paying. Their seats can return."
+     },
+     {
+      "text": "Seats on hold, please keep waiting",
+      "why": "No seat is available now, but some may become available when holds expire.",
+      "best": true
+     },
+     {
+      "text": "80 seats open, proceed to payment",
+      "why": "Those seats are already held for other buyers. Offering them again risks double booking."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-4.6-post-1",
+    "scenario": "An interviewer gives you 3 lakh visitors at the opening of a sneaker sale. Checkout can handle 240 new buyers per second. Waiting visitors refresh frequently.",
+    "prompt": "Which plan protects checkout as the crowd grows?",
+    "choices": [
+     {
+      "text": "Serve the page from a CDN and poll checkout for each visitor's position.",
+      "why": "Every refresh still reaches checkout for a position update. That traffic can overwhelm it."
+     },
+     {
+      "text": "Admit 480 buyers per second and slow down after payment errors appear.",
+      "why": "The starting rate is twice the tested capacity. A backlog can build before errors appear."
+     },
+     {
+      "text": "Serve progress from a CDN and admit up to 240 per second, slowing if busy.",
+      "why": "The CDN handles refreshes. The gate respects checkout capacity and can reduce admissions as work builds up.",
+      "best": true
+     },
+     {
+      "text": "Give visitors random ranks and admit the first batch equal to total stock.",
+      "why": "Random ranks help fairness. Stock size gives no safe rate for sending buyers to checkout."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.6-post-2",
+    "scenario": "An interviewer asks you to simplify a small sale. The database passed the peak load test with short lock waits. The team proposes adding Redis for stock checks.",
+    "prompt": "Which design would you defend given these results?",
+    "choices": [
+     {
+      "text": "Use a conditional database update and skip Redis for this sale.",
+      "why": "The database already handles the peak. One stock count avoids the work of matching two systems.",
+      "best": true
+     },
+     {
+      "text": "Use Redis for final approval and copy sales to the database later.",
+      "why": "A restart or failover can lose recent counter changes. A stale high count can approve extra sales."
+     },
+     {
+      "text": "Check Redis first and let its zero count close the sale for good.",
+      "why": "Redis can show zero while the database still has stock. A permanent closure would strand that stock."
+     },
+     {
+      "text": "Split stock across ten rows and add Redis before taking bookings.",
+      "why": "The test shows no serious contention. Both changes add work without a demonstrated need here."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.6-post-3",
+    "scenario": "You are on call for a camera sale. Logs show BEGIN, reserve stock, call bank, COMMIT. The bank takes 3 seconds. Other buyers hit lock wait timeouts on the stock row.",
+    "prompt": "Which change shortens the stock row's lock time without risking overselling?",
+    "choices": [
+     {
+      "text": "Increase the lock timeout and keep the bank call inside the transaction.",
+      "why": "Buyers can wait longer, but each transaction still holds the lock through the bank call."
+     },
+     {
+      "text": "Add more checkout servers and keep the same transaction sequence.",
+      "why": "More servers can join the same line. They cannot shorten the bank call holding up the row."
+     },
+     {
+      "text": "Read stock before BEGIN and save the calculated count after payment.",
+      "why": "The lock is not held during payment, but other buyers can change stock in between. Saving an old calculation can overwrite their changes."
+     },
+     {
+      "text": "Commit the reservation first and then call the bank for payment.",
+      "why": "The commit releases the stock lock before the bank wait. The reservation holds the camera for the buyer.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-4.6-post-4",
+    "scenario": "A festival pass reservation expired and its pass returned to stock. A payment success arrives late. Another buyer is trying for the last available pass. The bank may repeat the same payment ID.",
+    "prompt": "How should your payment handler settle this?",
+    "choices": [
+     {
+      "text": "Restore the expired hold, confirm the order and record the payment ID once.",
+      "why": "The pass has returned to the shared pool. Restoring the hold without claiming stock can sell the same pass twice."
+     },
+     {
+      "text": "Decide once per payment ID, claim stock atomically and confirm together, else refund.",
+      "why": "A conditional decrement settles the race for the last pass. Confirm in that transaction if it succeeds, and refund if it fails.",
+      "best": true
+     },
+     {
+      "text": "Read the count, confirm if positive and subtract stock in a later transaction.",
+      "why": "The other buyer can take the pass between the read and the later update."
+     },
+     {
+      "text": "Try to claim stock on each bank message and refund whenever the claim fails.",
+      "why": "A repeated success message could trigger a second claim or a refund for an order already confirmed."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.6-post-5",
+    "scenario": "In a design review, you see two handlers for a bike booking. Payment reads RESERVED and later writes SOLD. Expiry reads RESERVED, checks the time and later writes EXPIRED. Both adjust stock after their writes.",
+    "prompt": "Which flaw lets both handlers act on the same booking?",
+    "choices": [
+     {
+      "text": "Both handlers use one booking row instead of keeping separate status rows.",
+      "why": "One booking row is what lets a single conditional update pick one winner. Separate rows make a double transition harder to prevent."
+     },
+     {
+      "text": "The expiry handler checks the time before returning the bike to stock.",
+      "why": "The time check is necessary. It belongs in the expiry update along with the RESERVED condition."
+     },
+     {
+      "text": "The writes do not check that the booking is still RESERVED.",
+      "why": "Both reads can see RESERVED. Put the conditions in each update and change counts in the same transaction if one row changes.",
+      "best": true
+     },
+     {
+      "text": "The payment handler checks booking status before checking the available count.",
+      "why": "An active hold already has a bike set aside. Available stock matters again if the hold has been released."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-4.6-est-1",
+    "prompt": "How soon can the first 3,600 shoppers enter checkout?",
+    "given": [
+     "All 3,600 are waiting at opening.",
+     "The gate admits 150 shoppers per second at a steady rate."
+    ],
+    "unit": "s",
+    "answer": 24,
+    "tolerance": 0.05,
+    "working": [
+     "Entry time = 3,600 ÷ 150 = 24 seconds.",
+     "This measures entry. Payments may still be pending."
+    ]
+   },
+   {
+    "id": "adv-4.6-est-2",
+    "prompt": "How many seats are available after the unpaid holds expire?",
+    "given": [
+     "A venue has 2,400 seats. Initially 1,650 are sold and 600 are reserved.",
+     "Of those 600, 450 are paid for and the rest expire. No new bookings occur."
+    ],
+    "unit": "seats",
+    "answer": 300,
+    "tolerance": 0.05,
+    "working": [
+     "Initially available = 2,400 - 1,650 - 600 = 150.",
+     "Expired holds = 600 - 450 = 150.",
+     "Available after expiry = 150 + 150 = 300."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Run a limited jersey sale",
+   "intro": "Match each job to the control that handles it. Buyers have six minutes to pay.",
+   "given": "The sale opens with 900 jerseys. Thousands of signed-in fans are waiting.",
+   "rows": [
+    [
+     "rank",
+     "pace",
+     "reuse"
+    ],
+    [
+     "hold",
+     "release",
+     "audit"
+    ]
+   ],
+   "rowLabels": [
+    "Entry",
+    "Booking"
+   ],
+   "slots": {
+    "rank": {
+     "role": "Give fans present at opening an equal chance at an early spot",
+     "answer": "draw"
+    },
+    "pace": {
+     "role": "Keep arrivals within checkout capacity",
+     "answer": "gate"
+    },
+    "reuse": {
+     "role": "Reject a second entry with the same valid pass",
+     "answer": "used"
+    },
+    "hold": {
+     "role": "Move one available jersey into a hold if stock remains",
+     "answer": "reserve"
+    },
+    "release": {
+     "role": "Return an unpaid jersey when its six minutes run out",
+     "answer": "expiry"
+    },
+    "audit": {
+     "role": "Compare the three counts with actual bookings and orders",
+     "answer": "match"
+    }
+   },
+   "chips": [
+    {
+     "id": "fallback",
+     "label": "CDN fallback page",
+     "does": "showing a clear update during an outage"
+    },
+    {
+     "id": "gate",
+     "label": "Admission rate limit",
+     "does": "controlling how many buyers enter each second"
+    },
+    {
+     "id": "match",
+     "label": "Reconciliation job",
+     "does": "spotting differences between counters and booking records"
+    },
+    {
+     "id": "unique",
+     "label": "Verified number limit",
+     "does": "limiting purchases per verified number in a sale"
+    },
+    {
+     "id": "reserve",
+     "label": "Conditional stock transfer",
+     "does": "decreasing available and increasing reserved together if available is positive"
+    },
+    {
+     "id": "expiry",
+     "label": "Conditional expiry update",
+     "does": "releasing a still-reserved item after its hold ends"
+    },
+    {
+     "id": "used",
+     "label": "Used pass IDs",
+     "does": "detecting a pass that checkout has already accepted"
+    },
+    {
+     "id": "draw",
+     "label": "Random opening ranks",
+     "does": "assigning places without rewarding faster connections"
+    }
+   ],
+   "done": "Fans get a fair place and enter at a controlled rate. Each hold uses real stock, and unpaid jerseys can return."
+  },
+  "canvas": {
+   "title": "Draw the checkout and waiting room",
+   "brief": "Shoppers need a waiting page and progress updates that keep refresh traffic off checkout. Admitted shoppers submit a pass to book. Use a fast stock filter, an authoritative stock check and a background job that releases expired holds and keeps the fast filter in step with the database. Show requests and job actions.",
+   "parts": [
+    "client",
+    "cdn",
+    "server",
+    "cache",
+    "database",
+    "worker",
+    "replica",
+    "objects"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "buyer",
+      "part": "client",
+      "x": 0.12,
+      "y": 0.48
+     },
+     {
+      "id": "page",
+      "part": "cdn",
+      "x": 0.4,
+      "y": 0.17
+     },
+     {
+      "id": "checkout",
+      "part": "server",
+      "x": 0.4,
+      "y": 0.55
+     },
+     {
+      "id": "filter",
+      "part": "cache",
+      "x": 0.72,
+      "y": 0.2
+     },
+     {
+      "id": "stock",
+      "part": "database",
+      "x": 0.72,
+      "y": 0.55
+     },
+     {
+      "id": "timer",
+      "part": "worker",
+      "x": 0.72,
+      "y": 0.85
+     }
+    ],
+    "edges": [
+     [
+      "buyer",
+      "page"
+     ],
+     [
+      "buyer",
+      "checkout"
+     ],
+     [
+      "checkout",
+      "filter"
+     ],
+     [
+      "checkout",
+      "stock"
+     ],
+     [
+      "timer",
+      "stock"
+     ],
+     [
+      "timer",
+      "filter"
+     ]
+    ]
+   },
+   "why": {
+    "worker>cache": "The worker restores the counter after a release and matches it against database stock.",
+    "worker>database": "The job releases a hold if it is still reserved and its time has passed.",
+    "server>database": "The database conditionally reserves stock and records the booking in one transaction.",
+    "server>cache": "Checkout asks Redis for a quick stock check before attempting a reservation.",
+    "client>server": "An admitted buyer presents the signed pass for checkout to validate and accept once.",
+    "client>cdn": "The browser fetches the waiting page and latest admitted rank from the CDN."
+   },
+   "done": "Refreshes stay on the CDN. Redis can reduce database traffic, while the database decides whether a booking succeeds."
+  },
+  "design": {
+   "title": "Design a stadium tour sale",
+   "brief": "Sketch the path from the waiting page to a confirmed tour pass. Explain what happens when payment and expiry arrive together and how you decide when to close the sale.",
+   "constraints": [
+    "There are 4,800 passes and 2 lakh visitors at opening.",
+    "Checkout can accept 160 new buyers per second.",
+    "Each reservation lasts 7 minutes. The bank can repeat a payment ID.",
+    "A verified number can buy 1 pass in this sale."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Control entry",
+     "points": [
+      "Serve the waiting page and admitted rank through the CDN. Give opening visitors random ranks.",
+      "Admit at most 160 buyers per second and slow down if checkout backs up.",
+      "Issue a short-lived signed entry pass tied to the account. Record its ID at checkout to prevent reuse."
+     ]
+    },
+    {
+     "heading": "Reserve one tour pass",
+     "points": [
+      "Enforce a database uniqueness rule on sale and verified number for purchases.",
+      "When available > 0, decrement available and increment reserved in one update. Create the booking in that transaction if one row changed.",
+      "Commit before calling the bank so the payment wait does not hold the stock lock."
+     ]
+    },
+    {
+     "heading": "Settle payment or expiry",
+     "points": [
+      "Payment changes a still-reserved booking to sold. Expiry requires both reserved status and an elapsed hold. Check these conditions in the updates.",
+      "The winning update moves the counts in the same transaction. Process each payment ID once.",
+      "After release, a late payment must claim available stock conditionally and confirm the order in one transaction. Refund if no stock remains."
+     ]
+    },
+    {
+     "heading": "Verify and close",
+     "points": [
+      "Every minute, check that available + reserved + sold = 4,800 and compare the counts with bookings and orders.",
+      "Admit more buyers in small batches as holds return. Show sold out when sold reaches 4,800."
+     ]
+    }
+   ],
+   "checklist": [
+    "I kept waiting-page refreshes off checkout.",
+    "I capped entry at 160 per second and prevented pass reuse.",
+    "I reserved stock and recorded the booking before calling the bank.",
+    "I handled competing updates, late payments and repeated payment IDs.",
+    "I checked all three counts and closed at 4,800 sold."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"What if Redis shows zero but the database has 70 items available?\"",
+    "answer": [
+     "A stale low counter can block buyers even when stock remains.",
+     "Match Redis against the database, correct the counter and resume controlled entry."
+    ],
+    "say": "\"I'd restore the counter from the database and keep the final reservation check there.\""
+   },
+   {
+    "q": "\"What if the load test shows a long line for one stock row even after you move the bank call out?\"",
+    "answer": [
+     "Divide the stock among smaller rows whose counts add up to the original total.",
+     "Pick a row for each request and try another if it is empty. Keep the conditional update on each row."
+    ],
+    "say": "\"I'd spread writes across stock rows and check another row before treating an empty one as sold out.\""
+   },
+   {
+    "q": "\"What if 600 digital badges are issued instantly with no payment step?\"",
+    "answer": [
+     "There is no payment wait, so a separate reserved count adds no value here.",
+     "Conditionally decrement the remaining count and record the issue together. Enforce one badge per person."
+    ],
+    "say": "\"I'd keep one remaining count and issue the badge in the same transaction that reduces it.\""
+   }
+  ],
+  "interview": [
+   "I'd start with the measured checkout capacity, serve the waiting page and progress from a CDN, assign random opening ranks and let buyers in with short-lived, single-use passes tied to their accounts.",
+   "For each booking, I'd check and move one unit from available to reserved in one database update, record the booking in that transaction if the update succeeds, then commit before calling the bank.",
+   "Payment and expiry compete to change the same reserved booking, so I'd move the counts with the winning update, decide once per payment ID and handle a payment after release by claiming fresh stock or issuing a refund.",
+   "I'd reconcile counts with bookings and orders, keep the database in charge if Redis is added, and announce sold out when every unit is sold because unpaid holds can still return."
+  ],
+  "cheatsheet": {
+   "title": "Flash sale checks",
+   "points": [
+    "Serve waiting updates from the CDN. Cap entry at checkout capacity.",
+    "Use account-bound, expiring passes and record used IDs.",
+    "Check and reserve in one update. Zero rows changed means no booking.",
+    "Commit before the bank call. Let one conditional booking update win.",
+    "Decide once per payment ID. After release, reclaim stock or refund.",
+    "Available + reserved + sold = total. Show sold out when sold = total."
+   ]
+  }
+ },
+ "hi": {
+  "pre": [
+   {
+    "id": "adv-4.6-pre-1",
+    "scenario": "Concert ka ek ticket bacha hai. Do buyers use ek saath dekhte hain. Dono servers 1 padhte hain, 0 save karte hain aur ek-ek ticket confirm kar dete hain.",
+    "prompt": "Organiser ko kya dikhega?",
+    "choices": [
+     {
+      "text": "Ek ticket ki do bookings",
+      "why": "Dono servers ne wahi starting count use kiya. Do baar 0 save hone se extra booking chhup gayi.",
+      "best": true
+     },
+     {
+      "text": "Ek booking aur ek rejection",
+      "why": "Count save karte waqt kisi server ne check nahi kiya ki ticket abhi bhi available hai ya nahi."
+     },
+     {
+      "text": "Do bookings aur stock -1",
+      "why": "Dono servers ne 1 mein se 1 ghataya. Kisi ne bhi 0 se shuru nahi kiya."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.6-pre-2",
+    "scenario": "Workshop mein 80 seats hain. Payment ke dauraan saari 80 seats hold par hain. Payment na ho toh hold chaar minute baad expire hota hai.",
+    "prompt": "Abhi waiting page par kya dikhana chahiye?",
+    "choices": [
+     {
+      "text": "Sold out, saari seats book ho gayi hain",
+      "why": "Kuch buyers bina payment kiye ja sakte hain. Unki seats wapas mil sakti hain."
+     },
+     {
+      "text": "Seats hold par hain, thoda wait karo",
+      "why": "Abhi koi seat available nahi hai, par hold expire hone par kuch seats mil sakti hain.",
+      "best": true
+     },
+     {
+      "text": "80 seats khaali hain, payment karo",
+      "why": "Ye seats doosre buyers ke liye hold par hain. Inhe dobara offer karne se double booking ho sakti hai."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-4.6-post-1",
+    "scenario": "Interviewer tumhe sneaker sale khulte hi 3 lakh visitors ka case deta hai. Checkout har second 240 naye buyers sambhaal sakta hai. Wait kar rahe visitors baar-baar refresh karte hain.",
+    "prompt": "Bheed badhne par kaunsa plan checkout ko sambhaal paayega?",
+    "choices": [
+     {
+      "text": "Page CDN se do aur har visitor ki position ke liye checkout ko poll karo.",
+      "why": "Har refresh par position update ke liye request checkout tak jaati hai. Itna traffic checkout ko overload kar sakta hai."
+     },
+     {
+      "text": "Har second 480 buyers bhejo aur payment errors aane par speed kam karo.",
+      "why": "Starting rate tested capacity ka double hai. Errors dikhne se pehle hi line badh sakti hai."
+     },
+     {
+      "text": "Progress CDN se dikhao aur har second 240 tak bhejo, load badhe toh kam karo.",
+      "why": "CDN refreshes sambhaalta hai. Gate checkout ki capacity ke andar rehta hai aur kaam badhne par kam log bhej sakta hai.",
+      "best": true
+     },
+     {
+      "text": "Visitors ko random ranks do aur stock jitne log pehle batch mein bhej do.",
+      "why": "Random ranks se fairness badhti hai. Stock ki ginti se checkout ka safe admission rate pata nahi chalta."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.6-post-2",
+    "scenario": "Interviewer tumse ek chhoti sale ka design simple karne ko kehta hai. Peak load test mein database ke lock waits kam the. Team stock checks ke liye Redis jodna chahti hai.",
+    "prompt": "In results ke hisaab se tum kaunsa design defend karoge?",
+    "choices": [
+     {
+      "text": "Conditional database update use karo aur is sale mein Redis chhod do.",
+      "why": "Database peak load sambhaal raha hai. Ek stock count rakhne se do systems ki ginti milaane ka kaam bach jaata hai.",
+      "best": true
+     },
+     {
+      "text": "Final approval Redis se lo aur sales baad mein database mein copy karo.",
+      "why": "Restart ya failover mein counter ke recent changes kho sakte hain. Purana count zyada hua toh extra sales approve ho sakti hain."
+     },
+     {
+      "text": "Pehle Redis check karo aur zero dikhte hi sale permanently band karo.",
+      "why": "Redis zero dikha sakta hai jab database mein stock bacha ho. Sale band karne se woh stock bik nahi paayega."
+     },
+     {
+      "text": "Stock ko das rows mein baanto aur bookings se pehle Redis jod do.",
+      "why": "Test mein khaas contention nahi dikha. Yahan dono changes se bina kisi saaf zaroorat ke kaam badhega."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.6-post-3",
+    "scenario": "Tum camera sale ke liye on call ho. Logs mein BEGIN, reserve stock, call bank, COMMIT dikh raha hai. Bank 3 second leta hai. Doosre buyers ko stock row par lock wait timeout mil raha hai.",
+    "prompt": "Kaunsa change overselling ke risk ke bina stock row ka lock time ghataayega?",
+    "choices": [
+     {
+      "text": "Lock timeout badhao aur bank call transaction ke andar hi rakho.",
+      "why": "Buyers zyada der wait kar sakte hain, par har transaction bank call ke dauraan lock rakhega."
+     },
+     {
+      "text": "Aur checkout servers jodo aur transaction ka sequence wahi rakho.",
+      "why": "Aur servers usi line mein lag sakte hain. Row ko rokne wali bank call ka time kam nahi hoga."
+     },
+     {
+      "text": "BEGIN se pehle stock padho aur payment ke baad calculated count save karo.",
+      "why": "Payment ke dauraan lock nahi rehta, par beech mein doosre buyers stock badal sakte hain. Purana calculation save karne se unke changes overwrite ho sakte hain."
+     },
+     {
+      "text": "Pehle reservation commit karo aur phir payment ke liye bank ko call karo.",
+      "why": "Commit se bank ke wait se pehle stock lock hat jaata hai. Reservation buyer ke liye camera hold rakhta hai.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-4.6-post-4",
+    "scenario": "Festival pass ka reservation expire hua aur pass stock mein laut gaya. Payment success der se aaya. Ek aur buyer aakhri available pass lene ki koshish kar raha hai. Bank wahi payment ID dobara bhej sakta hai.",
+    "prompt": "Tumhara payment handler is case ko kaise settle kare?",
+    "choices": [
+     {
+      "text": "Expired hold wapas lao, order confirm karo aur payment ID ek baar record karo.",
+      "why": "Pass shared stock mein laut chuka hai. Stock liye bina hold wapas laane se wahi pass do baar bik sakta hai."
+     },
+     {
+      "text": "Har payment ID par ek faisla lo, stock atomic update se lekar saath mein confirm karo, warna refund do.",
+      "why": "Conditional decrement se aakhri pass ka faisla hota hai. Success par usi transaction mein order confirm karo, fail ho toh refund do.",
+      "best": true
+     },
+     {
+      "text": "Count padho, positive ho toh order confirm karo aur baad ke transaction mein stock ghatao.",
+      "why": "Read aur baad ke update ke beech doosra buyer pass le sakta hai."
+     },
+     {
+      "text": "Har bank message par stock lene ki koshish karo aur claim fail ho toh refund do.",
+      "why": "Success message repeat hua toh doosra claim ho sakta hai ya confirmed order ka refund nikal sakta hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.6-post-5",
+    "scenario": "Design review mein tum bike booking ke do handlers dekhte ho. Payment RESERVED padhkar baad mein SOLD likhta hai. Expiry RESERVED padhta hai, time check karta hai aur baad mein EXPIRED likhta hai. Dono write ke baad stock badalte hain.",
+    "prompt": "Kis flaw ki wajah se dono handlers ek hi booking par action le sakte hain?",
+    "choices": [
+     {
+      "text": "Dono handlers alag status rows rakhne ki jagah ek booking row use karte hain.",
+      "why": "Ek hi booking row hone se ek conditional update tay kar deta hai ki kaun jeeta. Alag rows se double transition rokna aur mushkil ho jaata hai."
+     },
+     {
+      "text": "Expiry handler bike ko stock mein lautaane se pehle time check karta hai.",
+      "why": "Time check zaroori hai. Use RESERVED ki condition ke saath expiry update mein hona chahiye."
+     },
+     {
+      "text": "Write ke waqt check nahi hota ki booking abhi bhi RESERVED hai.",
+      "why": "Dono reads ko RESERVED dikh sakta hai. Conditions har update mein rakho aur ek row badle toh usi transaction mein counts badlo.",
+      "best": true
+     },
+     {
+      "text": "Payment handler available count se pehle booking ka status check karta hai.",
+      "why": "Active hold ke liye bike pehle se rakhi hai. Hold release ho gaya ho toh available stock phir se check karna padta hai."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-4.6-est-1",
+    "prompt": "Pehle 3,600 shoppers kitni jaldi checkout mein aa sakte hain?",
+    "given": [
+     "Opening par saare 3,600 shoppers wait kar rahe hain.",
+     "Gate har second lagataar 150 shoppers ko entry deta hai."
+    ],
+    "unit": "s",
+    "answer": 24,
+    "tolerance": 0.05,
+    "working": [
+     "Entry time = 3,600 ÷ 150 = 24 second.",
+     "Ye entry ka time hai. Payments abhi bhi pending ho sakti hain."
+    ]
+   },
+   {
+    "id": "adv-4.6-est-2",
+    "prompt": "Unpaid holds expire hone ke baad kitni seats available hain?",
+    "given": [
+     "Venue mein 2,400 seats hain. Shuru mein 1,650 sold aur 600 reserved hain.",
+     "Un 600 mein se 450 ki payment ho jaati hai aur baaki expire ho jaati hain. Koi nayi booking nahi hoti."
+    ],
+    "unit": "seats",
+    "answer": 300,
+    "tolerance": 0.05,
+    "working": [
+     "Shuru mein available = 2,400 - 1,650 - 600 = 150.",
+     "Expired holds = 600 - 450 = 150.",
+     "Expiry ke baad available = 150 + 150 = 300."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Limited jersey sale sambhaalo",
+   "intro": "Har kaam ko uske sahi control se match karo. Buyers ko payment ke liye chhe minute milte hain.",
+   "given": "Sale 900 jerseys ke saath khulti hai. Hazaaron signed-in fans wait kar rahe hain.",
+   "rows": [
+    [
+     "rank",
+     "pace",
+     "reuse"
+    ],
+    [
+     "hold",
+     "release",
+     "audit"
+    ]
+   ],
+   "rowLabels": [
+    "Entry",
+    "Booking"
+   ],
+   "slots": {
+    "rank": {
+     "role": "Opening par maujood fans ko aage ki jagah ka barabar chance do",
+     "answer": "draw"
+    },
+    "pace": {
+     "role": "Checkout ki capacity ke andar hi log bhejo",
+     "answer": "gate"
+    },
+    "reuse": {
+     "role": "Wahi valid pass dobara use ho toh entry roko",
+     "answer": "used"
+    },
+    "hold": {
+     "role": "Stock bacha ho toh ek available jersey hold par daalo",
+     "answer": "reserve"
+    },
+    "release": {
+     "role": "Chhe minute poore hone par unpaid jersey wapas lao",
+     "answer": "expiry"
+    },
+    "audit": {
+     "role": "Teenon counts ko actual bookings aur orders se milaao",
+     "answer": "match"
+    }
+   },
+   "chips": [
+    {
+     "id": "fallback",
+     "label": "CDN fallback page",
+     "does": "outage mein users ko saaf update dena"
+    },
+    {
+     "id": "gate",
+     "label": "Admission rate limit",
+     "does": "har second andar aane waale buyers ki ginti control karna"
+    },
+    {
+     "id": "match",
+     "label": "Reconciliation job",
+     "does": "counters aur booking records ka farak pakadna"
+    },
+    {
+     "id": "unique",
+     "label": "Verified number limit",
+     "does": "sale mein har verified number ki purchases limit karna"
+    },
+    {
+     "id": "reserve",
+     "label": "Conditional stock transfer",
+     "does": "available positive ho toh use ghataana aur saath mein reserved badhaana"
+    },
+    {
+     "id": "expiry",
+     "label": "Conditional expiry update",
+     "does": "time poora hone par abhi bhi reserved item ko release karna"
+    },
+    {
+     "id": "used",
+     "label": "Used pass IDs",
+     "does": "checkout par pehle accept ho chuka pass pehchaanna"
+    },
+    {
+     "id": "draw",
+     "label": "Random opening ranks",
+     "does": "fast connection ko faayda diye bina jagah dena"
+    }
+   ],
+   "done": "Fans ko fair jagah milti hai aur entry controlled rate par hoti hai. Har hold ke liye actual stock lagta hai aur unpaid jerseys wapas aa sakti hain."
+  },
+  "canvas": {
+   "title": "Checkout aur waiting room draw karo",
+   "brief": "Shoppers ko waiting page aur progress updates chahiye taaki refresh traffic checkout tak na jaaye. Entry milne par shoppers pass dekar booking karte hain. Fast stock filter, final stock check aur ek background job dikhao, jo expired holds release kare aur fast filter ko database se milata rahe. Requests aur job ke actions draw karo.",
+   "parts": [
+    "client",
+    "cdn",
+    "server",
+    "cache",
+    "database",
+    "worker",
+    "replica",
+    "objects"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "buyer",
+      "part": "client",
+      "x": 0.12,
+      "y": 0.48
+     },
+     {
+      "id": "page",
+      "part": "cdn",
+      "x": 0.4,
+      "y": 0.17
+     },
+     {
+      "id": "checkout",
+      "part": "server",
+      "x": 0.4,
+      "y": 0.55
+     },
+     {
+      "id": "filter",
+      "part": "cache",
+      "x": 0.72,
+      "y": 0.2
+     },
+     {
+      "id": "stock",
+      "part": "database",
+      "x": 0.72,
+      "y": 0.55
+     },
+     {
+      "id": "timer",
+      "part": "worker",
+      "x": 0.72,
+      "y": 0.85
+     }
+    ],
+    "edges": [
+     [
+      "buyer",
+      "page"
+     ],
+     [
+      "buyer",
+      "checkout"
+     ],
+     [
+      "checkout",
+      "filter"
+     ],
+     [
+      "checkout",
+      "stock"
+     ],
+     [
+      "timer",
+      "stock"
+     ],
+     [
+      "timer",
+      "filter"
+     ]
+    ]
+   },
+   "why": {
+    "worker>cache": "Release ke baad worker counter badhaata hai aur use database stock se milaata hai.",
+    "worker>database": "Job hold ko tab release karti hai jab woh abhi bhi reserved ho aur uska time nikal gaya ho.",
+    "server>database": "Database condition check karke ek transaction mein stock reserve karta hai aur booking record karta hai.",
+    "server>cache": "Reservation ki koshish se pehle checkout Redis se quick stock check karta hai.",
+    "client>server": "Entry milne par buyer signed pass deta hai. Checkout use validate karke ek baar accept karta hai.",
+    "client>cdn": "Browser waiting page aur latest admitted rank CDN se leta hai."
+   },
+   "done": "Refreshes CDN par rehte hain. Redis database ka traffic kam kar sakta hai aur booking ka final faisla database karta hai."
+  },
+  "design": {
+   "title": "Stadium tour ki sale design karo",
+   "brief": "Waiting page se confirmed tour pass tak ka flow banao. Samjhao ki payment aur expiry ek saath aayen toh kya hoga aur sale kab band karoge.",
+   "constraints": [
+    "Opening par 4,800 passes aur 2 lakh visitors hain.",
+    "Checkout har second 160 naye buyers le sakta hai.",
+    "Har reservation 7 minute chalta hai. Bank payment ID repeat kar sakta hai.",
+    "Is sale mein ek verified number se 1 pass khareed sakte ho."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Entry control karo",
+     "points": [
+      "Waiting page aur admitted rank CDN se dikhao. Opening par aaye visitors ko random ranks do.",
+      "Har second zyada se zyada 160 buyers bhejo. Checkout par line badhe toh rate kam karo.",
+      "Account se juda short-lived signed entry pass do. Dobara use rokne ke liye checkout par uski ID record karo."
+     ]
+    },
+    {
+     "heading": "Ek tour pass reserve karo",
+     "points": [
+      "Purchases ke liye database mein sale aur verified number ki jodi par unique rule lagao.",
+      "Available > 0 ho toh ek update mein available ghatao aur reserved badhao. Ek row badle toh usi transaction mein booking banao.",
+      "Bank ko call karne se pehle commit karo taaki payment ke wait mein stock lock na rahe."
+     ]
+    },
+    {
+     "heading": "Payment ya expiry ka faisla karo",
+     "points": [
+      "Payment abhi bhi reserved booking ko sold karta hai. Expiry ke liye reserved status aur hold ka time poora hona dono zaroori hain. Ye checks updates mein lagao.",
+      "Jo update jeete, usi transaction mein counts badlo. Har payment ID ek baar process karo.",
+      "Release ke baad late payment aaye toh condition laga kar available stock lo aur usi transaction mein order confirm karo. Stock na mile toh refund do."
+     ]
+    },
+    {
+     "heading": "Verify karke sale band karo",
+     "points": [
+      "Har minute check karo ki available + reserved + sold = 4,800 hai aur counts ko bookings aur orders se milaao.",
+      "Holds release hone par chhote batches mein aur buyers bhejo. Sold 4,800 hone par sold out dikhao."
+     ]
+    }
+   ],
+   "checklist": [
+    "Maine waiting page ke refreshes checkout se door rakhe.",
+    "Maine entry 160 per second tak rakhi aur pass ka reuse roka.",
+    "Maine bank call se pehle stock reserve karke booking record ki.",
+    "Maine competing updates, late payments aur repeated payment IDs handle kiye.",
+    "Maine teenon counts check kiye aur 4,800 bikne par sale band ki."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"Agar Redis zero dikhaaye par database mein 70 items available hon toh?\"",
+    "answer": [
+     "Purana kam count stock bache hone par bhi buyers ko rok sakta hai.",
+     "Redis ko database se milaao, counter theek karo aur controlled entry phir shuru karo."
+    ],
+    "say": "\"Main database se counter theek karunga aur final reservation check database mein hi rakhunga.\""
+   },
+   {
+    "q": "\"Agar bank call baahar karne ke baad bhi load test mein ek stock row par lambi line dikhe toh?\"",
+    "answer": [
+     "Stock ko chhoti rows mein baanto jinka total original stock ke barabar ho.",
+     "Har request ke liye ek row chuno aur khaali ho toh doosri try karo. Har row par conditional update rakho."
+    ],
+    "say": "\"Main writes ko kai stock rows mein baantunga aur ek row khaali mile toh sold out bolne se pehle doosri check karunga.\""
+   },
+   {
+    "q": "\"Agar 600 digital badges bina payment ke turant issue hote hon toh?\"",
+    "answer": [
+     "Payment ka wait nahi hai, isliye yahan alag reserved count ki zaroorat nahi hai.",
+     "Condition laga kar remaining count ghatao aur saath mein badge issue record karo. Har person ke liye ek badge ka unique rule rakho."
+    ],
+    "say": "\"Main ek remaining count rakhunga aur jis transaction mein count ghatega usi mein badge issue karunga.\""
+   }
+  ],
+  "interview": [
+   "Main pehle checkout ki measured capacity dekhunga, waiting page aur progress CDN se dikhaunga, opening par random ranks dunga aur account se jude short-lived, single-use passes se entry dunga.",
+   "Har booking ke liye main ek database update mein stock check karke ek unit available se reserved mein daalunga, success par usi transaction mein booking record karunga aur bank call se pehle commit karunga.",
+   "Payment aur expiry ek hi reserved booking ko badalne ki koshish karte hain, isliye main jeetne waale update ke saath counts badlunga, har payment ID par ek baar faisla lunga aur release ke baad payment aaye toh stock dobara lunga ya refund dunga.",
+   "Main counts ko bookings aur orders se milaaunga, Redis jodne par bhi final faisla database se karwaunga aur har unit bikne par sold out dikhaunga kyunki unpaid holds wapas aa sakte hain."
+  ],
+  "cheatsheet": {
+   "title": "Flash sale ke checks",
+   "points": [
+    "Waiting updates CDN se do. Entry checkout capacity tak rakho.",
+    "Account se jude expiring passes do aur used IDs record karo.",
+    "Ek update mein check aur reserve karo. Zero rows badli toh booking nahi hui.",
+    "Bank call se pehle commit karo. Conditional booking updates mein se ek ko jeetne do.",
+    "Har payment ID par ek baar faisla lo. Release ke baad stock dobara lo ya refund do.",
+    "Available + reserved + sold = total. Sold = total ho tab sold out dikhao."
+   ]
+  }
+ }
+}

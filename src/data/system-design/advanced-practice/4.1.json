@@ -1,0 +1,884 @@
+{
+ "en": {
+  "pre": [
+   {
+    "id": "adv-4.1-pre-1",
+    "scenario": "A food delivery app has 4 lakh couriers. A restaurant needs a courier within 2 km.",
+    "prompt": "How would you reduce the work for each search?",
+    "choices": [
+     {
+      "text": "Check couriers in nearby map areas first.",
+      "why": "Distant areas can be skipped before calculating individual distances.",
+      "best": true
+     },
+     {
+      "text": "Sort every courier by distance from the restaurant.",
+      "why": "You still calculate distances for 4 lakh couriers per search."
+     },
+     {
+      "text": "Check the couriers who updated most recently.",
+      "why": "A recent update can come from a courier hundreds of kilometres away."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.1-pre-2",
+    "scenario": "A repair app shows two technicians. One is 300 metres away behind a closed gate. The other is 700 metres away on an open road.",
+    "prompt": "What would help you pick the one likely to arrive sooner?",
+    "choices": [
+     {
+      "text": "Compare their straight-line distances on the map.",
+      "why": "Straight-line distance ignores the detour around the gate."
+     },
+     {
+      "text": "Compare their estimated travel times by road.",
+      "why": "Travel time can account for the longer route around the gate.",
+      "best": true
+     },
+     {
+      "text": "Compare the times of their latest location updates.",
+      "why": "Freshness tells you how recent a position is. It does not tell you how long the route takes."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-4.1-post-1",
+    "scenario": "An interviewer asks you to design search for 6 lakh moving couriers. Each sends a location every 4 seconds. Confirmed deliveries must survive a restart.",
+    "prompt": "Which storage plan would you propose?",
+    "choices": [
+     {
+      "text": "Write every location and delivery to one primary database.",
+      "why": "That puts 1.5 lakh location writes per second on the primary, although new positions soon replace them."
+     },
+     {
+      "text": "Keep locations and confirmed deliveries in city memory servers.",
+      "why": "Phones can resend locations after a failure. They cannot rebuild confirmed delivery records from those updates."
+     },
+     {
+      "text": "Keep locations in city memory and deliveries in a database.",
+      "why": "City servers share the frequent updates. The database preserves confirmed deliveries across restarts.",
+      "best": true
+     },
+     {
+      "text": "Keep deliveries in memory and locations in a map-indexed database.",
+      "why": "The durable store takes the frequent writes while confirmed deliveries remain vulnerable to memory loss."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.1-post-2",
+    "scenario": "An interviewer places a customer near a cell corner. The search radius is 2 km. Each rectangular cell is 3 km wide and 4 km tall.",
+    "prompt": "Which search covers the circle and excludes results outside it?",
+    "choices": [
+     {
+      "text": "Read the home cell and filter by exact distance.",
+      "why": "Someone just across an edge can be well within 2 km."
+     },
+     {
+      "text": "Read nine cells and filter by exact distance.",
+      "why": "Both cell dimensions exceed the radius, so one ring covers the circle. The distance check removes extra results.",
+      "best": true
+     },
+     {
+      "text": "Read the home cell and four side neighbours, then filter.",
+      "why": "Near a corner, a close courier may be in a diagonal cell."
+     },
+     {
+      "text": "Read nine cells and sort every result by distance.",
+      "why": "Sorting leaves candidates beyond 2 km in the results."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.1-post-3",
+    "scenario": "On call, you see an empty search in Jaipur. A known point has longitude 75.79 and latitude 26.91. The write succeeded as GEOADD couriers:jaipur 26.91 75.79 c7. The search centre is correct.",
+    "prompt": "Which change fixes the location error?",
+    "choices": [
+     {
+      "text": "Increase the search radius around the Jaipur test point.",
+      "why": "The stored point is far from Jaipur. A larger local radius leaves the bad write in place."
+     },
+     {
+      "text": "Swap the search coordinates to match the stored order.",
+      "why": "The test might find c7 at the wrong place while real Jaipur searches still fail."
+     },
+     {
+      "text": "Increase the result count for the same search centre.",
+      "why": "A higher count cannot bring an out-of-radius point into the search."
+     },
+     {
+      "text": "Rewrite c7 with 75.79 first and 26.91 second.",
+      "why": "Redis takes longitude first. Both swapped numbers were accepted, so test that c7 appears near the known point.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-4.1-post-4",
+    "scenario": "A courier app hides positions older than 20 seconds. At 10:00:30, a packet measured at 10:00:05 arrives for c2. Its stored position was measured at 10:00:24.",
+    "prompt": "How should the update handler process this packet?",
+    "choices": [
+     {
+      "text": "Discard the packet and retain the 10:00:24 record.",
+      "why": "Measurement time shows the packet is older. The stored position is still just 6 seconds old.",
+      "best": true
+     },
+     {
+      "text": "Store the packet and use 10:00:30 as its timestamp.",
+      "why": "Arrival time would make a 25-second-old position look fresh."
+     },
+     {
+      "text": "Store the packet and retain the 10:00:24 timestamp.",
+      "why": "The timestamp would describe a newer measurement than the saved coordinates."
+     },
+     {
+      "text": "Remove c2 because the incoming measurement has expired.",
+      "why": "Removing c2 discards a newer position that still meets the freshness limit."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.1-post-5",
+    "scenario": "In a design review, two servers can read technician T as available. Each then writes its own offer ID without a condition and sends a notification.",
+    "prompt": "Which change closes the race before either offer is sent?",
+    "choices": [
+     {
+      "text": "Read availability twice before writing each offer to the database.",
+      "why": "Both servers can finish both reads before either writes."
+     },
+     {
+      "text": "Give each offer a distinct ID and notify after its write.",
+      "why": "Distinct IDs identify the offers, but both unconditional writes can succeed."
+     },
+     {
+      "text": "Update if available and notify on a successful update.",
+      "why": "One database update checks availability and sets the offered state with its ID. The losing server tries another technician.",
+      "best": true
+     },
+     {
+      "text": "Send both offers and check availability when a reply arrives.",
+      "why": "The technician already has competing offers before the check runs."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-4.1-est-1",
+    "prompt": "How many location updates arrive per second on average?",
+    "given": [
+     "3,60,000 couriers are sending updates.",
+     "Each phone sends one update every 6 seconds."
+    ],
+    "unit": "updates/s",
+    "answer": 60000,
+    "tolerance": 0.05,
+    "working": [
+     "In 6 seconds, the phones send 3,60,000 updates.",
+     "3,60,000 ÷ 6 = 60,000 updates per second on average."
+    ]
+   },
+   {
+    "id": "adv-4.1-est-2",
+    "prompt": "How much memory does the latest location data need before index and storage overhead?",
+    "given": [
+     "Keep one 150-byte record for each of 3,60,000 couriers.",
+     "Use 1 MB = 10,00,000 bytes."
+    ],
+    "unit": "MB",
+    "answer": 54,
+    "tolerance": 0.05,
+    "working": [
+     "3,60,000 × 150 = 5,40,00,000 bytes.",
+     "5,40,00,000 ÷ 10,00,000 = 54 MB."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Dispatch a pickup courier",
+   "intro": "Match each job to the action that handles it. Follow the path where the first courier declines.",
+   "given": "A shop requests a pickup within 2 km. Cells are 4 km square. Fresh, available couriers are indexed. Each offer lasts 12 seconds.",
+   "rows": [
+    [
+     "cover",
+     "trim",
+     "rank"
+    ],
+    [
+     "claim",
+     "tell",
+     "release"
+    ]
+   ],
+   "rowLabels": [
+    "Find candidates",
+    "Handle the offer"
+   ],
+   "slots": {
+    "cover": {
+     "role": "Include nearby couriers across edges and corners",
+     "answer": "neighbours"
+    },
+    "trim": {
+     "role": "Remove anyone beyond the requested circle",
+     "answer": "radius"
+    },
+    "rank": {
+     "role": "Compare arrival times for the closest few",
+     "answer": "routing"
+    },
+    "claim": {
+     "role": "Reserve the courier if still available",
+     "answer": "reserve"
+    },
+    "tell": {
+     "role": "Alert the courier after the reservation succeeds",
+     "answer": "notify"
+    },
+    "release": {
+     "role": "On refusal, clear this offer before trying another courier",
+     "answer": "clear"
+    }
+   },
+   "chips": [
+    {
+     "id": "routing",
+     "label": "Routing service",
+     "does": "estimating travel time by road"
+    },
+    {
+     "id": "book",
+     "label": "Conditional booking",
+     "does": "booking on acceptance while the matching offer is still valid"
+    },
+    {
+     "id": "expire",
+     "label": "City key expiry",
+     "does": "expiring the entire city list together"
+    },
+    {
+     "id": "radius",
+     "label": "Distance filter",
+     "does": "checking straight-line distance against 2 km"
+    },
+    {
+     "id": "neighbours",
+     "label": "Nine-cell lookup",
+     "does": "covering the home cell and its eight neighbours"
+    },
+    {
+     "id": "clear",
+     "label": "Conditional release",
+     "does": "releasing the courier if the same offer is still active"
+    },
+    {
+     "id": "reserve",
+     "label": "Conditional offer write",
+     "does": "setting the offer ID and offered state in one guarded update"
+    },
+    {
+     "id": "notify",
+     "label": "Phone notification",
+     "does": "sending the saved offer to the courier"
+    }
+   ],
+   "done": "The search covers corners, trims the list and compares road times. After refusal, move on once the matching offer is successfully cleared."
+  },
+  "canvas": {
+   "title": "Draw a nearby parcel locker search",
+   "brief": "A phone needs nearby fixed lockers. The app must handle searches, reuse recent results and look up locations in a durable map index on a cache miss. When locker details change, discard affected cached results.",
+   "parts": [
+    "client",
+    "server",
+    "cache",
+    "database",
+    "queue",
+    "worker"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "phone",
+      "part": "client",
+      "x": 0.14,
+      "y": 0.5
+     },
+     {
+      "id": "search",
+      "part": "server",
+      "x": 0.46,
+      "y": 0.5
+     },
+     {
+      "id": "recent",
+      "part": "cache",
+      "x": 0.81,
+      "y": 0.26
+     },
+     {
+      "id": "places",
+      "part": "database",
+      "x": 0.81,
+      "y": 0.74
+     }
+    ],
+    "edges": [
+     [
+      "phone",
+      "search"
+     ],
+     [
+      "search",
+      "recent"
+     ],
+     [
+      "search",
+      "places"
+     ]
+    ]
+   },
+   "why": {
+    "server>database": "On a miss, the app queries the map index for lockers within range.",
+    "server>cache": "The app checks for saved results, stores fresh ones and removes affected entries after changes.",
+    "client>server": "The phone sends its position and search radius to the app."
+   },
+   "done": "Fixed lockers need a map index and cache invalidation when details change. Repeated location reports add no value here."
+  },
+  "design": {
+   "title": "Design nearby technician dispatch",
+   "brief": "A home repair app needs to find a technician who can reach a customer quickly. Explain the path from a phone update to a confirmed job, including a late reply.",
+   "constraints": [
+    "2,40,000 active technicians report every 8 seconds.",
+    "Search within 2 km and aim to return a shortlist in 1 second.",
+    "Ignore positions older than 24 seconds. Local cells measure 3 km by 3 km.",
+    "An offer lasts 18 seconds. A technician can have at most 1 active job."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Size and place the data",
+     "points": [
+      "2,40,000 ÷ 8 gives 30,000 updates per second on average.",
+      "Keep live locations in Redis by city. Save offers and confirmed jobs in the database."
+     ]
+    },
+    {
+     "heading": "Keep the live list accurate",
+     "points": [
+      "Write longitude before latitude. Ignore a packet if its measurement predates the stored one.",
+      "Track each technician's last measurement separately. Remove stale entries from both the time list and the geo index."
+     ]
+    },
+    {
+     "heading": "Find a short list",
+     "points": [
+      "Check both city servers near a city boundary. Within the grid, check the home cell and eight neighbours because 3 km exceeds the 2 km radius on both axes.",
+      "Exclude busy and stale technicians, filter by 2 km straight-line distance and sort nearest first.",
+      "Ask for road times for up to 10 nearby technicians. This limits route calculations but can miss a faster technician outside the shortlist."
+     ]
+    },
+    {
+     "heading": "Handle competing requests and late replies",
+     "points": [
+      "In one database update, set offered, offer ID and expiry if the technician is available. Notify on success. If another request won, try the next candidate.",
+      "On acceptance, book in one update if the same offer is active and has time left. Reject a late acceptance.",
+      "On refusal or timeout, release if the same offer is still pending. Try the next technician after that release succeeds."
+     ]
+    }
+   ],
+   "checklist": [
+    "I calculated the average update rate.",
+    "I separated live positions from durable job records.",
+    "I handled stale updates, cell corners and city borders.",
+    "I explained how the shortlist limits routing work.",
+    "I checked offer identity and expiry before booking."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"What if the search radius grows to 6 km but cells stay 3 km wide and tall?\"",
+    "answer": [
+     "One ring of neighbours can miss part of the circle.",
+     "Include every cell the circle touches, then apply the 6 km distance filter."
+    ],
+    "say": "\"I would choose the cells from the radius and cell dimensions, then check exact distances.\""
+   },
+   {
+    "q": "\"What if a market cell has 2,000 technicians and an outer cell has 3?\"",
+    "answer": [
+     "A quadtree can split a crowded cell into four and repeat where needed.",
+     "Sparse cells can stay large. Moving technicians add maintenance work as the tree changes."
+    ],
+    "say": "\"I would consider a quadtree for crowded areas and weigh the smaller searches against the cost of updating the tree.\""
+   },
+   {
+    "q": "\"What if a timeout for offer P arrives after the technician has received offer Q?\"",
+    "answer": [
+     "Release the technician if the state is offered and the saved ID still equals P.",
+     "With Q stored, the update changes nothing. The old timeout must not trigger another offer."
+    ],
+    "say": "\"I would check the offer ID inside the release update so an old timeout cannot cancel a newer offer.\""
+   }
+  ],
+  "interview": [
+   "I would first confirm the search radius, response target and acceptable location age, then divide the active phone count by the update interval to estimate writes per second.",
+   "I would keep live positions in city-level Redis stores, reject older measurements, clean stale entries from both lists and query both cities near a border.",
+   "When both cell dimensions exceed the radius, I would check nine cells, filter available candidates by straight-line distance and compare road times for the closest few.",
+   "I would save each offer with a conditional database update before notifying the technician, check its ID and remaining time on acceptance, and guard releases against old timeouts."
+  ],
+  "cheatsheet": {
+   "title": "Nearby search at a glance",
+   "points": [
+    "Average updates per second = active phones ÷ seconds between updates.",
+    "Use city memory for moving locations and a database for offers and jobs. Query both cities near a border.",
+    "GEOADD takes longitude first. Track measurement times separately and remove stale members from both lists.",
+    "Nine cells cover the circle when width and height each exceed the radius. Filter by exact distance.",
+    "Compare road times for a shortlist. The closest point may take longer to reach.",
+    "Claim conditionally, then notify. Match the offer ID on release and check ID plus expiry on acceptance."
+   ]
+  }
+ },
+ "hi": {
+  "pre": [
+   {
+    "id": "adv-4.1-pre-1",
+    "scenario": "Ek food delivery app mein 4 lakh couriers hain. Ek restaurant ko 2 km ke andar courier chahiye.",
+    "prompt": "Har search mein kaam kaise kam karoge?",
+    "choices": [
+     {
+      "text": "Pehle aas-paas ke map areas mein couriers dekho.",
+      "why": "Har courier ki distance nikaalne se pehle door ke areas chhod sakte ho.",
+      "best": true
+     },
+     {
+      "text": "Saare couriers ko restaurant se distance ke hisaab se sort karo.",
+      "why": "Har search mein phir bhi 4 lakh couriers ki distance nikaalni padegi."
+     },
+     {
+      "text": "Pehle sabse recent update bhejne wale couriers dekho.",
+      "why": "Recent update saikdon kilometre door ke courier ka bhi ho sakta hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.1-pre-2",
+    "scenario": "Ek repair app do technicians dikha rahi hai. Ek 300 metre door band gate ke peeche hai. Doosra 700 metre door khuli road par hai.",
+    "prompt": "Kaun jaldi pahunchega, ye chunne mein kya madad karega?",
+    "choices": [
+     {
+      "text": "Map par dono ki seedhi distance compare karo.",
+      "why": "Seedhi distance mein gate ke chakkar ka raasta nahi dikhta."
+     },
+     {
+      "text": "Road se dono ka estimated travel time compare karo.",
+      "why": "Travel time mein gate ke chakkar wala lamba route bhi aa sakta hai.",
+      "best": true
+     },
+     {
+      "text": "Dono ke latest location updates ka time compare karo.",
+      "why": "Freshness se pata chalta hai location kitni recent hai. Route mein kitna waqt lagega, ye nahi pata chalta."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-4.1-post-1",
+    "scenario": "Interviewer tumse 6 lakh moving couriers ke liye search design karne ko kehta hai. Har courier 4 second mein location bhejta hai. Restart ke baad confirmed deliveries bachni chahiye.",
+    "prompt": "Tum kaunsa storage plan suggest karoge?",
+    "choices": [
+     {
+      "text": "Har location aur delivery ek primary database mein likho.",
+      "why": "Isse primary par har second 1.5 lakh location writes aayengi, jabki nayi positions jaldi unki jagah le lengi."
+     },
+     {
+      "text": "Locations aur confirmed deliveries city ke memory servers mein rakho.",
+      "why": "Failure ke baad phones locations dobara bhej sakte hain. Un updates se confirmed delivery records wapas nahi banenge."
+     },
+     {
+      "text": "Locations city ki memory mein aur deliveries database mein rakho.",
+      "why": "City servers frequent updates ka load baant lete hain. Database restart ke baad bhi confirmed deliveries sambhaalta hai.",
+      "best": true
+     },
+     {
+      "text": "Deliveries memory mein aur locations map index wale database mein rakho.",
+      "why": "Frequent writes durable store par jaati hain aur memory jaane par confirmed deliveries kho sakti hain."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.1-post-2",
+    "scenario": "Interviewer ek customer ko cell ke corner ke paas rakhta hai. Search radius 2 km hai. Har rectangular cell 3 km chauda aur 4 km lamba hai.",
+    "prompt": "Kaunsi search poora circle cover karegi aur bahar ke results hata degi?",
+    "choices": [
+     {
+      "text": "Apna cell padho aur exact distance se filter karo.",
+      "why": "Edge ke doosri taraf koi 2 km ke kaafi andar ho sakta hai."
+     },
+     {
+      "text": "Nau cells padho aur exact distance se filter karo.",
+      "why": "Cell ki dono dimensions radius se badi hain, isliye ek ring poora circle cover karti hai. Distance check extra results hata deta hai.",
+      "best": true
+     },
+     {
+      "text": "Apna cell aur chaar side neighbours padhkar filter karo.",
+      "why": "Corner ke paas koi nazdeeki courier diagonal cell mein ho sakta hai."
+     },
+     {
+      "text": "Nau cells padho aur har result ko distance se sort karo.",
+      "why": "Sort karne ke baad bhi 2 km se door wale results mein rahenge."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.1-post-3",
+    "scenario": "On-call par Jaipur ki search khaali aa rahi hai. Ek known point ka longitude 75.79 aur latitude 26.91 hai. GEOADD couriers:jaipur 26.91 75.79 c7 successfully chala. Search centre sahi hai.",
+    "prompt": "Kaunsa change location ki galti theek karega?",
+    "choices": [
+     {
+      "text": "Jaipur ke test point ke aas-paas search radius badhao.",
+      "why": "Stored point Jaipur se bahut door hai. Local radius badhaane se galat write theek nahi hogi."
+     },
+     {
+      "text": "Stored order se match karne ke liye search coordinates ulat do.",
+      "why": "Test mein c7 galat jagah par mil sakta hai, lekin asli Jaipur searches phir bhi fail hongi."
+     },
+     {
+      "text": "Usi search centre ke liye result count badha do.",
+      "why": "Count badhaane se radius ke bahar ka point search mein nahi aayega."
+     },
+     {
+      "text": "c7 ko pehle 75.79 aur phir 26.91 ke saath likho.",
+      "why": "Redis pehle longitude leta hai. Dono ulte numbers accept ho gaye the, isliye test karo ki c7 known point ke paas mile.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-4.1-post-4",
+    "scenario": "Courier app 20 second se purani positions hataati hai. 10:00:30 par c2 ka packet aata hai jo 10:00:05 par measure hua tha. Stored position 10:00:24 par measure hui thi.",
+    "prompt": "Update handler is packet ko kaise process kare?",
+    "choices": [
+     {
+      "text": "Packet chhod do aur 10:00:24 ka record rakho.",
+      "why": "Measurement time se pata chalta hai packet purana hai. Stored position abhi sirf 6 second purani hai.",
+      "best": true
+     },
+     {
+      "text": "Packet store karo aur timestamp 10:00:30 rakho.",
+      "why": "Arrival time se 25 second purani position fresh dikhegi."
+     },
+     {
+      "text": "Packet store karo aur timestamp 10:00:24 hi rakho.",
+      "why": "Timestamp saved coordinates se zyada recent measurement ka hoga."
+     },
+     {
+      "text": "Incoming measurement expire ho gayi hai, isliye c2 hata do.",
+      "why": "c2 ko hataane se nayi position bhi chali jaayegi jo abhi freshness limit ke andar hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.1-post-5",
+    "scenario": "Design review mein dikhta hai ki do servers technician T ko available padh sakte hain. Phir dono bina condition ke apni offer ID likhkar notification bhejte hain.",
+    "prompt": "Offer bhejne se pehle kaunsa change is race ko rokega?",
+    "choices": [
+     {
+      "text": "Har offer database mein likhne se pehle availability do baar padho.",
+      "why": "Kisi bhi write se pehle dono servers apni dono reads poori kar sakte hain."
+     },
+     {
+      "text": "Har offer ko alag ID do aur write ke baad notify karo.",
+      "why": "Alag IDs se offers pehchaan loge, lekin dono unconditional writes successful ho sakti hain."
+     },
+     {
+      "text": "Available ho toh update karo aur success par notify karo.",
+      "why": "Ek database update availability check karke offered state aur ID set karta hai. Haarne wala server doosra technician try karta hai.",
+      "best": true
+     },
+     {
+      "text": "Dono offers bhejo aur reply aane par availability check karo.",
+      "why": "Check chalne se pehle hi technician ko do competing offers mil chuke hain."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-4.1-est-1",
+    "prompt": "Average mein har second kitne location updates aayenge?",
+    "given": [
+     "3,60,000 couriers updates bhej rahe hain.",
+     "Har phone 6 second mein ek update bhejta hai."
+    ],
+    "unit": "updates/s",
+    "answer": 60000,
+    "tolerance": 0.05,
+    "working": [
+     "6 second mein phones 3,60,000 updates bhejte hain.",
+     "3,60,000 ÷ 6 = average mein 60,000 updates per second."
+    ]
+   },
+   {
+    "id": "adv-4.1-est-2",
+    "prompt": "Index aur storage overhead se pehle latest location data ko kitni memory chahiye?",
+    "given": [
+     "3,60,000 couriers mein se har ek ka 150-byte ka ek record rakho.",
+     "1 MB = 10,00,000 bytes lo."
+    ],
+    "unit": "MB",
+    "answer": 54,
+    "tolerance": 0.05,
+    "working": [
+     "3,60,000 × 150 = 5,40,00,000 bytes.",
+     "5,40,00,000 ÷ 10,00,000 = 54 MB."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Pickup ke liye courier bhejo",
+   "intro": "Har kaam ko uske action se match karo. Woh flow banao jahan pehla courier mana kar deta hai.",
+   "given": "Ek shop ko 2 km ke andar pickup chahiye. Cells 4 km ki side wale squares hain. Fresh, available couriers index mein hain. Har offer 12 second tak valid hai.",
+   "rows": [
+    [
+     "cover",
+     "trim",
+     "rank"
+    ],
+    [
+     "claim",
+     "tell",
+     "release"
+    ]
+   ],
+   "rowLabels": [
+    "Candidates dhoondho",
+    "Offer sambhaalo"
+   ],
+   "slots": {
+    "cover": {
+     "role": "Edges aur corners ke paar wale paas ke couriers ko shaamil karo",
+     "answer": "neighbours"
+    },
+    "trim": {
+     "role": "Maange gaye circle ke bahar waalon ko hatao",
+     "answer": "radius"
+    },
+    "rank": {
+     "role": "Sabse paas ke kuch couriers ka arrival time compare karo",
+     "answer": "routing"
+    },
+    "claim": {
+     "role": "Courier abhi bhi available ho toh reserve karo",
+     "answer": "reserve"
+    },
+    "tell": {
+     "role": "Reservation successful hone par courier ko batao",
+     "answer": "notify"
+    },
+    "release": {
+     "role": "Mana karne par doosra courier try karne se pehle yahi offer hatao",
+     "answer": "clear"
+    }
+   },
+   "chips": [
+    {
+     "id": "routing",
+     "label": "Routing service",
+     "does": "road se travel time nikaalne ke liye"
+    },
+    {
+     "id": "book",
+     "label": "Conditional booking",
+     "does": "accept karne par matching offer valid ho toh booking karne ke liye"
+    },
+    {
+     "id": "expire",
+     "label": "City key expiry",
+     "does": "poori city list ek saath expire karne ke liye"
+    },
+    {
+     "id": "radius",
+     "label": "Distance filter",
+     "does": "seedhi distance ko 2 km ki limit se check karne ke liye"
+    },
+    {
+     "id": "neighbours",
+     "label": "Nau cells ki search",
+     "does": "apna cell aur aath neighbours cover karne ke liye"
+    },
+    {
+     "id": "clear",
+     "label": "Conditional release",
+     "does": "wahi offer active ho toh courier ko release karne ke liye"
+    },
+    {
+     "id": "reserve",
+     "label": "Conditional offer write",
+     "does": "ek conditional update mein offer ID aur offered state set karne ke liye"
+    },
+    {
+     "id": "notify",
+     "label": "Phone notification",
+     "does": "saved offer courier ko bhejne ke liye"
+    }
+   ],
+   "done": "Search corners cover karti hai, list chhoti karti hai aur road times compare karti hai. Mana karne par matching offer successfully hatne ke baad hi aage badho."
+  },
+  "canvas": {
+   "title": "Nearby parcel locker search draw karo",
+   "brief": "Phone ko aas-paas ke fixed lockers chahiye. App ko searches handle karni hain, recent results reuse karne hain aur cache miss par durable map index mein locations dekhni hain. Locker details badlein toh affected cached results hatao.",
+   "parts": [
+    "client",
+    "server",
+    "cache",
+    "database",
+    "queue",
+    "worker"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "phone",
+      "part": "client",
+      "x": 0.14,
+      "y": 0.5
+     },
+     {
+      "id": "search",
+      "part": "server",
+      "x": 0.46,
+      "y": 0.5
+     },
+     {
+      "id": "recent",
+      "part": "cache",
+      "x": 0.81,
+      "y": 0.26
+     },
+     {
+      "id": "places",
+      "part": "database",
+      "x": 0.81,
+      "y": 0.74
+     }
+    ],
+    "edges": [
+     [
+      "phone",
+      "search"
+     ],
+     [
+      "search",
+      "recent"
+     ],
+     [
+      "search",
+      "places"
+     ]
+    ]
+   },
+   "why": {
+    "server>database": "Miss par app range ke andar lockers ke liye map index query karti hai.",
+    "server>cache": "App saved results dekhti hai, fresh results rakhti hai aur changes ke baad affected entries hataati hai.",
+    "client>server": "Phone app ko apni position aur search radius bhejta hai."
+   },
+   "done": "Fixed lockers ke liye map index aur details badalne par cache invalidation chahiye. Baar-baar location bhejne se yahan koi faayda nahi hai."
+  },
+  "design": {
+   "title": "Nearby technician dispatch design karo",
+   "brief": "Ek home repair app ko aisa technician dhoondhna hai jo customer tak jaldi pahunche. Phone update se confirmed job tak ka flow samjhao, late reply bhi handle karo.",
+   "constraints": [
+    "2,40,000 active technicians har 8 second mein location bhejte hain.",
+    "2 km ke andar search karo aur 1 second mein shortlist dene ka target rakho.",
+    "24 second se purani positions ignore karo. Local cells 3 km by 3 km ke hain.",
+    "Offer 18 second tak valid hai. Ek technician ke paas zyada se zyada 1 active job ho sakti hai."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Load nikaalo aur storage chuno",
+     "points": [
+      "2,40,000 ÷ 8 se average mein 30,000 updates per second milte hain.",
+      "Live locations city ke hisaab se Redis mein rakho. Offers aur confirmed jobs database mein save karo."
+     ]
+    },
+    {
+     "heading": "Live list sahi rakho",
+     "points": [
+      "Latitude se pehle longitude likho. Packet ka measurement stored measurement se purana ho toh chhod do.",
+      "Har technician ka last measurement time alag track karo. Stale entries time list aur geo index dono se hatao."
+     ]
+    },
+    {
+     "heading": "Chhoti list banao",
+     "points": [
+      "City boundary ke paas dono city servers check karo. Grid mein apna cell aur aath neighbours dekho kyunki dono taraf 3 km ka cell 2 km radius se bada hai.",
+      "Busy aur stale technicians hatao, 2 km ki seedhi distance se filter karo aur nearest ko pehle rakho.",
+      "Paas ke zyada se zyada 10 technicians ka road time poochho. Route calculations kam hongi, lekin shortlist ke bahar koi aur jaldi pahunch sakta hai."
+     ]
+    },
+    {
+     "heading": "Competing requests aur late replies sambhaalo",
+     "points": [
+      "Ek database update mein technician available ho toh offered state, offer ID aur expiry set karo. Success par notify karo. Doosri request jeet gayi toh agla candidate try karo.",
+      "Acceptance par wahi offer active ho aur waqt bacha ho toh ek update mein book karo. Late acceptance reject karo.",
+      "Refusal ya timeout par wahi offer pending ho toh release karo. Release successful hone ke baad agla technician try karo."
+     ]
+    }
+   ],
+   "checklist": [
+    "Maine average update rate nikaala.",
+    "Maine live positions aur durable job records alag rakhe.",
+    "Maine stale updates, cell corners aur city borders handle kiye.",
+    "Maine samjhaya ki shortlist routing ka kaam kaise kam karti hai.",
+    "Maine booking se pehle offer ID aur expiry check ki."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"Agar search radius 6 km ho jaaye aur cells 3 km chaude aur lambe hi rahein toh?\"",
+    "answer": [
+     "Neighbours ki ek ring se circle ka kuch hissa chhoot sakta hai.",
+     "Circle jin cells ko touch karta hai un sabko shaamil karo, phir 6 km ka distance filter lagao."
+    ],
+    "say": "\"Main radius aur cell dimensions se cells chununga, phir exact distances check karunga.\""
+   },
+   {
+    "q": "\"Agar market ke cell mein 2,000 technicians hain aur baahar ke cell mein 3 hain toh?\"",
+    "answer": [
+     "Quadtree crowded cell ko chaar hisson mein baant sakta hai aur zaroorat par phir split kar sakta hai.",
+     "Kam bheed wale cells bade reh sakte hain. Technicians move karte hain toh tree badalne ka kaam badhta hai."
+    ],
+    "say": "\"Main crowded areas ke liye quadtree consider karunga aur chhoti searches ka faayda tree update karne ke kharche se compare karunga.\""
+   },
+   {
+    "q": "\"Agar offer P ka timeout tab aaye jab technician ko offer Q mil chuka ho toh?\"",
+    "answer": [
+     "Technician ko tabhi release karo jab state offered ho aur saved ID abhi bhi P ho.",
+     "Q stored hai toh update kuch nahi badlega. Purane timeout se doosra offer trigger nahi hona chahiye."
+    ],
+    "say": "\"Main release update ke andar offer ID check karunga taaki purana timeout naya offer cancel na kar sake.\""
+   }
+  ],
+  "interview": [
+   "Main pehle search radius, response target aur location ki acceptable age confirm karunga, phir active phones ko update interval se divide karke writes per second nikaalunga.",
+   "Main live positions city ke Redis stores mein rakhunga, purane measurements reject karunga, dono lists se stale entries hataunga aur border ke paas dono cities query karunga.",
+   "Jab cell ki dono dimensions radius se badi hongi, main nau cells dekhunga, available candidates ko seedhi distance se filter karunga aur sabse paas ke kuch candidates ka road time compare karunga.",
+   "Main technician ko notify karne se pehle conditional database update se offer save karunga, acceptance par ID aur bacha hua time check karunga aur release ke waqt purane timeout se bachne ke liye offer ID milaunga."
+  ],
+  "cheatsheet": {
+   "title": "Nearby search ek nazar mein",
+   "points": [
+    "Average updates per second = active phones ÷ updates ke beech ke seconds.",
+    "Moving locations city ki memory mein aur offers aur jobs database mein rakho. Border ke paas dono cities query karo.",
+    "GEOADD mein longitude pehle aata hai. Measurement times alag rakho aur stale members dono lists se hatao.",
+    "Width aur height dono radius se badi hon toh nau cells circle cover karte hain. Exact distance se filter karo.",
+    "Shortlist ke road times compare karo. Sabse paas ke point se aane mein zyada waqt lag sakta hai.",
+    "Ek conditional update se reserve karo, phir notify karo. Release par offer ID aur acceptance par ID ke saath expiry bhi check karo."
+   ]
+  }
+ }
+}

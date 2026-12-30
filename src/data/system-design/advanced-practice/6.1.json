@@ -1,0 +1,908 @@
+{
+ "en": {
+  "pre": [
+   {
+    "id": "adv-6.1-pre-1",
+    "scenario": "You are designing a badminton court booking app. A player sees an open slot, but someone else books it before the player pays.",
+    "prompt": "What would most directly prevent this disappointment at payment?",
+    "choices": [
+     {
+      "text": "Refresh the search results more often.",
+      "why": "Another player can still book the slot after a refresh."
+     },
+     {
+      "text": "Reserve the slot briefly before payment.",
+      "why": "An active reservation keeps the slot for this player while they pay.",
+      "best": true
+     },
+     {
+      "text": "Check the slot again after payment.",
+      "why": "The player could already have paid for a slot that someone else booked."
+     }
+    ]
+   },
+   {
+    "id": "adv-6.1-pre-2",
+    "scenario": "A studio rental app lets a customer reserve three consecutive hours. The middle hour is taken. The customer needs the full stretch.",
+    "prompt": "What should happen to this request?",
+    "choices": [
+     {
+      "text": "Keep the two hours that are available.",
+      "why": "Two separate hours do not meet the customer's need and would block others."
+     },
+     {
+      "text": "Move the middle hour to a later slot.",
+      "why": "Moving one hour breaks the continuous stretch the customer requested."
+     },
+     {
+      "text": "Decline the request and keep no hours.",
+      "why": "The customer needs all three hours together. A partial reservation has no value here.",
+      "best": true
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-6.1-post-1",
+    "scenario": "An interviewer asks you to design a concert ticket platform. You have 45 minutes. They have said nothing about payments, seat allocation or traffic.",
+    "prompt": "How would you use the opening minutes?",
+    "choices": [
+     {
+      "text": "Draw the search and checkout paths, then ask who collects payment.",
+      "why": "Payment ownership can change the checkout path you just drew."
+     },
+     {
+      "text": "Estimate server counts, then ask how quickly seats sell out.",
+      "why": "You lack the request rates and requirements needed to justify those counts."
+     },
+     {
+      "text": "Clarify payment ownership, seat guarantees and search freshness.",
+      "why": "These answers decide what the platform must handle and where stale data is acceptable. Then you can estimate traffic.",
+      "best": true
+     },
+     {
+      "text": "Choose the database and shard key, then ask about popular concerts.",
+      "why": "The booking rules and traffic pattern should guide the storage decision."
+     }
+    ]
+   },
+   {
+    "id": "adv-6.1-post-2",
+    "scenario": "An interviewer raises peak traffic to 24,000 searches and 240 confirmed bookings per second. Many customers compete for one train. Search can lag by two minutes.",
+    "prompt": "Which scaling plan can you defend with these facts?",
+    "choices": [
+     {
+      "text": "Test both paths with competing holds and try more search capacity first.",
+      "why": "Search volume is 100 times higher. Failed holds and contention on one train could still make booking a bottleneck.",
+      "best": true
+     },
+     {
+      "text": "Size booking for 240 writes per second and test search at its full peak.",
+      "why": "Confirmed bookings leave out unsuccessful hold attempts and the work each attempt does."
+     },
+     {
+      "text": "Shard bookings by train first and test with traffic spread evenly across trains.",
+      "why": "An even test hides the crowd on one train. Its requests would still hit the same shard."
+     },
+     {
+      "text": "Send searches to the booking database and test at 24,000 reads per second.",
+      "why": "Search can tolerate lag. Moving that load onto the booking database gives up the benefit of a separate search path."
+     }
+    ]
+   },
+   {
+    "id": "adv-6.1-post-3",
+    "scenario": "You are on call for a bus ticket app. The bank request timed out. The seat hold has 40 seconds left, and the bank has not reported success or failure.",
+    "prompt": "What should the payment handler do next?",
+    "choices": [
+     {
+      "text": "Mark payment failed, release the seat and offer another attempt.",
+      "why": "A timeout leaves the outcome unknown. The bank may have taken the payment."
+     },
+     {
+      "text": "Confirm the seat, then reverse the booking if the bank declines.",
+      "why": "Confirmation requires payment success and an active, unexpired hold."
+     },
+     {
+      "text": "Retry with a new payment key and keep the original hold unchanged.",
+      "why": "A new key can turn a retry into a second charge. The hold may also expire during the check."
+     },
+     {
+      "text": "Keep payment pending, extend the hold briefly and check with the bank.",
+      "why": "This gives the bank time to resolve the payment. Refund a late success if the hold has already expired or been released.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-6.1-post-4",
+    "scenario": "Your ticket platform saves each confirmed booking in two regions before replying. The primary region is unreachable. Search may lag, but the business still requires two saved copies for every new confirmation.",
+    "prompt": "Which response meets the requirement during the outage?",
+    "choices": [
+     {
+      "text": "Promote the copy immediately, accept bookings and sync them when the primary returns.",
+      "why": "The old leader may still accept writes. New confirmations would also have one saved copy during the outage."
+     },
+     {
+      "text": "Serve search, stop old leader writes before promotion and pause new confirmations.",
+      "why": "Search can use the surviving copy. With one region left, the system cannot meet the two-region confirmation rule.",
+      "best": true
+     },
+     {
+      "text": "Stop old leader writes, promote the copy and confirm against the surviving region.",
+      "why": "This handles leadership safely but relaxes the two-copy rule without agreement."
+     },
+     {
+      "text": "Pause search, keep taking bookings and save the second copy after recovery.",
+      "why": "Pausing search cannot provide a second region for new confirmations."
+     }
+    ]
+   },
+   {
+    "id": "adv-6.1-post-5",
+    "scenario": "In a code review, you see a hold for four consecutive equipment rental slots. Each slot has at most one row. The SQL adds a hold where booked + held < total. The code says 'if n > 0: commit()', where n is the updated row count. One slot has no row.",
+    "prompt": "Which change fixes the partial hold bug?",
+    "choices": [
+     {
+      "text": "Commit when n equals four, otherwise roll back the transaction.",
+      "why": "Each requested slot must change. A missing or full slot makes the count fall short.",
+      "best": true
+     },
+     {
+      "text": "Commit when n matches the number of rows found before updating.",
+      "why": "The lookup can find three rows and update all three while missing the fourth slot."
+     },
+     {
+      "text": "Lock rows in slot order and commit when n is positive.",
+      "why": "Consistent locking order reduces deadlock risk. It does not check that all four slots changed."
+     },
+     {
+      "text": "Reuse the hold key on retries and commit when n is positive.",
+      "why": "An idempotency key helps with duplicate requests. The first attempt can still save a partial hold."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-6.1-est-1",
+    "prompt": "What peak search rate should a ferry booking app test?",
+    "given": [
+     "The app receives 18 lakh searches in 3,600 seconds.",
+     "Peak search rate is six times the average for this interval."
+    ],
+    "unit": "searches/s",
+    "answer": 3000,
+    "tolerance": 0.05,
+    "working": [
+     "18 lakh = 1,800,000 searches.",
+     "Average = 1,800,000 / 3,600 = 500 searches per second.",
+     "Peak = 500 × 6 = 3,000 searches per second."
+    ]
+   },
+   {
+    "id": "adv-6.1-est-2",
+    "prompt": "How many hold attempts per second should the booking load test include at peak?",
+    "given": [
+     "At peak, 90 bookings are confirmed per second.",
+     "Across the same peak interval, one in five hold attempts ends in a confirmed booking."
+    ],
+    "unit": "attempts/s",
+    "answer": 450,
+    "tolerance": 0.05,
+    "working": [
+     "Five hold attempts produce one confirmation on average.",
+     "90 × 5 = 450 hold attempts per second.",
+     "Testing 90 attempts per second would leave out 360 attempts per second."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Cancel a confirmed studio reservation",
+   "intro": "Build a cancellation flow that handles a repeated tap and a refund retry. The first two rows run in one database transaction.",
+   "given": "A customer taps Cancel twice on a paid reservation for three studio slots. The search index also needs the change.",
+   "rows": [
+    [
+     "guard",
+     "counts"
+    ],
+    [
+     "search",
+     "money"
+    ],
+    [
+     "retry"
+    ]
+   ],
+   "rowLabels": [
+    "Change the reservation",
+    "Save the work before commit",
+    "Contact the bank"
+   ],
+   "slots": {
+    "guard": {
+     "role": "Allow the state change if the reservation is still confirmed",
+     "answer": "cancel"
+    },
+    "counts": {
+     "role": "Restore capacity for all three slots after the state change succeeds",
+     "answer": "decrement"
+    },
+    "search": {
+     "role": "Record what the availability index needs to learn",
+     "answer": "event"
+    },
+    "money": {
+     "role": "Record the payment reversal to perform after commit",
+     "answer": "job"
+    },
+    "retry": {
+     "role": "Identify repeated attempts as the same refund",
+     "answer": "key"
+    }
+   },
+   "chips": [
+    {
+     "id": "cancel",
+     "label": "Conditional cancellation",
+     "does": "changing confirmed to cancelled once and checking whether it worked"
+    },
+    {
+     "id": "job",
+     "label": "Refund job",
+     "does": "saving a request to return the customer's payment"
+    },
+    {
+     "id": "release",
+     "label": "Decrease held count",
+     "does": "releasing capacity from a temporary hold"
+    },
+    {
+     "id": "key",
+     "label": "Refund idempotency key",
+     "does": "reusing one identifier when retrying the bank request"
+    },
+    {
+     "id": "expire",
+     "label": "Cache expiry",
+     "does": "removing old cached results after a set interval"
+    },
+    {
+     "id": "decrement",
+     "label": "Decrease booked counts",
+     "does": "subtracting one booking from each reserved slot"
+    },
+    {
+     "id": "event",
+     "label": "Search update event",
+     "does": "saving an availability change for the search index"
+    }
+   ],
+   "done": "If the cancellation changes no row, skip the remaining work. Otherwise commit the cancellation, counts, event and refund job together. Retry the refund with the same key."
+  },
+  "canvas": {
+   "title": "Draw the court booking paths",
+   "brief": "Players use an app to browse courts and request holds. Distribute incoming requests across app servers. Reuse recent search answers for up to two minutes. Check and save holds in a transactional store. Draw the request paths for a cache hit and a hold.",
+   "parts": [
+    "client",
+    "lb",
+    "server",
+    "cache",
+    "database",
+    "cdn",
+    "session"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "app",
+      "part": "client",
+      "x": 0.1,
+      "y": 0.5
+     },
+     {
+      "id": "balancer",
+      "part": "lb",
+      "x": 0.36,
+      "y": 0.5
+     },
+     {
+      "id": "service",
+      "part": "server",
+      "x": 0.62,
+      "y": 0.5
+     },
+     {
+      "id": "results",
+      "part": "cache",
+      "x": 0.89,
+      "y": 0.28
+     },
+     {
+      "id": "inventory",
+      "part": "database",
+      "x": 0.89,
+      "y": 0.72
+     }
+    ],
+    "edges": [
+     [
+      "app",
+      "balancer"
+     ],
+     [
+      "balancer",
+      "service"
+     ],
+     [
+      "service",
+      "results"
+     ],
+     [
+      "service",
+      "inventory"
+     ]
+    ]
+   },
+   "why": {
+    "server>database": "The server asks the database to check capacity and update the requested slots in one transaction.",
+    "server>cache": "The server looks up a recent search answer when a little lag is acceptable.",
+    "lb>server": "The load balancer selects an app server to handle each request.",
+    "client>lb": "The app sends browse and hold requests to the common entry point."
+   },
+   "done": "A cache hit answers a browse request. A hold succeeds when the database updates every requested slot together."
+  },
+  "design": {
+   "title": "Design a rehearsal studio booking app",
+   "brief": "Bands browse studios, reserve consecutive hourly slots and pay through your app. Write a short design covering the APIs, the busiest path, competing holds and payment failures. Explain one alternative you considered.",
+   "constraints": [
+    "Peak traffic is 12,000 searches and 150 confirmed bookings per second.",
+    "Search results may be up to 3 minutes old.",
+    "Each booking needs 2 to 5 consecutive slots in one studio. Each slot can serve 1 band.",
+    "A hold starts with 8 minutes. Confirmed bookings must survive the loss of 1 region."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Set the scope and use the numbers",
+     "points": [
+      "Name the search, hold and confirm APIs. Give each hold request an idempotency key so a repeated tap can reuse it.",
+      "Search traffic is 12,000 / 150 = 80 times the confirmation rate. Start with a cache and search index. Test both paths, including failed holds at a popular studio.",
+      "Save each availability event with its inventory change. Allow for index lag when setting cache expiry so combined staleness stays within 3 minutes."
+     ]
+    },
+    {
+     "heading": "Protect the full reservation",
+     "points": [
+      "Keep one row per studio and hourly slot with total, booked and held counts. Lock requested rows in time order.",
+      "In one transaction, increase held where booked + held < total. Commit if the updated count equals the requested slot count. Otherwise roll back.",
+      "A missing row or a competing hold can leave the count short. Either case must reject the whole request."
+     ]
+    },
+    {
+     "heading": "Handle a slow bank",
+     "points": [
+      "Call the bank outside the inventory transaction. Reuse the payment idempotency key on retries.",
+      "On timeout, keep payment pending, briefly extend the active hold and check the bank's result.",
+      "On success, conditionally confirm an active, unexpired hold and move held counts to booked in the same transaction. Refund if the hold has expired or been released."
+     ]
+    },
+    {
+     "heading": "Explain the regional trade-off",
+     "points": [
+      "Wait for both regions to save a booking before confirming. This adds latency but preserves confirmed bookings if one region fails.",
+      "Stop writes on the old leader before promoting the surviving copy. Pause new confirmations while the two-region rule cannot be met.",
+      "If bookings must continue through one outage, discuss three regions with two acknowledgements and leader election by the surviving majority."
+     ]
+    }
+   ],
+   "checklist": [
+    "I tied my API choices to the booking rules.",
+    "I used the 80× traffic gap to choose what to test first.",
+    "I showed why a band cannot get a partial reservation.",
+    "I covered both a bank timeout and a late payment success.",
+    "I explained the latency and outage costs of waiting for two regions."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"What if I want the exact slot count on every search?\"",
+    "answer": [
+     "Ask which user problem led to the request. A fresh read can become stale before checkout.",
+     "If the concern is losing a slot at payment, propose a live database check on the studio page and a hold before payment.",
+     "Get agreement to keep cached search. This alternative does not provide exact counts on every search."
+    ],
+    "say": "\"Would a live check on the studio page and a hold before payment solve the complaint?\""
+   },
+   {
+    "q": "\"What if one studio attracts most of the hold attempts?\"",
+    "answer": [
+     "Load test concurrent attempts on the same slots, including attempts that fail.",
+     "Lock rows in a consistent order and keep the bank call outside the transaction to limit waiting.",
+     "Sharding by studio can spread different studios across databases. The popular studio still lands on one shard."
+    ],
+    "say": "\"I'd measure how long requests wait on the busiest slots before deciding whether sharding helps.\""
+   },
+   {
+    "q": "\"What if customers must keep booking when one region fails?\"",
+    "answer": [
+     "With two regions and both acknowledgements required, losing one blocks new confirmations.",
+     "Consider three regions with a two-region quorum. The remaining two can elect a leader and confirm writes if they can communicate.",
+     "Explain the cost of the extra region, and that writes still wait for a second acknowledgement."
+    ],
+    "say": "\"I'd use two acknowledgements out of three so a connected majority can keep confirming bookings after one region fails.\""
+   }
+  ],
+  "interview": [
+   "In a 45-minute interview, I'd plan 5 minutes for questions, 5 for numbers, 10 for the design, 15 for two difficult parts, 7 for changes and 3 for the summary, adjusting if the interviewer changes direction.",
+   "For a studio booking app, I'd first ask who takes payment, whether a slot can be booked twice and how fresh search must be, then compare peak searches with confirmations and ask how many hold attempts hit the busiest studio.",
+   "If browsing can lag, I'd use a cache and search index, then walk through two bands competing for the same slots, showing how a conditional update in one transaction gives each band its full stretch or rolls back the whole attempt.",
+   "I'd trace a bank timeout through pending payment, a status check and either confirmation against a valid hold or a refund for late success, then close by explaining why waiting for two regions protects confirmed bookings and when it pauses new ones."
+  ],
+  "cheatsheet": {
+   "title": "A 45-minute system design answer",
+   "points": [
+    "Split minutes into questions 5, numbers 5, design 10, deep dives 15, changes 7 and summary 3.",
+    "Ask who owns payment, what must stay accurate and how much search lag is acceptable.",
+    "Compare peak rates. Test failed holds and crowds on one item too.",
+    "Lock in order. Commit when every requested row changes, otherwise roll back.",
+    "Reuse retry keys. Keep timeouts pending and refund late success after hold expiry.",
+    "Close with the need, choice, alternative and cost. Explain what stops during a failure."
+   ]
+  }
+ },
+ "hi": {
+  "pre": [
+   {
+    "id": "adv-6.1-pre-1",
+    "scenario": "Tum badminton court booking app design kar rahe ho. Player ko ek slot khaali dikhta hai, par payment se pehle koi aur use book kar leta hai.",
+    "prompt": "Payment ke waqt is dikkat ko sabse seedhe tareeke se kaise rokoge?",
+    "choices": [
+     {
+      "text": "Search results ko zyada baar refresh karo.",
+      "why": "Refresh ke baad bhi koi aur player slot book kar sakta hai."
+     },
+     {
+      "text": "Payment se pehle slot thodi der reserve karo.",
+      "why": "Active reservation ke dauraan slot isi player ke liye rukta hai, taaki woh payment kar sake.",
+      "best": true
+     },
+     {
+      "text": "Payment ke baad slot dobara check karo.",
+      "why": "Ho sakta hai tab tak player aise slot ke paise de chuka ho, jo kisi aur ne book kar liya hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-6.1-pre-2",
+    "scenario": "Studio rental app mein customer lagataar teen ghante reserve kar sakta hai. Beech ka ghanta booked hai. Customer ko poore teen ghante ek saath chahiye.",
+    "prompt": "Is request ke saath kya hona chahiye?",
+    "choices": [
+     {
+      "text": "Jo do ghante khaali hain unhe reserve rakho.",
+      "why": "Do alag ghanton se customer ka kaam nahi chalega aur doosron ke liye bhi slots ruk jaayenge."
+     },
+     {
+      "text": "Beech wale ghante ko baad ke slot mein daal do.",
+      "why": "Ek ghanta shift karne se customer ko lagataar teen ghante nahi milenge."
+     },
+     {
+      "text": "Request reject karo aur koi ghanta reserve mat rakho.",
+      "why": "Customer ko teeno ghante ek saath chahiye. Yahan partial reservation ka koi fayda nahi hai.",
+      "best": true
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-6.1-post-1",
+    "scenario": "Interviewer tumse concert ticket platform design karne ko kehta hai. Tumhare paas 45 minute hain. Payment, seat allocation aur traffic ke baare mein abhi kuch nahi bataya gaya hai.",
+    "prompt": "Shuru ke kuch minute tum kaise use karoge?",
+    "choices": [
+     {
+      "text": "Search aur checkout ke paths banao, phir poochho payment kaun lega.",
+      "why": "Payment kaun lega, isse tumhara banaya hua checkout path badal sakta hai."
+     },
+     {
+      "text": "Server count estimate karo, phir poochho seats kitni jaldi bikti hain.",
+      "why": "Abhi tumhare paas server count justify karne ke liye request rates aur requirements nahi hain."
+     },
+     {
+      "text": "Payment ki zimmedari, seat guarantee aur search freshness clear karo.",
+      "why": "In jawaabon se pata chalega ki platform kya sambhalega aur kahan purana data chalega. Phir tum traffic estimate kar sakte ho.",
+      "best": true
+     },
+     {
+      "text": "Database aur shard key chuno, phir popular concerts ke baare mein poochho.",
+      "why": "Storage ka faisla booking rules aur traffic pattern dekh kar karna chahiye."
+     }
+    ]
+   },
+   {
+    "id": "adv-6.1-post-2",
+    "scenario": "Interviewer peak traffic badha kar 24,000 searches aur 240 confirmed bookings per second kar deta hai. Bahut se customers ek hi train ke liye compete karte hain. Search do minute purani chal sakti hai.",
+    "prompt": "In facts ke basis par tum kaunsa scaling plan justify kar sakte ho?",
+    "choices": [
+     {
+      "text": "Competing holds ke saath dono paths test karo aur pehle search capacity badha kar dekho.",
+      "why": "Search volume 100 guna hai. Failed holds aur ek train par contention se booking bhi bottleneck ban sakti hai.",
+      "best": true
+     },
+     {
+      "text": "Booking ko 240 writes per second ke liye size karo aur search ko full peak par test karo.",
+      "why": "Confirmed bookings mein unsuccessful hold attempts aur unka kaam count nahi hota."
+     },
+     {
+      "text": "Pehle train ke hisaab se booking shard karo aur sab trains par barabar traffic se test karo.",
+      "why": "Barabar traffic wale test mein ek train ki bheed chhup jaayegi. Us train ki requests ab bhi ek hi shard par aayengi."
+     },
+     {
+      "text": "Searches booking database par bhejo aur 24,000 reads per second par test karo.",
+      "why": "Search mein thoda lag chal sakta hai. Itna load booking database par daalne se alag search path ka fayda chala jaata hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-6.1-post-3",
+    "scenario": "Tum bus ticket app ke liye on call ho. Bank request time out ho gayi. Seat hold mein 40 second bache hain aur bank ne success ya failure nahi bataya hai.",
+    "prompt": "Payment handler ko ab kya karna chahiye?",
+    "choices": [
+     {
+      "text": "Payment failed mark karo, seat chhodo aur dobara payment ka option do.",
+      "why": "Timeout se result pata nahi chalta. Ho sakta hai bank payment le chuka ho."
+     },
+     {
+      "text": "Seat confirm karo, phir bank decline kare toh booking reverse karo.",
+      "why": "Confirmation ke liye payment success aur active hold chahiye jiska time baaki ho."
+     },
+     {
+      "text": "Nayi payment key se retry karo aur original hold ko waise hi rakho.",
+      "why": "Nayi key se retry par doosri baar paise kat sakte hain. Check ke dauraan hold bhi expire ho sakta hai."
+     },
+     {
+      "text": "Payment pending rakho, hold thoda badhao aur bank se status poochho.",
+      "why": "Isse bank ka result pata karne ka waqt milta hai. Agar success aane tak hold expire ya release ho gaya ho toh refund do.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-6.1-post-4",
+    "scenario": "Tumhara ticket platform reply dene se pehle har confirmed booking do regions mein save karta hai. Primary region se contact nahi ho raha. Search mein lag chalega, par business ko har nayi confirmation ki do saved copies ab bhi chahiye.",
+    "prompt": "Outage ke dauraan kaunsa response requirement poori karta hai?",
+    "choices": [
+     {
+      "text": "Copy ko turant promote karo, bookings lo aur primary lautne par unhe sync karo.",
+      "why": "Purana leader ab bhi writes le sakta hai. Outage ke dauraan nayi confirmations ki ek hi saved copy hogi."
+     },
+     {
+      "text": "Search chalao, promotion se pehle purane leader ki writes roko aur nayi confirmations roko.",
+      "why": "Search bachi hui copy se chal sakti hai. Ek region mein do regions wala confirmation rule poora nahi ho sakta.",
+      "best": true
+     },
+     {
+      "text": "Purane leader ki writes roko, copy promote karo aur bache region se bookings confirm karo.",
+      "why": "Isse leadership safely badalti hai, par bina agreement ke do copies wala rule dheela ho jaata hai."
+     },
+     {
+      "text": "Search roko, bookings lete raho aur recovery ke baad doosri copy save karo.",
+      "why": "Search rokne se nayi confirmations ke liye doosra region nahi milta."
+     }
+    ]
+   },
+   {
+    "id": "adv-6.1-post-5",
+    "scenario": "Code review mein tum equipment rental ke chaar lagataar slots ka hold dekhte ho. Har slot ki zyada se zyada ek row hai. SQL wahan hold jodta hai jahan booked + held < total hai. Code hai 'if n > 0: commit()', aur n updated rows ki ginti hai. Ek slot ki row hi nahi hai.",
+    "prompt": "Kaunsa change partial hold ka bug theek karega?",
+    "choices": [
+     {
+      "text": "n chaar ho toh commit karo, warna transaction rollback karo.",
+      "why": "Har requested slot badalna chahiye. Missing ya full slot ki wajah se count kam rahega.",
+      "best": true
+     },
+     {
+      "text": "Update se pehle jitni rows mili thi, n utna ho toh commit karo.",
+      "why": "Lookup ko teen rows mil sakti hain aur teeno update ho sakti hain, jabki chautha slot missing hai."
+     },
+     {
+      "text": "Rows ko slot order mein lock karo aur n positive ho toh commit karo.",
+      "why": "Ek hi order mein locking se deadlock ka risk kam hota hai. Isse check nahi hota ki chaaron slots badle hain."
+     },
+     {
+      "text": "Retries par wahi hold key use karo aur n positive ho toh commit karo.",
+      "why": "Idempotency key duplicate requests mein madad karti hai. Pehle attempt mein phir bhi partial hold save ho sakta hai."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-6.1-est-1",
+    "prompt": "Ferry booking app ko kitna peak search rate test karna chahiye?",
+    "given": [
+     "App ko 3,600 seconds mein 18 lakh searches milti hain.",
+     "Peak search rate is interval ke average ka chhe guna hai."
+    ],
+    "unit": "searches/s",
+    "answer": 3000,
+    "tolerance": 0.05,
+    "working": [
+     "18 lakh = 1,800,000 searches.",
+     "Average = 1,800,000 / 3,600 = 500 searches per second.",
+     "Peak = 500 × 6 = 3,000 searches per second."
+    ]
+   },
+   {
+    "id": "adv-6.1-est-2",
+    "prompt": "Peak par booking load test mein kitni hold attempts per second shaamil karni chahiye?",
+    "given": [
+     "Peak par har second 90 bookings confirm hoti hain.",
+     "Usi peak interval mein har paanch hold attempts mein se ek se booking confirm hoti hai."
+    ],
+    "unit": "attempts/s",
+    "answer": 450,
+    "tolerance": 0.05,
+    "working": [
+     "Average mein paanch hold attempts se ek confirmation milti hai.",
+     "90 × 5 = 450 hold attempts per second.",
+     "90 attempts per second test karne par 360 attempts per second chhoot jaayengi."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Confirmed studio reservation cancel karo",
+   "intro": "Aisa cancellation flow banao jo repeated tap aur refund retry sambhale. Pehli do rows ek hi database transaction mein chalti hain.",
+   "given": "Customer teen studio slots ki paid reservation par Cancel do baar tap karta hai. Search index ko bhi change milna chahiye.",
+   "rows": [
+    [
+     "guard",
+     "counts"
+    ],
+    [
+     "search",
+     "money"
+    ],
+    [
+     "retry"
+    ]
+   ],
+   "rowLabels": [
+    "Reservation badlo",
+    "Commit se pehle kaam save karo",
+    "Bank se contact karo"
+   ],
+   "slots": {
+    "guard": {
+     "role": "Reservation abhi confirmed ho tabhi state badalne do",
+     "answer": "cancel"
+    },
+    "counts": {
+     "role": "State change successful ho toh teeno slots ki capacity wapas lao",
+     "answer": "decrement"
+    },
+    "search": {
+     "role": "Availability index ko jo badlaav chahiye use record karo",
+     "answer": "event"
+    },
+    "money": {
+     "role": "Commit ke baad kiya jaane wala payment reversal record karo",
+     "answer": "job"
+    },
+    "retry": {
+     "role": "Repeated attempts ko ek hi refund ke roop mein pehchaano",
+     "answer": "key"
+    }
+   },
+   "chips": [
+    {
+     "id": "cancel",
+     "label": "Conditional cancellation",
+     "does": "confirmed se cancelled ek baar karna aur update ka result check karna"
+    },
+    {
+     "id": "job",
+     "label": "Refund job",
+     "does": "customer ke paise lautane ki request save karna"
+    },
+    {
+     "id": "release",
+     "label": "Held count ghatao",
+     "does": "temporary hold ki capacity wapas laana"
+    },
+    {
+     "id": "key",
+     "label": "Refund idempotency key",
+     "does": "bank request retry karte waqt wahi identifier use karna"
+    },
+    {
+     "id": "expire",
+     "label": "Cache expiry",
+     "does": "tay waqt ke baad purane cached results hataana"
+    },
+    {
+     "id": "decrement",
+     "label": "Booked counts ghatao",
+     "does": "har reserved slot se ek booking ghataana"
+    },
+    {
+     "id": "event",
+     "label": "Search update event",
+     "does": "search index ke liye availability change save karna"
+    }
+   ],
+   "done": "Agar cancellation se koi row nahi badli toh baaki kaam skip karo. Warna cancellation, counts, event aur refund job saath commit karo. Refund retry mein wahi key use karo."
+  },
+  "canvas": {
+   "title": "Court booking ke paths banao",
+   "brief": "Players app mein courts dekhte hain aur hold maangte hain. Incoming requests ko app servers mein baanto. Recent search answers ko do minute tak reuse karo. Holds ko transactional store mein check aur save karo. Cache hit aur hold ke request paths banao.",
+   "parts": [
+    "client",
+    "lb",
+    "server",
+    "cache",
+    "database",
+    "cdn",
+    "session"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "app",
+      "part": "client",
+      "x": 0.1,
+      "y": 0.5
+     },
+     {
+      "id": "balancer",
+      "part": "lb",
+      "x": 0.36,
+      "y": 0.5
+     },
+     {
+      "id": "service",
+      "part": "server",
+      "x": 0.62,
+      "y": 0.5
+     },
+     {
+      "id": "results",
+      "part": "cache",
+      "x": 0.89,
+      "y": 0.28
+     },
+     {
+      "id": "inventory",
+      "part": "database",
+      "x": 0.89,
+      "y": 0.72
+     }
+    ],
+    "edges": [
+     [
+      "app",
+      "balancer"
+     ],
+     [
+      "balancer",
+      "service"
+     ],
+     [
+      "service",
+      "results"
+     ],
+     [
+      "service",
+      "inventory"
+     ]
+    ]
+   },
+   "why": {
+    "server>database": "Server database se ek transaction mein capacity check aur requested slots update karwata hai.",
+    "server>cache": "Jab thoda lag chale toh server recent search answer lookup karta hai.",
+    "lb>server": "Load balancer har request ke liye ek app server chunta hai.",
+    "client>lb": "App browse aur hold requests common entry point par bhejti hai."
+   },
+   "done": "Cache hit se browse request ka jawab milta hai. Hold tab successful hota hai jab database saare requested slots ek saath update kare."
+  },
+  "design": {
+   "title": "Rehearsal studio booking app design karo",
+   "brief": "Bands studios browse karte hain, lagataar hourly slots reserve karte hain aur tumhari app se pay karte hain. APIs, sabse busy path, competing holds aur payment failures par short design likho. Ek alternative bhi samjhao jo tumne consider kiya.",
+   "constraints": [
+    "Peak traffic 12,000 searches aur 150 confirmed bookings per second hai.",
+    "Search results 3 minute tak purane ho sakte hain.",
+    "Har booking ko ek studio mein 2 se 5 lagataar slots chahiye. Har slot mein 1 band aa sakta hai.",
+    "Hold shuru mein 8 minute ka hai. 1 region band hone par bhi confirmed bookings bachni chahiye."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Scope aur numbers clear karo",
+     "points": [
+      "Search, hold aur confirm APIs batao. Har hold request ko idempotency key do taaki repeated tap par wahi key reuse ho.",
+      "Search traffic confirmation rate ka 12,000 / 150 = 80 guna hai. Cache aur search index se shuru karo. Popular studio ke failed holds samet dono paths test karo.",
+      "Har availability event ko inventory change ke saath save karo. Cache expiry set karte waqt index lag bhi gino taaki kul staleness 3 minute ke andar rahe."
+     ]
+    },
+    {
+     "heading": "Poori reservation ko safe rakho",
+     "points": [
+      "Har studio aur hourly slot ke liye ek row mein total, booked aur held counts rakho. Requested rows ko time order mein lock karo.",
+      "Ek transaction mein jahan booked + held < total ho wahan held badhao. Updated count requested slot count ke barabar ho toh commit karo. Warna rollback karo.",
+      "Missing row ya competing hold se count kam reh sakta hai. Dono cases mein poori request reject karo."
+     ]
+    },
+    {
+     "heading": "Slow bank ko sambhalo",
+     "points": [
+      "Bank ko inventory transaction ke baahar call karo. Retries par payment ki wahi idempotency key use karo.",
+      "Timeout par payment pending rakho, active hold thoda badhao aur bank ka result check karo.",
+      "Success par active aur unexpired hold ko conditionally confirm karo aur usi transaction mein held counts ko booked mein shift karo. Hold expire ya release ho chuka ho toh refund do."
+     ]
+    },
+    {
+     "heading": "Regions ka trade-off samjhao",
+     "points": [
+      "Confirm karne se pehle dono regions mein booking save hone ka wait karo. Isse latency badhti hai, par ek region fail hone par confirmed bookings bachti hain.",
+      "Bachi copy promote karne se pehle purane leader ki writes roko. Jab tak do regions wala rule poora na ho, nayi confirmations roko.",
+      "Agar ek outage mein bhi bookings chalni chahiye toh teen regions, do acknowledgements aur bachi majority se leader election discuss karo."
+     ]
+    }
+   ],
+   "checklist": [
+    "Maine apni API choices ko booking rules se joda.",
+    "Maine 80 guna traffic gap se tay kiya ki pehle kya test karna hai.",
+    "Maine samjhaya ki band ko partial reservation kyun nahi mil sakti.",
+    "Maine bank timeout aur late payment success dono cover kiye.",
+    "Maine dono regions ka wait karne ki latency, aur outage mein bookings rukne ka nuksaan samjhaya."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"Agar mujhe har search par slots ka exact count chahiye toh?\"",
+    "answer": [
+     "Poochho ki kis user problem ki wajah se yeh request aayi hai. Fresh read bhi checkout se pehle purani ho sakti hai.",
+     "Agar dikkat payment par slot kho dene ki hai toh studio page par live database check aur payment se pehle hold suggest karo.",
+     "Cached search rakhne par agreement lo. Is alternative se har search par exact count nahi milega."
+    ],
+    "say": "\"Kya studio page par live check aur payment se pehle hold se complaint solve ho jaayegi?\""
+   },
+   {
+    "q": "\"Agar zyadaatar hold attempts ek hi studio ke liye aayen toh?\"",
+    "answer": [
+     "Same slots par concurrent attempts ka load test karo, failed attempts bhi gino.",
+     "Rows ko ek hi order mein lock karo aur wait kam rakhne ke liye bank call transaction ke baahar rakho.",
+     "Studio ke hisaab se sharding alag studios ko alag databases par baant sakti hai. Popular studio ab bhi ek hi shard par rahega."
+    ],
+    "say": "\"Sharding se fayda hoga ya nahi, yeh decide karne se pehle main busiest slots par requests ka wait measure karunga.\""
+   },
+   {
+    "q": "\"Agar ek region fail hone par bhi customers ko booking karte rehna ho toh?\"",
+    "answer": [
+     "Do regions mein dono ki acknowledgement zaroori ho toh ek ke fail hone par nayi confirmations ruk jaati hain.",
+     "Teen regions mein do regions ka quorum consider karo. Bache hue do regions aapas mein communicate kar saken toh leader chun kar writes confirm kar sakte hain.",
+     "Extra region ki keemat batao, aur yeh bhi ki writes phir bhi doosri acknowledgement ka wait karti hain."
+    ],
+    "say": "\"Main teen mein se do acknowledgements loonga taaki ek region fail hone par connected majority bookings confirm karti rahe.\""
+   }
+  ],
+  "interview": [
+   "45 minute ke interview mein main sawaalon ke liye 5, numbers ke liye 5, design ke liye 10, do mushkil hisson ke liye 15, changes ke liye 7 aur summary ke liye 3 minute rakhunga, aur interviewer ke hisaab se plan badlunga.",
+   "Studio booking app ke liye main pehle poochhunga ki payment kaun lega, kya ek slot do baar book ho sakta hai aur search kitni fresh chahiye, phir peak searches aur confirmations compare karke busiest studio ki hold attempts poochhunga.",
+   "Agar browsing mein lag chal sakta hai toh main cache aur search index use karunga, phir same slots ke liye do bands ka case lekar dikhaunga ki ek transaction mein conditional update se har band ko poora stretch kaise milta hai ya poora attempt rollback kaise hota hai.",
+   "Main bank timeout se pending payment, status check aur phir valid hold par confirmation ya late success par refund tak ka flow samjhaunga, aur end mein bataunga ki do regions ka wait confirmed bookings ko kaise bachata hai aur kab nayi bookings rok deta hai."
+  ],
+  "cheatsheet": {
+   "title": "45 minute ka system design jawab",
+   "points": [
+    "Minutes baanto, sawaal 5, numbers 5, design 10, deep dives 15, changes 7 aur summary 3.",
+    "Poochho payment kaun lega, kya accurate rehna chahiye aur search mein kitna lag chalega.",
+    "Peak rates compare karo. Failed holds aur ek item par bheed bhi test karo.",
+    "Order mein lock karo. Har requested row badle toh commit karo, warna rollback karo.",
+    "Retry par wahi keys use karo. Timeout par payment pending rakho aur hold expiry ke baad success aaye toh refund do.",
+    "End mein zaroorat, choice, alternative aur cost batao. Samjhao ki failure mein kya rukega."
+   ]
+  }
+ }
+}

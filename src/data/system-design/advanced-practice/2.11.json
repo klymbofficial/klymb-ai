@@ -1,0 +1,902 @@
+{
+ "en": {
+  "pre": [
+   {
+    "id": "adv-2.11-pre-1",
+    "scenario": "A delivery app is rolling out a new version. Six servers still read address and four expect delivery_address. They share a table.",
+    "prompt": "Which table change lets both versions find their columns?",
+    "choices": [
+     {
+      "text": "Rename address before the rollout ends.",
+      "why": "Six servers still look for the old name. Their queries will fail."
+     },
+     {
+      "text": "Add delivery_address and keep address.",
+      "why": "Both names remain available while the two versions run together. Existing rows still need to be filled.",
+      "best": true
+     },
+     {
+      "text": "Drop address when the first server upgrades.",
+      "why": "The first upgrade leaves other servers dependent on address."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.11-pre-2",
+    "scenario": "A travel app now saves new bookings in two formats. Older bookings still have an empty value in the new format.",
+    "prompt": "How should the booking history page read data for now?",
+    "choices": [
+     {
+      "text": "Read the new format for every booking.",
+      "why": "Older bookings would show missing details."
+     },
+     {
+      "text": "Hide bookings missing the new format.",
+      "why": "Customers would lose sight of valid bookings that still exist."
+     },
+     {
+      "text": "Read the old format while filling gaps.",
+      "why": "The old format covers both existing and new bookings during the transition.",
+      "best": true
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-2.11-post-1",
+    "scenario": "An interviewer asks about a stock table. Nine servers write both qty and units. Three still update qty alone. A worker is ready to copy qty into units.",
+    "prompt": "When should the backfill start?",
+    "choices": [
+     {
+      "text": "Once all twelve servers write both fields.",
+      "why": "An old writer could change qty after a row was copied. The filled units value would then be stale.",
+      "best": true
+     },
+     {
+      "text": "Once nine servers pass their write tests.",
+      "why": "The remaining three can still create differences between the fields."
+     },
+     {
+      "text": "Once the worker can skip filled rows.",
+      "why": "Skipping filled rows protects fresh values but also skips values made stale by old writers."
+     },
+     {
+      "text": "Once traffic falls below its usual peak.",
+      "why": "Lower traffic reduces load. An old writer can still change a copied row."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.11-post-2",
+    "scenario": "An interviewer asks you to move a live ticket database. The snapshot takes two hours. Customers keep booking seats during the copy.",
+    "prompt": "Which plan keeps bookings made during the copy and limits the write pause?",
+    "choices": [
+     {
+      "text": "Copy the snapshot, switch traffic, then start capturing changes from the switch point.",
+      "why": "Changes between the snapshot point and the switch would be missed."
+     },
+     {
+      "text": "Pause writes, copy the full snapshot, compare both databases, then switch traffic.",
+      "why": "This protects the data but blocks bookings for the entire two-hour copy."
+     },
+     {
+      "text": "Replay changes from the snapshot marker, pause writes, catch up, then switch.",
+      "why": "Change data capture carries over bookings made during the copy. Once the databases are close, the pause lets the final changes land.",
+      "best": true
+     },
+     {
+      "text": "Copy the snapshot, compare the row counts, then switch while writes continue.",
+      "why": "Equal counts can hide changed seats, and more writes can arrive during the switch."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.11-post-3",
+    "scenario": "On call, you see a Postgres ADD COLUMN fail after a 3-second lock timeout. A long export holds the conflicting lock. Checkout is healthy.",
+    "prompt": "What should you do next?",
+    "choices": [
+     {
+      "text": "Remove the timeout and retry during the export.",
+      "why": "The waiting change could hold up checkout queries behind it."
+     },
+     {
+      "text": "Keep the timeout and retry after the export.",
+      "why": "The timeout limited the lock wait. Retrying after the blocker clears gives the change another chance.",
+      "best": true
+     },
+     {
+      "text": "Run the backfill while the export finishes.",
+      "why": "The failed command did not add the destination column."
+     },
+     {
+      "text": "Deploy new readers while the export runs.",
+      "why": "Readers that expect the new column will fail because it is missing."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.11-post-4",
+    "scenario": "A warehouse script accidentally deleted 80 dispatch records at 14:20. The replica copied the delete. You have a noon backup and complete change logs. Other dispatches have since been saved.",
+    "prompt": "Which recovery plan protects later dispatches?",
+    "choices": [
+     {
+      "text": "Restore the noon backup over production and resume dispatches from there.",
+      "why": "This would discard valid changes made since noon."
+     },
+     {
+      "text": "Promote the replica and copy the missing dispatches back into production.",
+      "why": "The replica has already applied the same delete."
+     },
+     {
+      "text": "Restore separately, replay through the delete, then copy the missing records.",
+      "why": "Replaying the delete removes the records from the restored copy too."
+     },
+     {
+      "text": "Restore separately to just before deletion and recover the affected records.",
+      "why": "This preserves unrelated live changes. Check later activity for the affected dispatches against the warehouse records.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-2.11-post-5",
+    "scenario": "In a design review, a team moves 30 shops from shard A to B. It copies data, syncs changes, pauses those shops' writes, catches up and updates the map. A still accepts writes for those shops. Some servers cache the old map.",
+    "prompt": "Which flaw could split new orders across both shards?",
+    "choices": [
+     {
+      "text": "The team moved a small group of shops together.",
+      "why": "A small group limits how many shops a mistake can affect."
+     },
+     {
+      "text": "The old shard still accepts the moved shops' writes.",
+      "why": "A server with a stale map can write to A while others write to B. A must reject those writes after the switch.",
+      "best": true
+     },
+     {
+      "text": "The team paused writes for the selected shops alone.",
+      "why": "Other shops keep their existing routes. Their writes need no pause for this move."
+     },
+     {
+      "text": "The team applied final changes before updating the map.",
+      "why": "Catching up before routing traffic to B helps keep the destination current."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-2.11-est-1",
+    "prompt": "How many minutes will the catalogue backfill take at this steady pace?",
+    "given": [
+     "24 lakh rows need filling.",
+     "Each batch fills 4,000 rows.",
+     "Each batch cycle takes 3 seconds including rest. There are no extra pauses."
+    ],
+    "unit": "min",
+    "answer": 30,
+    "tolerance": 0.05,
+    "working": [
+     "24 lakh = 2,400,000 rows.",
+     "2,400,000 / 4,000 = 600 batches.",
+     "600 × 3 = 1,800 seconds.",
+     "1,800 / 60 = 30 minutes."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Move a catalogue from grams to milligrams",
+   "intro": "Match each job to the action that keeps product weights usable during the rollout.",
+   "given": "The catalogue stores whole grams in weight_g. The new app needs weight_mg. Old servers and a packing report still read weight_g.",
+   "rows": [
+    [
+     "schema",
+     "edits"
+    ],
+    [
+     "history",
+     "verify"
+    ],
+    [
+     "reads",
+     "remove"
+    ]
+   ],
+   "rowLabels": [
+    "Prepare live traffic",
+    "Fill and verify old product weights",
+    "Switch and clean up"
+   ],
+   "slots": {
+    "schema": {
+     "role": "Make room for the new value without breaking old queries",
+     "answer": "expand"
+    },
+    "edits": {
+     "role": "Save both units together on every product edit",
+     "answer": "dual"
+    },
+    "history": {
+     "role": "Fill missing weights in small groups after every writer upgrades",
+     "answer": "batch"
+    },
+    "verify": {
+     "role": "Find products where milligrams differ from grams times 1,000",
+     "answer": "compare"
+    },
+    "reads": {
+     "role": "Try the verified values with a few readers and allow a quick reversal",
+     "answer": "flag"
+    },
+    "remove": {
+     "role": "Retire weight_g after its readers and writers are gone and observation is complete",
+     "answer": "drop"
+    }
+   },
+   "chips": [
+    {
+     "id": "compare",
+     "label": "Conversion check",
+     "does": "comparing stored values after unit conversion"
+    },
+    {
+     "id": "drop",
+     "label": "Separate drop release",
+     "does": "removing the retired column in a later release"
+    },
+    {
+     "id": "expand",
+     "label": "Add nullable weight_mg",
+     "does": "adding space while keeping weight_g available"
+    },
+    {
+     "id": "count",
+     "label": "Row count check",
+     "does": "counting records without checking their weights"
+    },
+    {
+     "id": "rename",
+     "label": "Direct column rename",
+     "does": "replacing the name used by existing queries"
+    },
+    {
+     "id": "flag",
+     "label": "Read feature flag",
+     "does": "switching readers gradually between columns"
+    },
+    {
+     "id": "dual",
+     "label": "Single dual update",
+     "does": "saving both weight values in one update"
+    },
+    {
+     "id": "batch",
+     "label": "Guarded batch backfill",
+     "does": "filling old rows whose destination is still empty"
+    }
+   ],
+   "done": "Keep reading grams during the backfill. After verification, switch reads gradually. Move the packing report too before stopping old writes."
+  },
+  "canvas": {
+   "title": "Draw a backfill that reacts to replica lag",
+   "brief": "Sellers submit product edits through an app. The primary database stores both weight formats and sends changes to a read replica. A background process fills missing weights on the primary and asks the replica how far behind it is after each batch.",
+   "parts": [
+    "client",
+    "server",
+    "database",
+    "replica",
+    "worker",
+    "queue",
+    "cache"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "seller",
+      "part": "client",
+      "x": 0.1,
+      "y": 0.25
+     },
+     {
+      "id": "app",
+      "part": "server",
+      "x": 0.4,
+      "y": 0.25
+     },
+     {
+      "id": "primary",
+      "part": "database",
+      "x": 0.75,
+      "y": 0.25
+     },
+     {
+      "id": "copy",
+      "part": "replica",
+      "x": 0.75,
+      "y": 0.75
+     },
+     {
+      "id": "fill",
+      "part": "worker",
+      "x": 0.4,
+      "y": 0.75
+     }
+    ],
+    "edges": [
+     [
+      "seller",
+      "app"
+     ],
+     [
+      "app",
+      "primary"
+     ],
+     [
+      "primary",
+      "copy"
+     ],
+     [
+      "fill",
+      "primary"
+     ],
+     [
+      "fill",
+      "copy"
+     ]
+    ]
+   },
+   "why": {
+    "worker>replica": "The worker checks lag so it can pause when the replica falls behind.",
+    "worker>database": "The worker updates small batches where weight_mg is still empty.",
+    "database>replica": "The replica receives live edits and backfill changes.",
+    "server>database": "The app saves both formats in one update.",
+    "client>server": "The seller submits a product edit."
+   },
+   "done": "Live edits and the backfill reach the same primary. The worker uses replica lag to adjust its pace."
+  },
+  "design": {
+   "title": "Change a live rental catalogue",
+   "brief": "A bike rental app stores rental duration in whole hours. It needs a duration_minutes column. Sketch a rollout, a rollback plan and the checks before removing duration_hours.",
+   "constraints": [
+    "There are 36 lakh rentals. During migration, every duration remains a whole number of hours.",
+    "16 app servers upgrade gradually. Two billing reports read duration_hours.",
+    "Use batches of 3,000 rows. Pause if replica lag exceeds 8 seconds.",
+    "Start new reads at 5% of traffic. The old column has a NOT NULL constraint."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Prepare both versions",
+     "points": [
+      "Practise restoring a backup. Add nullable duration_minutes with a short lock timeout and retry if blocked.",
+      "Keep reads on hours. For each insert or edit, save hours and hours × 60 together in one statement."
+     ]
+    },
+    {
+     "heading": "Fill existing rentals",
+     "points": [
+      "Wait for all 16 servers to write both values. Process 3,000 rows at a time in ID order.",
+      "Put duration_minutes IS NULL in the update. Save the last ID after each successful batch.",
+      "Check lag after each batch. Pause above 8 seconds and resume when the replica catches up."
+     ]
+    },
+    {
+     "heading": "Verify and switch",
+     "points": [
+      "Find missing minutes and values unequal to hours × 60. Fix them and compare again.",
+      "Use a flag for 5% of reads, then expand if results look good. Keep both writes active so the flag can return reads to hours."
+     ]
+    },
+    {
+     "heading": "Retire hours safely",
+     "points": [
+      "Move both billing reports and verify that no server, report or job reads hours.",
+      "Remove NOT NULL on hours before stopping old writes. Once old writes stop, old values can become stale.",
+      "Monitor the app and reports, then drop the old column in a separate release."
+     ]
+    }
+   ],
+   "checklist": [
+    "I kept both app versions working during rollout.",
+    "I waited for every writer before starting the backfill.",
+    "I protected fresh edits and explained how to resume after a pause.",
+    "I checked the conversion and explained how to reverse the read switch.",
+    "I covered both reports, NOT NULL and the separate drop release."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"What if a customer edits a rental after the worker reads it but before it saves?\"",
+    "answer": [
+     "The live edit writes both durations together.",
+     "Check duration_minutes IS NULL in the update itself. A value already filled by the edit must be skipped."
+    ],
+    "say": "\"I put the empty-value check in the update so a stale batch cannot overwrite a fresh edit.\""
+   },
+   {
+    "q": "\"What if the new reads look wrong at 5% traffic?\"",
+    "answer": [
+     "Flip the flag back to hours while both columns are still being updated.",
+     "Compare the converted values, fix mismatches and verify again before retrying."
+    ],
+    "say": "\"I can switch reads back immediately because every edit still updates hours.\""
+   },
+   {
+    "q": "\"What if we need to go back after switching the whole database?\"",
+    "answer": [
+     "After cutover, keep sending new changes to the old database during the rollback window.",
+     "Before routing back, pause writes and apply the remaining changes to the old database.",
+     "Verify that the data matches, switch back and resume writes."
+    ],
+    "say": "\"I would keep the old database current and let the final changes catch up under a brief write pause before routing back.\""
+   }
+  ],
+  "interview": [
+   "I would first check which app versions, reports and jobs use the old column, practise restoring a backup, and add a nullable column with a short lock timeout so a busy table does not leave the change waiting for long.",
+   "I would keep reads on the old column, save both formats in one statement, and wait for every writer to upgrade before a worker starts filling missing values in small batches ordered by ID.",
+   "The worker would check for empty values in the update, save its last ID after each batch and slow down if replica lag rises, then I would compare converted values, fix differences and gradually switch reads with a flag that I can reverse while both writes continue.",
+   "Once every reader has moved, I would remove any old NOT NULL requirement, stop writing the old column, monitor the system and drop it in a separate release, because the old data can start falling behind as soon as those writes stop."
+  ],
+  "cheatsheet": {
+   "title": "Changing live data safely",
+   "points": [
+    "Expand with a nullable column and a short lock timeout.",
+    "Write both formats together. Keep old reads until verification.",
+    "Backfill after every writer upgrades. Guard empty values, save progress and watch lag.",
+    "Compare converted values. Switch reads gradually with a reversible flag while dual writes continue.",
+    "Check every reader and old constraints before stopping writes. Drop separately after monitoring.",
+    "For database moves, pair a snapshot with change capture. Pause writes for final sync in either direction."
+   ]
+  }
+ },
+ "hi": {
+  "pre": [
+   {
+    "id": "adv-2.11-pre-1",
+    "scenario": "Delivery app ka naya version rollout ho raha hai. Chhe servers abhi address padhte hain aur chaar ko delivery_address chahiye. Table shared hai.",
+    "prompt": "Kis table change se dono versions ko apne columns milenge?",
+    "choices": [
+     {
+      "text": "Rollout khatam hone se pehle address rename karo.",
+      "why": "Chhe servers abhi purana naam dhoondhte hain. Unki queries fail hongi."
+     },
+     {
+      "text": "Delivery_address jodo aur address rehne do.",
+      "why": "Dono versions saath chalne tak dono naam available rahenge. Purani rows abhi bharni baaki hain.",
+      "best": true
+     },
+     {
+      "text": "Pehla server upgrade hote hi address hata do.",
+      "why": "Pehle upgrade ke baad bhi baaki servers address par depend karte hain."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.11-pre-2",
+    "scenario": "Travel app ab nayi bookings do formats mein save karti hai. Purani bookings mein naya format abhi khaali hai.",
+    "prompt": "Filhaal booking history page ko data kaise padhna chahiye?",
+    "choices": [
+     {
+      "text": "Har booking ke liye naya format padho.",
+      "why": "Purani bookings ki details khaali dikhengi."
+     },
+     {
+      "text": "Naya format na ho toh booking chhupa do.",
+      "why": "Customers ko valid bookings dikhna band ho jaayengi, jabki woh abhi bhi hain."
+     },
+     {
+      "text": "Khaali values bharte waqt purana format padho.",
+      "why": "Badlaav ke dauraan purani aur nayi dono bookings ka data purane format mein hai.",
+      "best": true
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-2.11-post-1",
+    "scenario": "Interviewer stock table ke baare mein poochta hai. Nau servers qty aur units dono likhte hain. Teen abhi bas qty update karte hain. Worker qty ko units mein copy karne ke liye ready hai.",
+    "prompt": "Backfill kab shuru karna chahiye?",
+    "choices": [
+     {
+      "text": "Jab saare 12 servers dono fields likhein.",
+      "why": "Row copy hone ke baad purana writer qty badal sakta hai. Phir bhari hui units value purani ho jaayegi.",
+      "best": true
+     },
+     {
+      "text": "Jab nau servers ke write tests pass ho jaayein.",
+      "why": "Baaki teen abhi bhi fields ke beech mismatch bana sakte hain."
+     },
+     {
+      "text": "Jab worker bhari hui rows skip kar sake.",
+      "why": "Bhari rows skip karne se fresh values bachti hain, par purane writers ki wajah se stale hui values bhi skip ho jaati hain."
+     },
+     {
+      "text": "Jab traffic apne usual peak se neeche aa jaaye.",
+      "why": "Kam traffic se load ghatega. Purana writer phir bhi copied row badal sakta hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.11-post-2",
+    "scenario": "Interviewer tumse live ticket database move karne ko kehta hai. Snapshot mein do ghante lagte hain. Copy ke dauraan customers seats book karte rehte hain.",
+    "prompt": "Kaunsa plan copy ke beech ki bookings bachayega aur writes ka pause chhota rakhega?",
+    "choices": [
+     {
+      "text": "Snapshot copy karo, traffic switch karo, phir switch point se changes capture karo.",
+      "why": "Snapshot point aur switch ke beech ke changes chhoot jaayenge."
+     },
+     {
+      "text": "Writes roko, poora snapshot copy karo, databases compare karo, phir traffic switch karo.",
+      "why": "Data bach jaayega, par poore do ghante ki copy ke dauraan bookings rukengi."
+     },
+     {
+      "text": "Snapshot marker se changes replay karo, writes roko, catch up karo, phir switch karo.",
+      "why": "Change data capture copy ke beech ki bookings pahunchata hai. Databases lagbhag barabar hone par pause mein aakhri changes pahunch jaate hain.",
+      "best": true
+     },
+     {
+      "text": "Snapshot copy karo, row counts compare karo, phir writes chalte hue switch karo.",
+      "why": "Counts barabar hone par bhi seats badli ho sakti hain aur switch ke waqt aur writes aa sakti hain."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.11-post-3",
+    "scenario": "On call tum dekhte ho ki Postgres ADD COLUMN 3-second lock timeout ke baad fail hua. Ek lamba export conflicting lock pakde hue hai. Checkout theek chal raha hai.",
+    "prompt": "Ab tum kya karoge?",
+    "choices": [
+     {
+      "text": "Timeout hatao aur export ke beech retry karo.",
+      "why": "Wait karta hua change apne peeche checkout queries ko rok sakta hai."
+     },
+     {
+      "text": "Timeout rakho aur export ke baad retry karo.",
+      "why": "Timeout ne lock ka wait chhota rakha. Blocker hatne ke baad retry karne se change chal sakta hai.",
+      "best": true
+     },
+     {
+      "text": "Export khatam hone tak backfill chala do.",
+      "why": "Failed command ne destination column banaya hi nahi."
+     },
+     {
+      "text": "Export chalte waqt naye readers deploy karo.",
+      "why": "Naya column chahne wale readers fail honge kyunki column abhi bana nahi hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.11-post-4",
+    "scenario": "Warehouse script ne 14:20 par galti se 80 dispatch records delete kar diye. Replica par bhi delete pahunch gaya. Tumhare paas dopahar 12 baje ka backup aur poore change logs hain. Uske baad aur dispatches save hue hain.",
+    "prompt": "Kaunsa recovery plan baad ke dispatches ko bachayega?",
+    "choices": [
+     {
+      "text": "Production par dopahar ka backup restore karo aur wahin se dispatches chalao.",
+      "why": "Isse dopahar 12 baje ke baad ke valid changes mit jaayenge."
+     },
+     {
+      "text": "Replica promote karo aur missing dispatches production mein wapas copy karo.",
+      "why": "Replica par wahi delete pehle hi lag chuka hai."
+     },
+     {
+      "text": "Alag restore karo, delete ko bhi replay karo, phir missing records wapas copy karo.",
+      "why": "Delete replay karne se restored copy mein bhi records mit jaayenge."
+     },
+     {
+      "text": "Alag database mein delete se theek pehle tak restore karo aur affected records lao.",
+      "why": "Isse baaki live changes bache rahenge. Affected dispatches ki baad ki activity warehouse records se mila lo.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-2.11-post-5",
+    "scenario": "Design review mein team 30 shops ko shard A se B par move karti hai. Data copy aur sync ke baad un shops ki writes rok kar aakhri changes milaati hai aur map update karti hai. A abhi bhi un shops ki writes leta hai. Kuch servers par purana map cached hai.",
+    "prompt": "Kis kami se naye orders dono shards mein bant sakte hain?",
+    "choices": [
+     {
+      "text": "Team ne shops ka ek chhota group saath move kiya.",
+      "why": "Chhota group rakhne se galti ka asar kam shops par padta hai."
+     },
+     {
+      "text": "Purana shard abhi bhi moved shops ki writes leta hai.",
+      "why": "Purane map wala server A par likh sakta hai jabki baaki B par likhenge. Switch ke baad A ko woh writes reject karni hongi.",
+      "best": true
+     },
+     {
+      "text": "Team ne bas chuni hui shops ki writes roki thi.",
+      "why": "Baaki shops ke routes wahi hain. Is move ke liye unki writes rokne ki zaroorat nahi hai."
+     },
+     {
+      "text": "Team ne map update se pehle aakhri changes lagaaye.",
+      "why": "Traffic B par bhejne se pehle catch up karne se destination ka data current rehta hai."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-2.11-est-1",
+    "prompt": "Is steady pace par catalogue backfill mein kitne minute lagenge?",
+    "given": [
+     "24 lakh rows bharni hain.",
+     "Har batch 4,000 rows bharta hai.",
+     "Rest mila kar har batch cycle mein 3 second lagte hain. Koi extra pause nahi hai."
+    ],
+    "unit": "min",
+    "answer": 30,
+    "tolerance": 0.05,
+    "working": [
+     "24 lakh = 2,400,000 rows.",
+     "2,400,000 / 4,000 = 600 batches.",
+     "600 × 3 = 1,800 second.",
+     "1,800 / 60 = 30 minute."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Catalogue ko grams se milligrams mein le jao",
+   "intro": "Har job ko us action se jodo jo rollout ke dauraan product weights ko usable rakhe.",
+   "given": "Catalogue mein weight_g mein poore grams save hote hain. Nayi app ko weight_mg chahiye. Purane servers aur packing report abhi weight_g padhte hain.",
+   "rows": [
+    [
+     "schema",
+     "edits"
+    ],
+    [
+     "history",
+     "verify"
+    ],
+    [
+     "reads",
+     "remove"
+    ]
+   ],
+   "rowLabels": [
+    "Live traffic ke liye taiyaari",
+    "Purane products ke weights bharo aur verify karo",
+    "Switch aur safai"
+   ],
+   "slots": {
+    "schema": {
+     "role": "Purani queries ko chalaate hue nayi value ke liye jagah banao",
+     "answer": "expand"
+    },
+    "edits": {
+     "role": "Har product edit par dono units saath save karo",
+     "answer": "dual"
+    },
+    "history": {
+     "role": "Saare writers upgrade hone ke baad missing weights chhote groups mein bharo",
+     "answer": "batch"
+    },
+    "verify": {
+     "role": "Jahan milligrams aur grams ke 1,000 guna mein farq hai, woh products dhoondho",
+     "answer": "compare"
+    },
+    "reads": {
+     "role": "Kuch readers par verified values aazmao aur turant wapas jaane ka raasta rakho",
+     "answer": "flag"
+    },
+    "remove": {
+     "role": "Readers aur writers hatne aur monitoring poori hone ke baad weight_g hatao",
+     "answer": "drop"
+    }
+   },
+   "chips": [
+    {
+     "id": "compare",
+     "label": "Conversion check",
+     "does": "Unit conversion ke baad stored values milaana"
+    },
+    {
+     "id": "drop",
+     "label": "Alag drop release",
+     "does": "Baad ki release mein purana column hatana"
+    },
+    {
+     "id": "expand",
+     "label": "Nullable weight_mg jodo",
+     "does": "Weight_g ko rakhte hue nayi jagah banana"
+    },
+    {
+     "id": "count",
+     "label": "Row count check",
+     "does": "Weights check kiye bina records ginna"
+    },
+    {
+     "id": "rename",
+     "label": "Seedha column rename",
+     "does": "Existing queries ka column naam badalna"
+    },
+    {
+     "id": "flag",
+     "label": "Read feature flag",
+     "does": "Readers ko dheere dheere doosre column par le jaana"
+    },
+    {
+     "id": "dual",
+     "label": "Ek dual update",
+     "does": "Ek update mein dono weights save karna"
+    },
+    {
+     "id": "batch",
+     "label": "Guarded batch backfill",
+     "does": "Un purani rows mein data bharna jinka naya column abhi khaali hai"
+    }
+   ],
+   "done": "Backfill ke dauraan grams padhte raho. Verification ke baad reads dheere dheere switch karo. Purani writes rokne se pehle packing report bhi shift karo."
+  },
+  "canvas": {
+   "title": "Replica lag ke hisaab se chalne wala backfill banao",
+   "brief": "Sellers app se product edits bhejte hain. Primary database dono weight formats save karta hai aur read replica ko changes bhejta hai. Background process primary par missing weights bharta hai aur har batch ke baad replica se poochta hai ki woh kitna peeche hai.",
+   "parts": [
+    "client",
+    "server",
+    "database",
+    "replica",
+    "worker",
+    "queue",
+    "cache"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "seller",
+      "part": "client",
+      "x": 0.1,
+      "y": 0.25
+     },
+     {
+      "id": "app",
+      "part": "server",
+      "x": 0.4,
+      "y": 0.25
+     },
+     {
+      "id": "primary",
+      "part": "database",
+      "x": 0.75,
+      "y": 0.25
+     },
+     {
+      "id": "copy",
+      "part": "replica",
+      "x": 0.75,
+      "y": 0.75
+     },
+     {
+      "id": "fill",
+      "part": "worker",
+      "x": 0.4,
+      "y": 0.75
+     }
+    ],
+    "edges": [
+     [
+      "seller",
+      "app"
+     ],
+     [
+      "app",
+      "primary"
+     ],
+     [
+      "primary",
+      "copy"
+     ],
+     [
+      "fill",
+      "primary"
+     ],
+     [
+      "fill",
+      "copy"
+     ]
+    ]
+   },
+   "why": {
+    "worker>replica": "Worker lag check karta hai taaki replica peeche rehne par woh ruk sake.",
+    "worker>database": "Worker chhote batches mein wahi rows update karta hai jahan weight_mg abhi khaali hai.",
+    "database>replica": "Replica ko live edits aur backfill ke changes milte hain.",
+    "server>database": "App ek update mein dono formats save karti hai.",
+    "client>server": "Seller product edit bhejta hai."
+   },
+   "done": "Live edits aur backfill ek hi primary tak pahunchte hain. Worker replica lag dekh kar apni speed badalta hai."
+  },
+  "design": {
+   "title": "Live rental catalogue badlo",
+   "brief": "Bike rental app rental duration poore hours mein save karti hai. Ab duration_minutes column chahiye. Rollout, rollback aur duration_hours hatane se pehle ke checks ka plan banao.",
+   "constraints": [
+    "36 lakh rentals hain. Migration ke dauraan har duration poore hours mein hi rahegi.",
+    "16 app servers dheere dheere upgrade honge. Do billing reports duration_hours padhti hain.",
+    "3,000 rows ke batches lo. Replica lag 8 second se zyada ho toh ruko.",
+    "Nayi reads 5% traffic se shuru karo. Purane column par NOT NULL constraint hai."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Dono versions taiyaar karo",
+     "points": [
+      "Backup restore karne ki practice karo. Short lock timeout ke saath nullable duration_minutes jodo aur block hone par retry karo.",
+      "Reads hours par rakho. Har insert ya edit mein hours aur hours × 60 ek hi statement mein save karo."
+     ]
+    },
+    {
+     "heading": "Purane rentals bharo",
+     "points": [
+      "Saare 16 servers ke dono values likhne tak ruko. ID order mein ek baar mein 3,000 rows lo.",
+      "Update mein duration_minutes IS NULL lagao. Har successful batch ke baad aakhri ID save karo.",
+      "Har batch ke baad lag check karo. 8 second se upar ruko aur replica catch up kare toh aage badho."
+     ]
+    },
+    {
+     "heading": "Verify karke switch karo",
+     "points": [
+      "Missing minutes aur hours × 60 se alag values dhoondho. Unhe theek karke phir milaao.",
+      "Flag se 5% reads switch karo, phir results theek hon toh badhao. Dono writes chalu rakho taaki flag se reads hours par laa sako."
+     ]
+    },
+    {
+     "heading": "Hours ko safely hatao",
+     "points": [
+      "Dono billing reports shift karo aur check karo ki koi server, report ya job hours nahi padh raha.",
+      "Purani writes rokne se pehle hours se NOT NULL hatao. Purani writes rukne ke baad purani values stale ho sakti hain.",
+      "App aur reports monitor karo, phir alag release mein purana column hatao."
+     ]
+    }
+   ],
+   "checklist": [
+    "Maine rollout mein dono app versions chalu rakhe.",
+    "Maine backfill se pehle har writer ke upgrade ka wait kiya.",
+    "Maine fresh edits bachaye aur pause ke baad resume karna samjhaya.",
+    "Maine conversion check kiya aur read switch wapas karna samjhaya.",
+    "Maine dono reports, NOT NULL aur alag drop release cover ki."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"Agar worker ke row padhne ke baad aur save karne se pehle customer rental edit kar de toh?\"",
+    "answer": [
+     "Live edit dono durations saath likhta hai.",
+     "Update mein hi duration_minutes IS NULL check karo. Edit se bhari value skip honi chahiye."
+    ],
+    "say": "\"Main khaali value ka check update mein hi rakhunga taaki purana batch fresh edit ko overwrite na kare.\""
+   },
+   {
+    "q": "\"Agar 5% traffic par nayi reads galat dikhein toh?\"",
+    "answer": [
+     "Jab dono columns update ho rahe hain tab flag wapas hours par karo.",
+     "Converted values milaao, mismatches theek karo aur retry se pehle phir verify karo."
+    ],
+    "say": "\"Main reads turant wapas kar sakta hoon kyunki har edit abhi bhi hours update karta hai.\""
+   },
+   {
+    "q": "\"Agar poora database switch karne ke baad wapas jaana pade toh?\"",
+    "answer": [
+     "Cutover ke baad rollback ka option khula rakhne ke liye naye changes purane database ko bhejte raho.",
+     "Wapas route karne se pehle writes roko aur bache hue changes purane database par lagao.",
+     "Data milaao, wapas switch karo aur writes chalu karo."
+    ],
+    "say": "\"Main purana database current rakhunga aur wapas route karne se pehle writes thodi der rok kar aakhri changes milaunga.\""
+   }
+  ],
+  "interview": [
+   "Main pehle dekhunga ki kaun se app versions, reports aur jobs purana column use karte hain, backup restore ki practice karunga aur short lock timeout ke saath nullable column jodunga taaki busy table par change der tak wait na kare.",
+   "Main reads purane column par rakhunga, dono formats ek statement mein save karunga aur har writer ke upgrade ke baad hi worker se ID order mein chhote batches mein missing values bharwaunga.",
+   "Worker update mein khaali values check karega, har batch ke baad aakhri ID save karega aur replica lag badhne par dheema hoga, phir main converted values milaunga, differences theek karunga aur flag se reads dheere dheere switch karunga, jise dono writes chalte waqt wapas kar sakta hoon.",
+   "Saare readers shift hone ke baad main purane column ka NOT NULL constraint agar hai toh hataunga, uski writes rokunga, system monitor karunga aur alag release mein column hataunga, kyunki writes rukte hi purana data peeche reh sakta hai."
+  ],
+  "cheatsheet": {
+   "title": "Live data safely kaise badlein",
+   "points": [
+    "Nullable column aur short lock timeout se expand karo.",
+    "Dono formats saath likho. Verification tak purani reads rakho.",
+    "Har writer ke upgrade ke baad backfill karo. Khaali values check karo, progress save karo aur lag dekho.",
+    "Converted values milaao. Dual writes chalte hue flag se reads dheere dheere switch karo taaki wapas ja sako.",
+    "Writes rokne se pehle saare readers aur purane constraints check karo. Monitoring ke baad alag release mein drop karo.",
+    "Database move mein snapshot ke saath changes capture karo. Dono directions mein final sync ke liye writes roko."
+   ]
+  }
+ }
+}

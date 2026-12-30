@@ -1,0 +1,862 @@
+{
+ "en": {
+  "pre": [
+   {
+    "id": "adv-3.1-pre-1",
+    "scenario": "A concert app must email 800 ticket holders. Sending to 12 addresses fails.",
+    "prompt": "How would you make retries easier?",
+    "choices": [
+     {
+      "text": "Create one job for each address.",
+      "why": "You can retry the 12 failed jobs separately.",
+      "best": true
+     },
+     {
+      "text": "Put all addresses in one job.",
+      "why": "Retrying the whole job could send the email again to people who got it."
+     },
+     {
+      "text": "Give every worker the full list.",
+      "why": "Several workers could email the same person."
+     }
+    ]
+   },
+   {
+    "id": "adv-3.1-pre-2",
+    "scenario": "Your library app already uses Postgres. A search for 'gitar' should find 'guitar' among 350 book titles.",
+    "prompt": "What would you try first?",
+    "choices": [
+     {
+      "text": "Move the titles to a new database.",
+      "why": "Moving the titles alone does nothing to match similar spellings."
+     },
+     {
+      "text": "Test similar spelling matches in Postgres.",
+      "why": "An extension can handle similar spellings. A small list is a good place to try it.",
+      "best": true
+     },
+     {
+      "text": "Set up a separate search service first.",
+      "why": "It could work, but you would run another service before checking what you already have."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-3.1-post-1",
+    "scenario": "An interviewer asks why you chose Kafka for ticket sales. Finance and analytics read each sale independently. Analytics replays events and needs ready-made reporting connectors.",
+    "prompt": "Which answer best defends the choice?",
+    "choices": [
+     {
+      "text": "Use one RabbitMQ queue so both teams get each sale and can replay acknowledged messages.",
+      "why": "Workers sharing a queue compete for jobs. An acknowledged copy usually disappears."
+     },
+     {
+      "text": "Kafka groups allow independent replay. Reporting connectors favour Kafka over RabbitMQ Streams, but Kafka is harder to run.",
+      "why": "Separate groups let teams read at their own pace. The connectors explain the preference, and the answer names the operational trade-off.",
+      "best": true
+     },
+     {
+      "text": "Use one Kafka group for both teams so each gets every sale and can rewind without affecting the other.",
+      "why": "Consumers in one group share the work. The teams need separate groups for independent progress."
+     },
+     {
+      "text": "Use separate RabbitMQ queues so both teams keep their acknowledged copies for replay and avoid running a stream.",
+      "why": "Separate queues can deliver a copy to each team. Ordinary queues generally remove each copy after acknowledgement."
+     }
+    ]
+   },
+   {
+    "id": "adv-3.1-post-2",
+    "scenario": "An interviewer asks whether a mentoring app needs a graph database. Its main query lists a mentor's direct students. A proposed feature follows three levels of referrals. Neither query has been timed.",
+    "prompt": "What would you recommend?",
+    "choices": [
+     {
+      "text": "Move both queries to a graph database because both involve relationships.",
+      "why": "A direct link is simple to follow in Postgres. A new database adds learning and operations work."
+     },
+     {
+      "text": "Time the direct lookup and use that result to judge both queries.",
+      "why": "A direct lookup cannot tell you how long three levels of referrals take."
+     },
+     {
+      "text": "Keep both in Postgres because the direct lookup is the main feature.",
+      "why": "That leaves the more complex query untested. It could be slow enough to justify another tool."
+     },
+     {
+      "text": "Time both in Postgres. Consider a graph database for slow referral searches.",
+      "why": "This tests the actual workload before adding a database suited to following many relationships.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-3.1-post-3",
+    "scenario": "On call, you see OffsetOutOfRangeException. The reporting consumer was caught up when it went offline for 60 hours. Sales arrived continuously. Kafka kept the latest 36 hours of events. The database still has the missing records. Reports must show every sale.",
+    "prompt": "How should you handle the gap?",
+    "choices": [
+     {
+      "text": "Fill the gap from the database, then read all retained sales.",
+      "why": "Keep auto.offset.reset=none so expired offsets raise an error. Restore the missing 24 hours directly in the report, then move the consumer to the first retained offset to read the remaining sales.",
+      "best": true
+     },
+     {
+      "text": "Switch reset to latest and let fresh sales fill the report.",
+      "why": "Starting at the end skips earlier sales and leaves an incomplete report."
+     },
+     {
+      "text": "Increase retention to 72 hours and restart from the missing offset.",
+      "why": "Longer retention cannot bring back events Kafka has already removed."
+     },
+     {
+      "text": "Read the retained 36 hours and mark the report as complete.",
+      "why": "The first 24 hours of the outage are still missing."
+     }
+    ]
+   },
+   {
+    "id": "adv-3.1-post-4",
+    "scenario": "A venue app serves /tickets and /posters on the same address and port. After a deployment, poster requests reach ticket servers. The routing rule must use the URL path.",
+    "prompt": "Which change addresses the routing problem?",
+    "choices": [
+     {
+      "text": "Use L4 with a separate rule for each URL path.",
+      "why": "L4 sees addresses and ports. It cannot inspect the URL path."
+     },
+     {
+      "text": "Use L4 and add more servers to the poster pool.",
+      "why": "More capacity does not tell the balancer which requests are for posters."
+     },
+     {
+      "text": "Use L7 to route each path to its service.",
+      "why": "L7 reads each request to see the path. That inspection adds work.",
+      "best": true
+     },
+     {
+      "text": "Use L7 and split traffic evenly across both server pools.",
+      "why": "An even split still sends some requests to the wrong service."
+     }
+    ]
+   },
+   {
+    "id": "adv-3.1-post-5",
+    "scenario": "A design review proposes Kafka for parcel updates. Each update has a unique event ID. The producer keys by event ID, and consumers discard any update with a parcel ID they have seen before. Each parcel can have many valid updates.",
+    "prompt": "Which change fixes both ordering and duplicate detection?",
+    "choices": [
+     {
+      "text": "Key by event ID and check duplicates by event ID.",
+      "why": "Duplicate detection works, but one parcel's updates can land in different partitions."
+     },
+     {
+      "text": "Key by parcel ID and check duplicates by event ID.",
+      "why": "With stable key routing, one parcel's events share a partition and keep partition order. Repeated event IDs identify duplicates.",
+      "best": true
+     },
+     {
+      "text": "Key by parcel ID and check duplicates by parcel ID.",
+      "why": "The first update would cause later valid updates for that parcel to be discarded."
+     },
+     {
+      "text": "Key by event ID and check duplicates by parcel ID.",
+      "why": "This keeps both flaws. Updates can spread across partitions, and valid changes can be dropped."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-3.1-est-1",
+    "prompt": "How many hours of sales must you recover from outside Kafka?",
+    "given": [
+     "The consumer was caught up when it stopped for 54 hours.",
+     "Sales arrived continuously. Kafka still holds exactly the latest 40 hours."
+    ],
+    "unit": "hours",
+    "answer": 14,
+    "tolerance": 0.05,
+    "working": [
+     "The consumer needs 54 hours of events.",
+     "Kafka covers 40 hours. The gap is 54 - 40 = 14 hours."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Wire up a sports app",
+   "intro": "Match each job to the tool that fits its constraints.",
+   "given": "A match starts. Partner clubs submit scores, fans follow the action, and editors upload photos.",
+   "rows": [
+    [
+     "clubs",
+     "internal"
+    ],
+    [
+     "screen",
+     "updates"
+    ],
+    [
+     "original",
+     "nearby"
+    ]
+   ],
+   "rowLabels": [
+    "Service calls",
+    "Fan experience",
+    "Match photos"
+   ],
+   "slots": {
+    "clubs": {
+     "role": "Let partner clubs use ordinary HTTP tools for simple updates",
+     "answer": "rest"
+    },
+    "internal": {
+     "role": "Send compact messages for thousands of internal calls per second",
+     "answer": "grpc"
+    },
+    "screen": {
+     "role": "Let the app request selected fields from several sources in one query",
+     "answer": "graphql"
+    },
+    "updates": {
+     "role": "Push live scores one way over an open connection",
+     "answer": "sse"
+    },
+    "original": {
+     "role": "Keep the original photo files outside the database",
+     "answer": "objects"
+    },
+    "nearby": {
+     "role": "Serve nearby photo copies to fans across cities",
+     "answer": "cdn"
+    }
+   },
+   "chips": [
+    {
+     "id": "block",
+     "label": "Block storage",
+     "does": "providing disk space for a database"
+    },
+    {
+     "id": "sse",
+     "label": "SSE",
+     "does": "sending live updates from server to client"
+    },
+    {
+     "id": "grpc",
+     "label": "gRPC",
+     "does": "sending compact messages between internal services"
+    },
+    {
+     "id": "rest",
+     "label": "REST",
+     "does": "supporting simple calls with common HTTP tools"
+    },
+    {
+     "id": "cdn",
+     "label": "CDN",
+     "does": "serving cached copies near users"
+    },
+    {
+     "id": "graphql",
+     "label": "GraphQL",
+     "does": "letting the app select the fields it needs"
+    },
+    {
+     "id": "objects",
+     "label": "Object storage",
+     "does": "storing large files such as photos"
+    }
+   ],
+   "done": "Each interface fits its caller. Keep photo addresses in the database and remove stale CDN copies when photos change."
+  },
+  "canvas": {
+   "title": "Deliver a conference gallery",
+   "brief": "A visitor opens a gallery in a browser. The app looks up photo addresses in a database. Large originals live separately. Visitors should get nearby copies, and missing copies must be fetched from the originals. Draw requests in the direction they travel.",
+   "parts": [
+    "client",
+    "server",
+    "database",
+    "objects",
+    "cdn",
+    "queue"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "browser",
+      "part": "client",
+      "x": 0.12,
+      "y": 0.5
+     },
+     {
+      "id": "app",
+      "part": "server",
+      "x": 0.48,
+      "y": 0.25
+     },
+     {
+      "id": "records",
+      "part": "database",
+      "x": 0.85,
+      "y": 0.25
+     },
+     {
+      "id": "edge",
+      "part": "cdn",
+      "x": 0.48,
+      "y": 0.75
+     },
+     {
+      "id": "files",
+      "part": "objects",
+      "x": 0.85,
+      "y": 0.75
+     }
+    ],
+    "edges": [
+     [
+      "browser",
+      "app"
+     ],
+     [
+      "app",
+      "records"
+     ],
+     [
+      "browser",
+      "edge"
+     ],
+     [
+      "edge",
+      "files"
+     ]
+    ]
+   },
+   "why": {
+    "cdn>objects": "The CDN fetches the original when it lacks a cached copy.",
+    "client>cdn": "The browser requests each photo using its CDN address.",
+    "server>database": "The app reads photo addresses for the listing.",
+    "client>server": "The browser asks for the gallery listing."
+   },
+   "done": "The database holds addresses. The CDN serves photo files and fetches originals when needed."
+  },
+  "design": {
+   "title": "Choose tools for a cinema booking app",
+   "brief": "Write a short decision record for bookings, ticket emails and sale events. Explain each choice, an alternative, its trade-off and when to review it.",
+   "constraints": [
+    "Three changes must commit together, the booking, seat availability and internal payment entry.",
+    "Each booking needs 1 ticket email. Four workers can send emails.",
+    "Two teams, finance and analytics, must each read every sale at their own pace.",
+    "Analytics needs 48 hours of replay and ready-made reporting connectors."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Protect the booking",
+     "points": [
+      "Use one Postgres transaction for all three database changes. Link each payment entry to an existing booking.",
+      "MongoDB also supports transactions. Consider it if the main operation becomes reading a whole booking as one document.",
+      "Writes go to one primary in this setup. Review the choice if write volume strains it."
+     ]
+    },
+    {
+     "heading": "Send the ticket",
+     "points": [
+      "Put one email job per booking on RabbitMQ or SQS. One of the four workers picks up each delivery attempt.",
+      "Retry failed jobs separately. An acknowledged queue message is generally gone, so review this choice if replay becomes necessary.",
+      "Consider Kafka if several teams need to read and replay the same email events independently."
+     ]
+    },
+    {
+     "heading": "Share sale events",
+     "points": [
+      "Use Kafka with a consumer group per team. Key by booking ID for partition order and check event IDs for repeats.",
+      "RabbitMQ Streams can replay too. The reporting connectors favour Kafka, which takes more effort to run.",
+      "Set retention for at least 48 hours and check storage capacity. Review both if outages grow longer or event volume rises.",
+      "Use auto.offset.reset=none to expose an expired offset. Recover missing events from booking records if they contain the required data."
+     ]
+    }
+   ],
+   "checklist": [
+    "I named the three changes that commit together.",
+    "I separated email jobs from sale events.",
+    "I explained how both teams read every sale.",
+    "I checked replay time, storage and gap recovery.",
+    "I gave an alternative, a trade-off and a review trigger for each choice."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"What if finance stops reading events and the remaining task is sending one ticket email?\"",
+    "answer": [
+     "Use a RabbitMQ or SQS job for each email.",
+     "One worker picks up an attempt. Separate jobs let you retry individual failures."
+    ],
+    "say": "\"With one job and no replay requirement, a simple queue meets the need.\""
+   },
+   {
+    "q": "\"What if storage fills before the configured replay window ends?\"",
+    "answer": [
+     "A size limit can remove older events before the time limit.",
+     "Check retained history, recover gaps from available source records and revisit capacity."
+    ],
+    "say": "\"I'll check how much history we actually retain before promising a replay window.\""
+   },
+   {
+    "q": "\"What if the team wants Redis for both login sessions and payment records?\"",
+    "answer": [
+     "Redis is fast for sessions and small counters because it keeps data in memory.",
+     "Some changes can be lost in a crash. Keep the payment entry in the Postgres booking transaction."
+    ],
+    "say": "\"I'd use Redis for sessions and commit payment entries with their bookings in Postgres.\""
+   }
+  ],
+  "interview": [
+   "I'd start by asking who needs each sale, how far back they need to read, and whether the message represents a job for one worker or news for several teams.",
+   "For finance and analytics, I'd choose Kafka with separate consumer groups so each team can read at its own pace, and I'd check that storage can support the requested replay window.",
+   "RabbitMQ Streams also supports replay, but the reporting connectors favour Kafka here, while a simple RabbitMQ queue would suit a ticket email that one worker needs to send.",
+   "Kafka takes more effort to run, so I'd record that trade-off, explain how we detect missing events and handle duplicates, and revisit the choice if the teams' needs change."
+  ],
+  "cheatsheet": {
+   "title": "Defend a tool choice",
+   "points": [
+    "State the need, choice, alternative and trade-off. Record when to review.",
+    "Use Postgres transactions for linked changes. Test real queries before adding a graph database.",
+    "Consider Cassandra for heavy writes with fixed ID and time queries. New query patterns are harder.",
+    "Use a queue for individual jobs. Separate Kafka groups let teams read independently.",
+    "Kafka orders within a partition. Key by entity ID and detect repeats by event ID.",
+    "Check retention time and storage limits. An expired offset with reset set to none raises an error."
+   ]
+  }
+ },
+ "hi": {
+  "pre": [
+   {
+    "id": "adv-3.1-pre-1",
+    "scenario": "Ek concert app ko 800 ticket holders ko email bhejna hai. 12 addresses par email fail ho gaya.",
+    "prompt": "Tum retries ko aasaan kaise banaoge?",
+    "choices": [
+     {
+      "text": "Har address ke liye ek job banao.",
+      "why": "Tum 12 failed jobs ko alag se retry kar sakte ho.",
+      "best": true
+     },
+     {
+      "text": "Saare addresses ek job mein rakho.",
+      "why": "Poori job retry karne par kuch logon ko wahi email dobara mil sakta hai."
+     },
+     {
+      "text": "Har worker ko poori list do.",
+      "why": "Kai workers ek hi insaan ko email bhej sakte hain."
+     }
+    ]
+   },
+   {
+    "id": "adv-3.1-pre-2",
+    "scenario": "Tumhari library app pehle se Postgres use karti hai. 350 book titles mein 'gitar' search karne par 'guitar' milna chahiye.",
+    "prompt": "Tum pehle kya try karoge?",
+    "choices": [
+     {
+      "text": "Titles ko naye database mein shift karo.",
+      "why": "Sirf titles shift karne se similar spellings match nahi hongi."
+     },
+     {
+      "text": "Postgres mein similar spellings match karke dekho.",
+      "why": "Ek extension similar spellings match kar sakta hai. Chhoti list par ise try karna aasaan hai.",
+      "best": true
+     },
+     {
+      "text": "Pehle ek alag search service lagao.",
+      "why": "Yeh kaam kar sakti hai, par existing setup check kiye bina ek aur service chalani padegi."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-3.1-post-1",
+    "scenario": "Interviewer poochta hai ki ticket sales ke liye tumne Kafka kyun chuna. Finance aur analytics har sale alag se padhte hain. Analytics ko replay aur ready-made reporting connectors chahiye.",
+    "prompt": "Kaunsa jawab is choice ko sabse achhe se samjhata hai?",
+    "choices": [
+     {
+      "text": "Ek RabbitMQ queue lo taaki dono teams ko har sale mile aur acknowledged messages replay ho sakein.",
+      "why": "Ek queue ke workers jobs aapas mein baantte hain. Acknowledgement ke baad copy aam taur par hat jaati hai."
+     },
+     {
+      "text": "Kafka groups se independent replay milega. Reporting connectors ki wajah se Kafka RabbitMQ Streams se behtar hai, par use chalana zyada mushkil hai.",
+      "why": "Alag groups se teams apni speed par padh sakti hain. Connectors se choice samajh aati hai aur jawab mein operations ki mehnat bhi batayi hai.",
+      "best": true
+     },
+     {
+      "text": "Dono teams ke liye ek Kafka group lo taaki dono ko har sale mile aur ek ke rewind se doosri par asar na pade.",
+      "why": "Ek group ke consumers kaam baantte hain. Apni speed par padhne ke liye teams ko alag groups chahiye."
+     },
+     {
+      "text": "Alag RabbitMQ queues lo taaki dono teams acknowledged copies replay ke liye rakh sakein aur stream na chalani pade.",
+      "why": "Alag queues se har team ko ek copy mil sakti hai. Normal queues mein acknowledgement ke baad copy aam taur par hat jaati hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-3.1-post-2",
+    "scenario": "Interviewer poochta hai ki mentoring app ko graph database chahiye kya. Main query mentor ke direct students dikhati hai. Ek proposed feature mein referrals ke teen levels dekhne hain. Abhi kisi query ka time nahi naapa hai.",
+    "prompt": "Tum kya suggest karoge?",
+    "choices": [
+     {
+      "text": "Dono queries graph database mein le jao kyunki dono mein relationships hain.",
+      "why": "Direct link Postgres mein aasaani se mil jaata hai. Naya database seekhna aur chalana padega."
+     },
+     {
+      "text": "Direct lookup ka time naapo aur usse dono queries ka faisla karo.",
+      "why": "Direct lookup se teen levels ke referrals ka time pata nahi chalega."
+     },
+     {
+      "text": "Dono Postgres mein rakho kyunki direct lookup hi main feature hai.",
+      "why": "Isse complex query test nahi hogi. Ho sakta hai woh itni slow ho ki doosra tool lena pade."
+     },
+     {
+      "text": "Postgres mein dono queries ka time naapo. Referral search slow ho toh graph database dekho.",
+      "why": "Isse kai relationships follow karne wala database jodne se pehle actual workload test ho jaata hai.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-3.1-post-3",
+    "scenario": "On call tumhe OffsetOutOfRangeException dikhta hai. Reporting consumer band hone tak saare events padh chuka tha. Woh 60 ghante band raha. Sales lagataar aayi. Kafka mein latest 36 ghante ke events bache hain. Missing records database mein hain. Reports mein har sale dikhni chahiye.",
+    "prompt": "Tum is gap ko kaise handle karoge?",
+    "choices": [
+     {
+      "text": "Database se gap bharo, phir saari bachi hui sales padho.",
+      "why": "auto.offset.reset=none rakho taaki expired offset par error mile. Missing 24 ghante ki sales seedhe report mein bharo, phir baaki sales padhne ke liye consumer ka offset pehle available offset par set karo.",
+      "best": true
+     },
+     {
+      "text": "Reset latest par karo aur nayi sales se report bharne do.",
+      "why": "End se shuru karne par pehle ki sales chhoot jaayengi aur report adhoori rahegi."
+     },
+     {
+      "text": "Retention 72 ghante karo aur missing offset se restart karo.",
+      "why": "Retention badhaane se Kafka ke hataye hue events wapas nahi aate."
+     },
+     {
+      "text": "Bache hue 36 ghante padho aur report ko complete mark karo.",
+      "why": "Outage ke pehle 24 ghante abhi bhi missing hain."
+     }
+    ]
+   },
+   {
+    "id": "adv-3.1-post-4",
+    "scenario": "Venue app mein /tickets aur /posters ka address aur port same hai. Deployment ke baad poster requests ticket servers par pahunch rahi hain. Routing URL path se karni hai.",
+    "prompt": "Kaunsa change routing ki problem solve karega?",
+    "choices": [
+     {
+      "text": "L4 mein har URL path ke liye alag rule lagao.",
+      "why": "L4 address aur port dekhta hai. Woh URL path nahi padh sakta."
+     },
+     {
+      "text": "L4 rakho aur poster pool mein aur servers jodo.",
+      "why": "Servers badhaane se balancer ko pata nahi chalega ki kaunsi requests posters ke liye hain."
+     },
+     {
+      "text": "L7 se har path ko uski service par bhejo.",
+      "why": "L7 path dekhne ke liye har request padhta hai. Ismein extra kaam lagta hai.",
+      "best": true
+     },
+     {
+      "text": "L7 se traffic dono server pools mein barabar baanto.",
+      "why": "Barabar baantne par bhi kuch requests galat service par jaayengi."
+     }
+    ]
+   },
+   {
+    "id": "adv-3.1-post-5",
+    "scenario": "Design review mein parcel updates ke liye Kafka propose hua hai. Har update ki unique event ID hai. Producer event ID ko key banata hai aur consumers pehle dekhi hui parcel ID ka har update hata dete hain. Ek parcel ke kai valid updates ho sakte hain.",
+    "prompt": "Kaunsa change ordering aur duplicate detection dono theek karega?",
+    "choices": [
+     {
+      "text": "Event ID ko key banao aur event ID se duplicates check karo.",
+      "why": "Duplicates pakad loge, par ek parcel ke updates alag partitions mein ja sakte hain."
+     },
+     {
+      "text": "Parcel ID ko key banao aur event ID se duplicates check karo.",
+      "why": "Key routing stable ho toh ek parcel ke events ek partition mein rehte hain aur uska order bana rehta hai. Repeat hui event ID se duplicate pakadte ho.",
+      "best": true
+     },
+     {
+      "text": "Parcel ID ko key banao aur parcel ID se duplicates check karo.",
+      "why": "Pehle update ke baad us parcel ke valid updates bhi hat jaayenge."
+     },
+     {
+      "text": "Event ID ko key banao aur parcel ID se duplicates check karo.",
+      "why": "Dono problems rahengi. Updates alag partitions mein ja sakte hain aur valid changes hat sakte hain."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-3.1-est-1",
+    "prompt": "Kitne ghante ki sales Kafka ke bahar se recover karni hongi?",
+    "given": [
+     "Consumer band hone tak saare events padh chuka tha. Woh 54 ghante band raha.",
+     "Sales lagataar aayi. Kafka mein abhi latest 40 ghante ke events hain."
+    ],
+    "unit": "hours",
+    "answer": 14,
+    "tolerance": 0.05,
+    "working": [
+     "Consumer ko 54 ghante ke events chahiye.",
+     "Kafka mein 40 ghante hain. Gap 54 - 40 = 14 ghante hai."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Sports app ke tools chuno",
+   "intro": "Har kaam ke liye uski zaroorat ke hisaab se tool chuno.",
+   "given": "Match shuru hota hai. Partner clubs scores bhejte hain, fans live updates dekhte hain aur editors photos upload karte hain.",
+   "rows": [
+    [
+     "clubs",
+     "internal"
+    ],
+    [
+     "screen",
+     "updates"
+    ],
+    [
+     "original",
+     "nearby"
+    ]
+   ],
+   "rowLabels": [
+    "Service calls",
+    "Fans ka experience",
+    "Match ki photos"
+   ],
+   "slots": {
+    "clubs": {
+     "role": "Partner clubs ko normal HTTP tools se simple updates bhejne do",
+     "answer": "rest"
+    },
+    "internal": {
+     "role": "Har second hazaaron internal calls ke liye chhote messages bhejo",
+     "answer": "grpc"
+    },
+    "screen": {
+     "role": "App ko ek query mein kai sources se apni pasand ke fields maangne do",
+     "answer": "graphql"
+    },
+    "updates": {
+     "role": "Khule connection par live scores one-way bhejo",
+     "answer": "sse"
+    },
+    "original": {
+     "role": "Original photo files database ke bahar rakho",
+     "answer": "objects"
+    },
+    "nearby": {
+     "role": "Alag shehron ke fans ko paas ki copy se photos dikhao",
+     "answer": "cdn"
+    }
+   },
+   "chips": [
+    {
+     "id": "block",
+     "label": "Block storage",
+     "does": "database ko disk space dene ke liye"
+    },
+    {
+     "id": "sse",
+     "label": "SSE",
+     "does": "server se client ko live updates bhejne ke liye"
+    },
+    {
+     "id": "grpc",
+     "label": "gRPC",
+     "does": "internal services ke beech chhote messages bhejne ke liye"
+    },
+    {
+     "id": "rest",
+     "label": "REST",
+     "does": "normal HTTP tools se simple calls karne ke liye"
+    },
+    {
+     "id": "cdn",
+     "label": "CDN",
+     "does": "users ke paas se cached copies dene ke liye"
+    },
+    {
+     "id": "graphql",
+     "label": "GraphQL",
+     "does": "app ko zaroori fields chunne dene ke liye"
+    },
+    {
+     "id": "objects",
+     "label": "Object storage",
+     "does": "photos jaisi badi files rakhne ke liye"
+    }
+   ],
+   "done": "Har interface apne caller ki zaroorat se match karta hai. Database mein photo addresses rakho aur photo badalne par CDN ki purani copy hatao."
+  },
+  "canvas": {
+   "title": "Conference gallery ki photos dikhao",
+   "brief": "Visitor browser mein gallery kholta hai. App database se photo addresses nikaalti hai. Badi original files alag rakhi hain. Visitors ko paas ki copies milni chahiye aur copy na mile toh original se laani hai. Arrows request jaane ki direction mein banao.",
+   "parts": [
+    "client",
+    "server",
+    "database",
+    "objects",
+    "cdn",
+    "queue"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "browser",
+      "part": "client",
+      "x": 0.12,
+      "y": 0.5
+     },
+     {
+      "id": "app",
+      "part": "server",
+      "x": 0.48,
+      "y": 0.25
+     },
+     {
+      "id": "records",
+      "part": "database",
+      "x": 0.85,
+      "y": 0.25
+     },
+     {
+      "id": "edge",
+      "part": "cdn",
+      "x": 0.48,
+      "y": 0.75
+     },
+     {
+      "id": "files",
+      "part": "objects",
+      "x": 0.85,
+      "y": 0.75
+     }
+    ],
+    "edges": [
+     [
+      "browser",
+      "app"
+     ],
+     [
+      "app",
+      "records"
+     ],
+     [
+      "browser",
+      "edge"
+     ],
+     [
+      "edge",
+      "files"
+     ]
+    ]
+   },
+   "why": {
+    "cdn>objects": "Cached copy na mile toh CDN original file laata hai.",
+    "client>cdn": "Browser har photo uske CDN address se maangta hai.",
+    "server>database": "App list ke liye photo addresses padhti hai.",
+    "client>server": "Browser gallery ki list maangta hai."
+   },
+   "done": "Database mein addresses hain. CDN photos deta hai aur zaroorat par originals laata hai."
+  },
+  "design": {
+   "title": "Cinema booking app ke liye tools chuno",
+   "brief": "Bookings, ticket emails aur sale events ke liye ek chhota decision record likho. Har choice, uska alternative, trade-off aur dobara kab review karna hai, yeh batao.",
+   "constraints": [
+    "Teen changes ek saath commit hone chahiye, booking, seat availability aur internal payment entry.",
+    "Har booking par 1 ticket email chahiye. Email bhejne ke liye 4 workers hain.",
+    "Do teams, finance aur analytics, ko har sale apni speed par padhni hai.",
+    "Analytics ko 48 ghante ka replay aur ready-made reporting connectors chahiye."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Booking ko consistent rakho",
+     "points": [
+      "Teeno database changes ek Postgres transaction mein karo. Har payment entry ko existing booking se jodo.",
+      "MongoDB mein bhi transactions hain. Agar main kaam poori booking ek document mein padhna ho jaaye toh use consider karo.",
+      "Is setup mein writes ek primary par jaati hain. Writes ka load badhkar primary par pressure daale toh choice review karo."
+     ]
+    },
+    {
+     "heading": "Ticket bhejo",
+     "points": [
+      "RabbitMQ ya SQS mein har booking ki ek email job daalo. Har delivery attempt ko chaar mein se ek worker uthata hai.",
+      "Failed jobs alag se retry karo. Acknowledged queue message aam taur par hat jaata hai, isliye replay chahiye ho toh choice review karo.",
+      "Agar kai teams ko wahi email events independently padhne aur replay karne hon, toh Kafka consider karo."
+     ]
+    },
+    {
+     "heading": "Sale events share karo",
+     "points": [
+      "Kafka mein har team ka alag consumer group rakho. Partition order ke liye booking ID ko key banao aur repeats ke liye event IDs check karo.",
+      "RabbitMQ Streams mein bhi replay hai. Reporting connectors ki wajah se Kafka chuno, jise chalane mein zyada mehnat hai.",
+      "Retention kam se kam 48 ghante rakho aur storage capacity check karo. Outages lambe hon ya event volume badhe toh dono review karo.",
+      "Expired offset ka pata lagane ke liye auto.offset.reset=none rakho. Booking records mein zaroori data ho toh unse missing events recover karo."
+     ]
+    }
+   ],
+   "checklist": [
+    "Maine teeno changes bataye jo ek saath commit honge.",
+    "Maine email jobs aur sale events ko alag rakha.",
+    "Maine bataya ki dono teams har sale kaise padhengi.",
+    "Maine replay time, storage aur gap recovery check ki.",
+    "Maine har choice ka alternative, trade-off aur review kab karna hai, yeh bataya."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"Agar finance events padhna band kar de aur bas ek ticket email bhejna bache toh?\"",
+    "answer": [
+     "Har email ke liye RabbitMQ ya SQS ki ek job rakho.",
+     "Ek worker ek attempt uthata hai. Alag jobs se har failure ko alag retry kar sakte ho."
+    ],
+    "say": "\"Ek job hai aur replay nahi chahiye, toh simple queue kaafi hai.\""
+   },
+   {
+    "q": "\"Agar replay window khatam hone se pehle storage limit aa jaaye toh?\"",
+    "answer": [
+     "Size limit ki wajah se purane events time limit se pehle hat sakte hain.",
+     "Bachi hui history check karo, available source records se gap bharo aur capacity dobara dekho."
+    ],
+    "say": "\"Replay window ka commitment dene se pehle main check karunga ki asal mein kitni history bachti hai.\""
+   },
+   {
+    "q": "\"Agar team login sessions aur payment records dono Redis mein rakhna chahe toh?\"",
+    "answer": [
+     "Redis data memory mein rakhta hai, isliye sessions aur chhote counters ke liye fast hai.",
+     "Crash mein kuch changes kho sakte hain. Payment entry Postgres ki booking transaction mein rakho."
+    ],
+    "say": "\"Main sessions Redis mein rakhunga aur payment entries unki bookings ke saath Postgres mein commit karunga.\""
+   }
+  ],
+  "interview": [
+   "Main pehle poochunga ki har sale kise chahiye, kitni purani history padhni hai aur message ek worker ka kaam hai ya kai teams ke liye khabar.",
+   "Finance aur analytics ke liye main Kafka mein alag consumer groups banaunga taaki dono apni speed par padhein, aur check karunga ki storage required replay window ke liye kaafi hai.",
+   "RabbitMQ Streams mein bhi replay hai, par yahan reporting connectors ki wajah se Kafka behtar fit hai, aur ek worker ko ticket email bhejna ho toh simple RabbitMQ queue kaafi hai.",
+   "Kafka chalane mein zyada mehnat hai, isliye main yeh trade-off likhunga, bataunga ki missing events aur duplicates kaise pakadenge, aur teams ki zaroorat badle toh choice dobara dekhunga."
+  ],
+  "cheatsheet": {
+   "title": "Apni tool choice kaise samjhao",
+   "points": [
+    "Need, choice, alternative aur trade-off batao. Review kab karna hai, likho.",
+    "Linked changes ke liye Postgres transactions lo. Graph database jodne se pehle real queries test karo.",
+    "Heavy writes aur fixed ID aur time queries ke liye Cassandra dekho. Naye query patterns mushkil hote hain.",
+    "Individual jobs ke liye queue lo. Alag Kafka groups se teams independently padh sakti hain.",
+    "Kafka mein order partition ke andar rehta hai. Entity ID ko key banao aur event ID se repeats pakdo.",
+    "Retention time aur storage limits check karo. Reset none ho toh expired offset par error milta hai."
+   ]
+  }
+ }
+}

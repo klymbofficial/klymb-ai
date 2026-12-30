@@ -1,0 +1,880 @@
+{
+ "en": {
+  "pre": [
+   {
+    "id": "adv-5.4-pre-1",
+    "scenario": "You told a travel assistant that you need an entrance without stairs. In a new chat, it suggests a hotel with stairs at the entrance.",
+    "prompt": "What would you check first?",
+    "choices": [
+     {
+      "text": "Did the app send your access requirement with this request?",
+      "why": "The model needs that requirement in the context it receives for this request.",
+      "best": true
+     },
+     {
+      "text": "Did the app show your previous chat in the sidebar?",
+      "why": "A chat visible to you may still be missing from the model's context."
+     },
+     {
+      "text": "Did the app ask the model for enough hotel options?",
+      "why": "More options won't tell the model that you need an accessible entrance."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.4-pre-2",
+    "scenario": "A shopping assistant remembers that you prefer blue shoes. You delete that preference. It returns after the app rebuilds your profile from old chats.",
+    "prompt": "Which change would prevent this from happening again?",
+    "choices": [
+     {
+      "text": "Hide the preference from the profile settings screen.",
+      "why": "Hiding the entry leaves the old message available for reuse."
+     },
+     {
+      "text": "Mark the original preference text so the app skips it.",
+      "why": "The rebuild can skip the part of the message that created the deleted memory.",
+      "best": true
+     },
+     {
+      "text": "Move the preference lower in the search results.",
+      "why": "A lower rank still lets the app retrieve a preference you deleted."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-5.4-post-1",
+    "scenario": "An interviewer gives you a travel chat with 160 messages. The user set a firm limit of two train changes in message 3. Sending the full chat is slow.",
+    "prompt": "How would you keep the chat useful within a smaller context?",
+    "choices": [
+     {
+      "text": "Send the latest messages and search older ones for similar routes.",
+      "why": "A route search can miss the early limit on train changes."
+     },
+     {
+      "text": "Summarise the whole chat and include the latest route suggestion separately.",
+      "why": "The summary may drop the firm limit and lose details from recent messages."
+     },
+     {
+      "text": "Keep recent messages, summarise older ones and pin the limit.",
+      "why": "Recent wording stays intact, and the limit survives even if the summary drops it.",
+      "best": true
+     },
+     {
+      "text": "Keep the opening messages and summarise everything after the first route.",
+      "why": "That preserves the early limit but can lose the user's latest corrections."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.4-post-2",
+    "scenario": "An interviewer asks you to design memory for a children's music tutor. A child prefers Hindi, struggles with rhythm and mentioned a private family dispute.",
+    "prompt": "Which storage plan would you defend?",
+    "choices": [
+     {
+      "text": "Get parental consent, save Hindi and rhythm, and reassess rhythm after a new exercise.",
+      "why": "Both learning facts help the tutor. Skill can change, and the family dispute is too private to keep.",
+      "best": true
+     },
+     {
+      "text": "Get parental consent, save all three facts, and revisit the dispute after a new exercise.",
+      "why": "Permission does not make the private dispute necessary for music practice."
+     },
+     {
+      "text": "Get parental consent, save Hindi and rhythm, and keep the initial skill rating across assessments.",
+      "why": "The first rating can become inaccurate as the child learns."
+     },
+     {
+      "text": "Save Hindi and rhythm after asking the child, and reassess both after each exercise.",
+      "why": "This plan skips parental permission for storing a child's data."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.4-post-3",
+    "scenario": "You're on call for a snack assistant. A log reads 'profile_read=timeout, restrictions=[], suggestion=shown'. A successful lookup can also return a new profile with no answers.",
+    "prompt": "How should the app handle these two cases?",
+    "choices": [
+     {
+      "text": "Ask both users about restrictions and treat a skipped answer as none.",
+      "why": "Silence does not confirm that the user has no restrictions."
+     },
+     {
+      "text": "Use the chat summary on timeout and ask users with new profiles.",
+      "why": "A summary can omit a restriction. It cannot establish that the check succeeded."
+     },
+     {
+      "text": "Show a warning on timeout and assume new profiles have no restrictions.",
+      "why": "A warning still exposes an unchecked suggestion. A new profile also needs an explicit answer."
+     },
+     {
+      "text": "Stop on timeout and ask new users before suggesting a snack.",
+      "why": "Explain that the check failed. For a new user, ask once and record an explicit 'none' with permission.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-5.4-post-4",
+    "scenario": "A user deletes a preferred pickup location. You remove it from the facts table, search index and summary, and mark the source text to skip. An older backup restores the location.",
+    "prompt": "What should you add to the restore process?",
+    "choices": [
+     {
+      "text": "Rebuild the search index from the restored facts table.",
+      "why": "The restored table already contains the deleted location, so indexing copies it again."
+     },
+     {
+      "text": "Reapply deletions using a retained list of deleted fact IDs.",
+      "why": "A list that survives the restore lets the app remove restored copies and reinstate source exclusions.",
+      "best": true
+     },
+     {
+      "text": "Regenerate each user's summary from the restored chat history.",
+      "why": "Old messages can put the location back into the summary if the backup predates the exclusion."
+     },
+     {
+      "text": "Prefer the newest location entry in each restored user profile.",
+      "why": "The deleted location could still be the newest entry in that backup."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.4-post-5",
+    "scenario": "A ticket app uses one agent to read show listings and another to book seats. The server accepts a booking whenever the calling agent describes itself as the booking agent.",
+    "prompt": "Which flaw should block approval in the design review?",
+    "choices": [
+     {
+      "text": "The server trusts an agent's description instead of checking booking permission.",
+      "why": "Separate agent roles do not enforce access. The server must check permission on every booking request.",
+      "best": true
+     },
+     {
+      "text": "The reading agent sees show listings before the booking agent sees them.",
+      "why": "Reading listings first can be part of the intended flow. It does not grant booking access."
+     },
+     {
+      "text": "The booking agent receives seat details collected by the reading agent.",
+      "why": "Sharing seat details can support the task. The server still decides who may book."
+     },
+     {
+      "text": "The two agents use separate instructions for reading listings and booking seats.",
+      "why": "Different instructions can clarify jobs. The missing permission check is the risk here."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-5.4-est-1",
+    "prompt": "How many extra tokens will the proposed agent team use for the full batch of travel requests?",
+    "given": [
+     "The batch contains 8,000 requests.",
+     "One agent uses 2,500 tokens per request.",
+     "A planner and three workers together use 6,500 tokens per request."
+    ],
+    "unit": "tokens",
+    "answer": 32000000,
+    "tolerance": 0.05,
+    "working": [
+     "Extra tokens per request = 6,500 - 2,500 = 4,000.",
+     "Extra tokens for the batch = 8,000 × 4,000 = 32,000,000."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Build memory for a travel assistant",
+   "intro": "Match each job to one step. Keep trip details separate from facts the user wants remembered across chats.",
+   "given": "A traveller starts a long planning chat. They have approved saving a requirement for lift access and a preference for quiet rooms. This trip allows one stop.",
+   "rows": [
+    [
+     "recent",
+     "older",
+     "limit"
+    ],
+    [
+     "access",
+     "rooms",
+     "origin"
+    ]
+   ],
+   "rowLabels": [
+    "Current chat",
+    "Across chats"
+   ],
+   "slots": {
+    "recent": {
+     "role": "Preserve the exact wording of the latest exchanges",
+     "answer": "verbatim"
+    },
+    "older": {
+     "role": "Compress earlier discussion into a few lines",
+     "answer": "summary"
+    },
+    "limit": {
+     "role": "Keep the one-stop limit visible throughout this trip",
+     "answer": "pin"
+    },
+    "access": {
+     "role": "Include the lift requirement even when it ranks low",
+     "answer": "direct"
+    },
+    "rooms": {
+     "role": "Find room preferences relevant to the question",
+     "answer": "search"
+    },
+    "origin": {
+     "role": "Record who supplied each fact, when and in which message",
+     "answer": "source"
+    }
+   },
+   "chips": [
+    {
+     "id": "search",
+     "label": "Semantic search",
+     "does": "finding preferences by similarity to the request"
+    },
+    {
+     "id": "guess",
+     "label": "Model guess",
+     "does": "suggesting a possible preference the user hasn't confirmed"
+    },
+    {
+     "id": "pin",
+     "label": "Pinned trip constraint",
+     "does": "keeping a firm trip rule outside the summary"
+    },
+    {
+     "id": "source",
+     "label": "Source details",
+     "does": "linking a saved fact to its speaker, time and message"
+    },
+    {
+     "id": "restore",
+     "label": "Deletion list",
+     "does": "removing deleted facts again after a backup restore"
+    },
+    {
+     "id": "direct",
+     "label": "Required facts lookup",
+     "does": "loading mandatory facts without relying on search rank"
+    },
+    {
+     "id": "verbatim",
+     "label": "Recent messages",
+     "does": "sending the newest exchanges in full"
+    },
+    {
+     "id": "summary",
+     "label": "Chat summary",
+     "does": "condensing older exchanges to reduce context size"
+    }
+   ],
+   "done": "The one-stop limit stays with this trip. Lift access reaches each new request, while quiet rooms come up when relevant."
+  },
+  "canvas": {
+   "title": "Draw a personalised snack assistant",
+   "brief": "A signed-in user asks for a snack. The app must load saved dietary restrictions, find relevant taste preferences and get a suggestion from a model. App code checks the ingredients before showing the result. Draw the request paths.",
+   "parts": [
+    "client",
+    "server",
+    "database",
+    "retrieval",
+    "model",
+    "queue",
+    "cdn"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "user",
+      "part": "client",
+      "x": 0.12,
+      "y": 0.5
+     },
+     {
+      "id": "app",
+      "part": "server",
+      "x": 0.44,
+      "y": 0.5
+     },
+     {
+      "id": "facts",
+      "part": "database",
+      "x": 0.82,
+      "y": 0.18
+     },
+     {
+      "id": "prefs",
+      "part": "retrieval",
+      "x": 0.82,
+      "y": 0.5
+     },
+     {
+      "id": "ai",
+      "part": "model",
+      "x": 0.82,
+      "y": 0.82
+     }
+    ],
+    "edges": [
+     [
+      "user",
+      "app"
+     ],
+     [
+      "app",
+      "facts"
+     ],
+     [
+      "app",
+      "prefs"
+     ],
+     [
+      "app",
+      "ai"
+     ]
+    ]
+   },
+   "why": {
+    "server>model": "The app sends the assembled context to the model and checks the returned ingredients before display.",
+    "server>retrieval": "The app searches this user's preferences for tastes related to the request.",
+    "server>database": "The app reads mandatory restrictions directly. If the read fails, it stops the suggestion.",
+    "client>server": "The app receives the question and uses the signed-in user's identity."
+   },
+   "done": "The server controls whose facts are read, what reaches the model and whether a suggestion can be shown."
+  },
+  "design": {
+   "title": "Design memory for a meal subscription assistant",
+   "brief": "A user wants lunch suggestions from several kitchens. Design the memory flow from a chat message to a checked suggestion. Explain how a user can correct or delete a fact and whether you need multiple agents.",
+   "constraints": [
+    "A chat can contain 120 messages. Keep the latest 8 in full.",
+    "A profile can have 240 preferences. There is room for 4 search results plus a separate section for mandatory restrictions.",
+    "Each suggestion must pass 2 checks, one for allergies and one for diet.",
+    "There are 3 independent kitchen menus. One agent uses 3,000 tokens per request. A team uses 7,500 with no measured improvement in suggestions."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Choose what to remember",
+     "points": [
+      "Keep 8 recent messages intact, summarise the other 112 in a full chat and pin firm meal constraints separately.",
+      "Ask before saving health facts. Record the speaker, time and source message. Exclude temporary remarks, card numbers and model guesses."
+     ]
+    },
+    {
+     "heading": "Prepare and check the suggestion",
+     "points": [
+      "Use the login identity to read mandatory restrictions directly. Search the same user's preferences for up to 4 matches.",
+      "Stop if the restriction lookup fails. For an unanswered new profile, ask once and record an explicit negative answer with consent.",
+      "Check ingredients against allergies, known alternate names and diet in code. Block incomplete lists and show the full list with accepted meals."
+     ]
+    },
+    {
+     "heading": "Make changes and deletions stick",
+     "points": [
+      "Let users inspect their facts. Clarify what changed, close the old entry and open the updated one.",
+      "Delete from the table, index and summary. Mark the source passage to skip during saving and model calls.",
+      "Keep deleted IDs for restores. Test a new chat, a deletion followed by restore and access from a different login."
+     ]
+    },
+    {
+     "heading": "Decide how many agents to use",
+     "points": [
+      "The menus can be read in parallel. The team uses 2.5 times as many tokens, so keep one agent unless parallel work gives a worthwhile benefit.",
+      "If ordering is added, have the server check ordering permission on every request, even with separate reading and ordering agents."
+     ]
+    }
+   ],
+   "checklist": [
+    "I separated recent chat, pinned constraints and saved user facts.",
+    "I explained how consent and the login identity control memory.",
+    "I handled a failed lookup differently from an unanswered profile.",
+    "I checked ingredients and covered deletion after a restore.",
+    "I justified the agent count using token use and the work involved."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"What if the user's mandatory restriction ranks ninth and we fetch six results?\"",
+    "answer": [
+     "The six search results miss it. Raising the limit can still miss a different restriction.",
+     "Read mandatory restrictions directly for each request. Use similarity search for preferences."
+    ],
+    "say": "\"I would give mandatory restrictions their own place in the context so search rank cannot exclude them.\""
+   },
+   {
+    "q": "\"What if a user says they now eat fish, but their profile says vegetarian?\"",
+    "answer": [
+     "Ask whether fish is the specific change and whether the user wants the update saved.",
+     "After confirmation, close the earlier entry and save the revised rule with its source message and time."
+    ],
+    "say": "\"I would clarify the change before replacing the active rule so the model doesn't receive conflicting instructions.\""
+   },
+   {
+    "q": "\"What if a supplier uses an ingredient name our guardrail doesn't recognise?\"",
+    "answer": [
+     "A check against known names can miss an unfamiliar alias. Avoid claiming it catches every match.",
+     "Show the full ingredient list for suggestions that pass. Withhold a suggestion if the list is incomplete."
+    ],
+    "say": "\"I would explain the limit of the name check and show users exactly which ingredients were listed.\""
+   }
+  ],
+  "interview": [
+   "I would start by asking which facts matter for this chat, which should carry into future chats and which the user would prefer us to leave out, because the model sees the context our app sends with each request.",
+   "For a long chat, I would keep recent messages in full, summarise older ones and pin firm constraints, then use the signed-in user's identity to load approved safety facts directly and search for relevant preferences.",
+   "For a meal assistant, I would stop if the safety lookup failed, ask a new user about unknown restrictions, check the model's ingredients against allergy and diet rules in code, and make sure a deleted fact cannot return through old messages or a restored backup.",
+   "I would start with one agent, consider more when independent work like reading several menus can run in parallel, compare the benefit with total token use, and have the server check permission for every action that needs it."
+  ],
+  "cheatsheet": {
+   "title": "Memory and agents at a glance",
+   "points": [
+    "Keep recent messages, summarise older ones and pin firm constraints.",
+    "Ask before saving sensitive facts. Keep the speaker, time and source message.",
+    "Use the login identity. Load safety facts directly and search preferences.",
+    "A timeout leaves safety unknown. Stop and explain. Ask new users explicitly.",
+    "Check model output in code. Delete facts from every copy and prevent reuse after restore.",
+    "Compare parallel work with total tokens. Enforce permissions on the server."
+   ]
+  }
+ },
+ "hi": {
+  "pre": [
+   {
+    "id": "adv-5.4-pre-1",
+    "scenario": "Tumne travel assistant ko bataya tha ki tumhe bina seedhiyon wala entrance chahiye. Nayi chat mein woh aisa hotel suggest karta hai jiske entrance par seedhiyan hain.",
+    "prompt": "Tum sabse pehle kya check karoge?",
+    "choices": [
+     {
+      "text": "Kya app ne is request ke saath tumhari access requirement bheji?",
+      "why": "Model ko is request ke context mein woh requirement milni chahiye.",
+      "best": true
+     },
+     {
+      "text": "Kya app ne sidebar mein tumhari pichhli chat dikhayi?",
+      "why": "Jo chat tumhe dikh rahi hai, woh model ke context se phir bhi gayab ho sakti hai."
+     },
+     {
+      "text": "Kya app ne model se kaafi saare hotel options maange?",
+      "why": "Zyada options maangne se model ko tumhari entrance wali zaroorat pata nahi chalegi."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.4-pre-2",
+    "scenario": "Shopping assistant ko yaad hai ki tumhe blue shoes pasand hain. Tum ye preference delete karte ho. App purani chats se profile dobara banati hai aur preference wapas aa jaati hai.",
+    "prompt": "Kaunsa change ise dobara hone se rokega?",
+    "choices": [
+     {
+      "text": "Profile settings screen se preference chhupa do.",
+      "why": "Entry chhupane ke baad bhi purana message dobara use ho sakta hai."
+     },
+     {
+      "text": "Original preference wale text par skip karne ka mark lagao.",
+      "why": "Profile dobara banate waqt app message ka woh hissa chhod sakti hai jisse deleted memory bani thi.",
+      "best": true
+     },
+     {
+      "text": "Search results mein preference ko aur neeche kar do.",
+      "why": "Rank neeche hone par bhi app tumhari delete ki hui preference la sakti hai."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-5.4-post-1",
+    "scenario": "Interviewer tumhe 160 messages ki travel chat deta hai. User ne message 3 mein kaha tha ki train zyada se zyada do baar badalni hai. Poori chat bhejna slow hai.",
+    "prompt": "Chhote context mein tum chat ko useful kaise rakhoge?",
+    "choices": [
+     {
+      "text": "Latest messages bhejo aur purane messages mein similar routes search karo.",
+      "why": "Route search mein shuru ki train changes wali limit chhoot sakti hai."
+     },
+     {
+      "text": "Poori chat ki summary banao aur latest route suggestion alag se bhejo.",
+      "why": "Summary mein pakki limit aur recent messages ki details chhoot sakti hain."
+     },
+     {
+      "text": "Recent messages rakho, purane summarise karo aur limit pin karo.",
+      "why": "Recent messages ke exact words bachte hain aur summary se limit chhoot bhi jaaye toh pin ki wajah se woh context mein rehti hai.",
+      "best": true
+     },
+     {
+      "text": "Shuru ke messages rakho aur pehle route ke baad sab summarise karo.",
+      "why": "Isse shuru ki limit bach jaati hai, lekin user ke latest corrections chhoot sakte hain."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.4-post-2",
+    "scenario": "Interviewer tumse bachchon ke music tutor ki memory design karne ko kehta hai. Ek bachche ko Hindi pasand hai, rhythm mein dikkat hai aur usne ghar ke ek private jhagde ka zikr kiya hai.",
+    "prompt": "Tum kaunsa storage plan defend karoge?",
+    "choices": [
+     {
+      "text": "Parents ki permission lo, Hindi aur rhythm save karo, aur nayi exercise ke baad rhythm phir check karo.",
+      "why": "Dono learning facts tutor ke kaam aate hain. Skill badal sakti hai aur ghar ka jhagda itna private hai ki use save nahi karna chahiye.",
+      "best": true
+     },
+     {
+      "text": "Parents ki permission lo, teeno facts save karo aur nayi exercise ke baad jhagde ki baat phir dekho.",
+      "why": "Permission milne se private jhagde ki baat music practice ke liye zaroori nahi ho jaati."
+     },
+     {
+      "text": "Parents ki permission lo, Hindi aur rhythm save karo aur har assessment mein pehli skill rating hi rakho.",
+      "why": "Bachcha seekhta hai toh pehli rating galat ho sakti hai."
+     },
+     {
+      "text": "Bachche se pooch kar Hindi aur rhythm save karo aur har exercise ke baad dono phir check karo.",
+      "why": "Is plan mein bachche ka data save karne se pehle parents ki permission nahi li gayi."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.4-post-3",
+    "scenario": "Tum snack assistant ke liye on call ho. Log mein likha hai 'profile_read=timeout, restrictions=[], suggestion=shown'. Successful lookup mein bhi nayi profile mil sakti hai jismein abhi koi jawab nahi hai.",
+    "prompt": "App ko in dono cases mein kya karna chahiye?",
+    "choices": [
+     {
+      "text": "Dono users se restrictions poocho aur skipped answer ko none maan lo.",
+      "why": "Jawab na milne ka matlab ye nahi ki user ki koi restriction nahi hai."
+     },
+     {
+      "text": "Timeout par chat summary use karo aur nayi profile wale users se poocho.",
+      "why": "Summary se restriction chhoot sakti hai. Isse pata nahi chalta ki check successful tha."
+     },
+     {
+      "text": "Timeout par warning dikhao aur maan lo ki nayi profiles mein koi restriction nahi hai.",
+      "why": "Warning ke saath bhi unchecked suggestion dikh jaata hai. Nayi profile ke liye bhi clear jawab chahiye."
+     },
+     {
+      "text": "Timeout par ruk jao aur snack suggest karne se pehle naye users se poocho.",
+      "why": "Batao ki check nahi ho paaya. Naye user se ek baar poocho aur permission lekar uska clear 'none' wala jawab bhi save karo.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-5.4-post-4",
+    "scenario": "User preferred pickup location delete karta hai. Tum facts table, search index aur summary se use hata dete ho aur source text par skip ka mark laga dete ho. Purana backup restore karne par location laut aati hai.",
+    "prompt": "Restore process mein tum kya jodoge?",
+    "choices": [
+     {
+      "text": "Restore hui facts table se search index dobara banao.",
+      "why": "Restore hui table mein deleted location pehle se hai, isliye indexing use phir copy kar degi."
+     },
+     {
+      "text": "Deleted fact IDs ki alag list se deletions phir lagao.",
+      "why": "Restore ke baad bhi bachi hui list se app wapas aayi copies hata sakti hai aur source par skip ke marks phir laga sakti hai.",
+      "best": true
+     },
+     {
+      "text": "Restore hui chat history se har user ki summary phir banao.",
+      "why": "Agar backup skip mark lagne se pehle ka hai, toh purane messages location ko summary mein phir daal sakte hain."
+     },
+     {
+      "text": "Har restored user profile mein sabse nayi location entry chuno.",
+      "why": "Us backup mein deleted location hi sabse nayi entry ho sakti hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.4-post-5",
+    "scenario": "Ticket app mein ek agent show listings padhta hai aur doosra seats book karta hai. Calling agent khud ko booking agent bataye toh server booking accept kar leta hai.",
+    "prompt": "Design review mein kis kami ki wajah se approval rokna chahiye?",
+    "choices": [
+     {
+      "text": "Server booking permission check karne ki jagah agent ki baat maan leta hai.",
+      "why": "Agents ke roles alag karne se access enforce nahi hota. Server ko har booking request par permission check karni hogi.",
+      "best": true
+     },
+     {
+      "text": "Reading agent ko show listings booking agent se pehle dikh jaati hain.",
+      "why": "Pehle listings padhna flow ka hissa ho sakta hai. Isse booking access nahi milta."
+     },
+     {
+      "text": "Booking agent ko reading agent se collect ki hui seat details milti hain.",
+      "why": "Seat details share karna kaam aa sakta hai. Kaun book kar sakta hai, ye server ko check karna hai."
+     },
+     {
+      "text": "Dono agents ko listings padhne aur seats book karne ke liye alag instructions milti hain.",
+      "why": "Alag instructions se kaam clear ho sakte hain. Yahan risk permission check missing hone ka hai."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-5.4-est-1",
+    "prompt": "Travel requests ke poore batch mein proposed agent team kitne extra tokens use karegi?",
+    "given": [
+     "Batch mein 8,000 requests hain.",
+     "Ek agent har request mein 2,500 tokens use karta hai.",
+     "Ek planner aur teen workers milkar har request mein 6,500 tokens use karte hain."
+    ],
+    "unit": "tokens",
+    "answer": 32000000,
+    "tolerance": 0.05,
+    "working": [
+     "Har request ke extra tokens = 6,500 - 2,500 = 4,000.",
+     "Poore batch ke extra tokens = 8,000 × 4,000 = 32,000,000."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Travel assistant ki memory banao",
+   "intro": "Har kaam ko sahi step se match karo. Is trip ki details ko un facts se alag rakho jo user agli chats mein bhi yaad rakhwana chahta hai.",
+   "given": "Ek traveller lambi planning chat shuru karta hai. Usne lift access ki zaroorat aur quiet rooms ki pasand save karne ki permission di hai. Is trip mein ek stop allowed hai.",
+   "rows": [
+    [
+     "recent",
+     "older",
+     "limit"
+    ],
+    [
+     "access",
+     "rooms",
+     "origin"
+    ]
+   ],
+   "rowLabels": [
+    "Is chat mein",
+    "Alag chats mein"
+   ],
+   "slots": {
+    "recent": {
+     "role": "Latest messages ke exact words bachao",
+     "answer": "verbatim"
+    },
+    "older": {
+     "role": "Purani discussion ko kuch lines mein sameto",
+     "answer": "summary"
+    },
+    "limit": {
+     "role": "Is trip mein ek stop ki limit context mein banaye rakho",
+     "answer": "pin"
+    },
+    "access": {
+     "role": "Rank kam ho tab bhi lift ki zaroorat context mein bhejo",
+     "answer": "direct"
+    },
+    "rooms": {
+     "role": "Sawaal se judi room preferences dhoondo",
+     "answer": "search"
+    },
+    "origin": {
+     "role": "Likho ki har fact kisne, kab aur kis message mein diya",
+     "answer": "source"
+    }
+   },
+   "chips": [
+    {
+     "id": "search",
+     "label": "Semantic search",
+     "does": "request se milti preferences dhoondhne ke liye"
+    },
+    {
+     "id": "guess",
+     "label": "Model ka andaaza",
+     "does": "user ki bina confirm ki hui possible preference batane ke liye"
+    },
+    {
+     "id": "pin",
+     "label": "Pinned trip constraint",
+     "does": "trip ka pakka rule summary se alag rakhne ke liye"
+    },
+    {
+     "id": "source",
+     "label": "Source details",
+     "does": "saved fact ko speaker, time aur message se jodne ke liye"
+    },
+    {
+     "id": "restore",
+     "label": "Deletion list",
+     "does": "backup restore ke baad deleted facts phir hatane ke liye"
+    },
+    {
+     "id": "direct",
+     "label": "Required facts lookup",
+     "does": "search rank par depend kiye bina zaroori facts laane ke liye"
+    },
+    {
+     "id": "verbatim",
+     "label": "Recent messages",
+     "does": "sabse naye messages poore bhejne ke liye"
+    },
+    {
+     "id": "summary",
+     "label": "Chat summary",
+     "does": "purani chat chhoti karke context size kam karne ke liye"
+    }
+   ],
+   "done": "Ek stop ki limit isi trip tak rehti hai. Lift access har nayi request mein jaata hai aur quiet rooms ki pasand relevant hone par aati hai."
+  },
+  "canvas": {
+   "title": "Personalised snack assistant draw karo",
+   "brief": "Logged-in user snack maangta hai. App ko saved diet restrictions laani hain, relevant taste preferences dhoondhni hain aur model se suggestion lena hai. Result dikhane se pehle app ka code ingredients check karta hai. Request paths draw karo.",
+   "parts": [
+    "client",
+    "server",
+    "database",
+    "retrieval",
+    "model",
+    "queue",
+    "cdn"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "user",
+      "part": "client",
+      "x": 0.12,
+      "y": 0.5
+     },
+     {
+      "id": "app",
+      "part": "server",
+      "x": 0.44,
+      "y": 0.5
+     },
+     {
+      "id": "facts",
+      "part": "database",
+      "x": 0.82,
+      "y": 0.18
+     },
+     {
+      "id": "prefs",
+      "part": "retrieval",
+      "x": 0.82,
+      "y": 0.5
+     },
+     {
+      "id": "ai",
+      "part": "model",
+      "x": 0.82,
+      "y": 0.82
+     }
+    ],
+    "edges": [
+     [
+      "user",
+      "app"
+     ],
+     [
+      "app",
+      "facts"
+     ],
+     [
+      "app",
+      "prefs"
+     ],
+     [
+      "app",
+      "ai"
+     ]
+    ]
+   },
+   "why": {
+    "server>model": "App taiyaar context model ko bhejti hai aur result dikhane se pehle returned ingredients check karti hai.",
+    "server>retrieval": "App isi user ki preferences mein request se milte tastes search karti hai.",
+    "server>database": "App zaroori restrictions seedhe padhti hai. Read fail ho toh suggestion rok deti hai.",
+    "client>server": "App sawaal leti hai aur logged-in user ki identity use karti hai."
+   },
+   "done": "Server tay karta hai ki kiske facts padhe jaayen, model ko kya mile aur suggestion dikhaya ja sakta hai ya nahi."
+  },
+  "design": {
+   "title": "Meal subscription assistant ki memory design karo",
+   "brief": "User ko kai kitchens se lunch suggestions chahiye. Chat message se checked suggestion tak memory flow design karo. Samjhao ki user fact kaise badal ya delete kar sakta hai aur kya tumhe multiple agents chahiye.",
+   "constraints": [
+    "Chat mein 120 messages ho sakte hain. Latest 8 poore rakho.",
+    "Profile mein 240 preferences ho sakti hain. Context mein 4 search results aur zaroori restrictions ke liye alag jagah hai.",
+    "Har suggestion ko 2 checks pass karne hain, ek allergies ka aur ek diet ka.",
+    "3 independent kitchen menus hain. Ek agent har request mein 3,000 tokens use karta hai. Team 7,500 use karti hai aur suggestions mein koi improvement measure nahi hua."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Kya yaad rakhna hai chuno",
+     "points": [
+      "Poori chat mein 8 recent messages poore rakho, baaki 112 summarise karo aur meal ke pakke rules alag pin karo.",
+      "Health facts save karne se pehle poocho. Speaker, time aur source message likho. Temporary baatein, card numbers aur model ke guesses save mat karo."
+     ]
+    },
+    {
+     "heading": "Suggestion taiyaar karo aur check karo",
+     "points": [
+      "Login identity se zaroori restrictions seedhe padho. Usi user ki preferences mein se 4 tak matches search karo.",
+      "Restrictions lookup fail ho toh ruk jao. Nayi profile mein jawab na ho toh ek baar poocho aur permission se clear 'nahi' bhi save karo.",
+      "Code mein ingredients ko allergies, unke known alternate names aur diet se match karo. Adhoori lists rok do aur accepted meals ke saath poori list dikhao."
+     ]
+    },
+    {
+     "heading": "Changes aur deletions ko banaye rakho",
+     "points": [
+      "Users ko unke facts dikhao. Kya badla hai confirm karo, purani entry band karo aur updated entry kholo.",
+      "Table, index aur summary se delete karo. Source ke us hisse ko mark karo taaki saving aur model calls mein skip ho.",
+      "Restore ke liye deleted IDs rakho. Nayi chat, deletion ke baad restore aur doosre login se access test karo."
+     ]
+    },
+    {
+     "heading": "Agents ki ginti tay karo",
+     "points": [
+      "Menus parallel padhe ja sakte hain. Team 2.5 guna tokens leti hai, isliye jab tak parallel kaam ka fayda kaafi na ho, ek agent rakho.",
+      "Agar ordering jodo toh reading aur ordering agents alag hone par bhi server har request par ordering permission check kare."
+     ]
+    }
+   ],
+   "checklist": [
+    "Maine recent chat, pinned rules aur saved user facts alag rakhe.",
+    "Maine samjhaya ki consent aur login identity se memory kaise control hoti hai.",
+    "Maine failed lookup aur bina jawab wali profile ko alag handle kiya.",
+    "Maine ingredients check kiye aur restore ke baad deletion ka bhi dhyan rakha.",
+    "Maine token use aur kaam ke hisaab se agents ki ginti justify ki."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"Agar user ki zaroori restriction 9th rank par ho aur hum 6 results laayein toh kya karoge?\"",
+    "answer": [
+     "6 results mein woh chhoot jaayegi. Limit badhane par bhi koi doosri restriction chhoot sakti hai.",
+     "Har request par zaroori restrictions seedhe padho. Preferences ke liye similarity search use karo."
+    ],
+    "say": "\"Main zaroori restrictions ko context mein alag jagah dunga taaki search rank ki wajah se woh na chhootein.\""
+   },
+   {
+    "q": "\"Agar user kahe ki ab woh fish khaata hai, lekin profile mein vegetarian likha hai toh kya karoge?\"",
+    "answer": [
+     "Poocho ki kya sirf fish wali baat badli hai aur kya user update save karwana chahta hai.",
+     "Confirmation ke baad purani entry band karo aur naya rule source message aur time ke saath save karo."
+    ],
+    "say": "\"Main active rule badalne se pehle change clear karunga taaki model ko conflicting instructions na milein.\""
+   },
+   {
+    "q": "\"Agar supplier ingredient ka aisa naam use kare jo guardrail ko pata nahi hai toh kya karoge?\"",
+    "answer": [
+     "Known names wala check naya alias miss kar sakta hai. Ye claim mat karo ki woh har match pakad lega.",
+     "Pass hone wale suggestions ki poori ingredient list dikhao. List adhoori ho toh suggestion rok do."
+    ],
+    "say": "\"Main name check ki limit samjhaunga aur users ko dikhaunga ki list mein kaun se ingredients the.\""
+   }
+  ],
+  "interview": [
+   "Main pehle poochunga ki kaun se facts is chat ke liye hain, kaun se agli chats mein bhi chahiye aur kaun se user save nahi karwana chahta, kyunki model ko har request mein app ka bheja hua context hi dikhta hai.",
+   "Lambi chat mein main recent messages poore rakhunga, purane summarise karunga aur pakke rules pin karunga, phir logged-in user ki identity se approved safety facts seedhe launga aur relevant preferences search karunga.",
+   "Meal assistant mein safety lookup fail ho toh main rukunga, naye user se unknown restrictions poochunga, code mein model ke ingredients ko allergy aur diet rules se match karunga aur check karunga ki deleted fact purane messages ya restored backup se wapas na aaye.",
+   "Main ek agent se shuru karunga, kai menus padhne jaise independent kaam parallel ho sakein toh zyada agents consider karunga, fayde ko total token use se compare karunga aur server se har zaroori action ki permission check karwaunga."
+  ],
+  "cheatsheet": {
+   "title": "Memory aur agents ek nazar mein",
+   "points": [
+    "Recent messages rakho, purane summarise karo aur pakke rules pin karo.",
+    "Sensitive facts save karne se pehle poocho. Speaker, time aur source message rakho.",
+    "Login identity use karo. Safety facts seedhe lao aur preferences search karo.",
+    "Timeout par safety ka pata nahi chalta. Ruko aur wajah batao. Naye users se seedha poocho.",
+    "Model output code mein check karo. Har copy se fact delete karo aur restore ke baad reuse roko.",
+    "Parallel kaam ka fayda total tokens se compare karo. Permissions server par enforce karo."
+   ]
+  }
+ }
+}

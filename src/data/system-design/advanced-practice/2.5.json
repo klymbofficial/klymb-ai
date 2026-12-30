@@ -1,0 +1,914 @@
+{
+ "en": {
+  "pre": [
+   {
+    "id": "adv-2.5-pre-1",
+    "scenario": "A ticket booking server stops answering. Its backup can take bookings, but a network fault could also explain the silence.",
+    "prompt": "What is the biggest risk if the backup starts taking bookings immediately?",
+    "choices": [
+     {
+      "text": "Both servers could sell the same seat.",
+      "why": "The first server may still be serving customers. The two servers could accept conflicting bookings.",
+      "best": true
+     },
+     {
+      "text": "The backup could receive more page views.",
+      "why": "Extra traffic is possible, but selling one seat twice is a more serious failure."
+     },
+     {
+      "text": "The first server could lose its saved bookings.",
+      "why": "Starting the backup does not itself erase saved bookings on the first server."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.5-pre-2",
+    "scenario": "A shopping app shows 'Order confirmed' as soon as its main database saves an order. The database fails before the backup gets a copy.",
+    "prompt": "What might the customer see when the backup takes over?",
+    "choices": [
+     {
+      "text": "The order appears twice in the order history.",
+      "why": "There was no second order request or duplicate copy in this case."
+     },
+     {
+      "text": "The confirmed order is missing from the history.",
+      "why": "The backup took over without receiving the order that the customer saw confirmed.",
+      "best": true
+     },
+     {
+      "text": "The order appears with a new delivery address.",
+      "why": "A missing copy explains a missing order. There is no evidence of an address change."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-2.5-post-1",
+    "scenario": "An interviewer gives you seven voting databases. A network fault leaves the old leader with two followers. The other four can communicate and have up-to-date logs.",
+    "prompt": "Which group can confirm new orders under majority rules?",
+    "choices": [
+     {
+      "text": "The three with the old leader can keep confirming.",
+      "why": "Three votes fall short of the four needed. The old leader cannot gather enough copies."
+     },
+     {
+      "text": "Both groups can confirm after separate local elections.",
+      "why": "A majority is counted across all seven voters. A local majority of three is insufficient."
+     },
+     {
+      "text": "The four can confirm after electing a leader.",
+      "why": "Four is more than half of seven. This group can elect a leader and save each new order on four servers.",
+      "best": true
+     },
+     {
+      "text": "Both groups must wait for the network to recover.",
+      "why": "The group of four already has enough voters to make progress."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.5-post-2",
+    "scenario": "In an interview, a voter has 86 log entries ending in term 14. Candidate P has 92 ending in term 13. Candidate Q has 84 ending in term 15. The voter has not voted in the new election.",
+    "prompt": "Which candidate passes this voter's log freshness check?",
+    "choices": [
+     {
+      "text": "P, because its log has the most entries.",
+      "why": "P's last entry has an older term. Extra entries do not outweigh that difference."
+     },
+     {
+      "text": "Q, because its last entry has a newer term.",
+      "why": "Compare the last entry's term first. Log length breaks a tie when those terms match.",
+      "best": true
+     },
+     {
+      "text": "Both, because each leads on one log measure.",
+      "why": "The checks have an order. P fails the term comparison before length matters."
+     },
+     {
+      "text": "Neither, because neither matches the voter's log length.",
+      "why": "Matching lengths are unnecessary. Q's newer last term passes the check."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.5-post-3",
+    "scenario": "On call, you see six leader changes in 20 minutes. Each follows a network pause of 1.5 seconds. The heartbeat timeout is 1 second. No database process restarted.",
+    "prompt": "What should you investigate first?",
+    "choices": [
+     {
+      "text": "Shorten the timeout to detect failures more quickly.",
+      "why": "A shorter timeout makes ordinary pauses even more likely to trigger elections."
+     },
+     {
+      "text": "Add a voter to reduce the number of elections.",
+      "why": "More voters do not fix heartbeat delays that exceed the timeout."
+     },
+     {
+      "text": "Restart the leader after each missed heartbeat message.",
+      "why": "A missed heartbeat can indicate a network pause. Restarting a healthy leader adds disruption."
+     },
+     {
+      "text": "Check network pauses and tune the heartbeat timeout.",
+      "why": "The pauses exceed the timeout. Allowing more time may reduce unnecessary elections, but a real crash will take longer to detect.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-2.5-post-4",
+    "scenario": "After a Postgres failover, the database dashboard shows R as leader and S as a read-only replica. Your app logs 'cannot execute UPDATE in a read-only transaction'. The failing pooled connections still point to S.",
+    "prompt": "What should the app do first?",
+    "choices": [
+     {
+      "text": "Close stale connections and reconnect to the current leader.",
+      "why": "The pool still sends writes to S. Fresh connections through the updated leader address can reach R.",
+      "best": true
+     },
+     {
+      "text": "Retry each failed update using the same pooled connection.",
+      "why": "That connection still points to a read-only replica. Retrying there does not change its role."
+     },
+     {
+      "text": "Increase the pool size while keeping the old database address.",
+      "why": "More connections to S will still send writes to the wrong server."
+     },
+     {
+      "text": "Trigger another election before refreshing the app's database connections.",
+      "why": "R is already leader. Another election introduces a pause without repairing the stale connections."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.5-post-5",
+    "scenario": "A team proposes a three-voter election for an inventory service. A voter saves its current term on disk but keeps its vote in memory. It votes for P, restarts, then gets a request from Q in the same term.",
+    "prompt": "Which flaw could let two candidates win the same term?",
+    "choices": [
+     {
+      "text": "Candidates count their own votes toward the majority.",
+      "why": "Self-voting is valid. Each candidate still needs another vote to win here."
+     },
+     {
+      "text": "The election needs two votes instead of three.",
+      "why": "Two out of three is a majority. Any two such majorities share a voter."
+     },
+     {
+      "text": "A restart can erase the voter's earlier choice.",
+      "why": "The voter could support both P and Q in one term. Persisting the term and vote prevents this after a restart.",
+      "best": true
+     },
+     {
+      "text": "Both candidates can request votes in the same term.",
+      "why": "Competing requests can split votes. With one durable vote per voter per term, two candidates cannot both win."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-2.5-est-1",
+    "prompt": "How long are new bookings paused during this failover?",
+    "given": [
+     "Detecting the failure takes 6 seconds.",
+     "The election takes 3 seconds.",
+     "Switching app traffic takes 5 seconds. The three steps run one after another."
+    ],
+    "unit": "s",
+    "answer": 14,
+    "tolerance": 0.05,
+    "working": [
+     "Detection plus election takes 6 + 3 = 9 seconds.",
+     "Add the traffic switch to get 9 + 5 = 14 seconds."
+    ]
+   },
+   {
+    "id": "adv-2.5-est-2",
+    "prompt": "How many additional servers must save a new write before the leader confirms it?",
+    "given": [
+     "There are nine voting servers, each storing data.",
+     "A majority must save the write. The leader has already saved it."
+    ],
+    "unit": "servers",
+    "answer": 4,
+    "tolerance": 0.05,
+    "working": [
+     "Half of nine is 4.5, so a majority needs 5 servers.",
+     "Count the leader once. That leaves 5 - 1 = 4 additional servers."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Recover a train seat reservation",
+   "intro": "Match each job to the action that keeps the booking safe during failover.",
+   "given": "The booking leader stops sending heartbeats. Two of three databases can still communicate. A passenger is waiting for a reply to booking K42.",
+   "rows": [
+    [
+     "detect",
+     "check",
+     "elect"
+    ],
+    [
+     "block",
+     "route",
+     "resolve"
+    ]
+   ],
+   "rowLabels": [
+    "Choose a leader",
+    "Resume bookings"
+   ],
+   "slots": {
+    "detect": {
+     "role": "Decide when silence warrants an election",
+     "answer": "timeout"
+    },
+    "check": {
+     "role": "Reject a candidate whose write history is older",
+     "answer": "freshness"
+    },
+    "elect": {
+     "role": "Give the candidate enough support to win",
+     "answer": "votes"
+    },
+    "block": {
+     "role": "Refuse messages carrying the old leader's number",
+     "answer": "term"
+    },
+    "route": {
+     "role": "Move app connections to the winner",
+     "answer": "connect"
+    },
+    "resolve": {
+     "role": "Find out whether K42 was saved before retrying",
+     "answer": "status"
+    }
+   },
+   "chips": [
+    {
+     "id": "timeout",
+     "label": "Heartbeat timeout",
+     "does": "waiting a chosen interval for the next heartbeat"
+    },
+    {
+     "id": "votes",
+     "label": "Two of three votes",
+     "does": "establishing a majority in this election"
+    },
+    {
+     "id": "freshness",
+     "label": "Log freshness check",
+     "does": "comparing last entry terms, then lengths if tied"
+    },
+    {
+     "id": "status",
+     "label": "K42 status lookup",
+     "does": "checking the result using the original booking ID"
+    },
+    {
+     "id": "term",
+     "label": "Stale term rejection",
+     "does": "blocking writes tagged with a lower term than the receiver knows"
+    },
+    {
+     "id": "newid",
+     "label": "New booking ID",
+     "does": "starting a separate booking request"
+    },
+    {
+     "id": "local",
+     "label": "Local save confirmation",
+     "does": "replying before another server saves the booking"
+    },
+    {
+     "id": "connect",
+     "label": "Reconnect to leader",
+     "does": "replacing connections that still point to the former leader"
+    }
+   ],
+   "done": "The new leader has majority support. The app checks K42 and retries with K42 if missing. The server must save the unique ID and reserve the seat in one transaction."
+  },
+  "canvas": {
+   "title": "Draw the booking write path",
+   "brief": "Show a passenger submitting a booking, an app handling it, and a three-database cluster with one current leader and two followers. Both followers should receive copies. Confirmation needs one follower to save the write in addition to the leader. Draw the normal request and replication paths.",
+   "parts": [
+    "client",
+    "server",
+    "database",
+    "replica",
+    "cache",
+    "queue"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "passenger",
+      "part": "client",
+      "x": 0.1,
+      "y": 0.5
+     },
+     {
+      "id": "app",
+      "part": "server",
+      "x": 0.35,
+      "y": 0.5
+     },
+     {
+      "id": "leader",
+      "part": "database",
+      "x": 0.6,
+      "y": 0.5
+     },
+     {
+      "id": "east",
+      "part": "replica",
+      "x": 0.87,
+      "y": 0.25
+     },
+     {
+      "id": "west",
+      "part": "replica",
+      "x": 0.87,
+      "y": 0.75
+     }
+    ],
+    "edges": [
+     [
+      "passenger",
+      "app"
+     ],
+     [
+      "app",
+      "leader"
+     ],
+     [
+      "leader",
+      "east"
+     ],
+     [
+      "leader",
+      "west"
+     ]
+    ]
+   },
+   "why": {
+    "database>replica": "The leader sends a copy to this follower. Its saved copy can complete the majority.",
+    "server>database": "The app sends writes to the current leader and reconnects if leadership changes.",
+    "client>server": "The passenger sends a booking request with a booking ID."
+   },
+   "done": "The leader sends both copies and waits for at least one follower to save the write. If both followers are unavailable, confirmation stops."
+  },
+  "design": {
+   "title": "Keep concert bookings safe through failover",
+   "brief": "Design failover for a concert booking app. Explain how a new leader takes over, how the old one rejoins, and what a customer sees if the booking reply gets lost.",
+   "constraints": [
+    "Use 3 voting databases that each store booking data.",
+    "Keep confirming bookings with 1 database down if the other 2 can communicate and elect an eligible leader.",
+    "A confirmed booking must survive 1 server failure. One booking ID must reserve at most 1 seat in this flow.",
+    "Assume 4 seconds for detection, 3 for voting and 6 for routing, in sequence."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Set the confirmation rule",
+     "points": [
+      "Send writes to the current leader. Confirm a new booking after the leader and at least one follower save it.",
+      "This adds a wait for replication. A local confirmation could leave the next leader without the booking."
+     ]
+    },
+    {
+     "heading": "Elect an eligible replacement",
+     "points": [
+      "Use the database's built-in failover. Treat a heartbeat timeout as a reason to start an election, not proof of a crash.",
+      "Require two votes in a new term. Each voter saves its term and vote on disk so it cannot vote twice in that term.",
+      "Compare last entry terms first, then log lengths on a tie. Reject a candidate behind the voter."
+     ]
+    },
+    {
+     "heading": "Handle the former leader",
+     "points": [
+      "Servers that know the higher term reject lower-term writes. An isolated old leader cannot confirm with one copy.",
+      "On seeing the higher term, the old leader steps down. It replaces conflicting unconfirmed entries and copies missing entries from the leader.",
+      "For a fresh seat count, the leader checks its authority with a majority and applies confirmed writes before answering."
+     ]
+    },
+    {
+     "heading": "Recover the customer request",
+     "points": [
+      "Expect a 4 + 3 + 6 = 13 second pause under these assumptions. Show the booking as pending.",
+      "Update the leader address, close stale connections and check the original booking ID on the new leader.",
+      "If missing, retry with the same ID. Save the unique ID and reserve the seat in one transaction to prevent a duplicate reservation.",
+      "Test a planned leader change. Track leader changes, replication lag and total failover time."
+     ]
+    }
+   ],
+   "checklist": [
+    "I explained why two saved copies are needed before confirmation.",
+    "I explained how voters check logs and remember their votes after a restart.",
+    "I showed why the isolated leader cannot confirm a booking.",
+    "I included routing time and explained the pending state.",
+    "I used the original booking ID to prevent duplicate reservations on retry."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"What if we use two databases and a third server that just votes?\"",
+    "answer": [
+     "The third vote can help elect a leader, but it stores no booking data.",
+     "If one database fails, the remaining database cannot get a second saved copy from that voter.",
+     "Use three data-bearing servers if confirmations must continue with two saved copies after one failure."
+    ],
+    "say": "\"A vote helps elect a leader, but it cannot replace a saved copy of a booking.\""
+   },
+   {
+    "q": "\"What if I ask you to use Paxos instead of Raft?\"",
+    "answer": [
+     "Both need a majority to agree on one decision, so the safety idea is the same.",
+     "In Paxos, a server first asks a majority to promise that they will ignore smaller proposal numbers. If any of them had already accepted a value, it must continue with the one that has the highest number. Then it asks a majority to accept that value.",
+     "Multi-Paxos keeps one leader, so later writes need only the second step."
+    ],
+    "say": "\"Both decide by majority. I would explain Raft because its steps are clear, and I would use whichever one our database already has.\""
+   },
+   {
+    "q": "\"What if the old leader still answers seat availability queries during a network split?\"",
+    "answer": [
+     "It may miss bookings confirmed by the new leader and show too many available seats.",
+     "For a current answer, require the leader to verify leadership with a majority and apply confirmed writes first."
+    ],
+    "say": "\"If the server cannot reach a majority, I won't present its seat count as current.\""
+   }
+  ],
+  "interview": [
+   "For a booking service, I'd use three data-bearing voters and confirm a new write once the leader and one follower have saved it, because an early local confirmation can be lost in failover.",
+   "If heartbeats stop beyond the timeout, the database's failover system starts an election in a higher term, requires two votes and checks log freshness by comparing the last entry's term before looking at length.",
+   "Each voter persists its term and vote, so two candidates cannot win the same term, and an isolated former leader cannot confirm new writes because it lacks a majority.",
+   "I'd include detection, voting and traffic switching in the outage estimate, show pending while the app reconnects, then check the original booking ID and retry with that ID if needed, saving it and reserving the seat in one transaction."
+  ],
+  "cheatsheet": {
+   "title": "Failover decisions to remember",
+   "points": [
+    "Heartbeat silence can mean a crash, a slow server or a network fault. Tune the timeout accordingly.",
+    "A majority is more than half of all voters. Persist each voter's current term and vote on disk (one vote per term).",
+    "In Raft, compare the last log entry's term first, then the length if terms match. Paxos also decides by majority, first with promises and then with accepts.",
+    "Wait for a majority to save important writes. Async confirmation risks losing recent writes.",
+    "Reject lower-term writes. For fresh reads, verify leadership with a majority and apply confirmed writes.",
+    "Count detection, election and routing time. Reconnect, check status and retry with the same ID if missing."
+   ]
+  }
+ },
+ "hi": {
+  "pre": [
+   {
+    "id": "adv-2.5-pre-1",
+    "scenario": "Ticket booking server jawab dena band kar deta hai. Backup bookings le sakta hai, lekin network ki dikkat se bhi aisa ho sakta hai.",
+    "prompt": "Agar backup turant bookings lene lage, toh sabse bada risk kya hai?",
+    "choices": [
+     {
+      "text": "Dono servers ek hi seat bech sakte hain.",
+      "why": "Pehla server abhi bhi customers ki requests le raha ho sakta hai. Dono servers ki bookings takra sakti hain.",
+      "best": true
+     },
+     {
+      "text": "Backup par zyada page views aa sakte hain.",
+      "why": "Traffic badh sakta hai, lekin ek seat do baar bechna zyada badi dikkat hai."
+     },
+     {
+      "text": "Pehle server ki saved bookings mit sakti hain.",
+      "why": "Backup shuru karne se pehle server ki saved bookings apne aap nahi mitti."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.5-pre-2",
+    "scenario": "Ek shopping app apne main database mein order save hote hi 'Order confirmed' dikha deta hai. Backup ko copy milne se pehle database fail ho jaata hai.",
+    "prompt": "Backup ke kaam sambhaalne par customer ko kya dikh sakta hai?",
+    "choices": [
+     {
+      "text": "Order history mein wahi order do baar dikhta hai.",
+      "why": "Is case mein doosri order request ya duplicate copy nahi thi."
+     },
+     {
+      "text": "Confirmed order history mein dikh hi nahi raha.",
+      "why": "Customer ko confirmation mila tha, lekin backup ne bina order ki copy mile kaam sambhaal liya.",
+      "best": true
+     },
+     {
+      "text": "Order ek naye delivery address ke saath dikhta hai.",
+      "why": "Copy na milne se order gayab ho sakta hai. Address badalne ki koi wajah nahi di gayi hai."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-2.5-post-1",
+    "scenario": "Interviewer tumhe saat voting databases deta hai. Network fault ke baad purane leader ke saath do followers reh jaate hain. Baaki chaar aapas mein baat kar sakte hain aur unke logs up to date hain.",
+    "prompt": "Majority ke rule se kaunsa group naye orders confirm kar sakta hai?",
+    "choices": [
+     {
+      "text": "Purane leader wale teen databases orders confirm karte reh sakte hain.",
+      "why": "Chaar votes chahiye aur yahan teen hain. Purana leader kaafi copies save nahi karwa sakta."
+     },
+     {
+      "text": "Dono groups apne elections ke baad confirm kar sakte hain.",
+      "why": "Majority saaton voters mein se gini jaati hai. Teen ke group ki local majority kaafi nahi hai."
+     },
+     {
+      "text": "Chaar wala group leader chunkar confirm kar sakta hai.",
+      "why": "Chaar, saat ke aadhe se zyada hai. Yeh group leader chun sakta hai aur har naya order chaar servers par save kar sakta hai.",
+      "best": true
+     },
+     {
+      "text": "Dono groups ko network theek hone ka wait karna hoga.",
+      "why": "Chaar wale group ke paas kaam aage badhaane ke liye kaafi voters hain."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.5-post-2",
+    "scenario": "Interview mein ek voter ke log mein 86 entries hain aur last term 14 hai. Candidate P ki 92 entries ka last term 13 hai. Q ki 84 entries ka last term 15 hai. Voter ne naye election mein abhi vote nahi diya hai.",
+    "prompt": "Is voter ke log freshness check mein kaunsa candidate pass hoga?",
+    "choices": [
+     {
+      "text": "P, kyunki uske log mein sabse zyada entries hain.",
+      "why": "P ki last entry ka term purana hai. Zyada entries hone se yeh fark nahi mitta."
+     },
+     {
+      "text": "Q, kyunki uski last entry ka term naya hai.",
+      "why": "Pehle last entry ka term compare karo. Terms barabar hon tab log ki length dekho.",
+      "best": true
+     },
+     {
+      "text": "Dono, kyunki har candidate ek measure mein aage hai.",
+      "why": "Checks ka ek order hai. Length dekhne se pehle hi P term comparison mein fail ho jaata hai."
+     },
+     {
+      "text": "Koi bhi nahi, kyunki kisi ki length voter jaisi nahi hai.",
+      "why": "Length barabar hona zaroori nahi hai. Q ka naya last term check pass kar leta hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.5-post-3",
+    "scenario": "On call tumhe 20 minute mein chhe leader changes dikhte hain. Har change se pehle network 1.5 second rukta hai. Heartbeat timeout 1 second hai. Koi database process restart nahi hua.",
+    "prompt": "Tum sabse pehle kya check karoge?",
+    "choices": [
+     {
+      "text": "Failures jaldi pakadne ke liye timeout aur ghatao.",
+      "why": "Chhote timeout se normal pauses par bhi election hone ka chance badhega."
+     },
+     {
+      "text": "Elections kam karne ke liye ek voter aur jodo.",
+      "why": "Voters badhaane se timeout se lambi heartbeat delay theek nahi hoti."
+     },
+     {
+      "text": "Har missed heartbeat ke baad leader ko restart karo.",
+      "why": "Heartbeat network pause se bhi miss ho sakti hai. Healthy leader restart karne se aur rukawat aayegi."
+     },
+     {
+      "text": "Network pauses dekho aur heartbeat timeout tune karo.",
+      "why": "Pauses timeout se lambe hain. Zyada wait karne se bekaar ke elections kam ho sakte hain, lekin asli crash pakadne mein zyada waqt lagega.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-2.5-post-4",
+    "scenario": "Postgres failover ke baad dashboard par R leader hai aur S read-only replica hai. App ke logs mein 'cannot execute UPDATE in a read-only transaction' aa raha hai. Fail ho rahe pooled connections abhi bhi S se jude hain.",
+    "prompt": "App ko sabse pehle kya karna chahiye?",
+    "choices": [
+     {
+      "text": "Purane connections band karke current leader se dobara judo.",
+      "why": "Pool abhi bhi S ko writes bhej raha hai. Updated leader address se naye connections R tak pahunch sakte hain.",
+      "best": true
+     },
+     {
+      "text": "Har failed update ko usi pooled connection se retry karo.",
+      "why": "Woh connection abhi bhi read-only replica par hai. Wahin retry karne se uska role nahi badlega."
+     },
+     {
+      "text": "Purana database address rakhkar connection pool ka size badhao.",
+      "why": "S se aur connections banaane par bhi writes galat server par jaayengi."
+     },
+     {
+      "text": "App ke database connections refresh karne se pehle naya election karao.",
+      "why": "R pehle se leader hai. Naya election purane connections theek kiye bina kaam rok dega."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.5-post-5",
+    "scenario": "Team inventory service ke liye teen voters ka election propose karti hai. Voter current term disk par save karta hai, lekin vote memory mein rakhta hai. Woh P ko vote dekar restart hota hai, phir usi term mein Q ki request aati hai.",
+    "prompt": "Kis kami se ek hi term mein do candidates jeet sakte hain?",
+    "choices": [
+     {
+      "text": "Candidates majority mein apna vote bhi ginte hain.",
+      "why": "Khud ko vote dena valid hai. Yahan jeetne ke liye har candidate ko ek aur vote chahiye."
+     },
+     {
+      "text": "Election mein teen ki jagah do votes chahiye.",
+      "why": "Teen mein se do majority hai. Aisi koi bhi do majorities mein ek voter common hoga."
+     },
+     {
+      "text": "Restart se voter ki pehli choice mit sakti hai.",
+      "why": "Voter ek term mein P aur Q dono ko vote de sakta hai. Term aur vote disk par save karne se restart ke baad bhi yeh nahi hoga.",
+      "best": true
+     },
+     {
+      "text": "Dono candidates ek hi term mein votes maang sakte hain.",
+      "why": "Requests takraane se votes bant sakte hain. Har voter ka ek vote per term disk par save ho toh dono jeet nahi sakte."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-2.5-est-1",
+    "prompt": "Is failover mein nayi bookings kitni der ruki rahengi?",
+    "given": [
+     "Failure pakadne mein 6 second lagte hain.",
+     "Election mein 3 second lagte hain.",
+     "App ka traffic modne mein 5 second lagte hain. Teeno steps ek ke baad ek hote hain."
+    ],
+    "unit": "s",
+    "answer": 14,
+    "tolerance": 0.05,
+    "working": [
+     "Detection aur election mein 6 + 3 = 9 second lagte hain.",
+     "Traffic switch jodkar 9 + 5 = 14 second milte hain."
+    ]
+   },
+   {
+    "id": "adv-2.5-est-2",
+    "prompt": "Leader ke confirm karne se pehle kitne aur servers ko nayi write save karni hogi?",
+    "given": [
+     "Nau voting servers hain aur sab data rakhte hain.",
+     "Majority ko write save karni hai. Leader use pehle hi save kar chuka hai."
+    ],
+    "unit": "servers",
+    "answer": 4,
+    "tolerance": 0.05,
+    "working": [
+     "Nau ka aadha 4.5 hai, isliye majority ke liye 5 servers chahiye.",
+     "Leader ko ek baar gino. Ab 5 - 1 = 4 aur servers chahiye."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Train seat reservation ko recover karo",
+   "intro": "Har kaam ko us action se match karo jo failover mein booking ko safe rakhe.",
+   "given": "Booking leader ki heartbeats band ho gayi hain. Teen mein se do databases abhi bhi aapas mein baat kar sakte hain. Passenger booking K42 ke jawab ka wait kar raha hai.",
+   "rows": [
+    [
+     "detect",
+     "check",
+     "elect"
+    ],
+    [
+     "block",
+     "route",
+     "resolve"
+    ]
+   ],
+   "rowLabels": [
+    "Leader chuno",
+    "Bookings phir shuru karo"
+   ],
+   "slots": {
+    "detect": {
+     "role": "Tay karo ki kitni der ki khamoshi par election shuru ho",
+     "answer": "timeout"
+    },
+    "check": {
+     "role": "Purani write history wale candidate ko reject karo",
+     "answer": "freshness"
+    },
+    "elect": {
+     "role": "Candidate ko jeetne ke liye kaafi support do",
+     "answer": "votes"
+    },
+    "block": {
+     "role": "Purane leader ke number wale messages reject karo",
+     "answer": "term"
+    },
+    "route": {
+     "role": "App ke connections ko jeetne wale server par le jao",
+     "answer": "connect"
+    },
+    "resolve": {
+     "role": "Retry se pehle pata karo ki K42 save hui thi ya nahi",
+     "answer": "status"
+    }
+   },
+   "chips": [
+    {
+     "id": "timeout",
+     "label": "Heartbeat timeout",
+     "does": "agli heartbeat ke liye tay waqt tak rukne ke liye"
+    },
+    {
+     "id": "votes",
+     "label": "Teen mein do votes",
+     "does": "is election mein majority paane ke liye"
+    },
+    {
+     "id": "freshness",
+     "label": "Log freshness check",
+     "does": "last entry ke terms aur tie par lengths compare karne ke liye"
+    },
+    {
+     "id": "status",
+     "label": "K42 status check",
+     "does": "original booking ID se result check karne ke liye"
+    },
+    {
+     "id": "term",
+     "label": "Purana term reject karo",
+     "does": "receiver ke known term se chhote term wali writes rokne ke liye"
+    },
+    {
+     "id": "newid",
+     "label": "Nayi booking ID",
+     "does": "alag booking request shuru karne ke liye"
+    },
+    {
+     "id": "local",
+     "label": "Local save par confirmation",
+     "does": "doosre server par booking save hone se pehle jawab dene ke liye"
+    },
+    {
+     "id": "connect",
+     "label": "Leader se dobara judo",
+     "does": "purane leader wale connections badalne ke liye"
+    }
+   ],
+   "done": "Naye leader ke paas majority hai. App K42 check karti hai aur booking na mile toh K42 se hi retry karti hai. Server ko unique ID save karna aur seat reserve karna ek hi transaction mein karna hoga."
+  },
+  "canvas": {
+   "title": "Booking ka write path banao",
+   "brief": "Passenger booking bhejta hai aur app use handle karti hai. Teen databases ke cluster mein ek current leader aur do followers dikhao. Dono followers ko copies milni chahiye. Confirmation ke liye leader ke saath ek follower ko bhi write save karni hai. Normal request aur replication ke paths banao.",
+   "parts": [
+    "client",
+    "server",
+    "database",
+    "replica",
+    "cache",
+    "queue"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "passenger",
+      "part": "client",
+      "x": 0.1,
+      "y": 0.5
+     },
+     {
+      "id": "app",
+      "part": "server",
+      "x": 0.35,
+      "y": 0.5
+     },
+     {
+      "id": "leader",
+      "part": "database",
+      "x": 0.6,
+      "y": 0.5
+     },
+     {
+      "id": "east",
+      "part": "replica",
+      "x": 0.87,
+      "y": 0.25
+     },
+     {
+      "id": "west",
+      "part": "replica",
+      "x": 0.87,
+      "y": 0.75
+     }
+    ],
+    "edges": [
+     [
+      "passenger",
+      "app"
+     ],
+     [
+      "app",
+      "leader"
+     ],
+     [
+      "leader",
+      "east"
+     ],
+     [
+      "leader",
+      "west"
+     ]
+    ]
+   },
+   "why": {
+    "database>replica": "Leader is follower ko copy bhejta hai. Iski saved copy se majority poori ho sakti hai.",
+    "server>database": "App current leader ko writes bhejti hai aur leader badalne par dobara connect karti hai.",
+    "client>server": "Passenger booking ID ke saath request bhejta hai."
+   },
+   "done": "Leader dono copies bhejta hai aur kam se kam ek follower ke save karne ka wait karta hai. Dono followers unavailable hon toh confirmation ruk jaata hai."
+  },
+  "design": {
+   "title": "Failover mein concert bookings safe rakho",
+   "brief": "Concert booking app ka failover design karo. Samjhao naya leader kaise kaam sambhaalega, purana kaise wapas judega aur booking ka jawab kho jaaye toh customer ko kya dikhega.",
+   "constraints": [
+    "3 voting databases use karo jo sab booking data rakhte hain.",
+    "1 database down ho toh bhi bookings confirm karo agar baaki 2 baat kar sakein aur eligible leader chun sakein.",
+    "1 server fail hone par confirmed booking bachni chahiye. Is flow mein ek booking ID se zyada se zyada 1 seat reserve ho.",
+    "Maan lo detection mein 4 second, voting mein 3 aur routing mein 6 second lagte hain, ek ke baad ek."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Confirmation ka rule tay karo",
+     "points": [
+      "Writes current leader ko bhejo. Leader aur kam se kam ek follower ke save karne par nayi booking confirm karo.",
+      "Ismein replication ka wait judta hai. Local confirmation dene par naye leader ke paas booking missing ho sakti hai."
+     ]
+    },
+    {
+     "heading": "Eligible naya leader chuno",
+     "points": [
+      "Database ka built-in failover use karo. Heartbeat timeout par election shuru karo, crash pakka mat maano.",
+      "Naye term mein do votes chahiye. Har voter term aur vote disk par save kare taaki us term mein dobara vote na de.",
+      "Pehle last entry ke terms compare karo, phir tie par log lengths. Voter se peeche wale candidate ko reject karo."
+     ]
+    },
+    {
+     "heading": "Purane leader ko sambhaalo",
+     "points": [
+      "Bada term jaanne wale servers chhote term ki writes reject karte hain. Alag pada purana leader ek copy se confirm nahi kar sakta.",
+      "Bada term dekhkar purana leader follower ban jaata hai. Woh takraane wali unconfirmed entries hataakar leader se missing entries copy karta hai.",
+      "Fresh seat count ke liye leader majority se apni leadership check karta hai aur jawab se pehle confirmed writes apply karta hai."
+     ]
+    },
+    {
+     "heading": "Customer ki request recover karo",
+     "points": [
+      "In assumptions ke hisaab se 4 + 3 + 6 = 13 second ka pause hoga. Booking pending dikhao.",
+      "Leader address update karo, purane connections band karo aur naye leader par original booking ID check karo.",
+      "Booking na mile toh usi ID se retry karo. Duplicate reservation rokne ke liye unique ID save karna aur seat reserve karna ek hi transaction mein rakho.",
+      "Planned leader change test karo. Leader changes, replication lag aur total failover time track karo."
+     ]
+    }
+   ],
+   "checklist": [
+    "Maine samjhaya ki confirmation se pehle do saved copies kyun chahiye.",
+    "Maine bataya ki voters logs kaise check karte hain aur restart ke baad vote kaise yaad rakhte hain.",
+    "Maine dikhaya ki alag pada leader booking confirm kyun nahi kar sakta.",
+    "Maine routing time joda aur pending state samjhaayi.",
+    "Maine retry par duplicate reservation rokne ke liye original booking ID use ki."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"Agar hum do databases rakhein aur teesra server bas vote de toh?\"",
+    "answer": [
+     "Teesra vote leader chunne mein madad kar sakta hai, lekin woh booking data nahi rakhta.",
+     "Ek database fail ho toh bacha hua database us voter par doosri copy save nahi karwa sakta.",
+     "Ek failure ke baad bhi do saved copies ke saath confirmation chahiye toh teeno servers par data rakho."
+    ],
+    "say": "\"Vote se leader chun sakte hain, lekin woh booking ki saved copy ki jagah nahi le sakta.\""
+   },
+   {
+    "q": "\"Agar main kahoon ki Raft ki jagah Paxos use karo toh?\"",
+    "answer": [
+     "Dono mein ek faisle ke liye majority chahiye, isliye safety ka idea same hai.",
+     "Paxos mein server pehle majority se vaada leta hai ki woh chhote proposal number nahi maanegi. Agar unmein se kisi ne pehle koi value maani thi, toh sabse bade number wali value hi aage badhani hoti hai. Phir woh majority se us value ko maanne ke liye kehta hai.",
+     "Multi-Paxos mein ek leader rehta hai, isliye aage ke writes mein sirf doosra step lagta hai."
+    ],
+    "say": "\"Dono majority se faisla karte hain. Main Raft samjhaunga kyunki uske steps saaf hain, aur wahi use karunga jo hamare database mein pehle se hai.\""
+   },
+   {
+    "q": "\"Agar network split mein purana leader abhi bhi seat availability ki queries ka jawab de raha ho toh?\"",
+    "answer": [
+     "Uske paas naye leader ki confirmed bookings missing ho sakti hain aur woh zyada seats available dikha sakta hai.",
+     "Current jawab ke liye leader pehle majority se leadership verify kare aur confirmed writes apply kare."
+    ],
+    "say": "\"Agar server majority tak nahi pahunch sakta, toh main uska seat count current batakar nahi dikhaunga.\""
+   }
+  ],
+  "interview": [
+   "Booking service ke liye main teen data rakhne wale voters use karunga aur nayi write tab confirm karunga jab leader aur ek follower use save kar lein, kyunki jaldi diya gaya local confirmation failover mein kho sakta hai.",
+   "Heartbeat timeout beet jaaye toh database ka failover system bade term mein election shuru karega, jismein jeetne ke liye do votes chahiye honge, aur log ki length se pehle last entry ka term compare karega.",
+   "Har voter apna term aur vote disk par save karta hai, isliye ek term mein do candidates nahi jeet sakte aur alag pada purana leader majority ke bina nayi writes confirm nahi kar sakta.",
+   "Main outage ke estimate mein detection, voting aur traffic switch jodunga, app ke reconnect hone tak pending dikhaunga, phir original booking ID check karke zaroorat par usi ID se retry karunga aur ID save karna aur seat reserve karna ek transaction mein rakhunga."
+  ],
+  "cheatsheet": {
+   "title": "Failover ke zaroori faisle",
+   "points": [
+    "Heartbeat rukne ki wajah crash, slow server ya network fault ho sakti hai. Timeout us hisaab se tune karo.",
+    "Majority sab voters ke aadhe se zyada hoti hai. Har voter ka current term aur vote disk par save karo (har term mein sirf ek vote).",
+    "Raft mein pehle last log entry ka term dekho, aur terms same hon toh length. Paxos bhi majority se faisla karta hai, pehle promise aur phir accept.",
+    "Important writes ke liye majority ke save karne ka wait karo. Async confirmation mein recent writes kho sakti hain.",
+    "Chhote term ki writes reject karo. Fresh reads ke liye majority se leadership verify karo aur confirmed writes apply karo.",
+    "Detection, election aur routing ka time gino. Reconnect karo, status dekho aur request na mile toh usi ID se retry karo."
+   ]
+  }
+ }
+}

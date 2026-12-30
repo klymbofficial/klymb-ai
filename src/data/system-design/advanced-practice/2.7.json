@@ -1,0 +1,900 @@
+{
+ "en": {
+  "pre": [
+   {
+    "id": "adv-2.7-pre-1",
+    "scenario": "A college portal takes 30 ms to prepare a result. Students near the server see it quickly. Students overseas wait nearly a second.",
+    "prompt": "What would you measure first?",
+    "choices": [
+     {
+      "text": "Time spent travelling across the network",
+      "why": "The same server responds quickly, but the wait changes with location. The network journey could explain the gap.",
+      "best": true
+     },
+     {
+      "text": "Time spent preparing the result again",
+      "why": "You already know preparation takes 30 ms. That leaves most of the wait unexplained."
+     },
+     {
+      "text": "Time spent updating the college records",
+      "why": "There is no sign that opening a result requires updating records."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.7-pre-2",
+    "scenario": "A language learning app offers live speaking practice and a downloadable workbook. The network loses a small piece of each.",
+    "prompt": "Where would skipping the missing piece make sense?",
+    "choices": [
+     {
+      "text": "Skip a piece of the workbook",
+      "why": "A missing piece can leave the workbook incomplete or unreadable."
+     },
+     {
+      "text": "Skip a brief bit of live speech",
+      "why": "A brief gap can be less disruptive than pausing the conversation for old audio.",
+      "best": true
+     },
+     {
+      "text": "Skip a small piece of each",
+      "why": "The workbook needs complete data even if the missing piece is small."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-2.7-post-1",
+    "scenario": "An interviewer shows you a trace. A browser opens a second product page on the same site. The DNS answer is still cached and the existing HTTPS connection is usable. The page reveals a new image URL.",
+    "prompt": "Which network steps remain if the image is on the same connection and neither response is cached?",
+    "choices": [
+     {
+      "text": "Repeat DNS, then fetch the page and image",
+      "why": "The cached address and open connection remove the need for another DNS lookup here."
+     },
+     {
+      "text": "Repeat TLS, then fetch the page and image",
+      "why": "The existing connection is already secure and usable."
+     },
+     {
+      "text": "Fetch the page, then fetch the new image",
+      "why": "The browser learns the image URL from the page. These two requests still happen in sequence.",
+      "best": true
+     },
+     {
+      "text": "Fetch the page and image at the same time",
+      "why": "The browser cannot request the image before it knows its URL."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.7-post-2",
+    "scenario": "An interviewer asks about a dashboard loading six independent files over one HTTP/2 connection. A TCP packet carrying data for one file is lost. Other files also pause.",
+    "prompt": "Why could HTTP/3 reduce this pause?",
+    "choices": [
+     {
+      "text": "QUIC lets unaffected streams keep receiving data",
+      "why": "TCP delivers bytes in order across the connection. QUIC can deliver data on streams that do not need the lost packet.",
+      "best": true
+     },
+     {
+      "text": "UDP resends missing bytes separately for each file",
+      "why": "UDP does not resend lost data. QUIC handles recovery for HTTP/3."
+     },
+     {
+      "text": "HTTP/3 opens a separate TCP connection per file",
+      "why": "HTTP/3 runs over QUIC on UDP. It can carry several streams on one connection."
+     },
+     {
+      "text": "QUIC skips missing bytes when a file arrives late",
+      "why": "HTTP/3 still needs complete file data. QUIC retransmits lost data when needed."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.7-post-3",
+    "scenario": "On call, you see curl timings for a booking site. The cumulative times are DNS 40 ms, TCP connected 180 ms, TLS complete 320 ms and first byte 490 ms. The app reports 30 ms of processing.",
+    "prompt": "What does this trace tell you?",
+    "choices": [
+     {
+      "text": "TLS alone took 320 ms before the request",
+      "why": "TLS took 320 minus 180, which is 140 ms. The timestamps share a starting point."
+     },
+     {
+      "text": "The app spent 170 ms preparing the response",
+      "why": "The 170 ms after TLS includes network travel. The app reports 30 ms of work."
+     },
+     {
+      "text": "TCP setup took 180 ms after DNS finished",
+      "why": "TCP connected at 180 ms from the start. Subtract the 40 ms spent on DNS."
+     },
+     {
+      "text": "DNS and connection setup took 320 ms together",
+      "why": "The secure connection was ready at 320 ms. Most of the wait for the first byte had already passed.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-2.7-post-4",
+    "scenario": "A supplier portal works from home. At the office, the browser shows a company policy block page. The supplier sees no incoming request. Office traffic goes through a shared proxy.",
+    "prompt": "Which check should you make first?",
+    "choices": [
+     {
+      "text": "Check the supplier's reverse proxy routing rules",
+      "why": "Those rules apply at the supplier's end. The office block page points to an earlier decision."
+     },
+     {
+      "text": "Check the office forward proxy's website rules",
+      "why": "A forward proxy acts for office users and can block a destination before the request reaches it.",
+      "best": true
+     },
+     {
+      "text": "Check the supplier's load balancer health results",
+      "why": "Server health affects requests that reach the supplier. It does not explain the company policy page."
+     },
+     {
+      "text": "Check the supplier's API gateway login rules",
+      "why": "The gateway would need to receive the request to check the user's login."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.7-post-5",
+    "scenario": "In a design review, a travel app proposes one shared CDN copy per URL for 120 seconds. Both /destinations and /my-trips use this rule. Every signed-in user gets a different itinerary at /my-trips.",
+    "prompt": "Which change fixes the risk while keeping public pages fast?",
+    "choices": [
+     {
+      "text": "Reduce the shared TTL on /my-trips to five seconds",
+      "why": "Two users can still open the same URL within five seconds and receive the same itinerary."
+     },
+     {
+      "text": "Purge the shared /my-trips copy after each booking",
+      "why": "Even a fresh itinerary belongs to one user. Purging after a change does not separate users."
+     },
+     {
+      "text": "Set private, no-store on the /my-trips response",
+      "why": "This prevents storing the personal response. The public destinations page can keep its shared copy.",
+      "best": true
+     },
+     {
+      "text": "Open TLS at the CDN for both page requests",
+      "why": "TLS protects data in transit. The CDN could still serve a shared itinerary to another user."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-2.7-est-1",
+    "prompt": "How long until the festival poster arrives on a first visit?",
+    "given": [
+     "DNS takes 60 ms. Each round trip takes 160 ms.",
+     "TCP and TLS each take one round trip.",
+     "The page takes one round trip plus 40 ms of server work. It reveals the poster URL.",
+     "The poster takes one more round trip on the same connection. Ignore other costs."
+    ],
+    "unit": "ms",
+    "answer": 740,
+    "tolerance": 0.05,
+    "working": [
+     "Count TCP, TLS, page and poster. That gives 4 round trips.",
+     "Network travel takes 4 × 160 = 640 ms.",
+     "Add DNS and server work. 60 + 640 + 40 = 740 ms."
+    ]
+   },
+   {
+    "id": "adv-2.7-est-2",
+    "prompt": "How much time does reusing the secure connection save on the next search?",
+    "given": [
+     "The DNS answer is cached in both cases. One round trip takes 135 ms.",
+     "A fresh TCP connection takes one round trip and TLS takes one more. Reuse skips both.",
+     "The search request and server work take the same time in both cases."
+    ],
+    "unit": "ms",
+    "answer": 270,
+    "tolerance": 0.05,
+    "working": [
+     "Reusing the connection saves 1 + 1 = 2 round trips.",
+     "The saving is 2 × 135 = 270 ms."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Route a campus app request",
+   "intro": "Match each job to the part that handles it. One tool can perform several server-side jobs.",
+   "given": "A student opens a campus app from a lab. The lab filters websites. The app uses a fresh HTTPS connection over TCP and has several app servers.",
+   "rows": [
+    [
+     "address",
+     "policy"
+    ],
+    [
+     "connect",
+     "identity"
+    ],
+    [
+     "access",
+     "balance"
+    ]
+   ],
+   "rowLabels": [
+    "From the lab",
+    "Secure connection",
+    "At the app"
+   ],
+   "slots": {
+    "address": {
+     "role": "Find the site's numeric address from its name",
+     "answer": "dns"
+    },
+    "policy": {
+     "role": "Apply the lab's website access rules",
+     "answer": "forward"
+    },
+    "connect": {
+     "role": "Establish the underlying ordered connection",
+     "answer": "tcp"
+    },
+    "identity": {
+     "role": "Check the certificate and agree on a secret key",
+     "answer": "tls"
+    },
+    "access": {
+     "role": "Check login and enforce API limits",
+     "answer": "gateway"
+    },
+    "balance": {
+     "role": "Choose a healthy server using address and port",
+     "answer": "four"
+    }
+   },
+   "chips": [
+    {
+     "id": "tcp",
+     "label": "TCP",
+     "does": "delivering bytes in order and resending lost data"
+    },
+    {
+     "id": "four",
+     "label": "L4 load balancer",
+     "does": "distributing connections by address and port"
+    },
+    {
+     "id": "tls",
+     "label": "TLS",
+     "does": "verifying server identity and setting up encryption"
+    },
+    {
+     "id": "forward",
+     "label": "Forward proxy",
+     "does": "filtering outgoing requests for users"
+    },
+    {
+     "id": "cdn",
+     "label": "CDN",
+     "does": "serving nearby copies of shared content"
+    },
+    {
+     "id": "udp",
+     "label": "Bare UDP",
+     "does": "sending packets without built-in retransmission"
+    },
+    {
+     "id": "gateway",
+     "label": "API gateway",
+     "does": "checking login and applying API rules"
+    },
+    {
+     "id": "dns",
+     "label": "DNS",
+     "does": "looking up an address by name"
+    }
+   ],
+   "done": "The lab controls outgoing access. TCP and TLS establish secure communication. The app checks API rules and distributes traffic to healthy servers."
+  },
+  "canvas": {
+   "title": "Draw the path to a concert site",
+   "brief": "Fans open a concert site on their phones. Serve shared posters nearby, fetch missing posters from the origin and distribute origin requests across healthy app servers. Show the request path for a missing poster.",
+   "parts": [
+    "client",
+    "cdn",
+    "lb",
+    "server",
+    "queue",
+    "database"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "phone",
+      "part": "client",
+      "x": 0.1,
+      "y": 0.5
+     },
+     {
+      "id": "edge",
+      "part": "cdn",
+      "x": 0.36,
+      "y": 0.5
+     },
+     {
+      "id": "balance",
+      "part": "lb",
+      "x": 0.62,
+      "y": 0.5
+     },
+     {
+      "id": "app",
+      "part": "server",
+      "x": 0.89,
+      "y": 0.5
+     }
+    ],
+    "edges": [
+     [
+      "phone",
+      "edge"
+     ],
+     [
+      "edge",
+      "balance"
+     ],
+     [
+      "balance",
+      "app"
+     ]
+    ]
+   },
+   "why": {
+    "lb>server": "The load balancer picks a healthy app server to answer the request.",
+    "cdn>lb": "On a miss, the CDN sends the request to the origin's load balancer.",
+    "client>cdn": "The phone asks a nearby CDN location for the public poster."
+   },
+   "done": "A miss requires an origin trip. A later hit can serve the poster nearby while the copy is fresh."
+  },
+  "design": {
+   "title": "Speed up a train booking portal",
+   "brief": "Travellers overseas report slow route pages. Design the request path for public route guides and personal booking details. Explain how you would measure the delay and protect personal responses.",
+   "constraints": [
+    "An origin round trip takes 190 ms. A nearby CDN round trip takes 25 ms.",
+    "The origin app prepares a guide in 35 ms. The guide reveals 1 map image URL.",
+    "Public guides may be cached for 90 seconds. A correction must trigger removal of the old copy.",
+    "There are 4 app servers. Each traveller's booking details are personal."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Measure the journey",
+     "points": [
+      "Use curl timings for DNS, TCP, TLS and first byte. Subtract consecutive timestamps to isolate each stage.",
+      "Count the guide and map as separate trips because the browser learns the map URL from the guide.",
+      "Compare the 35 ms of app work with the 190 ms cost of each origin trip."
+     ]
+    },
+    {
+     "heading": "Bring public content closer",
+     "points": [
+      "Serve shared guides and public maps from a nearby CDN. A hit cuts each such round trip from 190 ms to 25 ms.",
+      "Set Cache-Control to s-maxage=90 for guides. Purge the old copy when a correction is published.",
+      "On a miss, fetch from the origin through a load balancer that picks a healthy server from the four."
+     ]
+    },
+    {
+     "heading": "Handle personal requests",
+     "points": [
+      "Set Cache-Control to private, no-store for booking details. Check login before returning them.",
+      "The CDN can still terminate TLS nearby and reuse an open connection to the origin."
+     ]
+    },
+    {
+     "heading": "Reduce repeated setup",
+     "points": [
+      "Reuse an open secure connection when possible. A new QUIC connection usually combines transport and security setup in one round trip.",
+      "Support HTTP/2 for networks that block UDP and prevent HTTP/3 connections."
+     ]
+    }
+   ],
+   "checklist": [
+    "I separated setup time from app processing time.",
+    "I counted the map request after the guide.",
+    "I explained CDN hits, misses, TTL and purging.",
+    "I kept personal bookings out of shared storage.",
+    "I covered connection reuse and HTTP/2 fallback."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"What if some users still reach the old server after we change the DNS address?\"",
+    "answer": [
+     "A previous DNS answer may still be cached for those users.",
+     "Check which address they receive and how long the cached answer remains valid."
+    ],
+    "say": "\"I would check the cached DNS answer before assuming the new server is down.\""
+   },
+   {
+    "q": "\"What if the app is healthy but curl reports that the certificate has expired?\"",
+    "answer": [
+     "The TLS identity check can fail before an HTTP request reaches the app.",
+     "Renew the certificate, automate renewal and set an expiry alert."
+    ],
+    "say": "\"I would restore a valid certificate and check that automatic renewal and expiry alerts work.\""
+   },
+   {
+    "q": "\"What if we need to route /search and /bookings to different server groups on the same address and port?\"",
+    "answer": [
+     "An L4 balancer cannot distinguish these paths using the address and port.",
+     "Use L7 routing where the HTTP path is visible after TLS termination.",
+     "A reverse proxy can handle TLS and routing together."
+    ],
+    "say": "\"I need HTTP path routing, so I would use an L7 component that can read the request.\""
+   }
+  ],
+  "interview": [
+   "When a distant user reports a slow page, I start with the browser's journey and measure DNS, connection setup and time to first byte so I can separate network delay from the work the app reports.",
+   "On a fresh visit, DNS finds the address, TCP and TLS establish a secure connection, and a load balancer can send the request to a healthy app server, while HTTP/3 usually combines connection and security setup in one QUIC round trip.",
+   "I count requests that must wait for earlier responses, such as a map whose URL appears inside a guide, because even a fast app cannot remove the travel time of those extra trips.",
+   "I would reuse secure connections, serve shared files from a nearby CDN with a clear TTL and purge rule, and keep personal responses out of shared caches while still using nearby TLS termination where available."
+  ],
+  "cheatsheet": {
+   "title": "Where request time goes",
+   "points": [
+    "Count sequential round trips. Add DNS and server work separately.",
+    "Cached DNS saves a lookup. An open secure connection saves fresh setup.",
+    "HTTP/2 shares TCP ordering. HTTP/3 lets unaffected QUIC streams progress.",
+    "Cache shared content near users. Set a TTL and purge changed copies.",
+    "Use private, no-store for personal responses. Check proxy rules on the side that blocks access.",
+    "Live audio can skip late pieces. Files need recovery through TCP or QUIC."
+   ]
+  }
+ },
+ "hi": {
+  "pre": [
+   {
+    "id": "adv-2.7-pre-1",
+    "scenario": "College portal ko result taiyaar karne mein 30 ms lagte hain. Server ke paas waale students ko result jaldi dikhta hai. Overseas students ko lagbhag ek second lagta hai.",
+    "prompt": "Tum pehle kya measure karoge?",
+    "choices": [
+     {
+      "text": "Network par aane-jaane mein laga time",
+      "why": "Wahi server jaldi jawab deta hai, par location ke saath wait badalta hai. Network ka safar is gap ko samjha sakta hai.",
+      "best": true
+     },
+     {
+      "text": "Result dobara taiyaar karne mein laga time",
+      "why": "Tumhe pata hai ki result taiyaar karne mein 30 ms lagte hain. Baaki wait ki wajah abhi bhi pata nahi chalegi."
+     },
+     {
+      "text": "College records update karne mein laga time",
+      "why": "Aisa koi sanket nahi hai ki result kholne ke liye records update karne padte hain."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.7-pre-2",
+    "scenario": "Ek language learning app mein live speaking practice aur downloadable workbook hai. Network par dono ka thoda sa data kho jaata hai.",
+    "prompt": "Kahan missing hissa chhodna theek rahega?",
+    "choices": [
+     {
+      "text": "Workbook ka ek hissa chhod do",
+      "why": "Ek hissa missing hone se workbook adhoori reh sakti hai ya khulna band ho sakti hai."
+     },
+     {
+      "text": "Live speech ka chhota hissa chhod do",
+      "why": "Puraani audio ke liye baat rokne se behtar ho sakta hai ki ek chhota gap aa jaaye.",
+      "best": true
+     },
+     {
+      "text": "Dono ka chhota hissa chhod do",
+      "why": "Missing hissa chhota ho tab bhi workbook ka poora data chahiye."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-2.7-post-1",
+    "scenario": "Interviewer tumhe ek trace dikhata hai. Browser usi site ka doosra product page kholta hai. DNS answer abhi cached hai aur maujooda HTTPS connection use ho sakta hai. Page se ek naya image URL milta hai.",
+    "prompt": "Agar image bhi usi connection par aati hai aur dono responses cached nahi hain, toh kaun se network steps abhi karne baaki hain?",
+    "choices": [
+     {
+      "text": "DNS dobara karo, phir page aur image laao",
+      "why": "Cached address aur khule connection ki wajah se yahan dobara DNS lookup nahi chahiye."
+     },
+     {
+      "text": "TLS dobara karo, phir page aur image laao",
+      "why": "Maujooda connection pehle se secure hai aur use ho sakta hai."
+     },
+     {
+      "text": "Page laao, phir nayi image laao",
+      "why": "Browser ko image URL page se milta hai. Ye dono requests abhi bhi ek ke baad ek hongi.",
+      "best": true
+     },
+     {
+      "text": "Page aur image ek saath mangwa lo",
+      "why": "URL pata chalne se pehle browser image nahi maang sakta."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.7-post-2",
+    "scenario": "Interviewer ek dashboard ke baare mein poochta hai jo ek HTTP/2 connection par chhe independent files load karta hai. Ek file ka data le jaane wala TCP packet kho jaata hai. Baaki files bhi ruk jaati hain.",
+    "prompt": "HTTP/3 se ye pause kyun kam ho sakta hai?",
+    "choices": [
+     {
+      "text": "QUIC mein baaki unaffected streams ko data milta rehta hai",
+      "why": "TCP poore connection ke bytes order mein deta hai. QUIC un streams ka data de sakta hai jinhe lost packet ki zaroorat nahi hai.",
+      "best": true
+     },
+     {
+      "text": "UDP har file ke missing bytes alag se dobara bhejta hai",
+      "why": "UDP lost data dobara nahi bhejta. HTTP/3 mein recovery QUIC sambhalta hai."
+     },
+     {
+      "text": "HTTP/3 har file ke liye alag TCP connection kholta hai",
+      "why": "HTTP/3 UDP ke upar QUIC par chalta hai. Ek connection par kai streams chal sakti hain."
+     },
+     {
+      "text": "File late aaye toh QUIC missing bytes chhod deta hai",
+      "why": "HTTP/3 ko abhi bhi file ka poora data chahiye. Zaroorat padne par QUIC lost data dobara bhejta hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.7-post-3",
+    "scenario": "On call tum booking site ke curl timings dekhte ho. Start se DNS 40 ms, TCP connected 180 ms, TLS complete 320 ms aur first byte 490 ms par hai. App ka processing time 30 ms hai.",
+    "prompt": "Is trace se tumhe kya pata chalta hai?",
+    "choices": [
+     {
+      "text": "Request se pehle akele TLS mein 320 ms lage",
+      "why": "TLS mein 320 minus 180, yaani 140 ms lage. Sabhi timestamps ka start ek hi hai."
+     },
+     {
+      "text": "App ne response taiyaar karne mein 170 ms lagaaye",
+      "why": "TLS ke baad ke 170 ms mein network ka safar bhi hai. App ne 30 ms ka kaam report kiya hai."
+     },
+     {
+      "text": "DNS ke baad TCP setup mein 180 ms lage",
+      "why": "Start se 180 ms par TCP connect hua. Ismein se DNS ke 40 ms ghatao."
+     },
+     {
+      "text": "DNS aur connection setup mein milkar 320 ms lage",
+      "why": "Secure connection 320 ms par ready tha. First byte ke wait ka bada hissa tab tak beet chuka tha.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-2.7-post-4",
+    "scenario": "Supplier portal ghar se khulta hai. Office mein browser company policy ka block page dikhata hai. Supplier ko koi request nahi milti. Office ka traffic ek shared proxy se guzarta hai.",
+    "prompt": "Tum sabse pehle kya check karoge?",
+    "choices": [
+     {
+      "text": "Supplier ke reverse proxy ke routing rules dekho",
+      "why": "Ye rules supplier ki taraf lagte hain. Office ka block page batata hai ki faisla usse pehle hua."
+     },
+     {
+      "text": "Office ke forward proxy ke website rules dekho",
+      "why": "Forward proxy office users ki taraf se kaam karta hai aur request pahunchne se pehle website ko block kar sakta hai.",
+      "best": true
+     },
+     {
+      "text": "Supplier ke load balancer ke health results dekho",
+      "why": "Server health ka asar supplier tak pahunchi requests par hota hai. Isse company policy page ki wajah samajh nahi aati."
+     },
+     {
+      "text": "Supplier ke API gateway ke login rules dekho",
+      "why": "User ka login check karne ke liye gateway ko pehle request milni chahiye."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.7-post-5",
+    "scenario": "Design review mein travel app har URL ki ek shared CDN copy 120 seconds ke liye rakhne ka plan propose karti hai. /destinations aur /my-trips dono par yahi rule hai. /my-trips par har signed-in user ka itinerary alag hai.",
+    "prompt": "Public pages fast rakhte hue kaunsa change risk door karega?",
+    "choices": [
+     {
+      "text": "/my-trips ka shared TTL ghata kar paanch seconds karo",
+      "why": "Do users paanch seconds ke andar wahi URL khol kar ek hi itinerary dekh sakte hain."
+     },
+     {
+      "text": "Har booking ke baad /my-trips ki shared copy hatao",
+      "why": "Fresh itinerary bhi ek user ka hai. Change ke baad copy hataane se users alag nahi hote."
+     },
+     {
+      "text": "/my-trips ke response par private, no-store lagao",
+      "why": "Isse personal response store nahi hoga. Public destinations page ki shared copy reh sakti hai.",
+      "best": true
+     },
+     {
+      "text": "Dono pages ki requests ke liye CDN par TLS kholo",
+      "why": "TLS safar ke dauraan data protect karta hai. CDN phir bhi shared itinerary doosre user ko de sakta hai."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-2.7-est-1",
+    "prompt": "Pehli visit par festival poster aane mein kitna time lagega?",
+    "given": [
+     "DNS mein 60 ms lagte hain. Har round trip 160 ms ka hai.",
+     "TCP aur TLS mein ek-ek round trip lagta hai.",
+     "Page mein ek round trip aur server ke 40 ms lagte hain. Usi se poster URL milta hai.",
+     "Poster usi connection par ek aur round trip leta hai. Baaki time ignore karo."
+    ],
+    "unit": "ms",
+    "answer": 740,
+    "tolerance": 0.05,
+    "working": [
+     "TCP, TLS, page aur poster gino. Kul 4 round trips hue.",
+     "Network par 4 × 160 = 640 ms lagte hain.",
+     "DNS aur server ka time jodo. 60 + 640 + 40 = 740 ms."
+    ]
+   },
+   {
+    "id": "adv-2.7-est-2",
+    "prompt": "Agli search mein secure connection dobara use karne se kitna time bachega?",
+    "given": [
+     "Dono cases mein DNS answer cached hai. Ek round trip 135 ms leta hai.",
+     "Naye TCP connection mein ek round trip aur TLS mein ek aur lagta hai. Reuse se dono bach jaate hain.",
+     "Search request aur server ka kaam dono cases mein barabar time lete hain."
+    ],
+    "unit": "ms",
+    "answer": 270,
+    "tolerance": 0.05,
+    "working": [
+     "Connection reuse se 1 + 1 = 2 round trips bachte hain.",
+     "Bachat 2 × 135 = 270 ms hai."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Campus app ki request route karo",
+   "intro": "Har kaam ko uske sahi part se match karo. Ek tool server ki taraf kai kaam kar sakta hai.",
+   "given": "Ek student lab se campus app kholta hai. Lab websites filter karti hai. App TCP par naya HTTPS connection use karti hai aur uske kai app servers hain.",
+   "rows": [
+    [
+     "address",
+     "policy"
+    ],
+    [
+     "connect",
+     "identity"
+    ],
+    [
+     "access",
+     "balance"
+    ]
+   ],
+   "rowLabels": [
+    "Lab se",
+    "Secure connection",
+    "App ki taraf"
+   ],
+   "slots": {
+    "address": {
+     "role": "Site ke naam se uska numeric address pata karo",
+     "answer": "dns"
+    },
+    "policy": {
+     "role": "Lab ke website access rules lagao",
+     "answer": "forward"
+    },
+    "connect": {
+     "role": "Neeche ka ordered connection banao",
+     "answer": "tcp"
+    },
+    "identity": {
+     "role": "Certificate check karo aur secret key tay karo",
+     "answer": "tls"
+    },
+    "access": {
+     "role": "Login check karo aur API limits lagao",
+     "answer": "gateway"
+    },
+    "balance": {
+     "role": "Address aur port se healthy server chuno",
+     "answer": "four"
+    }
+   },
+   "chips": [
+    {
+     "id": "tcp",
+     "label": "TCP",
+     "does": "bytes order mein dene aur lost data dobara bhejne ke liye"
+    },
+    {
+     "id": "four",
+     "label": "L4 load balancer",
+     "does": "address aur port se connections baantne ke liye"
+    },
+    {
+     "id": "tls",
+     "label": "TLS",
+     "does": "server ki identity check karne aur encryption setup karne ke liye"
+    },
+    {
+     "id": "forward",
+     "label": "Forward proxy",
+     "does": "users ki outgoing requests filter karne ke liye"
+    },
+    {
+     "id": "cdn",
+     "label": "CDN",
+     "does": "shared content ki paas waali copies serve karne ke liye"
+    },
+    {
+     "id": "udp",
+     "label": "Sirf UDP",
+     "does": "built-in retransmission ke bina packets bhejne ke liye"
+    },
+    {
+     "id": "gateway",
+     "label": "API gateway",
+     "does": "login check karne aur API rules lagaane ke liye"
+    },
+    {
+     "id": "dns",
+     "label": "DNS",
+     "does": "naam se address dhoondhne ke liye"
+    }
+   ],
+   "done": "Lab outgoing access control karti hai. TCP aur TLS secure communication setup karte hain. App API rules check karti hai aur traffic healthy servers mein baantti hai."
+  },
+  "canvas": {
+   "title": "Concert site ka request path banao",
+   "brief": "Fans phone par concert site kholte hain. Shared posters paas se serve karo, missing posters origin se laao aur origin requests healthy app servers mein baanto. Missing poster ki request ka path dikhao.",
+   "parts": [
+    "client",
+    "cdn",
+    "lb",
+    "server",
+    "queue",
+    "database"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "phone",
+      "part": "client",
+      "x": 0.1,
+      "y": 0.5
+     },
+     {
+      "id": "edge",
+      "part": "cdn",
+      "x": 0.36,
+      "y": 0.5
+     },
+     {
+      "id": "balance",
+      "part": "lb",
+      "x": 0.62,
+      "y": 0.5
+     },
+     {
+      "id": "app",
+      "part": "server",
+      "x": 0.89,
+      "y": 0.5
+     }
+    ],
+    "edges": [
+     [
+      "phone",
+      "edge"
+     ],
+     [
+      "edge",
+      "balance"
+     ],
+     [
+      "balance",
+      "app"
+     ]
+    ]
+   },
+   "why": {
+    "lb>server": "Load balancer request ka jawab dene ke liye healthy app server chunta hai.",
+    "cdn>lb": "Copy na mile toh CDN request origin ke load balancer ko bhejta hai.",
+    "client>cdn": "Phone paas waali CDN location se public poster maangta hai."
+   },
+   "done": "Miss par origin tak jaana padta hai. Copy fresh ho toh agle hit par poster paas se mil sakta hai."
+  },
+  "design": {
+   "title": "Train booking portal ko fast banao",
+   "brief": "Overseas travellers ko route pages slow lagte hain. Public route guides aur personal booking details ka request path design karo. Batao ki delay kaise measure karoge aur personal responses kaise protect karoge.",
+   "constraints": [
+    "Origin ka round trip 190 ms aur paas waale CDN ka 25 ms leta hai.",
+    "Origin app guide 35 ms mein taiyaar karti hai. Guide se 1 map image URL milta hai.",
+    "Public guides 90 seconds tak cache kar sakte ho. Correction hote hi puraani copy hataane ki request bhejni hai.",
+    "4 app servers hain. Har traveller ki booking details personal hain."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Safar ka time maapo",
+     "points": [
+      "DNS, TCP, TLS aur first byte ke curl timings dekho. Har stage ka time nikaalne ke liye lagataar timestamps ka difference lo.",
+      "Guide aur map ko alag trips gino kyunki browser ko map URL guide se milta hai.",
+      "App ke 35 ms ke kaam ko har origin trip ke 190 ms se compare karo."
+     ]
+    },
+    {
+     "heading": "Public content paas laao",
+     "points": [
+      "Shared guides aur public maps paas waale CDN se serve karo. Hit par aisa har round trip 190 ms se ghat kar 25 ms ho jaata hai.",
+      "Guides ka Cache-Control s-maxage=90 rakho. Correction publish hote hi puraani copy purge karo.",
+      "Miss par load balancer ke through origin se content laao. Woh chaar servers mein se healthy server chunta hai."
+     ]
+    },
+    {
+     "heading": "Personal requests sambhaalo",
+     "points": [
+      "Booking details ka Cache-Control private, no-store rakho. Details dene se pehle login check karo.",
+      "CDN phir bhi paas mein TLS terminate kar sakta hai aur origin tak khula connection reuse kar sakta hai."
+     ]
+    },
+    {
+     "heading": "Baar-baar setup ka time bachaao",
+     "points": [
+      "Jab mumkin ho khula secure connection reuse karo. Naye QUIC connection mein transport aur security setup aam taur par ek round trip mein ho jaate hain.",
+      "Jo networks UDP block karte hain aur HTTP/3 connection nahi banne dete, unke liye HTTP/2 support rakho."
+     ]
+    }
+   ],
+   "checklist": [
+    "Maine setup time aur app processing time alag kiye.",
+    "Maine guide ke baad map ki request bhi gini.",
+    "Maine CDN hit, miss, TTL aur purge samjhaaye.",
+    "Maine personal bookings ko shared storage se baahar rakha.",
+    "Maine connection reuse aur HTTP/2 fallback cover kiya."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"Agar DNS address badalne ke baad bhi kuch users puraane server tak pahunch rahe hain toh?\"",
+    "answer": [
+     "Un users ke liye puraana DNS answer abhi bhi cached ho sakta hai.",
+     "Check karo ki unhe kaunsa address mil raha hai aur cached answer kitni der tak valid hai."
+    ],
+    "say": "\"Naya server down maan ne se pehle main cached DNS answer check karunga.\""
+   },
+   {
+    "q": "\"Agar app healthy hai par curl certificate expired dikha raha hai toh?\"",
+    "answer": [
+     "HTTP request app tak pahunchne se pehle TLS identity check fail ho sakta hai.",
+     "Certificate renew karo, renewal automate karo aur expiry alert lagao."
+    ],
+    "say": "\"Main valid certificate lagaunga aur check karunga ki automatic renewal aur expiry alerts kaam kar rahe hain.\""
+   },
+   {
+    "q": "\"Agar ek hi address aur port par /search aur /bookings ko alag server groups mein bhejna ho toh?\"",
+    "answer": [
+     "L4 balancer address aur port se in paths ko alag nahi pehchaan sakta.",
+     "TLS termination ke baad jahan HTTP path dikh raha ho, wahan L7 routing use karo.",
+     "Ek reverse proxy TLS aur routing dono sambhaal sakta hai."
+    ],
+    "say": "\"Mujhe HTTP path se routing karni hai, isliye main aisa L7 component use karunga jo request padh sake.\""
+   }
+  ],
+  "interview": [
+   "Jab door ke user ko page slow lagta hai, main browser ka safar dekhta hoon aur DNS, connection setup aur first byte ka time measure karta hoon, taaki network delay aur app ka reported time alag samajh sakoon.",
+   "Fresh visit par DNS address dhoondhta hai, TCP aur TLS secure connection banaate hain aur load balancer request healthy app server ko bhej sakta hai, jabki HTTP/3 mein QUIC aam taur par connection aur security setup ek round trip mein karta hai.",
+   "Main un requests ko ginta hoon jinhe pehle ke responses ka wait karna padta hai, jaise guide ke andar milne waala map URL, kyunki fast app bhi un extra trips ka travel time nahi hata sakti.",
+   "Main secure connections reuse karunga, shared files paas waale CDN se clear TTL aur purge rule ke saath serve karunga aur personal responses shared cache se baahar rakhunga, saath hi jahan mumkin ho paas mein TLS terminate karunga."
+  ],
+  "cheatsheet": {
+   "title": "Request ka time kahan lagta hai",
+   "points": [
+    "Sequential round trips gino. DNS aur server ka time alag se jodo.",
+    "Cached DNS se lookup bachta hai. Khule secure connection se naya setup bachta hai.",
+    "HTTP/2 mein TCP ordering shared hai. HTTP/3 mein unaffected QUIC streams chal sakti hain.",
+    "Shared content users ke paas cache karo. TTL rakho aur badli hui files ki puraani copies purge karo.",
+    "Personal responses par private, no-store lagao. Jis taraf access block ho raha hai, us taraf ke proxy rules dekho.",
+    "Live audio late tukde chhod sakti hai. Files ke liye TCP ya QUIC se lost data recover karna padta hai."
+   ]
+  }
+ }
+}

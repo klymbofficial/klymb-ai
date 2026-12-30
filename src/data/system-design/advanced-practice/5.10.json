@@ -1,0 +1,922 @@
+{
+ "en": {
+  "pre": [
+   {
+    "id": "adv-5.10-pre-1",
+    "scenario": "A shopping app flags fake returns. Its response time is steady and there are no errors. The warehouse team is finding more fake returns among the ones the app approved.",
+    "prompt": "Which check would tell you whether the model is missing more fake returns?",
+    "choices": [
+     {
+      "text": "Compare response times for approved and flagged returns.",
+      "why": "A fast response can still contain a bad decision."
+     },
+     {
+      "text": "Compare model decisions with independent warehouse checks.",
+      "why": "The checks reveal which returns were actually fake. You can compare the fraction the model missed across periods.",
+      "best": true
+     },
+     {
+      "text": "Compare the current model file with its saved copy.",
+      "why": "An unchanged file can make worse decisions when return patterns change."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.10-pre-2",
+    "scenario": "Your team has a new model for hiding spam reviews. You want to see how it handles live reviews without changing what shoppers see.",
+    "prompt": "How would you run the first live test?",
+    "choices": [
+     {
+      "text": "Let the new model decide for a small group of shoppers.",
+      "why": "That group could already lose genuine reviews during the test."
+     },
+     {
+      "text": "Hide a review if either model marks it as spam.",
+      "why": "The new model can change what shoppers see whenever it flags an extra review."
+     },
+     {
+      "text": "Keep the old model deciding and log the new model's decisions.",
+      "why": "You get both decisions on live reviews while shoppers see the existing results.",
+      "best": true
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-5.10-post-1",
+    "scenario": "An interviewer shows you a ticket resale app. More listings now come from mobile devices. For listings with the same features, verified scam rates and model performance are stable. The input pipeline checks pass.",
+    "prompt": "How would you explain the change and respond?",
+    "choices": [
+     {
+      "text": "Treat it as concept drift and retrain on mobile listings.",
+      "why": "The scam rate for comparable listings has stayed stable. The evidence does not show a change in what the features mean."
+     },
+     {
+      "text": "Treat it as data drift and monitor performance by device.",
+      "why": "The input mix changed. Stable verified results support watching each device group before intervening.",
+      "best": true
+     },
+     {
+      "text": "Treat it as a scoring issue and lower the mobile threshold.",
+      "why": "There is no evidence of more missed scams. A lower threshold could flag more genuine listings."
+     },
+     {
+      "text": "Treat it as a pipeline fault and restore the previous release.",
+      "why": "The checks pass and the device mix can change naturally. A rollback lacks a clear reason here."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.10-post-2",
+    "scenario": "An interviewer asks how you would retrain a seller scam model. Reports take up to six weeks to arrive. Older records contain outdated tricks. Reviewers have checked recent approved and blocked sellers, sampling suspicious sellers much more often.",
+    "prompt": "Which training set would you choose?",
+    "choices": [
+     {
+      "text": "Use recent reports and mark sellers without reports as genuine.",
+      "why": "Some reports are still coming in. Those sellers could get incorrect labels."
+     },
+     {
+      "text": "Use the full archive and give every past case equal weight.",
+      "why": "Outdated tricks could dominate the examples of how scams work now."
+     },
+     {
+      "text": "Use mature labels and add recent reviews at their sampled proportions.",
+      "why": "Suspicious sellers were overrepresented in the reviews. Keeping those proportions can inflate the apparent scam rate."
+     },
+     {
+      "text": "Use recent mature labels and downweight oversampled suspicious reviews.",
+      "why": "Cases with enough time for reports give more reliable labels. Adjusted reviews add newer examples while reducing sampling bias.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-5.10-post-3",
+    "scenario": "You're on call for a courier app. After a release, the share of parcels with zero prior delivery attempts jumps from 6% to 27%. The check assert df['attempts'].notna().all() passes. First attempts genuinely have zero prior attempts.",
+    "prompt": "What should you do before the next training run?",
+    "choices": [
+     {
+      "text": "Pause training and check whether missing counts became zeros.",
+      "why": "The null check accepts zero. Trace the release, preserve genuine zeros and add a check for sudden jumps in their share.",
+      "best": true
+     },
+     {
+      "text": "Drop parcels with zero counts and train on the remaining records.",
+      "why": "That removes legitimate first attempts and changes the training mix."
+     },
+     {
+      "text": "Keep the null check and train using the latest parcel records.",
+      "why": "A missing count stored as zero passes this check and can teach the model a false pattern."
+     },
+     {
+      "text": "Replace zero counts with the average from earlier parcel records.",
+      "why": "That invents prior attempts for genuine first deliveries and hides the source of the jump."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.10-post-4",
+    "scenario": "Your marketplace blocks suspicious listings. Confirmed scam reports take four weeks. The overall block rate is steady, but support reports more scams on budget phones in Jaipur.",
+    "prompt": "Which investigation gives the most useful early evidence?",
+    "choices": [
+     {
+      "text": "Compare overall scores and review the highest-scoring listings across cities.",
+      "why": "Overall scores can hide a local problem. High scores also leave low-scoring missed scams out of the review."
+     },
+     {
+      "text": "Compare phone response times and inspect error logs for Jaipur requests.",
+      "why": "Fast, error-free requests can still produce poor decisions for this group."
+     },
+     {
+      "text": "Split scores by city and phone, then randomly review that group.",
+      "why": "The split exposes local changes. Sampling without looking at scores can uncover scams the model approved.",
+      "best": true
+     },
+     {
+      "text": "Compare Jaipur block rates and inspect blocked listings on budget phones.",
+      "why": "This targets the group but skips approved listings, where missed scams would appear."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.10-post-5",
+    "scenario": "A refund model passes an offline comparison. The release plan runs both models in shadow, with the old one deciding. Reviewers inspect disagreements and a random sample. The team then gives the new model 3% of traffic using the old cutoff of 65, even though the new scores use a different scale.",
+    "prompt": "Which part of the plan needs fixing before the canary?",
+    "choices": [
+     {
+      "text": "Let both models block refunds during the shadow test.",
+      "why": "That lets the candidate affect customers before the team has evaluated its live decisions."
+     },
+     {
+      "text": "Choose a new cutoff using verified refund outcomes.",
+      "why": "The same number can mean different risks on different scales. Compare fraud caught at the same level of genuine refunds blocked.",
+      "best": true
+     },
+     {
+      "text": "Replace random reviews with more checks of disagreements.",
+      "why": "Both models can approve the same fraudulent refund. Disagreement checks will miss it."
+     },
+     {
+      "text": "Increase the initial traffic share to collect results faster.",
+      "why": "More traffic exposes more customers to an untested cutoff without fixing the comparison."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-5.10-est-1",
+    "prompt": "How many zero counts would trigger the training pause at the minimum?",
+    "given": [
+     "A batch contains 2,000 parcel records.",
+     "The usual share of zero counts is 4%.",
+     "Pause when the share is strictly greater than three times the usual share."
+    ],
+    "unit": "records",
+    "answer": 241,
+    "tolerance": 0.001,
+    "working": [
+     "Three times 4% is 12%.",
+     "12% of 2,000 is 240 records.",
+     "240 equals the limit. The first count above it is 241."
+    ]
+   },
+   {
+    "id": "adv-5.10-est-2",
+    "prompt": "How many extra scams does the candidate catch on the verified sample?",
+    "given": [
+     "The same sample contains 320 confirmed scams.",
+     "The old model catches 65% and the candidate catches 75%.",
+     "Each model blocks 48 genuine listings."
+    ],
+    "unit": "scams",
+    "answer": 32,
+    "tolerance": 0.05,
+    "working": [
+     "The old model catches 320 × 0.65 = 208 scams.",
+     "The candidate catches 320 × 0.75 = 240 scams.",
+     "The gain is 240 − 208 = 32 scams at the same genuine block count."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Release a replacement spam model",
+   "intro": "Match each job to the action that completes it. Keep the current model ready for rollback.",
+   "given": "A new spam model performs better on verified messages received after training. Its score scale has changed.",
+   "rows": [
+    [
+     "trace",
+     "cutoff"
+    ],
+    [
+     "observe",
+     "misses"
+    ],
+    [
+     "start",
+     "recover"
+    ]
+   ],
+   "rowLabels": [
+    "Prepare the release",
+    "Watch live traffic",
+    "Change live decisions"
+   ],
+   "slots": {
+    "trace": {
+     "role": "Record which data, code and features produced this model",
+     "answer": "registry"
+    },
+    "cutoff": {
+     "role": "Choose where the new score should trigger a block",
+     "answer": "threshold"
+    },
+    "observe": {
+     "role": "Collect both predictions while the current model decides",
+     "answer": "shadow"
+    },
+    "misses": {
+     "role": "Look for spam that both models let through",
+     "answer": "random"
+    },
+    "start": {
+     "role": "Let the candidate decide for 2% of messages",
+     "answer": "canary"
+    },
+    "recover": {
+     "role": "Restore the previous setup if genuine messages get blocked more often",
+     "answer": "rollback"
+    }
+   },
+   "chips": [
+    {
+     "id": "canary",
+     "label": "Small canary",
+     "does": "giving a limited share of live decisions to the candidate"
+    },
+    {
+     "id": "threshold",
+     "label": "Threshold selection",
+     "does": "setting a cutoff using verified outcomes on the new scale"
+    },
+    {
+     "id": "random",
+     "label": "Random human review",
+     "does": "checking messages regardless of either score"
+    },
+    {
+     "id": "train",
+     "label": "Scheduled retraining",
+     "does": "building another model at a regular interval"
+    },
+    {
+     "id": "disagree",
+     "label": "Disagreement review",
+     "does": "examining messages where the two decisions differ"
+    },
+    {
+     "id": "rollback",
+     "label": "Bundle rollback",
+     "does": "restoring the old model, features and cutoff together"
+    },
+    {
+     "id": "registry",
+     "label": "Model registry",
+     "does": "saving the versions behind a model"
+    },
+    {
+     "id": "shadow",
+     "label": "Shadow mode",
+     "does": "logging candidate decisions without affecting users"
+    }
+   ],
+   "done": "You can trace the model, test it without affecting users, limit its first live decisions and restore the previous setup together."
+  },
+  "canvas": {
+   "title": "Draw a shadow test for review spam",
+   "brief": "A shopper submits a review. The app must get a decision from the current model and a prediction from the candidate for the same review. The current model controls visibility. Save both results together for later inspection. Use two model boxes, with the current model above the candidate.",
+   "parts": [
+    "client",
+    "server",
+    "model",
+    "database",
+    "cache",
+    "queue"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "shopper",
+      "part": "client",
+      "x": 0.12,
+      "y": 0.5
+     },
+     {
+      "id": "app",
+      "part": "server",
+      "x": 0.42,
+      "y": 0.5
+     },
+     {
+      "id": "current",
+      "part": "model",
+      "x": 0.78,
+      "y": 0.2
+     },
+     {
+      "id": "candidate",
+      "part": "model",
+      "x": 0.78,
+      "y": 0.5
+     },
+     {
+      "id": "log",
+      "part": "database",
+      "x": 0.42,
+      "y": 0.82
+     }
+    ],
+    "edges": [
+     [
+      "shopper",
+      "app"
+     ],
+     [
+      "app",
+      "current"
+     ],
+     [
+      "app",
+      "candidate"
+     ],
+     [
+      "app",
+      "log"
+     ]
+    ]
+   },
+   "why": {
+    "server>database": "The app saves both results against the same review so people can inspect disagreements and random cases.",
+    "server>model": "The app asks the current model for the decision it will apply.",
+    "client>server": "The shopper sends the review for a visibility decision."
+   },
+   "done": "Both predictions are available for comparison. The current model still makes the live decision."
+  },
+  "design": {
+   "title": "Keep a refund abuse model reliable",
+   "brief": "A shopping app blocks suspicious refund requests. Support is seeing more abuse despite healthy service metrics. Design the investigation, retraining process and release plan. Explain what would make you stop or expand the rollout.",
+   "constraints": [
+    "The app handles 80,000 refund requests per week. The block rate fell from 1.2% to 0.6%.",
+    "After a release, zero prior orders rose from 3% to 15%. First-time shoppers can genuinely have zero prior orders.",
+    "Confirmed abuse reports take up to eight weeks. Reviewers can check 400 requests per week.",
+    "The candidate may initially decide on 4% of traffic. The team will accept no increase in the rate of genuine refunds blocked."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Investigate the alert",
+     "points": [
+      "Assign the halved block rate alert to the risk team. Trace the prior-order field through the release before training.",
+      "15% exceeds three times 3%, which is 9%. Pause training, check for missing values written as zero and preserve genuine zeros.",
+      "Compare features with training data and split scores and block rates by city and phone type. Check whether comparable requests now have more confirmed abuse."
+     ]
+    },
+    {
+     "heading": "Use the review budget",
+     "points": [
+      "One possible split is 200 random requests without looking at scores and 200 targeted checks of suspicious cases. Include approved and blocked requests.",
+      "Use a temporary rule for a verified abuse pattern while reports arrive. Watch how many genuine refunds it blocks.",
+      "If clean data and verified cases show a decline, retrain early. Use a window of mature labels ending before the latest eight weeks, favour newer examples and add recent human checks with less weight for oversampled cases."
+     ]
+    },
+    {
+     "heading": "Build and compare",
+     "points": [
+      "Automate data checks, training and comparison with the current model. Record the data, code and feature versions in the registry.",
+      "Use verified requests received after training. Set the candidate's cutoff to compare abuse caught at the same genuine block rate.",
+      "Run in shadow with the old model deciding. Use part of the targeted review budget for disagreements and keep random reviews for shared misses."
+     ]
+    },
+    {
+     "heading": "Control the rollout",
+     "points": [
+      "Get human approval before the 4% canary. Release the model, feature versions and cutoff together.",
+      "Roll back all three if the genuine block rate rises. Keep the previous setup ready.",
+      "Expand in stages once enough verified results show more abuse caught at the same genuine block rate. Recheck each group."
+     ]
+    }
+   ],
+   "checklist": [
+    "I traced the zero spike before using the data for training.",
+    "I checked local patterns and took a random sample without looking at scores.",
+    "I accounted for late reports and oversampled reviews.",
+    "I compared both models at the same genuine block rate.",
+    "I set an approval step, a rollout condition and a rollback plan for the whole setup."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"What if the zero-count alert stays quiet but the input mix changes slowly?\"",
+    "answer": [
+     "Compare current feature distributions with the training data. A sudden-jump check can miss gradual changes.",
+     "Inspect scores and verified outcomes by group before deciding whether to retrain."
+    ],
+    "say": "\"I'd use the training data as a reference and check whether the change is hurting actual decisions.\""
+   },
+   {
+    "q": "\"What if the scheduled training run finishes and the candidate wins offline?\"",
+    "answer": [
+     "Keep the release checks in place. Bad inputs or misleading examples can enter automated training.",
+     "Run shadow checks, revisit the cutoff and get human approval for financial decisions before a small canary."
+    ],
+    "say": "\"I'd automate training and keep a separate approval step for changing live refund decisions.\""
+   },
+   {
+    "q": "\"What if a support chatbot starts giving bad answers after a return policy change?\"",
+    "answer": [
+     "Check whether the source page reflects the new policy and update it if it is stale.",
+     "Add questions about the new policy to the evaluation set. Rerun the evaluation if the model provider changed versions too."
+    ],
+    "say": "\"I'd check the policy page and test the new questions before deciding whether training is needed.\""
+   }
+  ],
+  "interview": [
+   "If a model starts missing abuse while latency and errors look healthy, I'd first trace the features through recent releases, check missing values and unusual zeros, and compare the live inputs with the training data.",
+   "While confirmed reports are still coming in, I'd track scores and block rates by city and device, review a random sample without looking at scores, and check whether the same kinds of requests now have different outcomes.",
+   "If the data is sound and verified results show a decline, I'd retrain with mature labels and recent human checks, adjust for oversampling, record the versions and compare both models on verified cases received after training.",
+   "I'd set a new cutoff, run in shadow, review disagreements and random cases, then seek approval for a small canary and expand once enough evidence shows more abuse caught at the same genuine block rate, with the old model, features and cutoff ready to restore together."
+  ],
+  "cheatsheet": {
+   "title": "When a live model slips",
+   "points": [
+    "Check the data path first. Track missing values, zero spikes and slow changes from training data.",
+    "Data drift changes the input mix. Concept drift changes outcomes for comparable inputs.",
+    "Watch scores and block rates by group. Random reviews can reveal missed cases.",
+    "Train on mature labels. Adjust the weight of oversampled reviews and record data, code and feature versions.",
+    "In shadow, the old model decides. Check disagreements and random cases, then set the candidate's cutoff before canary.",
+    "Expand on verified gains at the same genuine block rate. Roll back model, features and cutoff together if needed."
+   ]
+  }
+ },
+ "hi": {
+  "pre": [
+   {
+    "id": "adv-5.10-pre-1",
+    "scenario": "Ek shopping app fake returns flag karta hai. Response time stable hai aur koi error nahi hai. Warehouse team ko app se approve hue returns mein zyada fake returns mil rahe hain.",
+    "prompt": "Kis check se tumhe pata chalega ki model zyada fake returns miss kar raha hai?",
+    "choices": [
+     {
+      "text": "Approved aur flagged returns ke response times compare karo.",
+      "why": "Response jaldi aa sakta hai, phir bhi decision galat ho sakta hai."
+     },
+     {
+      "text": "Model ke decisions ko independent warehouse checks se milao.",
+      "why": "Checks se pata chalega ki kaun se returns sach mein fake the. Tum alag periods mein miss hue fake returns ka share compare kar sakte ho.",
+      "best": true
+     },
+     {
+      "text": "Current model file ko uski saved copy se milao.",
+      "why": "Return patterns badalne par wahi model file kharaab decisions de sakti hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.10-pre-2",
+    "scenario": "Tumhari team ke paas spam reviews chhupane ka naya model hai. Tum live reviews par ise check karna chahte ho bina shoppers ko dikhne wale reviews badle.",
+    "prompt": "Tum pehla live test kaise chalaoge?",
+    "choices": [
+     {
+      "text": "Shoppers ke ek chhote group ke liye naya model decision le.",
+      "why": "Test ke dauraan us group ke genuine reviews chhup sakte hain."
+     },
+     {
+      "text": "Koi bhi model spam bole toh review chhupa do.",
+      "why": "Naya model koi extra review flag karega toh shoppers ko dikhne wale reviews badal jaayenge."
+     },
+     {
+      "text": "Purana model decision le aur naye model ke decisions log karo.",
+      "why": "Live reviews par dono decisions milenge aur shoppers ko pehle jaise results dikhenge.",
+      "best": true
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-5.10-post-1",
+    "scenario": "Interviewer tumhe ticket resale app dikhata hai. Ab mobile devices se zyada listings aa rahi hain. Same features wali listings mein verified scam rates aur model performance stable hain. Input pipeline ke checks pass hain.",
+    "prompt": "Tum is badlaav ko kaise samjhaoge aur kya karoge?",
+    "choices": [
+     {
+      "text": "Ise concept drift maano aur mobile listings par retrain karo.",
+      "why": "Milti-julti listings ka scam rate stable hai. Features ka matlab badalne ka saboot nahi hai."
+     },
+     {
+      "text": "Ise data drift maano aur device ke hisaab se performance dekho.",
+      "why": "Inputs ka mix badla hai. Verified results stable hain, isliye pehle har device group ki performance dekhte raho.",
+      "best": true
+     },
+     {
+      "text": "Ise scoring issue maano aur mobile ka threshold kam karo.",
+      "why": "Zyada scams miss hone ka saboot nahi hai. Threshold kam karne se zyada genuine listings flag ho sakti hain."
+     },
+     {
+      "text": "Ise pipeline fault maano aur pichhli release wapas lao.",
+      "why": "Checks pass hain aur device mix naturally badal sakta hai. Yahan rollback ki koi saaf wajah nahi hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.10-post-2",
+    "scenario": "Interviewer poochta hai ki tum seller scam model ko kaise retrain karoge. Reports aane mein chhe hafte tak lagte hain. Purane records mein puraani chaalein hain. Reviewers ne recent approved aur blocked sellers check kiye hain, par suspicious sellers ka sample kaafi zyada liya hai.",
+    "prompt": "Tum kaunsa training set chunoge?",
+    "choices": [
+     {
+      "text": "Recent reports lo aur bina report wale sellers ko genuine maano.",
+      "why": "Kuch reports abhi aani baaki hain. Un sellers ko galat labels mil sakte hain."
+     },
+     {
+      "text": "Poora archive lo aur har puraane case ko equal weight do.",
+      "why": "Puraani chaalein itni zyada ho sakti hain ki naye scams ke examples dab jaayen."
+     },
+     {
+      "text": "Mature labels lo aur recent reviews ko sampled proportion mein jodo.",
+      "why": "Reviews mein suspicious sellers ka share zyada tha. Wahi proportion rakhne se scam rate asal se zyada lag sakta hai."
+     },
+     {
+      "text": "Recent mature labels lo aur oversampled suspicious reviews ka weight ghatao.",
+      "why": "Jin cases mein reports aane ka kaafi waqt mil chuka hai, unke labels zyada bharosemand hain. Adjusted reviews se naye examples milte hain aur sampling bias kam hota hai.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-5.10-post-3",
+    "scenario": "Tum courier app ke liye on call ho. Release ke baad zero prior delivery attempts wale parcels ka share 6% se 27% ho gaya. Check assert df['attempts'].notna().all() pass hai. Pehli delivery attempt par prior attempts sach mein zero hote hain.",
+    "prompt": "Agle training run se pehle tum kya karoge?",
+    "choices": [
+     {
+      "text": "Training roko aur dekho ki missing counts zero toh nahi bane.",
+      "why": "Null check zero ko accept karta hai. Release ka data path dekho, genuine zeros rakho aur unke share mein achaanak jump ka check lagao.",
+      "best": true
+     },
+     {
+      "text": "Zero count wale parcels hatao aur baaki records par train karo.",
+      "why": "Isse genuine first attempts hat jaayengi aur training ka mix badal jaayega."
+     },
+     {
+      "text": "Null check rakho aur latest parcel records par training chalao.",
+      "why": "Zero ke roop mein store hua missing count check pass kar lega aur model galat pattern seekh sakta hai."
+     },
+     {
+      "text": "Zero counts ki jagah puraane parcel records ka average daalo.",
+      "why": "Isse pehli delivery ke liye bhi prior attempts ban jaayengi aur jump ki wajah chhup jaayegi."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.10-post-4",
+    "scenario": "Tumhara marketplace suspicious listings block karta hai. Confirmed scam reports mein chaar hafte lagte hain. Overall block rate stable hai, par support ko Jaipur mein budget phones par zyada scams ki khabar mil rahi hai.",
+    "prompt": "Kis jaanch se sabse kaam ka early evidence milega?",
+    "choices": [
+     {
+      "text": "Overall scores milao aur sabhi cities ki sabse zyada score wali listings check karo.",
+      "why": "Overall scores local problem chhupa sakte hain. High scores dekhne se low score wale chhoote scams bhi review se baahar rahenge."
+     },
+     {
+      "text": "Phones ke response times milao aur Jaipur requests ke error logs dekho.",
+      "why": "Requests jaldi aur bina error ke chal sakti hain, phir bhi is group ke decisions kharaab ho sakte hain."
+     },
+     {
+      "text": "City aur phone ke hisaab se scores dekho, phir us group ka random review karo.",
+      "why": "Is breakdown se local badlaav dikhenge. Score dekhe bina sample lene se model ke approve kiye hue scams mil sakte hain.",
+      "best": true
+     },
+     {
+      "text": "Jaipur ke block rates milao aur budget phones ki blocked listings dekho.",
+      "why": "Group sahi hai, par approved listings chhoot jaayengi. Miss hue scams wahin milenge."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.10-post-5",
+    "scenario": "Refund model offline comparison pass karta hai. Release plan mein dono models shadow test mein chalte hain aur purana decision leta hai. Reviewers disagreements aur random sample check karte hain. Phir team naye model ko 3% traffic deti hai aur puraana cutoff 65 rakhti hai, jabki naye scores ka scale alag hai.",
+    "prompt": "Canary se pehle plan ka kaunsa hissa theek karna chahiye?",
+    "choices": [
+     {
+      "text": "Shadow test mein dono models ko refunds block karne do.",
+      "why": "Isse live decisions ki jaanch se pehle hi naya model customers par asar daalne lagega."
+     },
+     {
+      "text": "Verified refund outcomes se naya cutoff chuno.",
+      "why": "Alag scales par same number ka risk alag ho sakta hai. Utne hi genuine refunds rok kar dekho ki kitne fraud pakde.",
+      "best": true
+     },
+     {
+      "text": "Random reviews ki jagah aur disagreements check karo.",
+      "why": "Dono models ek hi fake refund approve kar sakte hain. Disagreement checks mein woh nahi dikhega."
+     },
+     {
+      "text": "Results jaldi paane ke liye shuru ka traffic share badhao.",
+      "why": "Zyada traffic se aur customers bina test kiye cutoff ke asar mein aayenge aur comparison ki dikkat bani rahegi."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-5.10-est-1",
+    "prompt": "Kam se kam kitne zero counts par training rukegi?",
+    "given": [
+     "Batch mein 2,000 parcel records hain.",
+     "Zero counts ka usual share 4% hai.",
+     "Share usual share ke teen guna se zyada ho tab training roko."
+    ],
+    "unit": "records",
+    "answer": 241,
+    "tolerance": 0.001,
+    "working": [
+     "4% ka teen guna 12% hai.",
+     "2,000 ka 12% matlab 240 records.",
+     "240 limit ke barabar hai. Usse bada pehla count 241 hai."
+    ]
+   },
+   {
+    "id": "adv-5.10-est-2",
+    "prompt": "Verified sample mein naya model kitne extra scams pakadta hai?",
+    "given": [
+     "Isi sample mein 320 confirmed scams hain.",
+     "Purana model 65% aur naya model 75% scams pakadta hai.",
+     "Dono models 48 genuine listings block karte hain."
+    ],
+    "unit": "scams",
+    "answer": 32,
+    "tolerance": 0.05,
+    "working": [
+     "Purana model 320 × 0.65 = 208 scams pakadta hai.",
+     "Naya model 320 × 0.75 = 240 scams pakadta hai.",
+     "Utni hi genuine listings block karke 240 − 208 = 32 extra scams pakde."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Naya spam model release karo",
+   "intro": "Har kaam ko uske sahi action se match karo. Current model ko rollback ke liye ready rakho.",
+   "given": "Training ke baad aaye verified messages par naya spam model behtar hai. Uske scores ka scale badal gaya hai.",
+   "rows": [
+    [
+     "trace",
+     "cutoff"
+    ],
+    [
+     "observe",
+     "misses"
+    ],
+    [
+     "start",
+     "recover"
+    ]
+   ],
+   "rowLabels": [
+    "Release ki taiyaari",
+    "Live traffic dekho",
+    "Live decisions badlo"
+   ],
+   "slots": {
+    "trace": {
+     "role": "Record karo ki model kis data, code aur features se bana",
+     "answer": "registry"
+    },
+    "cutoff": {
+     "role": "Tay karo ki kis naye score par message block ho",
+     "answer": "threshold"
+    },
+    "observe": {
+     "role": "Current model decision le aur dono predictions milen",
+     "answer": "shadow"
+    },
+    "misses": {
+     "role": "Woh spam dhoondho jo dono models ne pass kiya",
+     "answer": "random"
+    },
+    "start": {
+     "role": "Naye model ko 2% messages par decision lene do",
+     "answer": "canary"
+    },
+    "recover": {
+     "role": "Zyada genuine messages block hon toh puraana setup laao",
+     "answer": "rollback"
+    }
+   },
+   "chips": [
+    {
+     "id": "canary",
+     "label": "Chhota canary",
+     "does": "kuch live decisions naye model ko dena"
+    },
+    {
+     "id": "threshold",
+     "label": "Threshold selection",
+     "does": "verified outcomes se naye scale par cutoff tay karna"
+    },
+    {
+     "id": "random",
+     "label": "Random human review",
+     "does": "dono scores dekhe bina messages check karna"
+    },
+    {
+     "id": "train",
+     "label": "Scheduled retraining",
+     "does": "regular interval par ek aur model banana"
+    },
+    {
+     "id": "disagree",
+     "label": "Disagreement review",
+     "does": "alag decisions wale messages check karna"
+    },
+    {
+     "id": "rollback",
+     "label": "Bundle rollback",
+     "does": "puraana model, features aur cutoff saath laana"
+    },
+    {
+     "id": "registry",
+     "label": "Model registry",
+     "does": "model se jude versions save karna"
+    },
+    {
+     "id": "shadow",
+     "label": "Shadow mode",
+     "does": "users par asar daale bina naye decisions log karna"
+    }
+   ],
+   "done": "Ab tum model ke versions dekh sakte ho, users par asar daale bina test kar sakte ho, shuru mein kam live decisions de sakte ho aur puraana setup ek saath laa sakte ho."
+  },
+  "canvas": {
+   "title": "Review spam ka shadow test banao",
+   "brief": "Shopper review submit karta hai. App ko usi review par current model ka decision aur naye model ka prediction chahiye. Review dikhega ya nahi, current model tay karega. Baad mein jaanch ke liye dono results saath save karo. Do model boxes lagao, current model ko naye model ke upar rakho.",
+   "parts": [
+    "client",
+    "server",
+    "model",
+    "database",
+    "cache",
+    "queue"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "shopper",
+      "part": "client",
+      "x": 0.12,
+      "y": 0.5
+     },
+     {
+      "id": "app",
+      "part": "server",
+      "x": 0.42,
+      "y": 0.5
+     },
+     {
+      "id": "current",
+      "part": "model",
+      "x": 0.78,
+      "y": 0.2
+     },
+     {
+      "id": "candidate",
+      "part": "model",
+      "x": 0.78,
+      "y": 0.5
+     },
+     {
+      "id": "log",
+      "part": "database",
+      "x": 0.42,
+      "y": 0.82
+     }
+    ],
+    "edges": [
+     [
+      "shopper",
+      "app"
+     ],
+     [
+      "app",
+      "current"
+     ],
+     [
+      "app",
+      "candidate"
+     ],
+     [
+      "app",
+      "log"
+     ]
+    ]
+   },
+   "why": {
+    "server>database": "App dono results usi review ke saath save karta hai taaki log disagreements aur random cases check kar saken.",
+    "server>model": "App current model se woh decision maangta hai jo lagu hoga.",
+    "client>server": "Shopper review bhejta hai taaki app tay kare ki woh dikhega ya nahi."
+   },
+   "done": "Comparison ke liye dono predictions mil gaye. Live decision abhi bhi current model leta hai."
+  },
+  "design": {
+   "title": "Refund abuse model ko bharosemand rakho",
+   "brief": "Ek shopping app suspicious refund requests block karta hai. Service metrics theek hain, phir bhi support ko zyada abuse dikh raha hai. Jaanch, retraining aur release ka plan banao. Samjhao ki rollout kab rokoge ya badhaoge.",
+   "constraints": [
+    "App har hafte 80,000 refund requests handle karta hai. Block rate 1.2% se 0.6% ho gaya.",
+    "Release ke baad zero prior orders ka share 3% se 15% hua. Pehli baar shopping karne walon ke prior orders sach mein zero ho sakte hain.",
+    "Confirmed abuse reports mein aath hafte tak lagte hain. Reviewers har hafte 400 requests check kar sakte hain.",
+    "Shuru mein naya model 4% traffic par decision le sakta hai. Team genuine refunds block hone ka rate badhne nahi degi."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Alert ki jaanch karo",
+     "points": [
+      "Block rate aadha hone ka alert risk team ko do. Training se pehle release mein prior-order field ka data path dekho.",
+      "3% ka teen guna 9% hai aur 15% usse zyada hai. Training roko, dekho missing values ko zero toh nahi likha aur genuine zeros bachao.",
+      "Features ko training data se milao aur scores aur block rates city aur phone type ke hisaab se alag dekho. Dekho ki milti-julti requests mein ab zyada confirmed abuse hai ya nahi."
+     ]
+    },
+    {
+     "heading": "Review budget ka istemaal karo",
+     "points": [
+      "Ek option hai 200 random requests bina score dekhe aur 200 suspicious cases ke targeted checks. Approved aur blocked dono requests rakho.",
+      "Reports aane tak verified abuse pattern ke liye temporary rule lagao. Dekho ki woh kitne genuine refunds rokta hai.",
+      "Data saaf ho aur verified cases mein performance gire toh jaldi retrain karo. Latest aath hafton se pehle ke mature labels ki window lo, naye examples ko zyada weight do aur recent human checks jodte waqt oversampled cases ka weight ghatao."
+     ]
+    },
+    {
+     "heading": "Model banao aur compare karo",
+     "points": [
+      "Data checks, training aur current model se comparison automate karo. Registry mein data, code aur feature versions likho.",
+      "Training ke baad aayi verified requests lo. Naye model ka cutoff aisa chuno ki same genuine block rate par pakda gaya abuse compare kar sako.",
+      "Shadow mein purana model decision le. Targeted review budget ka kuch hissa disagreements par lagao aur dono se chhoote cases ke liye random reviews jaari rakho."
+     ]
+    },
+    {
+     "heading": "Rollout sambhaalo",
+     "points": [
+      "4% canary se pehle human approval lo. Model, feature versions aur cutoff saath release karo.",
+      "Genuine block rate badhe toh teeno ko saath rollback karo. Puraana setup ready rakho.",
+      "Kaafi verified results mein same genuine block rate par zyada abuse pakda jaaye toh rollout stages mein badhao. Har group dobara check karo."
+     ]
+    }
+   ],
+   "checklist": [
+    "Maine training mein data lene se pehle zero spike ki wajah jaanchi.",
+    "Maine local patterns dekhe aur bina score dekhe random sample liya.",
+    "Maine late reports aur oversampled reviews ka dhyaan rakha.",
+    "Maine dono models ko same genuine block rate par compare kiya.",
+    "Maine approval ka step, rollout badhane ki condition aur poore setup ka rollback plan tay kiya."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"Agar zero-count alert na aaye par input mix dheere-dheere badle toh?\"",
+    "answer": [
+     "Current feature distributions ko training data se milao. Sudden-jump check dheere badalte patterns miss kar sakta hai.",
+     "Retraining ka decision lene se pehle har group ke scores aur verified outcomes dekho."
+    ],
+    "say": "\"Main training data ko reference banaunga aur dekhunga ki badlaav se actual decisions kharaab ho rahe hain ya nahi.\""
+   },
+   {
+    "q": "\"Agar scheduled training poori ho jaaye aur naya model offline jeet jaaye toh?\"",
+    "answer": [
+     "Release checks jaari rakho. Automated training mein kharaab inputs ya bhatkaane wale examples aa sakte hain.",
+     "Shadow checks chalao, cutoff dobara dekho aur financial decisions ke liye chhote canary se pehle human approval lo."
+    ],
+    "say": "\"Main training automate karunga aur live refund decisions badalne ke liye alag approval step rakhunga.\""
+   },
+   {
+    "q": "\"Agar return policy badalne ke baad support chatbot galat jawaab dene lage toh?\"",
+    "answer": [
+     "Dekho ki source page par nayi policy hai ya nahi. Puraana ho toh update karo.",
+     "Evaluation set mein nayi policy ke sawaal jodo. Model provider ne version bhi badla ho toh evaluation dobara chalao."
+    ],
+    "say": "\"Main pehle policy page dekhunga aur naye sawaal test karunga, phir tay karunga ki training chahiye ya nahi.\""
+   }
+  ],
+  "interview": [
+   "Agar latency aur errors theek hon par model abuse miss karne lage, toh main pehle recent releases mein features ka data path dekhunga, missing values aur unusual zeros check karunga aur live inputs ko training data se milaunga.",
+   "Jab tak confirmed reports aa rahi hain, main city aur device ke hisaab se scores aur block rates dekhunga, bina score dekhe random sample check karunga aur pata lagaunga ki same tarah ki requests ke outcomes ab badle hain ya nahi.",
+   "Data saaf ho aur verified results mein performance gire, toh main mature labels aur recent human checks se retrain karunga, oversampling ke hisaab se weights badlunga, versions record karunga aur training ke baad aaye verified cases par dono models compare karunga.",
+   "Main naya cutoff tay karunga, shadow test chalaunga, disagreements aur random cases check karunga, phir chhote canary ke liye approval lunga aur kaafi evidence mein same genuine block rate par zyada abuse pakda gaya toh rollout badhaunga. Puraana model, features aur cutoff saath wapas laane ke liye ready rahenge."
+  ],
+  "cheatsheet": {
+   "title": "Jab live model ki performance gire",
+   "points": [
+    "Pehle data path dekho. Missing values, zero spikes aur training data se dheere-dheere badhta farq track karo.",
+    "Data drift mein input mix badalta hai. Concept drift mein milte-julte inputs ke outcomes badalte hain.",
+    "Har group ke scores aur block rates dekho. Random reviews mein chhoote cases mil sakte hain.",
+    "Mature labels par train karo. Oversampled reviews ka weight adjust karo aur data, code aur feature versions likho.",
+    "Shadow mein purana model decision leta hai. Disagreements aur random cases dekho, phir canary se pehle naye model ka cutoff tay karo.",
+    "Same genuine block rate par verified faayda dikhe toh rollout badhao. Zaroorat pade toh model, features aur cutoff saath rollback karo."
+   ]
+  }
+ }
+}

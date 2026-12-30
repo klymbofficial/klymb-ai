@@ -1,0 +1,916 @@
+{
+ "en": {
+  "pre": [
+   {
+    "id": "adv-0.1-pre-1",
+    "scenario": "A concert app has 40 lakh registered users. Most open it when ticket sales start. Your team needs to decide how many servers to run.",
+    "prompt": "Which number would help most?",
+    "choices": [
+     {
+      "text": "The total number of registered accounts",
+      "why": "Registration tells you little about how many requests arrive together."
+     },
+     {
+      "text": "The requests per second when sales open",
+      "why": "The servers need to handle the rush when people start buying tickets.",
+      "best": true
+     },
+     {
+      "text": "The total number of tickets sold so far",
+      "why": "People also browse and check seats. Ticket sales miss that work."
+     }
+    ]
+   },
+   {
+    "id": "adv-0.1-pre-2",
+    "scenario": "You reserve a library seat. The app loses its connection just after you tap Reserve. You tap again.",
+    "prompt": "What should the app help the server recognise?",
+    "choices": [
+     {
+      "text": "Both taps belong to the same reservation attempt",
+      "why": "The first request may have succeeded. Recognising the retry lets the server return the original result.",
+      "best": true
+     },
+     {
+      "text": "Both taps came from the same phone model",
+      "why": "Many people can use that model. It does not identify a reservation attempt."
+     },
+     {
+      "text": "Both taps happened within the same minute",
+      "why": "Separate reservations can happen close together, and a retry can arrive later."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-0.1-post-1",
+    "scenario": "An interviewer gives you a peak of 1,800 requests per second. A tested server handles 300 per second. After one server fails, the team wants some capacity left above peak.",
+    "prompt": "What is the smallest fleet that meets both conditions?",
+    "choices": [
+     {
+      "text": "Six servers with 1,800 total capacity",
+      "why": "After a failure, five servers handle 1,500 per second. That falls below peak."
+     },
+     {
+      "text": "Seven servers with 2,100 total capacity",
+      "why": "Six surviving servers match peak exactly. There is no spare capacity left."
+     },
+     {
+      "text": "Eight servers with 2,400 total capacity",
+      "why": "Seven surviving servers handle 2,100 per second. That leaves room for 300 more requests per second.",
+      "best": true
+     },
+     {
+      "text": "Nine servers with 2,700 total capacity",
+      "why": "This meets the capacity target, but eight servers already meet it."
+     }
+    ]
+   },
+   {
+    "id": "adv-0.1-post-2",
+    "scenario": "An interviewer asks you to model equipment rentals. The rental history must show the current equipment name and the pickup location agreed at booking. Both can change later.",
+    "prompt": "Which data model fits those requirements?",
+    "choices": [
+     {
+      "text": "Read both fields from the current equipment row",
+      "why": "A location change would also change what an old rental shows."
+     },
+     {
+      "text": "Link the equipment and save the agreed location",
+      "why": "The link gives the current name. The saved location preserves the agreement.",
+      "best": true
+     },
+     {
+      "text": "Copy both fields into the rental at booking",
+      "why": "The copied name becomes stale after a rename unless you update every copy."
+     },
+     {
+      "text": "Save the original name and link the current location",
+      "why": "This freezes the field that should change and changes the field that should stay fixed."
+     }
+    ]
+   },
+   {
+    "id": "adv-0.1-post-3",
+    "scenario": "An on-call alert shows that catalogue reads are steady at 2,400 per second. Cache hits fell from 95% to 85%. Every miss causes one database read.",
+    "prompt": "What change should you expect in database reads per second?",
+    "choices": [
+     {
+      "text": "They rise from 120 to 240",
+      "why": "240 would mean a 10% miss rate. The new miss rate is 15%."
+     },
+     {
+      "text": "They fall from 2,280 to 2,040",
+      "why": "Those are the reads answered by the cache."
+     },
+     {
+      "text": "They stay at 120 throughout",
+      "why": "Incoming traffic is steady, but more of it now misses the cache."
+     },
+     {
+      "text": "They rise from 120 to 360",
+      "why": "Misses rise from 5% to 15%. Multiplying each by 2,400 gives 120 and 360.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-0.1-post-4",
+    "scenario": "A support agent sees ticket 781 at the bottom of one page and again at the top of the next. Tickets are sorted by decreasing ID. A new ticket appeared while the agent was scrolling.",
+    "prompt": "Which query should fetch the next 15 older tickets?",
+    "choices": [
+     {
+      "text": "WHERE id < 781 ORDER BY id DESC LIMIT 15",
+      "why": "The last seen ID is a stable cursor. A new higher ID does not shift this boundary.",
+      "best": true
+     },
+     {
+      "text": "WHERE id <= 781 ORDER BY id DESC LIMIT 15",
+      "why": "Including 781 repeats the last ticket from the previous page."
+     },
+     {
+      "text": "WHERE id > 781 ORDER BY id DESC LIMIT 15",
+      "why": "Higher IDs take the agent back towards newer tickets."
+     },
+     {
+      "text": "WHERE id < 781 ORDER BY id ASC LIMIT 15",
+      "why": "Ascending order starts with the oldest matching tickets and can skip the next batch."
+     }
+    ]
+   },
+   {
+    "id": "adv-0.1-post-5",
+    "scenario": "In a design review, two app servers check whether a badminton court slot is available before inserting a reservation. Each account has a unique key per attempt. Cancelled reservations stay in the table. Two different accounts still get the same slot.",
+    "prompt": "Which fix closes the gap and still allows rebooking after cancellation?",
+    "choices": [
+     {
+      "text": "Enforce unique slot IDs across every stored reservation",
+      "why": "A cancelled row would keep blocking the slot."
+     },
+     {
+      "text": "Check slot availability again just before each insert",
+      "why": "Both servers can still finish their checks before either inserts a row."
+     },
+     {
+      "text": "Enforce unique slot IDs among confirmed reservations",
+      "why": "The database rejects a second confirmation for the same slot. Cancellation removes the row from that rule.",
+      "best": true
+     },
+     {
+      "text": "Enforce unique account and slot pairs among confirmations",
+      "why": "Different accounts produce different pairs, so both reservations can pass."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-0.1-est-1",
+    "prompt": "How many requests are open on average during a steady rush at a railway enquiry app?",
+    "given": [
+     "The app handles 1,600 requests per second.",
+     "Each request takes 0.35 seconds on average."
+    ],
+    "unit": "requests",
+    "answer": 560,
+    "tolerance": 0.05,
+    "working": [
+     "Open requests ≈ requests per second × average response time in seconds.",
+     "1,600 × 0.35 = 560 requests open on average."
+    ]
+   },
+   {
+    "id": "adv-0.1-est-2",
+    "prompt": "How much storage should a parcel app budget for its tracking records across all copies?",
+    "given": [
+     "Keep 60 lakh records of 2 KB each.",
+     "Keep three copies in total, including the primary.",
+     "Use 1 GB = 10 lakh KB. Exclude indexes and backups."
+    ],
+    "unit": "GB",
+    "answer": 36,
+    "tolerance": 0.05,
+    "working": [
+     "One copy takes 60 lakh × 2 KB = 120 lakh KB.",
+     "120 lakh KB ÷ 10 lakh KB per GB = 12 GB.",
+     "Three copies take 12 × 3 = 36 GB."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Build a rehearsal studio reservation flow",
+   "intro": "Match each job to the API call or database rule that handles it.",
+   "given": "A musician opens studio 8, selects slot 63 and submits a reservation. The confirmation response gets lost.",
+   "rows": [
+    [
+     "browse",
+     "create",
+     "retry"
+    ],
+    [
+     "access",
+     "atomic",
+     "race"
+    ]
+   ],
+   "rowLabels": [
+    "App requests",
+    "Server and database"
+   ],
+   "slots": {
+    "browse": {
+     "role": "Fetch available times for studio 8",
+     "answer": "slots"
+    },
+    "create": {
+     "role": "Submit the chosen time and musician ID",
+     "answer": "post"
+    },
+    "retry": {
+     "role": "Identify the second send as the original attempt",
+     "answer": "reuse"
+    },
+    "access": {
+     "role": "Check permission to reserve for this musician",
+     "answer": "login"
+    },
+    "atomic": {
+     "role": "Save the reservation and its request key together",
+     "answer": "transaction"
+    },
+    "race": {
+     "role": "Block competing confirmations while allowing cancelled slots to reopen",
+     "answer": "unique"
+    }
+   },
+   "chips": [
+    {
+     "id": "login",
+     "label": "Login permission check",
+     "does": "checking who can act for the musician"
+    },
+    {
+     "id": "offset",
+     "label": "Offset pagination",
+     "does": "skipping a fixed number of list entries"
+    },
+    {
+     "id": "slots",
+     "label": "GET /studios/8/slots",
+     "does": "fetching the studio's available times"
+    },
+    {
+     "id": "fresh",
+     "label": "New idempotency key",
+     "does": "identifying a separate reservation attempt"
+    },
+    {
+     "id": "unique",
+     "label": "Confirmed slot uniqueness",
+     "does": "preventing two confirmed reservations for one slot"
+    },
+    {
+     "id": "transaction",
+     "label": "Single transaction",
+     "does": "saving both records together or neither"
+    },
+    {
+     "id": "reuse",
+     "label": "Reuse idempotency key",
+     "does": "marking a retry as the same attempt"
+    },
+    {
+     "id": "post",
+     "label": "POST /reservations",
+     "does": "sending a new reservation request"
+    }
+   ],
+   "done": "The app reuses the key. With a unique account and key pair, the server can return the original reservation ID. A separate slot rule handles competing accounts."
+  },
+  "canvas": {
+   "title": "Draw a sports court booking system",
+   "brief": "A phone app needs to browse popular court listings and reserve slots. Repeated reads should avoid database work when possible. A database must settle competing bookings, and a separate machine must keep a copy of confirmed records.",
+   "parts": [
+    "client",
+    "server",
+    "cache",
+    "database",
+    "replica",
+    "queue",
+    "objects"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "phone",
+      "part": "client",
+      "x": 0.12,
+      "y": 0.5
+     },
+     {
+      "id": "app",
+      "part": "server",
+      "x": 0.37,
+      "y": 0.5
+     },
+     {
+      "id": "list",
+      "part": "cache",
+      "x": 0.63,
+      "y": 0.22
+     },
+     {
+      "id": "primary",
+      "part": "database",
+      "x": 0.63,
+      "y": 0.65
+     },
+     {
+      "id": "copy",
+      "part": "replica",
+      "x": 0.88,
+      "y": 0.65
+     }
+    ],
+    "edges": [
+     [
+      "phone",
+      "app"
+     ],
+     [
+      "app",
+      "list"
+     ],
+     [
+      "app",
+      "primary"
+     ],
+     [
+      "primary",
+      "copy"
+     ]
+    ]
+   },
+   "why": {
+    "database>replica": "The primary sends writes to the replica. Confirmation waits for this copy to save the booking too.",
+    "server>database": "The server fetches missing listings and sends booking writes here. The database enforces slot uniqueness.",
+    "server>cache": "The server checks for a saved listing before reading the database.",
+    "client>server": "The phone asks for listings and submits reservations through the API."
+   },
+   "done": "A cached listing can be stale. The primary decides whether a reservation succeeds. Promote a replica after failure only if it has every confirmed booking."
+  },
+  "design": {
+   "title": "Design a campus lab reservation app",
+   "brief": "Students browse lab stations, reserve a time and view their reservations. Sketch the capacity plan, API and tables. Explain how you handle lost responses and two students choosing the same time.",
+   "constraints": [
+    "During a 10,000-second window, 80,000 active students send 25 requests each. Peak traffic is four times the average.",
+    "One tested server handles 200 requests per second. Keep spare capacity above peak after one server fails.",
+    "Keep 40 lakh reservations of 2 KB each in three copies total. Use 10 lakh KB per GB. Peak writes are 8 per second, within one primary's tested capacity.",
+    "Each station slot can have one confirmed reservation. Show 10 reservations per history page, newest ID first."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Size the server fleet",
+     "points": [
+      "80,000 × 25 = 20 lakh requests. Divide by 10,000 seconds to get 200 requests per second on average.",
+      "Peak is 200 × 4 = 800 per second. Four servers cover that exactly.",
+      "Choose six servers. After one failure, five handle 1,000 per second, leaving 200 spare."
+     ]
+    },
+    {
+     "heading": "Plan storage and reads",
+     "points": [
+      "40 lakh × 2 KB = 8 GB per copy. Three copies take 24 GB before indexes and backups.",
+      "Start with one primary and two replicas given the storage and tested write load. Check database reads under peak cache misses too.",
+      "Cache popular station listings. Send reservation writes to the primary and wait for at least one replica to save them before confirmation."
+     ]
+    },
+    {
+     "heading": "Specify the API",
+     "points": [
+      "GET /stations/17/slots lists times. POST /reservations takes slot_id, student_id and an idempotency key. Check permission using the login.",
+      "Return 201 with the reservation ID on creation, 409 for a taken slot and 401 if login is missing.",
+      "Use GET /reservations?after=920&limit=10 with descending IDs. Fetch IDs below 920 for this student's next page."
+     ]
+    },
+    {
+     "heading": "Protect the records",
+     "points": [
+      "Use stations, students, slots and reservations. A slot links to a station. A reservation stores slot_id, student_id and status.",
+      "Make slot_id unique among confirmed reservations. A cancellation lets another student reserve that slot.",
+      "Save the key and reservation in one transaction. Enforce uniqueness on account and key together. Return the saved ID on a retry with the same key."
+     ]
+    }
+   ],
+   "checklist": [
+    "I calculated average and peak traffic from active usage.",
+    "I checked spare capacity after losing one server.",
+    "I counted all copies and kept indexes and backups separate.",
+    "I specified API responses and a stable history cursor.",
+    "I handled retries and competing students with separate database rules."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"What if response time rises from 0.1 to 0.6 seconds while traffic stays at 900 requests per second?\"",
+    "answer": [
+     "At a steady rate, average open requests rise from 900 × 0.1 = 90 to 900 × 0.6 = 540.",
+     "Limit open requests per server and alert on rising database response time."
+    ],
+    "say": "\"The same traffic now keeps six times as many requests open, so I'll check database latency and the limit on each server.\""
+   },
+   {
+    "q": "\"What if the primary fails just after the app shows a confirmation?\"",
+    "answer": [
+     "Confirm after the primary and at least one replica have saved the booking.",
+     "Promote a replica that has every confirmed booking. A lagging copy may be missing the latest one."
+    ],
+    "say": "\"Before promoting a copy, I'll check that it contains every booking we confirmed to users.\""
+   },
+   {
+    "q": "\"What if students attach a 5 MB project video to each reservation?\"",
+    "answer": [
+     "For 40 lakh reservations, one copy of the videos takes 2 crore MB, or 20 TB using decimal units.",
+     "Keep the large files in object storage and save each file's address in the database."
+    ],
+    "say": "\"The videos add 20 TB per copy, so I'll store them in object storage and link them from the reservation rows.\""
+   }
+  ],
+  "interview": [
+   "I'd first confirm whether students need browsing, reservations and history, then state my assumptions about active users, requests per user and when the rush happens.",
+   "With 20 lakh requests in 10,000 seconds and a fourfold peak, I'd plan for 800 requests per second and choose six tested servers so five can still handle 1,000 after a failure.",
+   "The reservation records take 24 GB across three copies, and one primary has handled the expected writes in testing, so I'd start with that primary, two replicas and a cache for popular listings, then check how many reads reach the database at peak.",
+   "For the API, I'd check login permissions, save each reservation and its account-specific idempotency key together so retries return the saved ID, enforce one confirmed reservation per slot in the database and use the last seen ID to page through history."
+  ],
+  "cheatsheet": {
+   "title": "From assumptions to a booking design",
+   "points": [
+    "Average requests per second = active users × requests per user ÷ seconds in the window.",
+    "Size for peak using tested server capacity. Recheck after one failure.",
+    "Average open requests ≈ steady request rate × average response time in seconds.",
+    "Storage = records × size × copies. Add space for indexes and backups.",
+    "Database reads from cache misses = cached read traffic × miss rate, assuming one read per miss.",
+    "Reuse the key for retries. Enforce confirmed slot uniqueness for competing users. Page by a stable ID."
+   ]
+  }
+ },
+ "hi": {
+  "pre": [
+   {
+    "id": "adv-0.1-pre-1",
+    "scenario": "Ek concert app par 40 lakh registered users hain. Zyadaatar log ticket sales shuru hote hi app kholte hain. Tumhari team ko servers ki ginti tay karni hai.",
+    "prompt": "Kaunsa number sabse zyada kaam aayega?",
+    "choices": [
+     {
+      "text": "Saare registered accounts ki ginti",
+      "why": "Registration se pata nahi chalta ki kitni requests ek saath aayengi."
+     },
+     {
+      "text": "Sales khulte waqt har second ki requests",
+      "why": "Jab log tickets khareedna shuru karte hain, tab servers ko woh rush sambhalna hai.",
+      "best": true
+     },
+     {
+      "text": "Ab tak biki hui tickets ki ginti",
+      "why": "Log browse bhi karte hain aur seats bhi check karte hain. Ticket sales mein woh kaam nahi dikhta."
+     }
+    ]
+   },
+   {
+    "id": "adv-0.1-pre-2",
+    "scenario": "Tum library ki seat reserve karte ho. Reserve dabate hi app ka connection toot jaata hai. Tum dobara dabate ho.",
+    "prompt": "App ko kis cheez ko pehchaanne mein server ki madad karni chahiye?",
+    "choices": [
+     {
+      "text": "Dono taps ek hi reservation ki koshish hain",
+      "why": "Pehli request successful ho sakti hai. Retry pehchaan kar server pehla result lauta sakta hai.",
+      "best": true
+     },
+     {
+      "text": "Dono taps ek hi phone model se aaye hain",
+      "why": "Bahut log woh model use kar sakte hain. Isse reservation ki koshish pehchaan mein nahi aati."
+     },
+     {
+      "text": "Dono taps ek hi minute mein hue hain",
+      "why": "Alag reservations paas paas ho sakti hain aur retry der se bhi aa sakti hai."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-0.1-post-1",
+    "scenario": "Interviewer tumhe 1,800 requests per second ka peak deta hai. Test mein ek server 300 per second sambhalta hai. Ek server band hone ke baad bhi team ko peak se thodi extra capacity chahiye.",
+    "prompt": "Dono shartein poori karne ke liye kam se kam kitne servers chahiye?",
+    "choices": [
+     {
+      "text": "Chhe servers, total capacity 1,800",
+      "why": "Ek failure ke baad paanch servers 1,500 per second sambhalenge. Yeh peak se kam hai."
+     },
+     {
+      "text": "Saat servers, total capacity 2,100",
+      "why": "Bache hue chhe servers peak ke barabar load sambhalenge. Extra capacity nahi bachegi."
+     },
+     {
+      "text": "Aath servers, total capacity 2,400",
+      "why": "Bache hue saat servers 2,100 per second sambhalenge. Isse 300 aur requests per second ki jagah bachegi.",
+      "best": true
+     },
+     {
+      "text": "Nau servers, total capacity 2,700",
+      "why": "Isse capacity ka target poora hoga, lekin aath servers bhi kaafi hain."
+     }
+    ]
+   },
+   {
+    "id": "adv-0.1-post-2",
+    "scenario": "Interviewer tumse equipment rentals ka data model poochta hai. Rental history mein equipment ka current naam aur booking ke waqt tay hui pickup location dikhni chahiye. Dono baad mein badal sakte hain.",
+    "prompt": "Kaunsa data model in requirements ko poora karega?",
+    "choices": [
+     {
+      "text": "Dono fields equipment ki current row se padho",
+      "why": "Location badalne par purane rental mein bhi nayi location dikhne lagegi."
+     },
+     {
+      "text": "Equipment link karo aur tay hui location save karo",
+      "why": "Link se current naam milega. Saved location se purane agreement ka record rahega.",
+      "best": true
+     },
+     {
+      "text": "Booking par dono fields rental mein copy karo",
+      "why": "Naam badalne par copied naam purana ho jaayega jab tak tum har copy update nahi karte."
+     },
+     {
+      "text": "Purana naam save karo aur current location link karo",
+      "why": "Ismein jo field badalni chahiye woh fixed rahegi aur jo fixed rehni chahiye woh badlegi."
+     }
+    ]
+   },
+   {
+    "id": "adv-0.1-post-3",
+    "scenario": "On-call alert mein catalogue reads 2,400 per second par stable hain. Cache hits 95% se girkar 85% ho gaye. Har miss par ek database read hoti hai.",
+    "prompt": "Database reads per second mein kya badlav dikhega?",
+    "choices": [
+     {
+      "text": "120 se badhkar 240 ho jaayengi",
+      "why": "240 ka matlab 10% miss rate hota. Naya miss rate 15% hai."
+     },
+     {
+      "text": "2,280 se ghatkar 2,040 ho jaayengi",
+      "why": "Yeh un reads ki ginti hai jinka jawab cache deti hai."
+     },
+     {
+      "text": "Poore waqt 120 par hi rahengi",
+      "why": "Incoming traffic stable hai, lekin ab zyada requests cache mein miss ho rahi hain."
+     },
+     {
+      "text": "120 se badhkar 360 ho jaayengi",
+      "why": "Misses 5% se 15% ho jaate hain. Dono ko 2,400 se multiply karne par 120 aur 360 milte hain.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-0.1-post-4",
+    "scenario": "Support agent ko ticket 781 ek page ke end mein aur agle page ke top par phir dikhti hai. Tickets decreasing ID ke order mein hain. Scroll karte waqt ek nayi ticket aayi thi.",
+    "prompt": "Agli 15 purani tickets ke liye kaunsi query chalegi?",
+    "choices": [
+     {
+      "text": "WHERE id < 781 ORDER BY id DESC LIMIT 15",
+      "why": "Aakhri dekhi hui ID stable cursor hai. Nayi badi ID se yeh boundary nahi khisakti.",
+      "best": true
+     },
+     {
+      "text": "WHERE id <= 781 ORDER BY id DESC LIMIT 15",
+      "why": "781 ko include karne se pichhle page ki aakhri ticket repeat hogi."
+     },
+     {
+      "text": "WHERE id > 781 ORDER BY id DESC LIMIT 15",
+      "why": "Badi IDs agent ko nayi tickets ki taraf wapas le jaayengi."
+     },
+     {
+      "text": "WHERE id < 781 ORDER BY id ASC LIMIT 15",
+      "why": "Ascending order sabse purani matching tickets se shuru hoga aur agla batch chhoot sakta hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-0.1-post-5",
+    "scenario": "Design review mein do app servers reservation insert karne se pehle badminton court ka slot check karte hain. Har account ke har attempt ki unique key hai. Cancelled reservations table mein rehti hain. Phir bhi do alag accounts ko ek hi slot mil jaata hai.",
+    "prompt": "Kaunsa fix is problem ko rokega aur cancellation ke baad dobara booking bhi hone dega?",
+    "choices": [
+     {
+      "text": "Har stored reservation par slot ID unique rakho",
+      "why": "Cancelled row bhi slot ko block karti rahegi."
+     },
+     {
+      "text": "Har insert se turant pehle slot dobara check karo",
+      "why": "Dono servers kisi bhi insert se pehle apne checks poore kar sakte hain."
+     },
+     {
+      "text": "Confirmed reservations mein slot ID unique rakho",
+      "why": "Database usi slot ki doosri confirmation rok deta hai. Cancellation ke baad woh row is rule mein nahi gini jaati.",
+      "best": true
+     },
+     {
+      "text": "Confirmations mein account aur slot ka pair unique rakho",
+      "why": "Alag accounts ke pairs alag honge, isliye dono reservations pass ho sakti hain."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-0.1-est-1",
+    "prompt": "Railway enquiry app par steady rush mein average kitni requests ek saath khuli hain?",
+    "given": [
+     "App 1,600 requests per second sambhalti hai.",
+     "Har request mein average 0.35 seconds lagte hain."
+    ],
+    "unit": "requests",
+    "answer": 560,
+    "tolerance": 0.05,
+    "working": [
+     "Khuli requests ≈ requests per second × average response time seconds mein.",
+     "1,600 × 0.35 = average 560 requests khuli hain."
+    ]
+   },
+   {
+    "id": "adv-0.1-est-2",
+    "prompt": "Parcel app ko tracking records ki saari copies ke liye kitni storage rakhni chahiye?",
+    "given": [
+     "60 lakh records rakhne hain, har record 2 KB ka hai.",
+     "Primary mila kar total teen copies rakhni hain.",
+     "1 GB = 10 lakh KB lo. Indexes aur backups ko alag rakho."
+    ],
+    "unit": "GB",
+    "answer": 36,
+    "tolerance": 0.05,
+    "working": [
+     "Ek copy ke liye 60 lakh × 2 KB = 120 lakh KB lagenge.",
+     "120 lakh KB ÷ 10 lakh KB per GB = 12 GB.",
+     "Teen copies ke liye 12 × 3 = 36 GB lagenge."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Rehearsal studio ka reservation flow banao",
+   "intro": "Har kaam ko us API call ya database rule se match karo jo use sambhalta hai.",
+   "given": "Ek musician studio 8 kholta hai, slot 63 chunta hai aur reservation bhejta hai. Confirmation ka response raaste mein kho jaata hai.",
+   "rows": [
+    [
+     "browse",
+     "create",
+     "retry"
+    ],
+    [
+     "access",
+     "atomic",
+     "race"
+    ]
+   ],
+   "rowLabels": [
+    "App ki requests",
+    "Server aur database"
+   ],
+   "slots": {
+    "browse": {
+     "role": "Studio 8 ke available time laao",
+     "answer": "slots"
+    },
+    "create": {
+     "role": "Chuna hua time aur musician ID bhejo",
+     "answer": "post"
+    },
+    "retry": {
+     "role": "Doosri baar bheji request ko pehle attempt se jodo",
+     "answer": "reuse"
+    },
+    "access": {
+     "role": "Is musician ke liye reserve karne ki permission check karo",
+     "answer": "login"
+    },
+    "atomic": {
+     "role": "Reservation aur uski request key saath save karo",
+     "answer": "transaction"
+    },
+    "race": {
+     "role": "Ek slot ki do confirmations roko aur cancellation ke baad slot khulne do",
+     "answer": "unique"
+    }
+   },
+   "chips": [
+    {
+     "id": "login",
+     "label": "Login permission check",
+     "does": "musician ke liye kaun reserve kar sakta hai, yeh check karne ke liye"
+    },
+    {
+     "id": "offset",
+     "label": "Offset pagination",
+     "does": "list ki kuch fixed entries chhodne ke liye"
+    },
+    {
+     "id": "slots",
+     "label": "GET /studios/8/slots",
+     "does": "studio ke available time laane ke liye"
+    },
+    {
+     "id": "fresh",
+     "label": "Nayi idempotency key",
+     "does": "alag reservation attempt pehchaanne ke liye"
+    },
+    {
+     "id": "unique",
+     "label": "Confirmed slot uniqueness",
+     "does": "ek slot ki do confirmed reservations rokne ke liye"
+    },
+    {
+     "id": "transaction",
+     "label": "Ek transaction",
+     "does": "dono records saath save karne ya dono ko rokne ke liye"
+    },
+    {
+     "id": "reuse",
+     "label": "Wahi idempotency key",
+     "does": "retry ko wahi attempt batane ke liye"
+    },
+    {
+     "id": "post",
+     "label": "POST /reservations",
+     "does": "nayi reservation request bhejne ke liye"
+    }
+   ],
+   "done": "App wahi key dobara bhejti hai. Account aur key ka pair unique ho toh server pehli reservation ID lauta sakta hai. Alag accounts ki takkar slot ka alag rule sambhalta hai."
+  },
+  "canvas": {
+   "title": "Sports court booking system draw karo",
+   "brief": "Phone app par popular courts ki list dekhni hai aur slots reserve karne hain. Jahan ho sake, repeated reads se database ka kaam bachao. Competing bookings ka faisla database kare aur ek alag machine par confirmed records ki copy rahe.",
+   "parts": [
+    "client",
+    "server",
+    "cache",
+    "database",
+    "replica",
+    "queue",
+    "objects"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "phone",
+      "part": "client",
+      "x": 0.12,
+      "y": 0.5
+     },
+     {
+      "id": "app",
+      "part": "server",
+      "x": 0.37,
+      "y": 0.5
+     },
+     {
+      "id": "list",
+      "part": "cache",
+      "x": 0.63,
+      "y": 0.22
+     },
+     {
+      "id": "primary",
+      "part": "database",
+      "x": 0.63,
+      "y": 0.65
+     },
+     {
+      "id": "copy",
+      "part": "replica",
+      "x": 0.88,
+      "y": 0.65
+     }
+    ],
+    "edges": [
+     [
+      "phone",
+      "app"
+     ],
+     [
+      "app",
+      "list"
+     ],
+     [
+      "app",
+      "primary"
+     ],
+     [
+      "primary",
+      "copy"
+     ]
+    ]
+   },
+   "why": {
+    "database>replica": "Primary writes replica ko bhejta hai. Booking confirm karne se pehle is copy par bhi save hone ka wait hota hai.",
+    "server>database": "Server missing listings yahan se laata hai aur booking writes yahin bhejta hai. Database slot uniqueness enforce karta hai.",
+    "server>cache": "Server database padhne se pehle saved listing check karta hai.",
+    "client>server": "Phone API se listings maangta hai aur reservations bhejta hai."
+   },
+   "done": "Cached listing purani ho sakti hai. Reservation ka faisla primary karta hai. Failure ke baad replica ko tabhi primary banao jab uske paas saari confirmed bookings hon."
+  },
+  "design": {
+   "title": "Campus lab reservation app design karo",
+   "brief": "Students lab stations dekhte hain, time reserve karte hain aur apni reservations dekhte hain. Capacity plan, API aur tables ka sketch banao. Batao ki response kho jaaye ya do students ek hi time chunein toh kya karoge.",
+   "constraints": [
+    "10,000 seconds ke window mein 80,000 active students har ek 25 requests bhejte hain. Peak traffic average ka chaar guna hai.",
+    "Test mein ek server 200 requests per second sambhalta hai. Ek server band hone ke baad bhi peak se extra capacity rakho.",
+    "40 lakh reservations rakho, har ek 2 KB ki hai aur total teen copies hain. Ek GB mein 10 lakh KB lo. Peak par 8 writes per second hain, jo ek primary ne test mein sambhali hain.",
+    "Har station slot ki ek confirmed reservation ho sakti hai. History ke har page par 10 reservations dikhao, sabse nayi ID pehle."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Servers ki ginti nikalo",
+     "points": [
+      "80,000 × 25 = 20 lakh requests. 10,000 seconds se divide karo toh average 200 requests per second hain.",
+      "Peak 200 × 4 = 800 per second hai. Chaar servers itna hi load sambhalenge.",
+      "Chhe servers lo. Ek failure ke baad paanch servers 1,000 per second sambhalenge, toh 200 ki extra capacity bachegi."
+     ]
+    },
+    {
+     "heading": "Storage aur reads plan karo",
+     "points": [
+      "40 lakh × 2 KB = har copy ke liye 8 GB. Indexes aur backups ke bina teen copies 24 GB lengi.",
+      "Storage aur tested write load dekhkar ek primary aur do replicas se shuru karo. Peak par cache misses se aane wali database reads bhi check karo.",
+      "Popular station listings cache karo. Reservation writes primary ko bhejo aur confirmation se pehle kam se kam ek replica par save hone ka wait karo."
+     ]
+    },
+    {
+     "heading": "API tay karo",
+     "points": [
+      "GET /stations/17/slots se time milte hain. POST /reservations mein slot_id, student_id aur idempotency key bhejo. Login se permission check karo.",
+      "Reservation banne par ID ke saath 201, slot ja chuka ho toh 409 aur login na ho toh 401 bhejo.",
+      "Descending IDs ke saath GET /reservations?after=920&limit=10 use karo. Is student ke agle page ke liye 920 se chhoti IDs laao."
+     ]
+    },
+    {
+     "heading": "Records ko safe rakho",
+     "points": [
+      "Stations, students, slots aur reservations tables rakho. Slot ko station se link karo. Reservation mein slot_id, student_id aur status rakho.",
+      "Confirmed reservations mein slot_id unique rakho. Cancellation ke baad doosra student woh slot reserve kar sakta hai.",
+      "Key aur reservation ek transaction mein save karo. Account aur key ka pair unique rakho. Wahi key retry par aaye toh saved ID lauta do."
+     ]
+    }
+   ],
+   "checklist": [
+    "Maine active usage se average aur peak traffic nikala.",
+    "Maine ek server band hone ke baad extra capacity check ki.",
+    "Maine saari copies gini aur indexes aur backups alag rakhe.",
+    "Maine API responses aur history ka stable cursor bataya.",
+    "Maine retries aur competing students ke liye alag database rules rakhe."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"Agar traffic 900 requests per second rahe aur response time 0.1 se 0.6 seconds ho jaaye toh?\"",
+    "answer": [
+     "Steady rate par average khuli requests 900 × 0.1 = 90 se badhkar 900 × 0.6 = 540 ho jaayengi.",
+     "Har server par khuli requests ki limit rakho aur database ka response time badhne par alert lagao."
+    ],
+    "say": "\"Ussi traffic par ab chhe guna requests khuli hain, toh main database latency aur har server ki limit check karunga.\""
+   },
+   {
+    "q": "\"Agar app par confirmation dikhte hi primary band ho jaaye toh?\"",
+    "answer": [
+     "Primary aur kam se kam ek replica par booking save hone ke baad confirm karo.",
+     "Us replica ko primary banao jiske paas saari confirmed bookings hain. Peechhe chal rahi copy mein latest booking missing ho sakti hai."
+    ],
+    "say": "\"Copy ko primary banane se pehle main check karunga ki users ko confirm ki hui saari bookings usmein hain.\""
+   },
+   {
+    "q": "\"Agar students har reservation ke saath 5 MB ka project video attach karein toh?\"",
+    "answer": [
+     "40 lakh reservations ke videos ki ek copy 2 crore MB legi, yaani decimal units mein 20 TB.",
+     "Badi files object storage mein rakho aur har file ka address database mein save karo."
+    ],
+    "say": "\"Videos har copy mein 20 TB jodte hain, toh main unhe object storage mein rakhunga aur reservation rows se link karunga.\""
+   }
+  ],
+  "interview": [
+   "Main pehle confirm karunga ki students ko browsing, reservations aur history chahiye ya nahi, phir active users, har user ki requests aur rush ke time ke assumptions bataunga.",
+   "10,000 seconds mein 20 lakh requests aur chaar guna peak ke hisaab se main 800 requests per second ke liye plan karunga aur chhe tested servers lunga, taaki ek failure ke baad paanch bhi 1,000 sambhal sakein.",
+   "Teen copies mein reservation records 24 GB lete hain aur test mein ek primary expected writes sambhal chuka hai, toh main ek primary, do replicas aur popular listings ke liye cache se shuru karunga, phir check karunga ki peak par kitni reads database tak pahunchti hain.",
+   "API mein main login permissions check karunga, reservation aur uski account-specific idempotency key saath save karunga taaki retry par saved ID mile, database mein har slot ki ek confirmed reservation ka rule lagaunga aur history ke agle page ke liye aakhri dekhi hui ID use karunga."
+  ],
+  "cheatsheet": {
+   "title": "Assumptions se booking design tak",
+   "points": [
+    "Average requests per second = active users × har user ki requests ÷ window ke seconds.",
+    "Tested server capacity se peak ke liye servers gino. Ek failure ke baad phir check karo.",
+    "Average khuli requests ≈ steady request rate × average response time seconds mein.",
+    "Storage = records × size × copies. Indexes aur backups ke liye extra jagah rakho.",
+    "Agar har miss par ek read ho, toh cache misses se aane wali database reads = cache par aane wali reads × miss rate.",
+    "Retry par wahi key bhejo. Competing users ke liye confirmed slot unique rakho. Pagination mein stable ID use karo."
+   ]
+  }
+ }
+}

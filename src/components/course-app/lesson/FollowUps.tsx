@@ -16,8 +16,10 @@ const UI = {
  * One at a time: think, reveal the model answer, then mark honestly whether
  * you'd have said it. The marks are the learner's own weak-spot list.
  */
-export function FollowUps({ items, lang, idx, onIdx, onDone }: {
+export function FollowUps({ items, lang, idx, onIdx, onDone, nextLabel }: {
   items: FollowUp[]; lang: Lang; idx: number; onIdx: (i: number) => void; onDone: (marks: boolean[]) => void;
+  /** The last button, where finishing these doesn't finish a day. */
+  nextLabel?: string;
 }) {
   const ui = UI[lang];
   const [open, setOpen] = useState(false);
@@ -45,7 +47,7 @@ export function FollowUps({ items, lang, idx, onIdx, onDone }: {
             </div>
           ))}
         </div>
-        <button type="button" onClick={() => onDone(marks)} className="sd-btn sd-btn-primary h-11 self-start gap-2">{ui.next}<Icon name="arrowR" size={16} /></button>
+        <button type="button" onClick={() => onDone(marks)} className="sd-btn sd-btn-primary h-11 self-start gap-2">{nextLabel ?? ui.next}<Icon name="arrowR" size={16} /></button>
       </div>
     );
   }

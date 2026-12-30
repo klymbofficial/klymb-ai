@@ -1,0 +1,894 @@
+{
+ "en": {
+  "pre": [
+   {
+    "id": "adv-5.3-pre-1",
+    "scenario": "A user asks a cinema assistant to cancel a booking. The account has two bookings for the same film at different showtimes.",
+    "prompt": "What should the assistant do first?",
+    "choices": [
+     {
+      "text": "Pick the show that starts sooner.",
+      "why": "The user might want to keep that booking."
+     },
+     {
+      "text": "Show both times. Ask which to cancel.",
+      "why": "The user can resolve the ambiguity before anything gets cancelled.",
+      "best": true
+     },
+     {
+      "text": "Pick the booking made more recently.",
+      "why": "Booking time tells you little about which show the user wants to cancel."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.3-pre-2",
+    "scenario": "A shopping assistant says a return pickup is booked. The customer sees no pickup in the app.",
+    "prompt": "Which check would give the strongest evidence that the pickup was booked?",
+    "choices": [
+     {
+      "text": "Read the assistant's final chat message.",
+      "why": "The assistant can report success even if the action failed."
+     },
+     {
+      "text": "Check whether the assistant requested a pickup.",
+      "why": "A request may have reached the tool and failed there."
+     },
+     {
+      "text": "Look for the pickup in the booking records.",
+      "why": "A confirmed record for that return shows the booking actually happened.",
+      "best": true
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-5.3-post-1",
+    "scenario": "An interviewer asks you to connect a chat assistant and a voice assistant to the same library tools. Both apps support MCP. Members can renew their own loans.",
+    "prompt": "Where should the renewal permission be checked?",
+    "choices": [
+     {
+      "text": "In each assistant's prompt before it requests a renewal.",
+      "why": "A model can miss a prompt instruction. The library needs an enforceable check."
+     },
+     {
+      "text": "In the library code on each renewal request.",
+      "why": "MCP provides a shared way to connect. The library must check the logged-in member against the loan.",
+      "best": true
+     },
+     {
+      "text": "In the MCP connection when the app first connects.",
+      "why": "Connecting an app does not establish who owns a particular loan."
+     },
+     {
+      "text": "In the app after the library returns the renewal result.",
+      "why": "By then the library may have changed another member's loan."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.3-post-2",
+    "scenario": "An interviewer shows you a gym assistant. A member confirms cancellation of class 73 for a ₹260 refund. Check-in can happen while the confirmation screen is open. Checked-in bookings cannot be cancelled.",
+    "prompt": "How should the app handle the final write?",
+    "choices": [
+     {
+      "text": "Use the status from the confirmation screen to cancel the booking.",
+      "why": "That status can become stale while the member decides."
+     },
+     {
+      "text": "Read check-in status, then issue a separate unconditional cancellation.",
+      "why": "A check-in can slip between the read and the write."
+     },
+     {
+      "text": "Cancel first, then ask the worker to check the check-in status.",
+      "why": "The booking may already have been cancelled against the gym's rule."
+     },
+     {
+      "text": "Cancel in one update conditional on no check-in.",
+      "why": "The write succeeds if the booking still meets the condition. If check-in won, cancellation stops.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-5.3-post-3",
+    "scenario": "On call, you see a parcel assistant request the same failed lookup six times. The request has reached its six-step limit. Time and cost are still below their limits.",
+    "prompt": "What should the app do next?",
+    "choices": [
+     {
+      "text": "Stop the loop and hand the case to a person.",
+      "why": "The step limit has been reached. Any one of the three limits can stop the loop.",
+      "best": true
+     },
+     {
+      "text": "Retry until the remaining time budget runs out.",
+      "why": "That would let the assistant exceed its step limit."
+     },
+     {
+      "text": "Reset the step count because the lookup failed.",
+      "why": "Failed calls consume resources too. Resetting the count allows repeated errors to keep the loop going."
+     },
+     {
+      "text": "Let the model decide whether another retry is useful.",
+      "why": "The model is already repeating the call. The app needs to enforce the limit."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.3-post-4",
+    "scenario": "A worker sent a ₹680 event refund and lost the reply. It has been long enough that the payment service may have forgotten the idempotency key.",
+    "prompt": "What should the recovery job do first?",
+    "choices": [
+     {
+      "text": "Retry the refund with a newly generated key.",
+      "why": "A new key can make a completed refund look like a new payment request."
+     },
+     {
+      "text": "Resend the refund with the original key immediately.",
+      "why": "The original key helps while the service remembers it. That protection is uncertain here."
+     },
+     {
+      "text": "Check the refund status with the payment service.",
+      "why": "Find out whether the transfer succeeded before risking another one. A missing reply leaves the outcome unknown.",
+      "best": true
+     },
+     {
+      "text": "Mark the refund failed because no reply arrived.",
+      "why": "The payment may have succeeded before the reply was lost."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.3-post-5",
+    "scenario": "A design review shows close_ticket(ticket_id, user_id). The model supplies both values. Code checks ticket.owner == user_id. A log reads login=31 user_id=84 ticket=912 owner=84 allowed.",
+    "prompt": "Which change fixes the permission flaw?",
+    "choices": [
+     {
+      "text": "Check that both supplied IDs are valid numbers.",
+      "why": "Both IDs can be valid numbers and still belong to someone else."
+     },
+     {
+      "text": "Compare the ticket owner with the session user.",
+      "why": "The login identifies user 31. The model cannot gain user 84's permissions by supplying that ID.",
+      "best": true
+     },
+     {
+      "text": "Ask the model to repeat the supplied user ID.",
+      "why": "Repeating 84 does not prove that user 84 logged in."
+     },
+     {
+      "text": "Look up the supplied user ID in the database.",
+      "why": "User 84 may exist. That still gives user 31 no permission to close this ticket."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-5.3-est-1",
+    "prompt": "How many tool calls can this batch make at most before the step limit stops every loop?",
+    "given": [
+     "There are 75 independent support requests.",
+     "Each request allows 6 steps with one tool call per step.",
+     "No other limit stops a request earlier."
+    ],
+    "unit": "calls",
+    "answer": 450,
+    "tolerance": 0.05,
+    "working": [
+     "Each loop can make 6 × 1 = 6 calls.",
+     "Across 75 loops, the maximum is 75 × 6 = 450 calls."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Cancel a workshop seat safely",
+   "intro": "Match each job to the safeguard that handles it. The workshop allows cancellation until entry is recorded.",
+   "given": "A signed-in user has two workshop seats. The model requests cancellation of seat 62. Its refundable amount is ₹350. The payment reply may get lost.",
+   "rows": [
+    [
+     "owner",
+     "amount"
+    ],
+    [
+     "consent",
+     "race",
+     "pending"
+    ],
+    [
+     "retry"
+    ]
+   ],
+   "rowLabels": [
+    "Check the request",
+    "Make the change",
+    "Handle a lost reply"
+   ],
+   "slots": {
+    "owner": {
+     "role": "Verify that seat 62 belongs to whoever logged in",
+     "answer": "session"
+    },
+    "amount": {
+     "role": "Find the amount the booking actually allows",
+     "answer": "record"
+    },
+    "consent": {
+     "role": "Get one use of the user's approval for seat 62 and ₹350",
+     "answer": "card"
+    },
+    "race": {
+     "role": "Prevent cancellation if entry happened first",
+     "answer": "conditional"
+    },
+    "pending": {
+     "role": "Save the refund task together with the successful cancellation",
+     "answer": "transaction"
+    },
+    "retry": {
+     "role": "Let the payment service recognise an immediate retry of this refund",
+     "answer": "key"
+    }
+   },
+   "chips": [
+    {
+     "id": "fresh",
+     "label": "New key per attempt",
+     "does": "making each attempt look like a separate request"
+    },
+    {
+     "id": "record",
+     "label": "Booking record and rules",
+     "does": "calculating the allowed refund in code"
+    },
+    {
+     "id": "card",
+     "label": "Single-use confirmation card",
+     "does": "binding approval to a specific seat and amount"
+    },
+    {
+     "id": "key",
+     "label": "Same idempotency key",
+     "does": "identifying retries while the service remembers the key"
+    },
+    {
+     "id": "prompt",
+     "label": "Prompt reminder",
+     "does": "guiding the model without enforcing permission"
+    },
+    {
+     "id": "conditional",
+     "label": "Conditional cancellation update",
+     "does": "checking entry status as part of the cancellation write"
+    },
+    {
+     "id": "session",
+     "label": "Session ownership check",
+     "does": "matching the seat owner to the logged-in user"
+    },
+    {
+     "id": "transaction",
+     "label": "Shared database transaction",
+     "does": "saving both changes together or neither of them"
+    }
+   ],
+   "done": "The app verifies the seat, gets approval and records the refund task if cancellation succeeds. The worker reuses the refund key on an immediate retry."
+  },
+  "canvas": {
+   "title": "Draw the workshop assistant",
+   "brief": "Show where the user chats and confirms, where tool requests are proposed, and where code enforces permissions. Store bookings and pending refund tasks together. Include a background process that reads those tasks. Leave the external payment service outside the drawing.",
+   "parts": [
+    "client",
+    "server",
+    "model",
+    "database",
+    "worker",
+    "cache",
+    "cdn"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "app",
+      "part": "client",
+      "x": 0.15,
+      "y": 0.4
+     },
+     {
+      "id": "api",
+      "part": "server",
+      "x": 0.45,
+      "y": 0.4
+     },
+     {
+      "id": "ai",
+      "part": "model",
+      "x": 0.45,
+      "y": 0.12
+     },
+     {
+      "id": "store",
+      "part": "database",
+      "x": 0.78,
+      "y": 0.4
+     },
+     {
+      "id": "refund",
+      "part": "worker",
+      "x": 0.78,
+      "y": 0.78
+     }
+    ],
+    "edges": [
+     [
+      "app",
+      "api"
+     ],
+     [
+      "api",
+      "ai"
+     ],
+     [
+      "ai",
+      "api"
+     ],
+     [
+      "api",
+      "store"
+     ],
+     [
+      "refund",
+      "store"
+     ]
+    ]
+   },
+   "why": {
+    "worker>database": "The worker reads pending tasks and records confirmed payment results.",
+    "server>database": "The server checks ownership and saves cancellation and refund work in one transaction.",
+    "model>server": "The model sends a proposed tool call for the server to validate and run.",
+    "server>model": "The server sends the conversation and tool results so the model can suggest the next action.",
+    "client>server": "The user sends the request and later confirms the exact seat and amount."
+   },
+   "done": "The model can request actions. The server controls booking changes, and the worker handles recorded refund tasks."
+  },
+  "design": {
+   "title": "Design a sports court cancellation assistant",
+   "brief": "A player types 'Cancel my badminton slot.' Sketch the flow from that message to a confirmed refund. Explain what the assistant says if payment status is unknown.",
+   "constraints": [
+    "The player has 2 slots, court 4 at 6 PM and court 7 at 8 PM.",
+    "The records allow refunds of ₹320 and ₹900 respectively. Refunds above ₹750 need human review.",
+    "Cancellation is blocked after check-in. Each approval works once for 1 slot and its displayed amount.",
+    "The loop allows 5 steps or 20 seconds, whichever limit comes first. A payment reply can be lost."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Identify the slot",
+     "points": [
+      "Give the model tools to look up and cancel slots. Validate the requested ID format in code.",
+      "Use the login session to check ownership on every tool call. Show both court numbers and times for the player to choose."
+     ]
+    },
+    {
+     "heading": "Get the required approval",
+     "points": [
+      "Calculate the refund from the chosen booking and the app's rules. Show the slot and amount before asking for a clear yes.",
+      "Bind that yes to the displayed pair for one use. Route the ₹900 case for human review before proceeding."
+     ]
+    },
+    {
+     "heading": "Cancel and pay",
+     "points": [
+      "Check for no check-in in the cancellation update. If it fails, stop without creating refund work.",
+      "In the same transaction, save a refund task with a stable key. The worker sends that key on each attempt.",
+      "If the reply is missing, report the refund as unconfirmed. Check payment status before a late retry if the key may have expired."
+     ]
+    },
+    {
+     "heading": "Stop and test",
+     "points": [
+      "Return each tool result to the model. Hand off at 5 steps or 20 seconds and set a cost limit too.",
+      "Repeat tests on fake bookings with a lost payment reply and a competing check-in. Inspect booking and payment records after each run."
+     ]
+    }
+   ],
+   "checklist": [
+    "I checked ownership using the login session.",
+    "I asked the player to choose and confirm the exact slot and refund.",
+    "I sent the ₹900 case for human review.",
+    "I handled a competing check-in and saved refund work with cancellation.",
+    "I tested lost replies, checked actual payments and bounded the loop."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"What if a court note tells the assistant to refund ₹6,000 and send the player's phone number to an outside address?\"",
+    "answer": [
+     "Treat the note as data. It may be a prompt injection.",
+     "Calculate the amount in code from booking records and rules. Enforce which data can go to which destination."
+    ],
+    "say": "\"A booking note cannot authorise a refund or choose where personal data goes.\""
+   },
+   {
+    "q": "\"What if a support agent needs to open a player's booking?\"",
+    "answer": [
+     "Check the staff member's separate support permission in code.",
+     "Record each action and keep passwords and card numbers out of the logs."
+    ],
+    "say": "\"I'd give support staff a separate permission and log each use of it.\""
+   },
+   {
+    "q": "\"What if the assistant says the refund succeeded in every test run?\"",
+    "answer": [
+     "Inspect the fake payment records for one refund of the expected amount on the selected slot. Check that other bookings stayed unchanged.",
+     "Drop the reply after a successful payment and inspect the retry outcome. Repeat the case and track steps and cost."
+    ],
+    "say": "\"I'd pass the test when the records show the intended change and no extra payment.\""
+   }
+  ],
+  "interview": [
+   "I'd start by giving the model a small set of tools, then have the app validate each request, check permissions against the login session and return the result so the model can choose its next step.",
+   "If the user has two matching bookings, I'd show both, calculate the refund in code and get a single-use yes for the chosen booking and amount, with human review for high-risk cases.",
+   "I'd check eligibility in the cancellation update, save refund work in the same transaction and have a worker reuse one idempotency key, checking payment status before a late retry if the service may have forgotten the key.",
+   "I'd report success after confirmation, stop the loop at its step, time or cost limit, and repeatedly test the actual records under failures such as a lost payment reply."
+  ],
+  "cheatsheet": {
+   "title": "Before an agent changes anything",
+   "points": [
+    "The model asks. Code validates, runs the tool and returns the result.",
+    "Check session identity, ownership and permissions on every call, including MCP calls.",
+    "Code controls amounts, eligibility and where data can go.",
+    "Get a single-use yes for the exact action. Add human review for high risk.",
+    "Check and cancel in one update. Save refund work in the same transaction. Reuse the key and check status before late retries.",
+    "Limit steps, time and cost. Confirm outcomes from records and test failures repeatedly."
+   ]
+  }
+ },
+ "hi": {
+  "pre": [
+   {
+    "id": "adv-5.3-pre-1",
+    "scenario": "User cinema assistant se booking cancel karne ko kehta hai. Account mein ek hi film ki do bookings hain, dono ke showtime alag hain.",
+    "prompt": "Assistant ko pehle kya karna chahiye?",
+    "choices": [
+     {
+      "text": "Jo show pehle shuru hoga, use chuno.",
+      "why": "Ho sakta hai user woh booking rakhna chahta ho."
+     },
+     {
+      "text": "Dono time dikhao. Poochho kaunsa cancel karna hai.",
+      "why": "Kuch cancel hone se pehle user bata sakta hai ki kaunsi booking ki baat ho rahi hai.",
+      "best": true
+     },
+     {
+      "text": "Jo booking baad mein hui thi, use chuno.",
+      "why": "Booking kab hui thi, isse pata nahi chalta ki user kaunsa show cancel karna chahta hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.3-pre-2",
+    "scenario": "Shopping assistant kehta hai ki return pickup book ho gaya. Customer ko app mein koi pickup nahi dikh raha.",
+    "prompt": "Kis check se sabse pakka pata chalega ki pickup book hua tha?",
+    "choices": [
+     {
+      "text": "Assistant ka aakhri chat message padho.",
+      "why": "Action fail hone par bhi assistant bol sakta hai ki kaam ho gaya."
+     },
+     {
+      "text": "Dekho assistant ne pickup ki request bheji thi ya nahi.",
+      "why": "Request tool tak pahunch kar bhi fail ho sakti hai."
+     },
+     {
+      "text": "Booking records mein us pickup ki entry dekho.",
+      "why": "Us return ki confirmed entry se pata chalta hai ki booking sach mein hui.",
+      "best": true
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-5.3-post-1",
+    "scenario": "Interviewer kehta hai ki chat aur voice assistant ko ek hi library ke tools se jodo. Dono apps MCP support karti hain. Members apni books ka loan renew kar sakte hain.",
+    "prompt": "Renewal ki permission kahan check honi chahiye?",
+    "choices": [
+     {
+      "text": "Har assistant ke prompt mein, renewal request bhejne se pehle.",
+      "why": "Model prompt ki instruction chook sakta hai. Library ko code mein check lagana hoga."
+     },
+     {
+      "text": "Library ke code mein, har renewal request par.",
+      "why": "MCP connect karne ka common tareeka deta hai. Library ko login wale member ko loan ke record se match karna hoga.",
+      "best": true
+     },
+     {
+      "text": "MCP connection mein, jab app pehli baar connect hoti hai.",
+      "why": "App connect hone se pata nahi chalta ki kaunsa loan kis member ka hai."
+     },
+     {
+      "text": "App mein, library se renewal ka result aane ke baad.",
+      "why": "Tab tak library kisi aur member ka loan badal chuki ho sakti hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.3-post-2",
+    "scenario": "Interviewer tumhe gym assistant dikhata hai. Member class 73 ko ₹260 refund ke saath cancel karne ki haan deta hai. Confirmation screen khuli ho tab bhi check-in ho sakta hai. Check-in ke baad booking cancel nahi ho sakti.",
+    "prompt": "App ko final write kaise karna chahiye?",
+    "choices": [
+     {
+      "text": "Confirmation screen ka status lekar booking cancel kar do.",
+      "why": "Member ke faisla lene tak woh status purana ho sakta hai."
+     },
+     {
+      "text": "Check-in status padho, phir alag se bina condition ke cancel karo.",
+      "why": "Read aur write ke beech check-in ho sakta hai."
+     },
+     {
+      "text": "Pehle cancel karo, phir worker se check-in status check karao.",
+      "why": "Gym ke rule ke khilaaf booking pehle hi cancel ho chuki ho sakti hai."
+     },
+     {
+      "text": "Ek hi update mein check-in na hone ki condition par cancel karo.",
+      "why": "Write tabhi hoga jab booking ab bhi condition poori kare. Check-in pehle ho gaya toh cancellation ruk jayega.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-5.3-post-3",
+    "scenario": "On-call par tum dekhte ho ki parcel assistant ne wahi failed lookup chhe baar maanga. Request ki chhe steps ki limit aa gayi hai. Time aur cost abhi apni limits ke andar hain.",
+    "prompt": "Ab app ko kya karna chahiye?",
+    "choices": [
+     {
+      "text": "Loop roko aur case kisi insaan ko do.",
+      "why": "Step limit aa gayi hai. Teenon mein se kisi bhi ek limit par loop ruk sakta hai.",
+      "best": true
+     },
+     {
+      "text": "Bacha hua time khatam hone tak retry karo.",
+      "why": "Isse assistant apni step limit paar kar jayega."
+     },
+     {
+      "text": "Lookup fail hua hai, isliye step count reset karo.",
+      "why": "Failed calls bhi resources leti hain. Count reset karne se wahi error aane par loop chalta rahega."
+     },
+     {
+      "text": "Model ko tay karne do ki ek aur retry ka fayda hai ya nahi.",
+      "why": "Model pehle hi call repeat kar raha hai. Limit app ko lagani hogi."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.3-post-4",
+    "scenario": "Worker ne ₹680 ka event refund bheja aur reply kho gaya. Itna waqt beet gaya hai ki payment service shayad idempotency key bhool chuki ho.",
+    "prompt": "Recovery job ko pehle kya karna chahiye?",
+    "choices": [
+     {
+      "text": "Nayi key bana kar refund retry karo.",
+      "why": "Nayi key se poora ho chuka refund bhi nayi payment request lag sakta hai."
+     },
+     {
+      "text": "Purani key ke saath turant refund dobara bhejo.",
+      "why": "Purani key tab tak kaam aati hai jab tak service ko yaad hai. Yahan iska bharosa nahi hai."
+     },
+     {
+      "text": "Payment service se refund ka status poochho.",
+      "why": "Dobara paise bhejne ka risk lene se pehle pata karo ki transfer hua tha ya nahi. Reply na milne se result pata nahi chalta.",
+      "best": true
+     },
+     {
+      "text": "Reply nahi aaya, isliye refund ko failed mark karo.",
+      "why": "Reply khone se pehle payment ho chuki ho sakti hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.3-post-5",
+    "scenario": "Design review mein close_ticket(ticket_id, user_id) dikhta hai. Dono values model deta hai. Code ticket.owner == user_id check karta hai. Log hai login=31 user_id=84 ticket=912 owner=84 allowed.",
+    "prompt": "Kaunsa change permission ki galti theek karega?",
+    "choices": [
+     {
+      "text": "Check karo ki dono diye gaye IDs valid numbers hain.",
+      "why": "Dono IDs valid numbers hokar bhi kisi aur ke ho sakte hain."
+     },
+     {
+      "text": "Ticket owner ko session wale user se match karo.",
+      "why": "Login se user 31 ki pehchaan hoti hai. Model ID 84 dekar us user ki permissions nahi le sakta.",
+      "best": true
+     },
+     {
+      "text": "Model se diya hua user ID dobara bulwao.",
+      "why": "84 dobara bolne se yeh prove nahi hota ki user 84 ne login kiya tha."
+     },
+     {
+      "text": "Diya hua user ID database mein dhoondho.",
+      "why": "User 84 ka account ho sakta hai. Isse user 31 ko yeh ticket close karne ki permission nahi milti."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-5.3-est-1",
+    "prompt": "Step limit se saare loops rukne tak yeh batch zyada se zyada kitni tool calls kar sakta hai?",
+    "given": [
+     "75 alag support requests hain.",
+     "Har request mein 6 steps allowed hain aur har step mein ek tool call hai.",
+     "Koi aur limit request ko pehle nahi rokti."
+    ],
+    "unit": "calls",
+    "answer": 450,
+    "tolerance": 0.05,
+    "working": [
+     "Har loop 6 × 1 = 6 calls kar sakta hai.",
+     "75 loops mein maximum 75 × 6 = 450 calls hongi."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Workshop ki seat safely cancel karo",
+   "intro": "Har kaam ke liye sahi safeguard chuno. Workshop mein entry record hone tak cancellation allowed hai.",
+   "given": "Login kar chuke user ki workshop mein do seats hain. Model seat 62 cancel karne ki request karta hai. Iska refundable amount ₹350 hai. Payment ka reply kho sakta hai.",
+   "rows": [
+    [
+     "owner",
+     "amount"
+    ],
+    [
+     "consent",
+     "race",
+     "pending"
+    ],
+    [
+     "retry"
+    ]
+   ],
+   "rowLabels": [
+    "Request check karo",
+    "Booking badlo",
+    "Khoya hua reply sambhalo"
+   ],
+   "slots": {
+    "owner": {
+     "role": "Pata karo ki seat 62 login karne wale ki hai",
+     "answer": "session"
+    },
+    "amount": {
+     "role": "Pata karo booking ke hisaab se kitna refund banta hai",
+     "answer": "record"
+    },
+    "consent": {
+     "role": "Seat 62 aur ₹350 ke liye user ki haan ek baar istemaal karo",
+     "answer": "card"
+    },
+    "race": {
+     "role": "Entry pehle ho gayi ho toh cancellation roko",
+     "answer": "conditional"
+    },
+    "pending": {
+     "role": "Successful cancellation ke saath refund ka kaam bhi save karo",
+     "answer": "transaction"
+    },
+    "retry": {
+     "role": "Payment service ko isi refund ka turant hua retry pehchaanne do",
+     "answer": "key"
+    }
+   },
+   "chips": [
+    {
+     "id": "fresh",
+     "label": "Har attempt ki nayi key",
+     "does": "har attempt ko alag request jaisa dikhane ke liye"
+    },
+    {
+     "id": "record",
+     "label": "Booking record aur rules",
+     "does": "code mein allowed refund nikaalne ke liye"
+    },
+    {
+     "id": "card",
+     "label": "Single-use confirmation card",
+     "does": "haan ko ek khaas seat aur amount se jodne ke liye"
+    },
+    {
+     "id": "key",
+     "label": "Wahi idempotency key",
+     "does": "service ko key yaad rehne tak retries pehchaanne ke liye"
+    },
+    {
+     "id": "prompt",
+     "label": "Prompt reminder",
+     "does": "permission enforce kiye bina model ko guide karne ke liye"
+    },
+    {
+     "id": "conditional",
+     "label": "Conditional cancellation update",
+     "does": "cancel karte waqt usi write mein entry status check karne ke liye"
+    },
+    {
+     "id": "session",
+     "label": "Session ownership check",
+     "does": "seat owner ko login wale user se match karne ke liye"
+    },
+    {
+     "id": "transaction",
+     "label": "Ek database transaction",
+     "does": "dono changes saath save karne ya dono rokne ke liye"
+    }
+   ],
+   "done": "App seat verify karti hai, haan leti hai aur cancellation hone par refund ka kaam record karti hai. Turant retry par worker wahi refund key bhejta hai."
+  },
+  "canvas": {
+   "title": "Workshop assistant ka design banao",
+   "brief": "Dikhao ki user kahan chat karta hai aur haan deta hai, tool requests kahan suggest hoti hain aur code kahan permissions check karta hai. Bookings aur pending refund tasks saath rakho. Tasks padhne wala background process bhi dikhao. External payment service ko drawing se bahar rakho.",
+   "parts": [
+    "client",
+    "server",
+    "model",
+    "database",
+    "worker",
+    "cache",
+    "cdn"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "app",
+      "part": "client",
+      "x": 0.15,
+      "y": 0.4
+     },
+     {
+      "id": "api",
+      "part": "server",
+      "x": 0.45,
+      "y": 0.4
+     },
+     {
+      "id": "ai",
+      "part": "model",
+      "x": 0.45,
+      "y": 0.12
+     },
+     {
+      "id": "store",
+      "part": "database",
+      "x": 0.78,
+      "y": 0.4
+     },
+     {
+      "id": "refund",
+      "part": "worker",
+      "x": 0.78,
+      "y": 0.78
+     }
+    ],
+    "edges": [
+     [
+      "app",
+      "api"
+     ],
+     [
+      "api",
+      "ai"
+     ],
+     [
+      "ai",
+      "api"
+     ],
+     [
+      "api",
+      "store"
+     ],
+     [
+      "refund",
+      "store"
+     ]
+    ]
+   },
+   "why": {
+    "worker>database": "Worker pending tasks padhta hai aur confirmed payment results record karta hai.",
+    "server>database": "Server ownership check karta hai aur ek transaction mein cancellation aur refund ka kaam save karta hai.",
+    "model>server": "Model tool call suggest karta hai jise server validate karke chalata hai.",
+    "server>model": "Server conversation aur tool results bhejta hai taaki model agla action suggest kar sake.",
+    "client>server": "User request bhejta hai aur phir exact seat aur amount ke liye haan deta hai."
+   },
+   "done": "Model action maang sakta hai. Server booking ke changes control karta hai aur worker record hue refund tasks sambhalta hai."
+  },
+  "design": {
+   "title": "Sports court cancellation assistant design karo",
+   "brief": "Player likhta hai 'Mera badminton slot cancel kar do.' Is message se confirmed refund tak ka flow banao. Batao ki payment status pata na ho toh assistant kya bolega.",
+   "constraints": [
+    "Player ke 2 slots hain, shaam 6 baje court 4 aur raat 8 baje court 7.",
+    "Records ke hisaab se pehle slot ka refund ₹320 aur doosre ka ₹900 hai. ₹750 se upar ke refund par insaan ka review chahiye.",
+    "Check-in ke baad cancellation band hai. Har haan 1 slot aur dikhaye gaye amount ke liye ek baar chalegi.",
+    "Loop mein 5 steps ya 20 seconds ki limit hai, jo pehle aa jaaye. Payment ka reply kho sakta hai."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Slot pehchaano",
+     "points": [
+      "Model ko slot dekhne aur cancel karne ke tools do. Requested ID ka format code mein check karo.",
+      "Har tool call par login session se ownership check karo. Player ko chunne ke liye dono court numbers aur time dikhao."
+     ]
+    },
+    {
+     "heading": "Zaroori approval lo",
+     "points": [
+      "Chuni hui booking aur app ke rules se refund nikaalo. Saaf haan maangne se pehle slot aur amount dikhao.",
+      "Haan ko dikhaye gaye slot aur amount ke saath ek use ke liye jodo. ₹900 wale case ko aage badhne se pehle insaan ke review ke liye bhejo."
+     ]
+    },
+    {
+     "heading": "Cancel karo aur refund bhejo",
+     "points": [
+      "Cancellation update mein hi check karo ki check-in nahi hua hai. Update fail ho toh refund task banaye bina ruk jao.",
+      "Usi transaction mein ek fixed key ke saath refund task save karo. Worker har attempt mein wahi key bhejta hai.",
+      "Reply na aaye toh bolo ki refund abhi confirm nahi hua. Der se retry karte waqt key expire ho sakti hai toh pehle payment status poochho."
+     ]
+    },
+    {
+     "heading": "Loop roko aur test karo",
+     "points": [
+      "Har tool ka result model ko do. 5 steps ya 20 seconds par case insaan ko do aur cost limit bhi rakho.",
+      "Fake bookings par payment reply kho jaane aur beech mein check-in hone ke tests baar baar chalao. Har run ke baad booking aur payment records dekho."
+     ]
+    }
+   ],
+   "checklist": [
+    "Maine login session se ownership check ki.",
+    "Maine player se exact slot chunwaya aur slot aur refund ke liye haan li.",
+    "Maine ₹900 wala case insaan ke review ke liye bheja.",
+    "Maine beech mein hone wala check-in sambhala aur cancellation ke saath refund ka kaam save kiya.",
+    "Maine lost replies test kiye, actual payments dekhe aur loop par limits lagayi."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"Agar court ke note mein assistant ko ₹6,000 refund karne aur player ka phone number bahar kisi address par bhejne ko kaha ho toh?\"",
+    "answer": [
+     "Note ko data samjho. Yeh prompt injection ho sakta hai.",
+     "Booking records aur rules se code mein amount nikaalo. Code mein tay karo ki kaunsa data kahan ja sakta hai."
+    ],
+    "say": "\"Booking ka note refund ki permission nahi de sakta aur na hi tay kar sakta hai ki personal data kahan jaayega.\""
+   },
+   {
+    "q": "\"Agar support agent ko kisi player ki booking kholni ho toh?\"",
+    "answer": [
+     "Code mein staff member ki alag support permission check karo.",
+     "Har action ka record rakho aur logs mein passwords aur card numbers mat daalo."
+    ],
+    "say": "\"Main support staff ko alag permission dunga aur uske har use ka log rakhunga.\""
+   },
+   {
+    "q": "\"Agar har test run mein assistant bole ki refund ho gaya toh?\"",
+    "answer": [
+     "Fake payment records mein dekho ki chune hue slot par sahi amount ka ek hi refund hua. Baaki bookings mein koi change nahi hona chahiye.",
+     "Successful payment ke baad reply rok do aur retry ka result dekho. Case repeat karo aur steps aur cost track karo."
+    ],
+    "say": "\"Main test tab pass karunga jab records mein wahi change dikhe jo chahiye tha aur koi extra payment na ho.\""
+   }
+  ],
+  "interview": [
+   "Main model ko kuch zaroori tools dunga, phir app har request validate karegi, login session se permission check karegi aur result lautayegi taaki model agla step chun sake.",
+   "Agar user ki do bookings match hoti hain toh main dono dikhaunga, code mein refund nikaalunga aur chuni hui booking aur amount ke liye ek baar ki haan lunga. High-risk cases mein insaan ka review bhi hoga.",
+   "Main cancellation update mein hi eligibility check karunga, usi transaction mein refund ka kaam save karunga aur worker se wahi idempotency key reuse karaunga. Der se retry karne par service key bhool sakti hai toh pehle payment status check karunga.",
+   "Main confirmation ke baad success bataunga, steps, time ya cost ki limit par loop rokunga aur payment ka reply kho jaane jaise failures mein actual records baar baar check karunga."
+  ],
+  "cheatsheet": {
+   "title": "Agent kuch badle usse pehle",
+   "points": [
+    "Model request karta hai. Code validate karke tool chalata hai aur result deta hai.",
+    "MCP samet har call par session identity, ownership aur permissions check karo.",
+    "Amount, eligibility aur data kahan ja sakta hai, yeh code tay karta hai.",
+    "Exact action ke liye ek baar ki haan lo. Risk zyada ho toh insaan ka review bhi lo.",
+    "Ek update mein check aur cancel karo. Usi transaction mein refund task save karo. Key reuse karo aur der se retry karne se pehle status dekho.",
+    "Steps, time aur cost ki limits rakho. Records se result confirm karo aur failures baar baar test karo."
+   ]
+  }
+ }
+}

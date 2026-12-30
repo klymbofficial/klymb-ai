@@ -1,0 +1,948 @@
+{
+ "en": {
+  "pre": [
+   {
+    "id": "adv-5.5-pre-1",
+    "scenario": "A travel bot gets 98 out of 100 questions right. In one answer, it shows another traveller's booking details.",
+    "prompt": "What would you do before letting customers use it?",
+    "choices": [
+     {
+      "text": "Release it and track customer complaints.",
+      "why": "The traveller whose details leaked may have no idea it happened."
+     },
+     {
+      "text": "Stop and investigate the booking data leak.",
+      "why": "A high total score can hide a serious privacy failure.",
+      "best": true
+     },
+     {
+      "text": "Test more questions about popular destinations.",
+      "why": "More travel questions could improve the total without testing who can see a booking."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.5-pre-2",
+    "scenario": "A support bot displays a reply as it writes it. A check removes a private phone number after the full reply arrives.",
+    "prompt": "How could you prevent someone from seeing the number?",
+    "choices": [
+     {
+      "text": "Check the complete reply before displaying it.",
+      "why": "The check can hide the number before any part reaches the screen.",
+      "best": true
+     },
+     {
+      "text": "Remove the number from the saved chat.",
+      "why": "The person reading the live reply may already have seen it."
+     },
+     {
+      "text": "Display the reply at a slower speed.",
+      "why": "Slower display still lets part of the number appear before the check finishes."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-5.5-post-1",
+    "scenario": "An interviewer shows results for a payroll bot. The old version passed 224 of 240 questions. The new one passed 235, but exposed a colleague's payslip in one test.",
+    "prompt": "Which release decision would you defend?",
+    "choices": [
+     {
+      "text": "Start a small canary and watch privacy complaints.",
+      "why": "The test already found a leak. A canary would expose real employees to that risk."
+     },
+     {
+      "text": "Release once the overall score crosses 98 percent.",
+      "why": "Another passing answer could lift the total while the payslip leak remains."
+     },
+     {
+      "text": "Block release, fix access and rerun the full exam.",
+      "why": "One privacy failure blocks release. Retest with different logins to check whose payslip each receives.",
+      "best": true
+     },
+     {
+      "text": "Repeat the failed question and accept a passing reply.",
+      "why": "The bot can give different answers on repeated runs. One good reply cannot clear the earlier failure."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.5-post-2",
+    "scenario": "An interviewer asks how you would grade a delivery bot. Refund amounts have exact expected values. Apology quality needs judgment. Some replies contain private order details.",
+    "prompt": "Which grading plan fits these risks best?",
+    "choices": [
+     {
+      "text": "Use code for amounts, sample judge ratings with people and review privacy manually.",
+      "why": "Code can compare exact values. Human review catches judge mistakes and gives privacy replies direct scrutiny.",
+      "best": true
+     },
+     {
+      "text": "Use a judge for amounts and tone, then ask people to review low scores.",
+      "why": "A judge can pass a bad reply. Looking at low scores misses those false passes."
+     },
+     {
+      "text": "Use code for amounts and reply length, then manually review the shortest apologies.",
+      "why": "Length does not establish apology quality. This plan also misses privacy replies outside that sample."
+     },
+     {
+      "text": "Use code for amounts, let a judge check privacy and have people review tone.",
+      "why": "The judge can miss a disclosure. People should review the privacy answers themselves."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.5-post-3",
+    "scenario": "On call, you see 24 repeat questions in 800 chats on the old bot and 10 in 100 chats on the canary. Alert if the new rate exceeds the old rate by more than 4 per 100 chats. The required sample is complete.",
+    "prompt": "What should the release team do?",
+    "choices": [
+     {
+      "text": "Expand the canary because 10 repeats are fewer than 24.",
+      "why": "The old version handled eight times as many chats. Raw counts hide that difference."
+     },
+     {
+      "text": "Combine both versions and compare the pooled rate with 4.",
+      "why": "The limit applies to the gap between versions. Pooling removes that comparison."
+     },
+     {
+      "text": "Wait until both versions have handled 800 chats each.",
+      "why": "The required sample is complete. Rates per 100 already account for different volumes."
+     },
+     {
+      "text": "Alert and pause expansion because the gap is 7.",
+      "why": "The rates are 3 and 10 per 100 chats. The gap of 7 exceeds the limit of 4.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-5.5-post-4",
+    "scenario": "A courier bot gives an outdated parcel weight limit. The trace shows prompt v8, model v3, an expired policy page and 'validity check skipped'. The current page has a different limit.",
+    "prompt": "Where would you start the fix?",
+    "choices": [
+     {
+      "text": "Rewrite the prompt to make the bot sound less certain.",
+      "why": "A cautious tone still leaves the expired page and skipped check in place."
+     },
+     {
+      "text": "Fix page selection and restore the validity check.",
+      "why": "The trace shows where stale evidence entered and why it reached the customer. Rerun the exam after the fix.",
+      "best": true
+     },
+     {
+      "text": "Switch model versions and keep the same search settings.",
+      "why": "The replacement could receive the same expired page with no working check."
+     },
+     {
+      "text": "Change the expected test answer to match the retrieved page.",
+      "why": "The current policy sets the expected answer. An expired page would make the test reward an error."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.5-post-5",
+    "scenario": "A team proposes this release check for a campus bot. done = [a for a in answers if a], score = right(done) / len(done). The log says asked=120, answered=108, right=108. All 12 missing replies concern private records.",
+    "prompt": "Which change fixes the flaw in this design?",
+    "choices": [
+     {
+      "text": "Keep the denominator at 108 and require a perfect score.",
+      "why": "The current code already reports 100 percent. It excludes the 12 unanswered questions about private records."
+     },
+     {
+      "text": "Retry missing replies and score whichever answers come back.",
+      "why": "Any replies still missing after retries would disappear from the score again."
+     },
+     {
+      "text": "Score against 120 and block release for missing replies.",
+      "why": "The score is 108/120, or 90 percent. Missing replies count as failures and block release.",
+      "best": true
+     },
+     {
+      "text": "Report the 12 missing replies separately and release at 100 percent.",
+      "why": "Reporting the gap helps, but the rule still allows release despite 12 unanswered questions about private records."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-5.5-est-1",
+    "prompt": "How many individual replies must the grading system check in one full comparison?",
+    "given": [
+     "The exam has 160 questions, including all account-specific cases.",
+     "Ask each question 3 times on each of 2 versions. Every run returns a reply."
+    ],
+    "unit": "replies",
+    "answer": 960,
+    "tolerance": 0.05,
+    "working": [
+     "One version produces 160 × 3 = 480 replies.",
+     "Two versions produce 480 × 2 = 960 replies."
+    ]
+   },
+   {
+    "id": "adv-5.5-est-2",
+    "prompt": "How much of the team's budget is available after both model calls finish?",
+    "given": [
+     "The team starts with 900 budget units. No other calls run.",
+     "The gateway reserves 250 units for each of two calls before either finishes.",
+     "The calls use 180 and 210 units. The gateway returns unused units."
+    ],
+    "unit": "units",
+    "answer": 510,
+    "tolerance": 0.05,
+    "working": [
+     "After reservations, 900 - 2 × 250 = 400 units remain available.",
+     "The gateway returns (250 - 180) + (250 - 210) = 110 units.",
+     "The available balance is 400 + 110 = 510 units."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Protect a customer support reply",
+   "intro": "Place each check or action where it belongs in the support flow.",
+   "given": "A signed-in customer asks a broadband bot for a refund amount and a copy of their account details.",
+   "rows": [
+    [
+     "scope",
+     "owner"
+    ],
+    [
+     "hold",
+     "amount",
+     "hide"
+    ],
+    [
+     "help"
+    ]
+   ],
+   "rowLabels": [
+    "Before the model",
+    "Before display",
+    "If verification fails"
+   ],
+   "slots": {
+    "scope": {
+     "role": "Reject unrelated requests and count genuine requests blocked by mistake",
+     "answer": "intent"
+    },
+    "owner": {
+     "role": "Block and alert if the record belongs to another login",
+     "answer": "identity"
+    },
+    "hold": {
+     "role": "Keep partial text off the screen until all checks finish",
+     "answer": "buffer"
+    },
+    "amount": {
+     "role": "Compare the refund with the current amount for this account",
+     "answer": "verify"
+    },
+    "hide": {
+     "role": "Conceal private digits in the outgoing reply",
+     "answer": "mask"
+    },
+    "help": {
+     "role": "Get a person involved when no verified amount is available",
+     "answer": "handoff"
+    }
+   },
+   "chips": [
+    {
+     "id": "mask",
+     "label": "Data masking",
+     "does": "hiding sensitive digits in a reply"
+    },
+    {
+     "id": "buffer",
+     "label": "Full reply buffer",
+     "does": "holding the whole reply until checks finish"
+    },
+    {
+     "id": "budget",
+     "label": "Budget reservation",
+     "does": "setting aside the maximum cost of a model call"
+    },
+    {
+     "id": "intent",
+     "label": "Input scope check",
+     "does": "filtering unrelated questions and tracking mistaken blocks"
+    },
+    {
+     "id": "handoff",
+     "label": "Human handoff",
+     "does": "connecting the customer to support with a summary"
+    },
+    {
+     "id": "judge",
+     "label": "Judge model",
+     "does": "rating qualities such as politeness"
+    },
+    {
+     "id": "verify",
+     "label": "Refund amount check",
+     "does": "verifying the figure against the current account record"
+    },
+    {
+     "id": "identity",
+     "label": "Customer ID match",
+     "does": "checking record ownership against the login"
+    }
+   ],
+   "done": "The model receives records that match the login. The customer sees a checked reply or gets help when the amount cannot be verified."
+  },
+  "canvas": {
+   "title": "Draw the path of a verified refund reply",
+   "brief": "A signed-in traveller asks about a refund. The app must handle the chat, read the booking record, check ownership before sharing data with AI, find the current refund policy and generate a reply. The app must verify the full reply before display.",
+   "parts": [
+    "client",
+    "server",
+    "database",
+    "retrieval",
+    "source",
+    "model",
+    "queue",
+    "cdn"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "chat",
+      "part": "client",
+      "x": 0.12,
+      "y": 0.48
+     },
+     {
+      "id": "app",
+      "part": "server",
+      "x": 0.4,
+      "y": 0.48
+     },
+     {
+      "id": "booking",
+      "part": "database",
+      "x": 0.4,
+      "y": 0.16
+     },
+     {
+      "id": "search",
+      "part": "retrieval",
+      "x": 0.66,
+      "y": 0.75
+     },
+     {
+      "id": "policy",
+      "part": "source",
+      "x": 0.9,
+      "y": 0.75
+     },
+     {
+      "id": "bot",
+      "part": "model",
+      "x": 0.76,
+      "y": 0.32
+     }
+    ],
+    "edges": [
+     [
+      "chat",
+      "app"
+     ],
+     [
+      "app",
+      "booking"
+     ],
+     [
+      "app",
+      "search"
+     ],
+     [
+      "search",
+      "policy"
+     ],
+     [
+      "app",
+      "bot"
+     ]
+    ]
+   },
+   "why": {
+    "server>model": "The app sends matching data and relevant evidence for a draft. It checks the amount and masks private digits before display.",
+    "retrieval>source": "Search looks up the policy pages so the app can check which one is current.",
+    "server>retrieval": "The app asks for policy evidence relevant to this booking.",
+    "server>database": "The app requests the booking and matches its customer ID to the login. A mismatch blocks the data and triggers an alert.",
+    "client>server": "The traveller sends a question with a signed-in session. The app controls when the reply appears."
+   },
+   "done": "The app can stop a mismatched record before the model sees it and hold an unverified answer before the traveller sees it."
+  },
+  "design": {
+   "title": "Plan a safe release for a ticket refund bot",
+   "brief": "A rail booking app has changed its refund policy pages and search settings. The model is unchanged. Write a release plan covering tests, live checks and what you would do if a passenger saw someone else's booking.",
+   "constraints": [
+    "Run 180 questions 3 times each on both versions. Include 30 privacy and 40 refund questions in the 180.",
+    "Allow 0 privacy failures, 0 incorrect refund amounts and 0 missing replies.",
+    "Start with 1 percent of customers. Collect at least 500 canary chats before expanding.",
+    "Alert if requests for a person rise by more than 3 per 100 chats over the old version."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Prepare the exam",
+     "points": [
+      "Update expected amounts from the current policy. Tag each question by topic and add complaints with identifying details removed.",
+      "Ask about bookings from two logins. Check that each passenger gets their own data.",
+      "Run both versions because pages and search settings can change answers even with the same model."
+     ]
+    },
+    {
+     "heading": "Decide whether to proceed",
+     "points": [
+      "Pass a question when all 3 replies are correct. Count missing replies as failures and keep all 180 questions in the denominator.",
+      "Check exact amounts with code and have people review privacy answers. Compare scores by topic across versions.",
+      "Block release for any privacy failure, wrong amount or missing reply. Fix the cause and rerun the full exam."
+     ]
+    },
+    {
+     "heading": "Control the live rollout",
+     "points": [
+      "Check booking ownership before sending records to the model. Hold the full reply, verify the amount and hide private digits. Hand off if verification fails.",
+      "After a pass, start at 1 percent and keep the old version ready. Compare handoffs, repeat questions, negative feedback and missing evidence per 100 chats by version.",
+      "Alert and pause expansion if handoffs rise by more than 3 per 100 over the old version. Expand after at least 500 canary chats if checks remain within limits."
+     ]
+    },
+    {
+     "heading": "Respond to a leak",
+     "points": [
+      "Block the leaking path and restore the safe version immediately. Investigate who saw whose booking using the separate protected access record.",
+      "Inspect the masked trace for versions, pages, check results, time and cost. Delete traces after the set retention period.",
+      "Remove identifying details from the incident and add it to the exam."
+     ]
+    }
+   ],
+   "checklist": [
+    "I updated expected answers and tested both versions across logins.",
+    "I counted missing replies and applied each release limit separately.",
+    "I checked ownership before the model call and verified the reply before display.",
+    "I set the canary size, minimum chat count and alert rule.",
+    "I explained how to stop a leak, roll back and investigate exposure."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"What if the model provider changes the model without telling you?\"",
+    "answer": [
+     "Request a fixed model version where available and record the version in each trace.",
+     "Rerun the exam when a change is identified. Keep live alerts because tests cannot cover every new question."
+    ],
+    "say": "\"I'd pin the version where possible and use traces and live alerts to investigate unexpected changes.\""
+   },
+   {
+    "q": "\"What if one team's retry loop starts consuming the shared AI budget?\"",
+    "answer": [
+     "Route calls through an AI gateway with per-team budgets and calls-per-minute limits.",
+     "Reserve the maximum call cost first. Reject the call if funds are short and return unused units after completion.",
+     "Keep gateway copies in separate zones using the same budget record. Keep model API keys at the gateway."
+    ],
+    "say": "\"I'd stop the overspending team's calls at the gateway while other teams continue within their budgets.\""
+   },
+   {
+    "q": "\"What if the main model goes down and the backup has not passed the exam?\"",
+    "answer": [
+     "Keep the untested backup out of live traffic. Route to another model if it has already passed.",
+     "Connect customers who need help to a person with a short summary if no tested model is available."
+    ],
+    "say": "\"I'd use a backup that passed our exam and keep human support available if none qualifies.\""
+   }
+  ],
+  "interview": [
+   "I'd start by asking which mistakes could hurt customers most, then build a topic-wise exam from real complaints with private details removed, include different logins and require three good replies for each question.",
+   "For every model, prompt, page or search change, I'd compare both versions, count missing replies as failures, verify amounts with code and ask people to review privacy answers and a sample of the judge's ratings.",
+   "Even with a better overall score, I'd block a release for a privacy leak or a wrong refund amount, check record ownership before calling the model and hold sensitive replies until the full answer has been checked.",
+   "After a pass, I'd start with one percent of customers, compare live signals per hundred chats against preset limits, keep rollback ready and use masked traces and a separate protected access record to investigate failures and turn them into new tests."
+  ],
+  "cheatsheet": {
+   "title": "Before and after an AI bot release",
+   "points": [
+    "Check record ownership before the model call. Verify sensitive replies in full before display.",
+    "Tag questions by topic. Require 3 good replies and count missing replies as failures.",
+    "Review critical failures before the total score. One privacy leak blocks release.",
+    "Use code for exact values. Have people check privacy replies and sample the judge's work.",
+    "Rerun tests after model, prompt, page or search changes. Start at 1 percent and compare signals per 100 chats.",
+    "Stop leaks and roll back first. Use protected records and masked traces to investigate, then add a test."
+   ]
+  }
+ },
+ "hi": {
+  "pre": [
+   {
+    "id": "adv-5.5-pre-1",
+    "scenario": "Ek travel bot 100 mein se 98 sawaalon ke sahi jawab deta hai. Ek jawab mein woh kisi aur traveller ki booking details dikha deta hai.",
+    "prompt": "Customers ko bot use karne dene se pehle tum kya karoge?",
+    "choices": [
+     {
+      "text": "Release karo aur customer complaints track karo.",
+      "why": "Jis traveller ki details leak hui hain, use shayad pata bhi na chale."
+     },
+     {
+      "text": "Release roko aur booking data leak ki jaanch karo.",
+      "why": "Achhe total score ke peeche serious privacy failure chhup sakta hai.",
+      "best": true
+     },
+     {
+      "text": "Popular destinations par aur sawaal test karo.",
+      "why": "Aur travel questions se total badh sakta hai, par booking kaun dekh sakta hai, yeh test nahi hoga."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.5-pre-2",
+    "scenario": "Support bot jawab likhte-likhte dikhata jaata hai. Poora jawab aane ke baad ek check private phone number hata deta hai.",
+    "prompt": "Tum number ko dikhne se kaise rok sakte ho?",
+    "choices": [
+     {
+      "text": "Poora jawab dikhane se pehle check karo.",
+      "why": "Screen par kuch bhi aane se pehle check number chhupa sakta hai.",
+      "best": true
+     },
+     {
+      "text": "Saved chat se phone number hata do.",
+      "why": "Live jawab padhne waala number pehle hi dekh chuka ho sakta hai."
+     },
+     {
+      "text": "Jawab ko thodi kam speed par dikhao.",
+      "why": "Speed kam karne par bhi check khatam hone se pehle number ka hissa dikh sakta hai."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-5.5-post-1",
+    "scenario": "Interviewer payroll bot ke results dikhata hai. Purana version 240 mein se 224 sawaalon mein paas hua. Naya 235 mein paas hua, par ek test mein colleague ki payslip dikha di.",
+    "prompt": "Tum kis release decision ko defend karoge?",
+    "choices": [
+     {
+      "text": "Chhota canary shuru karo aur privacy complaints dekho.",
+      "why": "Test mein leak mil chuka hai. Canary se asli employees ko bhi yeh risk hoga."
+     },
+     {
+      "text": "Overall score 98 percent paar kare toh release karo.",
+      "why": "Ek aur sahi jawab se total badh sakta hai, jabki payslip leak ab bhi ho raha ho."
+     },
+     {
+      "text": "Release roko, access theek karo aur poora exam phir chalao.",
+      "why": "Ek privacy failure par release rukega. Alag logins se phir test karo ki kisko kiski payslip milti hai.",
+      "best": true
+     },
+     {
+      "text": "Fail hua sawaal dohrao aur sahi jawab milte hi paas karo.",
+      "why": "Bot baar-baar poochne par alag jawab de sakta hai. Ek sahi jawab se pehle ka failure door nahi hota."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.5-post-2",
+    "scenario": "Interviewer poochta hai ki tum delivery bot ko kaise grade karoge. Refund amounts ki exact expected values hain. Apology ki quality par judgment chahiye. Kuch replies mein private order details hain.",
+    "prompt": "In risks ke liye kaunsa grading plan sabse achha hai?",
+    "choices": [
+     {
+      "text": "Amounts code se check karo, judge ki sample ratings insaan se milao aur privacy manually dekho.",
+      "why": "Code exact values mila sakta hai. Human review se judge ki galtiyan pakad sakte ho aur privacy replies khud dekh sakte ho.",
+      "best": true
+     },
+     {
+      "text": "Amounts aur tone judge se check karao, phir low scores ko insaan se review karao.",
+      "why": "Judge galat reply ko paas kar sakta hai. Low scores dekhne se aise false passes chhoot jaayenge."
+     },
+     {
+      "text": "Amounts aur reply length code se check karo, phir sabse chhoti apologies manually dekho.",
+      "why": "Length se apology ki quality pata nahi chalti. Sample ke bahar ke privacy replies bhi chhoot jaayenge."
+     },
+     {
+      "text": "Amounts code se check karo, privacy judge se check karao aur tone insaan se review karao.",
+      "why": "Judge data leak miss kar sakta hai. Privacy ke jawab insaan ko khud dekhne chahiye."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.5-post-3",
+    "scenario": "On call tumhe purane bot ki 800 chats mein 24 repeat questions aur canary ki 100 chats mein 10 dikhte hain. Naya rate purane se har 100 chats mein 4 se zyada badhe toh alert chahiye. Required sample poora hai.",
+    "prompt": "Release team ko kya karna chahiye?",
+    "choices": [
+     {
+      "text": "Canary badhao kyunki 10 repeats, 24 se kam hain.",
+      "why": "Purane version ne aath guna chats sambhaali hain. Seedhe counts se yeh farak chhup jaata hai."
+     },
+     {
+      "text": "Dono versions mila kar unka combined rate 4 se compare karo.",
+      "why": "Limit dono versions ke beech ke farak par hai. Mila dene se woh comparison kho jaata hai."
+     },
+     {
+      "text": "Dono versions ki 800 chats poori hone ka wait karo.",
+      "why": "Required sample poora hai. Har 100 chats ka rate alag volumes ka hisaab rakhta hai."
+     },
+     {
+      "text": "Alert bhejo aur rollout badhana roko kyunki farak 7 hai.",
+      "why": "Rates har 100 chats mein 3 aur 10 hain. 7 ka farak 4 ki limit se zyada hai.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-5.5-post-4",
+    "scenario": "Courier bot parcel ki purani weight limit batata hai. Trace mein prompt v8, model v3, expired policy page aur 'validity check skipped' dikhta hai. Current page par limit alag hai.",
+    "prompt": "Tum fix kahaan se shuru karoge?",
+    "choices": [
+     {
+      "text": "Prompt badlo taaki bot kam yakeen ke saath jawab de.",
+      "why": "Tone badalne par bhi expired page aur skipped check ki dikkat rahegi."
+     },
+     {
+      "text": "Page selection theek karo aur validity check wapas chalu karo.",
+      "why": "Trace dikhata hai ki purana source kahaan aaya aur customer tak kaise pahuncha. Fix ke baad exam phir chalao.",
+      "best": true
+     },
+     {
+      "text": "Model version badlo aur search settings waise hi rakho.",
+      "why": "Naye model ko bhi wahi expired page bina check ke mil sakta hai."
+     },
+     {
+      "text": "Expected test answer ko search se mile page ke hisaab se badlo.",
+      "why": "Expected answer current policy se aata hai. Expired page se test galat jawab ko paas kar dega."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.5-post-5",
+    "scenario": "Ek team campus bot ke liye yeh release check deti hai. done = [a for a in answers if a], score = right(done) / len(done). Log mein asked=120, answered=108, right=108 hai. Saare 12 missing replies private records se jude hain.",
+    "prompt": "Kaunsa badlaav is design ki galti theek karta hai?",
+    "choices": [
+     {
+      "text": "Denominator 108 rakho aur perfect score ki shart lagao.",
+      "why": "Abhi ka code 100 percent dikha raha hai. Private records ke jin 12 sawaalon ka jawab nahi aaya, unhe code ne score mein nahi gina."
+     },
+     {
+      "text": "Missing replies retry karo aur jo jawab aayein unka score nikalo.",
+      "why": "Retries ke baad bhi jo replies missing hain, woh phir score se gayab ho jaayenge."
+     },
+     {
+      "text": "120 ke hisaab se score nikalo aur missing replies par release roko.",
+      "why": "Score 108/120 yaani 90 percent hai. Missing replies failures mein gino aur release roko.",
+      "best": true
+     },
+     {
+      "text": "12 missing replies alag report karo aur 100 percent par release karo.",
+      "why": "Gap report karna kaam ka hai, par private records ke 12 sawaalon ka jawab na milne par bhi yeh rule release ki ijazat deta hai."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-5.5-est-1",
+    "prompt": "Ek full comparison mein grading system ko kitne alag replies check karne honge?",
+    "given": [
+     "Exam mein account-specific cases mila kar 160 sawaal hain.",
+     "Har sawaal dono versions par 3 baar poochho. Har run mein reply milta hai."
+    ],
+    "unit": "replies",
+    "answer": 960,
+    "tolerance": 0.05,
+    "working": [
+     "Ek version se 160 × 3 = 480 replies milte hain.",
+     "Dono versions se 480 × 2 = 960 replies milte hain."
+    ]
+   },
+   {
+    "id": "adv-5.5-est-2",
+    "prompt": "Dono model calls khatam hone ke baad team ka kitna budget available hai?",
+    "given": [
+     "Team ke paas shuru mein 900 budget units hain. Koi aur call nahi chalti.",
+     "Kisi bhi call ke khatam hone se pehle gateway dono calls ke liye 250 units alag-alag reserve karta hai.",
+     "Calls mein 180 aur 210 units lagte hain. Gateway bache hue units lauta deta hai."
+    ],
+    "unit": "units",
+    "answer": 510,
+    "tolerance": 0.05,
+    "working": [
+     "Reservations ke baad 900 - 2 × 250 = 400 units available hain.",
+     "Gateway (250 - 180) + (250 - 210) = 110 units lautata hai.",
+     "Available balance 400 + 110 = 510 units hai."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Customer support ka reply safe banao",
+   "intro": "Har check ya action ko support flow mein uski jagah rakho.",
+   "given": "Login kar chuka customer broadband bot se refund amount aur apni account details ki copy maangta hai.",
+   "rows": [
+    [
+     "scope",
+     "owner"
+    ],
+    [
+     "hold",
+     "amount",
+     "hide"
+    ],
+    [
+     "help"
+    ]
+   ],
+   "rowLabels": [
+    "Model se pehle",
+    "Dikhane se pehle",
+    "Verification fail ho toh"
+   ],
+   "slots": {
+    "scope": {
+     "role": "Unrelated requests roko aur galti se ruki genuine requests gino",
+     "answer": "intent"
+    },
+    "owner": {
+     "role": "Record kisi aur login ka ho toh roko aur alert bhejo",
+     "answer": "identity"
+    },
+    "hold": {
+     "role": "Saare checks poore hone tak adhoora text screen se door rakho",
+     "answer": "buffer"
+    },
+    "amount": {
+     "role": "Refund ko isi account ke current amount se milao",
+     "answer": "verify"
+    },
+    "hide": {
+     "role": "Bheje jaane waale reply mein private digits chhupao",
+     "answer": "mask"
+    },
+    "help": {
+     "role": "Verified amount na mile toh kisi insaan se connect karao",
+     "answer": "handoff"
+    }
+   },
+   "chips": [
+    {
+     "id": "mask",
+     "label": "Data masking",
+     "does": "reply mein sensitive digits chhupane ke liye"
+    },
+    {
+     "id": "buffer",
+     "label": "Full reply buffer",
+     "does": "checks poore hone tak poora reply rokne ke liye"
+    },
+    {
+     "id": "budget",
+     "label": "Budget reservation",
+     "does": "model call ka maximum kharcha alag rakhne ke liye"
+    },
+    {
+     "id": "intent",
+     "label": "Input scope check",
+     "does": "unrelated sawaal rokne aur galat blocks ginne ke liye"
+    },
+    {
+     "id": "handoff",
+     "label": "Human handoff",
+     "does": "summary ke saath customer ko support se jodne ke liye"
+    },
+    {
+     "id": "judge",
+     "label": "Judge model",
+     "does": "politeness jaisi qualities ko rate karne ke liye"
+    },
+    {
+     "id": "verify",
+     "label": "Refund amount check",
+     "does": "amount ko current account record se milane ke liye"
+    },
+    {
+     "id": "identity",
+     "label": "Customer ID match",
+     "does": "record ke owner ko login se milane ke liye"
+    }
+   ],
+   "done": "Model ko login se match karte records milte hain. Customer ko checked reply milta hai ya amount verify na ho toh support milta hai."
+  },
+  "canvas": {
+   "title": "Verified refund reply ka flow banao",
+   "brief": "Login kar chuka traveller refund ke baare mein poochta hai. App ko chat sambhaalni hai, booking record padhna hai, AI ko data dene se pehle owner check karna hai, current refund policy dhoondhni hai aur reply banwana hai. Dikhane se pehle app ko poora reply verify karna hai.",
+   "parts": [
+    "client",
+    "server",
+    "database",
+    "retrieval",
+    "source",
+    "model",
+    "queue",
+    "cdn"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "chat",
+      "part": "client",
+      "x": 0.12,
+      "y": 0.48
+     },
+     {
+      "id": "app",
+      "part": "server",
+      "x": 0.4,
+      "y": 0.48
+     },
+     {
+      "id": "booking",
+      "part": "database",
+      "x": 0.4,
+      "y": 0.16
+     },
+     {
+      "id": "search",
+      "part": "retrieval",
+      "x": 0.66,
+      "y": 0.75
+     },
+     {
+      "id": "policy",
+      "part": "source",
+      "x": 0.9,
+      "y": 0.75
+     },
+     {
+      "id": "bot",
+      "part": "model",
+      "x": 0.76,
+      "y": 0.32
+     }
+    ],
+    "edges": [
+     [
+      "chat",
+      "app"
+     ],
+     [
+      "app",
+      "booking"
+     ],
+     [
+      "app",
+      "search"
+     ],
+     [
+      "search",
+      "policy"
+     ],
+     [
+      "app",
+      "bot"
+     ]
+    ]
+   },
+   "why": {
+    "server>model": "App draft ke liye matching data aur relevant saboot bhejta hai. Dikhane se pehle amount check karta hai aur private digits chhupata hai.",
+    "retrieval>source": "Search policy pages dhoondhta hai taaki app check kar sake ki kaunsa page abhi lagu hai.",
+    "server>retrieval": "App is booking par lagu policy ka saboot maangta hai.",
+    "server>database": "App booking maangta hai aur uski customer ID login se milata hai. Mismatch par data rok kar alert bhejta hai.",
+    "client>server": "Traveller login session ke saath sawaal bhejta hai. Reply kab dikhega, yeh app control karta hai."
+   },
+   "done": "App mismatched record ko model tak pahunchne se pehle aur unverified jawab ko traveller tak pahunchne se pehle rok sakta hai."
+  },
+  "design": {
+   "title": "Ticket refund bot ka safe release plan banao",
+   "brief": "Rail booking app ne refund policy pages aur search settings badli hain. Model wahi hai. Tests, live checks aur kisi passenger ko doosre ki booking dikhne par tum kya karoge, iska release plan likho.",
+   "constraints": [
+    "Dono versions par 180 sawaal 3 baar poochho. In 180 mein 30 privacy aur 40 refund questions rakho.",
+    "0 privacy failures, 0 galat refund amounts aur 0 missing replies ki limit rakho.",
+    "1 percent customers se shuru karo. Rollout badhane se pehle kam se kam 500 canary chats lo.",
+    "Purane version ke muqaable har 100 chats mein insaan se baat karne ki requests 3 se zyada badhein toh alert bhejo."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Exam taiyaar karo",
+     "points": [
+      "Current policy se expected amounts update karo. Har sawaal ko topic se tag karo aur pehchaan waali details hata kar complaints jodo.",
+      "Do logins se bookings ke baare mein poochho. Check karo ki har passenger ko apna hi data mile.",
+      "Dono versions chalao kyunki model wahi ho tab bhi pages aur search settings se jawab badal sakte hain."
+     ]
+    },
+    {
+     "heading": "Tay karo ki aage badhna hai ya nahi",
+     "points": [
+      "Sawaal tab paas karo jab teeno replies sahi hon. Missing replies ko failure gino aur denominator mein saare 180 sawaal rakho.",
+      "Exact amounts code se check karo aur privacy answers insaan se review karao. Dono versions ke topic-wise scores milao.",
+      "Kisi bhi privacy failure, galat amount ya missing reply par release roko. Wajah theek karke poora exam phir chalao."
+     ]
+    },
+    {
+     "heading": "Live rollout control karo",
+     "points": [
+      "Model ko records bhejne se pehle booking ka owner check karo. Poora reply roko, amount verify karo aur private digits chhupao. Verification fail ho toh insaan se jodo.",
+      "Paas hone par 1 percent se shuru karo aur purana version taiyaar rakho. Har version ki 100 chats par handoffs, repeat questions, negative feedback aur missing evidence compare karo.",
+      "Purane version ke muqaable handoffs har 100 chats mein 3 se zyada badhein toh alert bhejo aur rollout badhana roko. Kam se kam 500 canary chats ke baad checks limit mein hon toh rollout badhao."
+     ]
+    },
+    {
+     "heading": "Leak par action lo",
+     "points": [
+      "Leak waala raasta band karo aur safe version turant wapas lao. Alag protected access record se dekho ki kisko kiski booking dikhi.",
+      "Masked trace mein versions, pages, check results, time aur cost dekho. Tay retention period ke baad traces mita do.",
+      "Incident se pehchaan waali details hata kar use exam mein jodo."
+     ]
+    }
+   ],
+   "checklist": [
+    "Maine expected answers update kiye aur alag logins se dono versions test kiye.",
+    "Maine missing replies gine aur har release limit alag se lagayi.",
+    "Maine model call se pehle owner aur display se pehle reply verify kiya.",
+    "Maine canary size, minimum chat count aur alert rule tay kiya.",
+    "Maine bataya ki leak kaise rokna hai, rollback kaise karna hai aur kisne kya dekha kaise pata lagana hai."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"Agar model provider bina bataye model badal de toh tum kya karoge?\"",
+    "answer": [
+     "Jahaan mumkin ho fixed model version maango aur har trace mein version likho.",
+     "Badlaav ka pata chale toh exam phir chalao. Live alerts rakho kyunki tests har naya sawaal cover nahi kar sakte."
+    ],
+    "say": "\"Main jahaan mumkin ho version fix karunga aur unexpected changes ki jaanch ke liye traces aur live alerts use karunga.\""
+   },
+   {
+    "q": "\"Agar ek team ka retry loop shared AI budget kharch karne lage toh tum kya karoge?\"",
+    "answer": [
+     "Calls ko AI gateway se bhejo aur har team ka budget aur calls-per-minute limit rakho.",
+     "Pehle call ka maximum kharcha reserve karo. Budget kam ho toh call roko aur call poori hone par bache units lauta do.",
+     "Alag zones mein gateway copies rakho jo ek hi budget record use karein. Model API keys gateway par rakho."
+    ],
+    "say": "\"Main zyada kharcha karne waali team ki calls gateway par rokunga aur baaki teams apne budget mein kaam karti rahengi.\""
+   },
+   {
+    "q": "\"Agar main model band ho jaaye aur backup ne exam paas na kiya ho toh tum kya karoge?\"",
+    "answer": [
+     "Untested backup ko live traffic se door rakho. Koi doosra model exam paas kar chuka ho toh use calls bhejo.",
+     "Koi tested model available na ho toh madad maang rahe customers ko short summary ke saath insaan se jodo."
+    ],
+    "say": "\"Main exam paas kar chuka backup use karunga aur aisa backup na mile toh human support ka raasta khula rakhunga.\""
+   }
+  ],
+  "interview": [
+   "Main pehle poochunga ki kaunsi galtiyon se customers ko sabse zyada nuksaan ho sakta hai, phir asli complaints se private details hata kar topic-wise exam banaunga, alag logins use karunga aur har sawaal ke teeno jawab sahi hone ki shart rakhunga.",
+   "Model, prompt, page ya search mein har badlaav par main dono versions compare karunga, missing replies ko failure ginunga, amounts code se verify karunga aur privacy answers aur judge ki kuch ratings insaan se review karaunga.",
+   "Overall score behtar ho tab bhi privacy leak ya galat refund amount par main release rokunga, model call se pehle record ka owner check karunga aur sensitive replies ko poora check hone tak rok kar rakhunga.",
+   "Exam paas hone par main ek percent customers se shuru karunga, har sau chats ke live signals ko tay limits se milaunga, rollback taiyaar rakhunga aur masked traces aur alag protected access record se failures ki jaanch karke naye tests banaunga."
+  ],
+  "cheatsheet": {
+   "title": "AI bot release se pehle aur baad mein",
+   "points": [
+    "Model call se pehle record ka owner check karo. Sensitive replies dikhane se pehle poore verify karo.",
+    "Sawaalon ko topic se tag karo. Teeno replies sahi hone chahiye aur missing replies ko failure gino.",
+    "Total score se pehle critical failures dekho. Ek privacy leak par release roko.",
+    "Exact values ke liye code use karo. Privacy replies aur judge ka sample insaan se check karao.",
+    "Model, prompt, page ya search badle toh tests phir chalao. 1 percent se shuru karo aur har 100 chats ke signals milao.",
+    "Pehle leak roko aur rollback karo. Protected records aur masked traces se jaanch karo, phir test jodo."
+   ]
+  }
+ }
+}

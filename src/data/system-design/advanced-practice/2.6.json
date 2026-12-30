@@ -1,0 +1,942 @@
+{
+ "en": {
+  "pre": [
+   {
+    "id": "adv-2.6-pre-1",
+    "scenario": "A booking app runs on 12 servers in one building. A power failure takes the building offline.",
+    "prompt": "Which change would help most if this happens again?",
+    "choices": [
+     {
+      "text": "Add six more servers in that building.",
+      "why": "They would lose power at the same time."
+     },
+     {
+      "text": "Run the app across separately powered zones.",
+      "why": "Other zones can keep serving if enough servers and a database majority survive.",
+      "best": true
+     },
+     {
+      "text": "Use faster servers in the same building.",
+      "why": "Faster servers still need power to serve requests."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.6-pre-2",
+    "scenario": "A concert app has one seat left. Two cities each see it as available. Both receive a booking request at the same instant.",
+    "prompt": "Which rule best prevents a double booking?",
+    "choices": [
+     {
+      "text": "Let each city confirm from its local copy.",
+      "why": "Both copies show the seat as available, so both cities could say yes."
+     },
+     {
+      "text": "Confirm both requests and compare records later.",
+      "why": "Two customers would already have a confirmation for one seat."
+     },
+     {
+      "text": "Send both requests to one booking authority.",
+      "why": "One place can check and reserve the seat before accepting another request.",
+      "best": true
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-2.6-post-1",
+    "scenario": "An interviewer asks you to speed up a university catalogue for overseas students. One campus edits it. A delay of 30 seconds in seeing edits is acceptable.",
+    "prompt": "Which design meets the need with the least extra write complexity?",
+    "choices": [
+     {
+      "text": "Keep campus writes and place a read copy overseas.",
+      "why": "Nearby reads reduce travel time. The copy can lag within the allowed window.",
+      "best": true
+     },
+     {
+      "text": "Accept edits in both regions and merge changes later.",
+      "why": "The campus makes every edit. A second writer adds conflict handling without helping that workflow."
+     },
+     {
+      "text": "Add more app servers near the original campus database.",
+      "why": "Overseas reads still travel back to the campus region."
+     },
+     {
+      "text": "Keep an idle overseas copy for regional outages.",
+      "why": "An idle copy does not serve the students who are waiting now."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.6-post-2",
+    "scenario": "An interviewer wants confirmed ticket sales to survive any one regional outage. New sales must still be confirmable after that outage. Assume the surviving regions can communicate and elect one leader.",
+    "prompt": "Which confirmation rule meets both requirements?",
+    "choices": [
+     {
+      "text": "Keep two full copies and wait for both saves.",
+      "why": "Confirmed sales survive, but one outage blocks new confirmations."
+     },
+     {
+      "text": "Keep three full copies and wait for all three saves.",
+      "why": "The failed region cannot acknowledge a new sale."
+     },
+     {
+      "text": "Keep three full copies and confirm after two saves.",
+      "why": "At least one saved copy survives a single outage. The two connected survivors can still save new sales.",
+      "best": true
+     },
+     {
+      "text": "Keep two full copies and count a witness as a save.",
+      "why": "A voting witness without sale data cannot recover a lost sale."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.6-post-3",
+    "scenario": "On call, you see 'replica lag = 540 seconds'. The metric measures time since the last replayed write. The primary has had no customer writes for nine minutes.",
+    "prompt": "How would you check whether replication is actually falling behind?",
+    "choices": [
+     {
+      "text": "Raise the alert threshold above the quiet interval.",
+      "why": "That hides the alert without checking whether changes reach the replica."
+     },
+     {
+      "text": "Write a periodic heartbeat and check its arrival.",
+      "why": "A known write gives you something fresh to track even when customers are inactive.",
+      "best": true
+     },
+     {
+      "text": "Restart the replica and watch the same metric.",
+      "why": "With no fresh write, the last replay time can still look old."
+     },
+     {
+      "text": "Treat the reading as nine minutes of lost writes.",
+      "why": "Elapsed time since a write does not establish that any write is missing."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.6-post-4",
+    "scenario": "During a failover drill, the new region serves requests successfully. Some phones still contact the old address. The DNS record had a TTL of 1,800 seconds before the switch.",
+    "prompt": "What should you change before the next drill?",
+    "choices": [
+     {
+      "text": "Add app servers to the newly promoted region.",
+      "why": "Those phones have not reached the new servers yet."
+     },
+     {
+      "text": "Rotate database passwords in both regions together.",
+      "why": "Matching passwords help authentication. These phones are using an old address."
+     },
+     {
+      "text": "Repeat the database promotion when old traffic appears.",
+      "why": "Promotion changes the database leader, while phones may still remember the old address."
+     },
+     {
+      "text": "Lower the DNS TTL well before switching traffic.",
+      "why": "Let old entries expire first. A shorter TTL can reduce the delay, though phones may switch at different times.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-2.6-post-5",
+    "scenario": "A design review proposes that region B promote itself after three missed messages from leader A. A can still accept writes from local users when the link breaks.",
+    "prompt": "Which flaw puts the records at risk?",
+    "choices": [
+     {
+      "text": "Three missed messages make the recovery target too short.",
+      "why": "No recovery target is given. A longer wait would still leave uncertainty about A."
+     },
+     {
+      "text": "B may start writing while A still accepts writes.",
+      "why": "A broken link can look like a failed region. Stop A's writes before promoting B to prevent split brain.",
+      "best": true
+     },
+     {
+      "text": "B needs a shorter DNS TTL before becoming leader.",
+      "why": "A shorter TTL helps redirect users. It cannot stop A from accepting writes."
+     },
+     {
+      "text": "B needs more servers to detect the failed link.",
+      "why": "More servers behind the same broken link can still mistake isolation for a failure."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-2.6-est-1",
+    "prompt": "If one region fails, what percentage of the surviving region's capacity will users demand?",
+    "given": [
+     "Each region can handle 8,000 requests per second.",
+     "A handles 4,600 and B handles 4,200 requests per second. All traffic moves to the survivor without changing."
+    ],
+    "unit": "%",
+    "answer": 110,
+    "tolerance": 0.05,
+    "working": [
+     "Combined demand is 4,600 + 4,200 = 8,800 requests per second.",
+     "8,800 / 8,000 × 100 = 110%. Demand exceeds capacity by 800 requests per second."
+    ]
+   },
+   {
+    "id": "adv-2.6-est-2",
+    "prompt": "How many confirmed registrations will be missing from the standby at promotion?",
+    "given": [
+     "The primary confirms exactly 35 registrations per second.",
+     "The standby lacks the last 8 seconds of writes. No more changes arrive before promotion."
+    ],
+    "unit": "registrations",
+    "answer": 280,
+    "tolerance": 0.05,
+    "working": [
+     "The missing interval is 8 seconds at 35 confirmations per second.",
+     "35 × 8 = 280 confirmed registrations are absent at promotion."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Switch a reservation service safely",
+   "intro": "Arrange the actions for a controlled failover and return. Follow the order within each row.",
+   "given": "Region B has lost contact with leader A. An operator must approve the switch. B has the latest confirmed reservations.",
+   "rows": [
+    [
+     "decide",
+     "block"
+    ],
+    [
+     "lead",
+     "route"
+    ],
+    [
+     "catchup",
+     "final"
+    ]
+   ],
+   "rowLabels": [
+    "Decide and protect",
+    "Restore service",
+    "Return after A recovers"
+   ],
+   "slots": {
+    "decide": {
+     "role": "Get the required human decision",
+     "answer": "approval"
+    },
+    "block": {
+     "role": "Prevent the old leader from changing reservations",
+     "answer": "stopa"
+    },
+    "lead": {
+     "role": "Give the standby write authority",
+     "answer": "promoteb"
+    },
+    "route": {
+     "role": "Direct users to the new active region",
+     "answer": "dns"
+    },
+    "catchup": {
+     "role": "Bring the recovered database up to date while B serves",
+     "answer": "copy"
+    },
+    "final": {
+     "role": "Close the last write gap before restoring A as leader",
+     "answer": "pause"
+    }
+   },
+   "chips": [
+    {
+     "id": "heartbeat",
+     "label": "Heartbeat write",
+     "does": "measuring replication lag when no customer writes arrive"
+    },
+    {
+     "id": "copy",
+     "label": "Replay B's changes",
+     "does": "copying accumulated changes back to A while B stays active"
+    },
+    {
+     "id": "approval",
+     "label": "Operator approval",
+     "does": "authorising the switch after checking the outage"
+    },
+    {
+     "id": "pause",
+     "label": "Pause B and sync",
+     "does": "stopping B's writes briefly and copying the final changes to A"
+    },
+    {
+     "id": "promoteb",
+     "label": "Promote B",
+     "does": "making B the database leader"
+    },
+    {
+     "id": "dns",
+     "label": "Update DNS",
+     "does": "sending users to B as cached addresses expire"
+    },
+    {
+     "id": "scale",
+     "label": "Add app servers",
+     "does": "increasing capacity for incoming requests"
+    },
+    {
+     "id": "stopa",
+     "label": "Disable A's writes",
+     "does": "blocking A from accepting changes before B takes over"
+    }
+   ],
+   "done": "A can lead again after the final sync. Redirect users back and check that A alone accepts writes."
+  },
+  "canvas": {
+   "title": "Route a regional failover",
+   "brief": "Draw a booking app in normal operation. Phones use a global traffic router. One app server handles bookings and its database accepts writes. A second region needs a ready app server, a database copy and a standby traffic route. Include the standby connections in your drawing.",
+   "parts": [
+    "client",
+    "lb",
+    "server",
+    "database",
+    "replica",
+    "cache",
+    "queue"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "phone",
+      "part": "client",
+      "x": 0.1,
+      "y": 0.5
+     },
+     {
+      "id": "router",
+      "part": "lb",
+      "x": 0.35,
+      "y": 0.5
+     },
+     {
+      "id": "active",
+      "part": "server",
+      "x": 0.61,
+      "y": 0.25
+     },
+     {
+      "id": "standby",
+      "part": "server",
+      "x": 0.61,
+      "y": 0.75
+     },
+     {
+      "id": "primary",
+      "part": "database",
+      "x": 0.89,
+      "y": 0.25
+     },
+     {
+      "id": "copy",
+      "part": "replica",
+      "x": 0.89,
+      "y": 0.75
+     }
+    ],
+    "edges": [
+     [
+      "phone",
+      "router"
+     ],
+     [
+      "router",
+      "active"
+     ],
+     [
+      "active",
+      "primary"
+     ],
+     [
+      "primary",
+      "copy"
+     ],
+     [
+      "router",
+      "standby"
+     ],
+     [
+      "standby",
+      "copy"
+     ]
+    ]
+   },
+   "why": {
+    "server>replica": "The standby server can write here once the copy becomes leader.",
+    "lb>server": "The active region normally serves all bookings.",
+    "database>replica": "The leader sends changes to the other region.",
+    "server>database": "The active server writes reservations to the leader.",
+    "client>lb": "Phones send booking requests to the global load balancer."
+   },
+   "done": "Check that the standby route is ready and the replica takes no booking writes before promotion."
+  },
+  "design": {
+   "title": "Keep exam registrations safe",
+   "brief": "Design regional recovery for an exam portal. A student must not lose a confirmed registration. Explain what students see during an outage and how the team returns to normal.",
+   "constraints": [
+    "Use 2 regions. The primary runs across 3 zones.",
+    "Confirmed registrations have an RPO of 0 seconds.",
+    "Restore access to confirmed registrations within 12 minutes of a regional failure.",
+    "Peak traffic is 6,000 requests per second. The remote save adds 32 ms to each confirmation. New registrations may stay pending during an outage."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Choose where writes happen",
+     "points": [
+      "Spread the primary across three zones. Check that losing one leaves a database majority and enough servers.",
+      "Use an active-passive second region for a full regional outage. Keep one registration writer at a time."
+     ]
+    },
+    {
+     "heading": "Protect confirmations",
+     "points": [
+      "Wait for both regions to save before confirming. Accept the extra 32 ms for zero RPO under a single regional failure.",
+      "If the remote save cannot be verified, show pending. Resume confirmations when both copies can save again."
+     ]
+    },
+    {
+     "heading": "Switch safely",
+     "points": [
+      "Have an operator assess the failure. Stop the old leader's writes before promoting the standby.",
+      "Keep capacity for 6,000 requests per second ready. Route users through DNS or a global load balancer.",
+      "Check that students can retrieve confirmed registrations even while new ones remain pending."
+     ]
+    },
+    {
+     "heading": "Test recovery and return",
+     "points": [
+      "Time a drill from failure to restored student access. Compare it with 12 minutes and check credentials and cached addresses.",
+      "Catch up the recovered database, pause the current writer and sync final changes before switching leadership back."
+     ]
+    }
+   ],
+   "checklist": [
+    "I explained why zones alone cannot cover a regional outage.",
+    "I tied zero RPO to two saves and 32 ms of extra wait.",
+    "I separated access to confirmed records from new confirmations.",
+    "I named the decision maker and stopped the old writer before promotion.",
+    "I included peak capacity, a timed drill and a safe return."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"What if both regions need to accept registrations for different exams?\"",
+    "answer": [
+     "Give each exam one home region and forward its registration writes there.",
+     "Split exam ownership across regions. Stop writes at the old home before moving an exam."
+    ],
+    "say": "\"Both regions can work, while each exam has one place that approves registrations.\""
+   },
+   {
+    "q": "\"What if the link breaks while both regions are healthy?\"",
+    "answer": [
+     "A lost connection does not prove the other leader is down. Use a third-site vote or a human decision and block the old writer before promotion.",
+     "With two required saves, keep confirmations pending. When connected, waiting for the second save still adds latency."
+    ],
+    "say": "\"During a partition I will pause confirmations to protect confirmed data, and even with a healthy link I accept the remote wait.\""
+   },
+   {
+    "q": "\"What if we cannot afford enough capacity for every request after failover?\"",
+    "answer": [
+     "Compare combined peak demand with the surviving region's capacity.",
+     "Decide in advance which work to pause, such as optional reports. Keep essential servers running before trouble starts."
+    ],
+    "say": "\"I will protect registration access first and pause optional reports if the surviving region is overloaded.\""
+   }
+  ],
+  "interview": [
+   "I would first ask whether we need to survive a whole regional outage, speed up distant reads or meet a data location rule, then check how much protection multiple zones already give us.",
+   "For confirmed registrations with zero RPO, I would use one active writer and a standby region, wait for both saves before confirming and keep new requests pending if the second save is unavailable.",
+   "If confirmations must continue through one regional outage, I would keep full data in three regions and require two saves, with a single leader and enough capacity in the connected survivors.",
+   "I would name who approves failover, block the old writer before promotion, test user access against the RTO in a drill and sync the recovered region before moving leadership back."
+  ],
+  "cheatsheet": {
+   "title": "Multi-region design review",
+   "points": [
+    "Start with zones. Check surviving database votes and server capacity.",
+    "Add a region for outage recovery, distant users or data location rules.",
+    "RPO limits tolerable data loss in time. RTO sets the recovery time target.",
+    "Waiting for a remote save adds latency. A broken link can stall confirmations.",
+    "Give conflicting writes one home. For equal regions sharing traffic evenly, aim near 40% load each for failover headroom.",
+    "Stop the old writer, promote, then reroute. Practise the switch and sync before returning."
+   ]
+  }
+ },
+ "hi": {
+  "pre": [
+   {
+    "id": "adv-2.6-pre-1",
+    "scenario": "Ek booking app ke 12 servers ek hi building mein hain. Power failure se poori building band ho gayi.",
+    "prompt": "Dobara aisa ho toh kaunsa change sabse zyada kaam aayega?",
+    "choices": [
+     {
+      "text": "Usi building mein chhe aur servers lagao.",
+      "why": "Unki power bhi usi waqt chali jaayegi."
+     },
+     {
+      "text": "App ko alag power waale zones mein chalao.",
+      "why": "Baaki zones mein kaafi servers aur database ki majority bache toh app chal sakti hai.",
+      "best": true
+     },
+     {
+      "text": "Usi building mein faster servers lagao.",
+      "why": "Faster servers ko bhi requests sambhalne ke liye power chahiye."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.6-pre-2",
+    "scenario": "Ek concert app mein ek seat bachi hai. Dono cities mein woh available dikh rahi hai. Dono ko ek hi waqt par booking request milti hai.",
+    "prompt": "Kaunsa rule double booking rokne mein sabse useful hai?",
+    "choices": [
+     {
+      "text": "Har city apni local copy se confirm kare.",
+      "why": "Dono copies mein seat available hai, toh dono cities haan keh sakti hain."
+     },
+     {
+      "text": "Dono requests confirm karke baad mein records milao.",
+      "why": "Tab tak do customers ko ek seat ka confirmation mil chuka hoga."
+     },
+     {
+      "text": "Dono requests ek hi booking authority ko bhejo.",
+      "why": "Ek jagah par agli request lene se pehle seat check aur reserve kar sakte ho.",
+      "best": true
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-2.6-post-1",
+    "scenario": "Interviewer poochta hai ki overseas students ke liye university catalogue fast kaise karoge. Ek campus ise edit karta hai. Edits 30 seconds late dikhein toh chalega.",
+    "prompt": "Kaunsa design writes ko sabse kam complex rakhte hue zaroorat poori karega?",
+    "choices": [
+     {
+      "text": "Writes campus par rakho aur overseas read copy lagao.",
+      "why": "Paas se reads milne par travel time kam hoga. Copy allowed limit tak peeche reh sakti hai.",
+      "best": true
+     },
+     {
+      "text": "Dono regions mein edits lo aur baad mein changes milao.",
+      "why": "Saare edits campus se hote hain. Doosra writer laane se bina zaroorat conflicts sambhalne padenge."
+     },
+     {
+      "text": "Original campus database ke paas aur app servers lagao.",
+      "why": "Overseas reads ko ab bhi campus region tak jaana padega."
+     },
+     {
+      "text": "Regional outage ke liye overseas copy idle rakho.",
+      "why": "Idle copy abhi wait kar rahe students ki reads serve nahi karegi."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.6-post-2",
+    "scenario": "Interviewer chahta hai ki koi ek region band ho toh confirmed ticket sales bachi rahein. Nayi sales bhi confirm ho sakein. Maan lo bache hue regions baat kar sakte hain aur ek leader chun sakte hain.",
+    "prompt": "Kaunsa confirmation rule dono requirements poori karega?",
+    "choices": [
+     {
+      "text": "Do full copies rakho aur dono saves ka wait karo.",
+      "why": "Confirmed sales bachengi, lekin ek outage se naye confirmations ruk jaayenge."
+     },
+     {
+      "text": "Teen full copies rakho aur teeno saves ka wait karo.",
+      "why": "Band region nayi sale ka acknowledgement nahi de paayega."
+     },
+     {
+      "text": "Teen full copies rakho aur do saves par confirm karo.",
+      "why": "Ek outage ke baad kam se kam ek saved copy bachegi. Dono connected regions nayi sales bhi save kar sakte hain.",
+      "best": true
+     },
+     {
+      "text": "Do full copies rakho aur witness ko ek save gino.",
+      "why": "Sale data ke bina vote dene waala witness lost sale recover nahi kar sakta."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.6-post-3",
+    "scenario": "On call tumhe 'replica lag = 540 seconds' dikhta hai. Metric last replay hui write se ab tak ka time dikhata hai. Primary par nau minute se koi customer write nahi aayi.",
+    "prompt": "Kaise check karoge ki replication sach mein peeche reh rahi hai?",
+    "choices": [
+     {
+      "text": "Alert threshold ko quiet interval se upar kar do.",
+      "why": "Isse alert chhup jaayega, par changes replica tak pahunch rahe hain ya nahi, pata nahi chalega."
+     },
+     {
+      "text": "Regular heartbeat likho aur uska arrival check karo.",
+      "why": "Customers inactive hon tab bhi track karne ke liye ek fresh write milegi.",
+      "best": true
+     },
+     {
+      "text": "Replica restart karo aur wahi metric dekhte raho.",
+      "why": "Fresh write na ho toh last replay time ab bhi purana dikh sakta hai."
+     },
+     {
+      "text": "Reading ko nau minute ki lost writes maan lo.",
+      "why": "Last write se guzra time yeh prove nahi karta ki koi write missing hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.6-post-4",
+    "scenario": "Failover drill mein naya region requests serve kar raha hai. Kuch phones ab bhi purane address par ja rahe hain. Switch se pehle DNS record ka TTL 1,800 seconds tha.",
+    "prompt": "Agli drill se pehle kya badloge?",
+    "choices": [
+     {
+      "text": "Naye active region mein aur app servers lagao.",
+      "why": "Woh phones abhi naye servers tak pahunche hi nahi hain."
+     },
+     {
+      "text": "Dono regions ke database passwords saath badlo.",
+      "why": "Matching passwords authentication mein help karte hain. Ye phones purana address use kar rahe hain."
+     },
+     {
+      "text": "Purana traffic dikhe toh database promotion dobara karo.",
+      "why": "Promotion se database leader badalta hai, par phones ko purana address ab bhi yaad reh sakta hai."
+     },
+     {
+      "text": "Traffic switch se kaafi pehle DNS TTL ghatao.",
+      "why": "Pehle purani entries expire hone do. Chhota TTL delay kam kar sakta hai, phir bhi phones alag waqt par switch kar sakte hain.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-2.6-post-5",
+    "scenario": "Design review mein proposal hai ki leader A ke teen messages miss hote hi region B khud ko promote kar le. Link tootne par bhi A local users ki writes le sakta hai.",
+    "prompt": "Kaunsi kami se records ko khatra hai?",
+    "choices": [
+     {
+      "text": "Teen missed messages se recovery target bahut chhota ho jaata hai.",
+      "why": "Recovery target diya nahi hai. Zyada wait karne par bhi A ki haalat pakki nahi hogi."
+     },
+     {
+      "text": "A writes le raha ho tabhi B bhi writes shuru kar sakta hai.",
+      "why": "Toota link region failure jaisa lag sakta hai. Split brain rokne ke liye B ko promote karne se pehle A ki writes roko.",
+      "best": true
+     },
+     {
+      "text": "Leader banne se pehle B ko chhota DNS TTL chahiye.",
+      "why": "Chhota TTL users ko redirect karne mein help karta hai. Isse A ki writes nahi rukti."
+     },
+     {
+      "text": "Failed link detect karne ke liye B ko aur servers chahiye.",
+      "why": "Usi toote link ke peeche aur servers bhi isolation ko failure samajh sakte hain."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-2.6-est-1",
+    "prompt": "Ek region band ho toh users ko bache hue region ki capacity ka kitna percent chahiye hoga?",
+    "given": [
+     "Har region 8,000 requests per second sambhal sakta hai.",
+     "A par 4,600 aur B par 4,200 requests per second hain. Poora traffic bina badle bache hue region par jaata hai."
+    ],
+    "unit": "%",
+    "answer": 110,
+    "tolerance": 0.05,
+    "working": [
+     "Total demand 4,600 + 4,200 = 8,800 requests per second hai.",
+     "8,800 / 8,000 × 100 = 110%. Demand capacity se 800 requests per second zyada hai."
+    ]
+   },
+   {
+    "id": "adv-2.6-est-2",
+    "prompt": "Promotion ke waqt standby se kitne confirmed registrations missing honge?",
+    "given": [
+     "Primary har second theek 35 registrations confirm karta hai.",
+     "Standby par aakhri 8 seconds ki writes nahi hain. Promotion se pehle aur changes nahi aate."
+    ],
+    "unit": "registrations",
+    "answer": 280,
+    "tolerance": 0.05,
+    "working": [
+     "Missing interval 8 seconds hai aur har second 35 confirmations hain.",
+     "35 × 8 = 280 confirmed registrations promotion ke waqt missing hain."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Reservation service ko safely switch karo",
+   "intro": "Controlled failover aur waapsi ke actions lagao. Har row mein order follow karo.",
+   "given": "Region B ka leader A se contact toot gaya hai. Switch ke liye operator ki approval chahiye. B ke paas latest confirmed reservations hain.",
+   "rows": [
+    [
+     "decide",
+     "block"
+    ],
+    [
+     "lead",
+     "route"
+    ],
+    [
+     "catchup",
+     "final"
+    ]
+   ],
+   "rowLabels": [
+    "Faisla aur safety",
+    "Service wapas chalao",
+    "A theek hone par waapsi"
+   ],
+   "slots": {
+    "decide": {
+     "role": "Zaroori insaani faisla lo",
+     "answer": "approval"
+    },
+    "block": {
+     "role": "Purane leader ko reservations badalne se roko",
+     "answer": "stopa"
+    },
+    "lead": {
+     "role": "Standby ko writes ka adhikaar do",
+     "answer": "promoteb"
+    },
+    "route": {
+     "role": "Users ko naye active region tak bhejo",
+     "answer": "dns"
+    },
+    "catchup": {
+     "role": "B chalte waqt recovered database ko update karo",
+     "answer": "copy"
+    },
+    "final": {
+     "role": "A ko leader banane se pehle aakhri write gap hatao",
+     "answer": "pause"
+    }
+   },
+   "chips": [
+    {
+     "id": "heartbeat",
+     "label": "Heartbeat write",
+     "does": "jab koi customer write na aaye tab replication lag naapna"
+    },
+    {
+     "id": "copy",
+     "label": "B ke changes lagao",
+     "does": "B active rahe tab jama hue changes A ko dena"
+    },
+    {
+     "id": "approval",
+     "label": "Operator ki approval",
+     "does": "outage check karke switch ki permission dena"
+    },
+    {
+     "id": "pause",
+     "label": "B roko aur milao",
+     "does": "B ki writes thodi der rok kar aakhri changes A ko dena"
+    },
+    {
+     "id": "promoteb",
+     "label": "B ko promote karo",
+     "does": "B ko database leader banana"
+    },
+    {
+     "id": "dns",
+     "label": "DNS badlo",
+     "does": "cached addresses expire hone par users ko B bhejna"
+    },
+    {
+     "id": "scale",
+     "label": "App servers badhao",
+     "does": "incoming requests ke liye capacity badhana"
+    },
+    {
+     "id": "stopa",
+     "label": "A ki writes roko",
+     "does": "B ke takeover se pehle A ko changes lene se rokna"
+    }
+   ],
+   "done": "Final sync ke baad A dobara leader ban sakta hai. Users ko wapas bhejo aur check karo ki sirf A writes le raha hai."
+  },
+  "canvas": {
+   "title": "Regional failover ki routing banao",
+   "brief": "Normal operation mein booking app banao. Phones global traffic router use karte hain. Ek app server bookings sambhalta hai aur uska database writes leta hai. Doosre region mein ready app server, database copy aur standby traffic route chahiye. Drawing mein standby connections bhi dikhao.",
+   "parts": [
+    "client",
+    "lb",
+    "server",
+    "database",
+    "replica",
+    "cache",
+    "queue"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "phone",
+      "part": "client",
+      "x": 0.1,
+      "y": 0.5
+     },
+     {
+      "id": "router",
+      "part": "lb",
+      "x": 0.35,
+      "y": 0.5
+     },
+     {
+      "id": "active",
+      "part": "server",
+      "x": 0.61,
+      "y": 0.25
+     },
+     {
+      "id": "standby",
+      "part": "server",
+      "x": 0.61,
+      "y": 0.75
+     },
+     {
+      "id": "primary",
+      "part": "database",
+      "x": 0.89,
+      "y": 0.25
+     },
+     {
+      "id": "copy",
+      "part": "replica",
+      "x": 0.89,
+      "y": 0.75
+     }
+    ],
+    "edges": [
+     [
+      "phone",
+      "router"
+     ],
+     [
+      "router",
+      "active"
+     ],
+     [
+      "active",
+      "primary"
+     ],
+     [
+      "primary",
+      "copy"
+     ],
+     [
+      "router",
+      "standby"
+     ],
+     [
+      "standby",
+      "copy"
+     ]
+    ]
+   },
+   "why": {
+    "server>replica": "Copy leader banne ke baad standby server yahaan writes kar sakta hai.",
+    "lb>server": "Normal operation mein active region saari bookings sambhalta hai.",
+    "database>replica": "Leader changes doosre region ko bhejta hai.",
+    "server>database": "Active server reservations leader par likhta hai.",
+    "client>lb": "Phones booking requests global load balancer ko bhejte hain."
+   },
+   "done": "Check karo ki standby route ready hai aur promotion se pehle replica booking writes nahi leta."
+  },
+  "design": {
+   "title": "Exam registrations safe rakho",
+   "brief": "Exam portal ke liye regional recovery design karo. Student ka confirmed registration khona nahi chahiye. Batao outage mein students ko kya dikhega aur team normal operation par kaise lautegi.",
+   "constraints": [
+    "2 regions use karo. Primary 3 zones mein chalta hai.",
+    "Confirmed registrations ka RPO 0 seconds hai.",
+    "Region fail hone ke 12 minutes ke andar confirmed registrations ka access wapas do.",
+    "Peak traffic 6,000 requests per second hai. Remote save se har confirmation mein 32 ms judte hain. Outage mein naye registrations pending reh sakte hain."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Writes ki jagah chuno",
+     "points": [
+      "Primary ko teen zones mein rakho. Check karo ki ek zone jaane par database majority aur kaafi servers bachein.",
+      "Poore region ke outage ke liye doosra region active-passive rakho. Ek waqt par ek hi registration writer rakho."
+     ]
+    },
+    {
+     "heading": "Confirmations safe rakho",
+     "points": [
+      "Confirm karne se pehle dono regions ke save ka wait karo. Ek region fail hone par zero RPO ke liye extra 32 ms accept karo.",
+      "Remote save verify na ho paaye toh pending dikhao. Dono copies par save ho sake tab confirmations dobara chalu karo."
+     ]
+    },
+    {
+     "heading": "Safely switch karo",
+     "points": [
+      "Operator se failure check karao. Standby ko promote karne se pehle purane leader ki writes roko.",
+      "6,000 requests per second ki capacity ready rakho. DNS ya global load balancer se users bhejo.",
+      "Check karo ki naye registrations pending hon tab bhi students confirmed registrations dekh sakein."
+     ]
+    },
+    {
+     "heading": "Recovery aur waapsi test karo",
+     "points": [
+      "Drill mein failure se student access lautne tak time naapo. Use 12 minutes se compare karo aur credentials aur cached addresses check karo.",
+      "Recovered database ko update karo, current writer roko aur leadership wapas dene se pehle final changes milao."
+     ]
+    }
+   ],
+   "checklist": [
+    "Maine samjhaya ki sirf zones regional outage kyun nahi sambhal sakte.",
+    "Maine zero RPO ko do saves aur 32 ms extra wait se joda.",
+    "Maine confirmed records ka access aur naye confirmations alag samjhaye.",
+    "Maine bataya faisla kaun lega aur promotion se pehle purana writer roka.",
+    "Maine peak capacity, timed drill aur safe waapsi cover ki."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"Agar dono regions ko alag exams ke registrations lene hon toh?\"",
+    "answer": [
+     "Har exam ko ek home region do aur uski registration writes wahaan forward karo.",
+     "Exams ki ownership regions mein baanto. Exam shift karne se pehle purane home ki writes roko."
+    ],
+    "say": "\"Dono regions kaam kar sakte hain aur har exam ke registrations ek hi jagah approve honge.\""
+   },
+   {
+    "q": "\"Agar dono regions healthy hon aur link toot jaaye toh?\"",
+    "answer": [
+     "Connection tootne se leader ka band hona prove nahi hota. Teesri site ka vote ya insaani faisla lo aur promotion se pehle purana writer roko.",
+     "Do saves zaroori hon toh confirmations pending rakho. Connection theek ho tab bhi doosre save ke wait se latency badhti hai."
+    ],
+    "say": "\"Partition mein confirmed data bachane ke liye confirmations rokunga, aur healthy link par bhi remote wait accept karunga.\""
+   },
+   {
+    "q": "\"Agar failover ke baad har request ke liye capacity rakhna budget mein na ho toh?\"",
+    "answer": [
+     "Combined peak demand ko bache hue region ki capacity se compare karo.",
+     "Pehle se tay karo kaunsa kaam rokna hai, jaise optional reports. Zaroori servers outage se pehle hi chalu rakho."
+    ],
+    "say": "\"Pehle registration access bachaaunga aur bache hue region par overload ho toh optional reports rokunga.\""
+   }
+  ],
+  "interview": [
+   "Pehle main poochunga ki poore region ka outage sambhalna hai, door ki reads fast karni hain ya data location ka rule maanna hai, phir check karunga ki multiple zones se kitni safety milti hai.",
+   "Zero RPO waale confirmed registrations ke liye main ek active writer aur ek standby region rakhunga, confirmation se pehle dono saves ka wait karunga aur doosra save na ho paaye toh nayi requests pending rakhunga.",
+   "Agar ek region band hone par bhi confirmations chalu rakhne hain toh main teen regions mein full data rakhunga aur do saves maangunga, saath hi ek leader aur bache hue connected regions mein kaafi capacity rakhunga.",
+   "Main bataunga ki failover kaun approve karega, promotion se pehle purana writer rokunga, drill mein user access ka time RTO se compare karunga aur leadership wapas dene se pehle recovered region ko sync karunga."
+  ],
+  "cheatsheet": {
+   "title": "Multi-region design review",
+   "points": [
+    "Zones se shuru karo. Bache hue database votes aur server capacity check karo.",
+    "Outage recovery, door ke users ya data location rules ke liye region jodo.",
+    "RPO batata hai kitni der ka data loss chalega. RTO recovery time ka target hai.",
+    "Remote save ke wait se latency badhti hai. Link tootne par confirmations ruk sakte hain.",
+    "Conflicting writes ko ek home do. Barabar capacity aur traffic waale regions mein failover ki gunjaish ke liye har ek ko kareeb 40% load par rakho.",
+    "Purana writer roko, promote karo, phir traffic bhejo. Switch ki practice karo aur waapsi se pehle sync karo."
+   ]
+  }
+ }
+}

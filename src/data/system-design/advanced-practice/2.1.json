@@ -1,0 +1,900 @@
+{
+ "en": {
+  "pre": [
+   {
+    "id": "adv-2.1-pre-1",
+    "scenario": "A game player has 40 points. Two rewards of 10 and 25 points arrive together. Both requests read 40. One writes 50, then the other writes 65.",
+    "prompt": "Why does the player see 65 points instead of 75?",
+    "choices": [
+     {
+      "text": "The second request used the old total.",
+      "why": "It added 25 to 40. Its write erased the first reward of 10 points.",
+      "best": true
+     },
+     {
+      "text": "The first request added too few points.",
+      "why": "The first request added its full reward of 10. The problem came when the next write replaced 50."
+     },
+     {
+      "text": "The second request applied its reward twice.",
+      "why": "Adding 25 twice to 40 would give 90. The final value shows one addition of 25."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.1-pre-2",
+    "scenario": "Two students want the same lab microscope for one time slot. Both screens show it as available. Each student taps Reserve.",
+    "prompt": "Which result should the app use to confirm a reservation?",
+    "choices": [
+     {
+      "text": "The screen showed availability before the tap.",
+      "why": "Both screens can show the same old information. Neither screen proves that a reservation succeeded."
+     },
+     {
+      "text": "The server received the student's reservation request.",
+      "why": "The server received both requests. Receiving a request does not reserve the microscope."
+     },
+     {
+      "text": "The database saved the student's claim on the available slot.",
+      "why": "If the database checks availability as it saves the claim, one student can win and the other can be told the slot is taken.",
+      "best": true
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-2.1-post-1",
+    "scenario": "An interviewer gives you a workshop with 3 places left and 80 simultaneous sign-ups. Each request needs one place. There is one row per workshop. Repeated retries would add load.",
+    "prompt": "For the target row, which write would you choose?",
+    "choices": [
+     {
+      "text": "Read places, subtract one in the app, then save the result.",
+      "why": "Several requests can read 3 and write 2. The app could admit too many people."
+     },
+     {
+      "text": "Run SET places = places - 1 WHERE places > 0.",
+      "why": "The database checks and decrements in one update. With successful commits and no cancellations, three requests change one row each and the rest change zero.",
+      "best": true
+     },
+     {
+      "text": "Read the version, then retry each version conflict until success.",
+      "why": "Many requests will compete on the same version. Retries add load, and a version check alone does not enforce the limit of zero."
+     },
+     {
+      "text": "Run SET places = places - 1, then check the new count.",
+      "why": "Without a condition or rollback, the write can take the count below zero before the app checks it."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.1-post-2",
+    "scenario": "An interviewer asks about a report that reads the same existing row twice in one transaction. Another transaction commits a change between those reads. The report needs a stable value for that row. New matching rows do not matter.",
+    "prompt": "Which is the lowest isolation level taught that gives the required guarantee for ordinary reads?",
+    "choices": [
+     {
+      "text": "Read committed, because both reads see committed values.",
+      "why": "The second read can see a newer committed value. Both values can be committed and still differ."
+     },
+     {
+      "text": "Serializable, because the result follows a serial order.",
+      "why": "It provides the required protection, but the report needs a weaker guarantee that repeatable read already provides."
+     },
+     {
+      "text": "Read committed, because MVCC keeps older row versions.",
+      "why": "Keeping old versions lets ordinary readers avoid many waits. It does not make both read committed statements use the same version."
+     },
+     {
+      "text": "Repeatable read, because the existing row stays stable.",
+      "why": "Repeated ordinary reads of that row see the same value here. Some databases can still show new matching rows at this level.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-2.1-post-3",
+    "scenario": "You are on call for a bike rental app. A trace shows SELECT FOR UPDATE, a 95-second wait for the rider to enter payment details, then COMMIT. Requests for the same bike are using up database connections.",
+    "prompt": "Which change addresses the cause while keeping the bike reserved?",
+    "choices": [
+     {
+      "text": "Save a timed hold, commit, then wait for payment outside the transaction.",
+      "why": "The saved hold protects the bike while the row lock is released. At confirmation, check the hold ID and expiry in the update.",
+      "best": true
+     },
+     {
+      "text": "Increase the connection pool, then keep the row locked through payment entry.",
+      "why": "More connections may delay exhaustion. Each waiting request can still occupy a connection while the rider types."
+     },
+     {
+      "text": "Commit after checking availability, then save the hold once payment arrives.",
+      "why": "The lock ends at commit. Another rider could claim the bike during the gap before the hold is saved."
+     },
+     {
+      "text": "Raise the lock wait limit, then commit after the rider finishes payment.",
+      "why": "A longer wait limit lets blocked requests hold connections for longer. The slow step remains inside the transaction."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.1-post-4",
+    "scenario": "Two editors rarely change the same course description. Both opened version 14. One saved version 15. The other's UPDATE checks version = 14 and reports 0 rows changed. The row still exists.",
+    "prompt": "What should your save handler do for the second editor?",
+    "choices": [
+     {
+      "text": "Report success because the database returned no SQL error.",
+      "why": "The statement ran, but zero rows changed. The editor's text was not saved."
+     },
+     {
+      "text": "Retry the same text with version 15 filled in automatically.",
+      "why": "That could replace the first editor's work without showing it to the second editor."
+     },
+     {
+      "text": "Reload the saved text and show the editor the conflict.",
+      "why": "The version check caught a stale edit. The editor can review the latest text before trying again.",
+      "best": true
+     },
+     {
+      "text": "Retry the original update with version 14 after a short wait.",
+      "why": "Waiting will not restore version 14. The same condition will still fail as the version increases."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.1-post-5",
+    "scenario": "A design review covers a warehouse with two open dispatch gates. At least one must stay open. Under PostgreSQL repeatable read, each closing transaction counts two open gates, then closes a different gate using that gate's version.",
+    "prompt": "Where is the flaw in the proposed protection?",
+    "choices": [
+     {
+      "text": "The count includes uncommitted changes, so both transactions read dirty data.",
+      "why": "Both gates really were open in committed data. The failure needs no uncommitted read."
+     },
+     {
+      "text": "Each version protects one gate, while the rule covers both gates.",
+      "why": "Both version checks can pass on different rows. This is write skew. Use serializable or lock a common warehouse row before counting under read committed.",
+      "best": true
+     },
+     {
+      "text": "Both transactions overwrite the same gate, so one closing update gets lost.",
+      "why": "They write different rows. Both updates can survive and leave zero gates open."
+     },
+     {
+      "text": "Each transaction waits for the other's gate, so the locks form a cycle.",
+      "why": "Each transaction updates one distinct gate. The described steps do not create a circular lock wait."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-2.1-est-1",
+    "prompt": "How many storage credits disappeared because of the lost update?",
+    "given": [
+     "A team starts with 240 credits.",
+     "Two requests add 35 and 60 credits. Both read 240 before either writes.",
+     "The request adding 60 writes last. There are no other changes."
+    ],
+    "unit": "credits",
+    "answer": 35,
+    "tolerance": 0.05,
+    "working": [
+     "The expected total is 240 + 35 + 60 = 335.",
+     "The last write saves 240 + 60 = 300.",
+     "The missing amount is 335 - 300 = 35 credits."
+    ]
+   },
+   {
+    "id": "adv-2.1-est-2",
+    "prompt": "How many database connections remain available for unrelated requests?",
+    "given": [
+     "The pool has 64 connections. One transaction holds a row lock and uses one connection.",
+     "Another 47 requests are waiting for that lock. Each uses one connection.",
+     "Eight other connections are in use. Nobody has released a connection yet."
+    ],
+    "unit": "connections",
+    "answer": 8,
+    "tolerance": 0.05,
+    "working": [
+     "The lock holder and waiters use 1 + 47 = 48 connections.",
+     "Total usage is 48 + 8 = 56 connections.",
+     "The pool has 64 - 56 = 8 connections left."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Reserve a pair of recording rooms",
+   "intro": "Match each job to the database or app action that handles it. A group needs both rooms together.",
+   "given": "Two groups request rooms 31 and 46 for the same slot. One request lists 46 first. Each room has a row for the slot. Use locking reads.",
+   "rows": [
+    [
+     "order",
+     "guard"
+    ],
+    [
+     "fail",
+     "save"
+    ],
+    [
+     "limit",
+     "recover"
+    ]
+   ],
+   "rowLabels": [
+    "Check the pair",
+    "Finish the transaction",
+    "Handle trouble"
+   ],
+   "slots": {
+    "order": {
+     "role": "Make both groups approach the rooms in the same sequence",
+     "answer": "sort"
+    },
+    "guard": {
+     "role": "Make a competing locking read wait while you check and write",
+     "answer": "lock"
+    },
+    "fail": {
+     "role": "Undo the first reservation if the second room is taken",
+     "answer": "rollback"
+    },
+    "save": {
+     "role": "Save both successful reservations together and release the locks",
+     "answer": "commit"
+    },
+    "limit": {
+     "role": "Bound how long a request can wait for a busy row",
+     "answer": "timeout"
+    },
+    "recover": {
+     "role": "Recover after the database cancels a deadlock victim",
+     "answer": "retry"
+    }
+   },
+   "chips": [
+    {
+     "id": "input",
+     "label": "Request order",
+     "does": "following the room sequence supplied by each group"
+    },
+    {
+     "id": "retry",
+     "label": "Bounded transaction retry",
+     "does": "rerunning the whole cancelled transaction with a limit on attempts"
+    },
+    {
+     "id": "commit",
+     "label": "COMMIT",
+     "does": "saving the transaction's changes and ending the transaction"
+    },
+    {
+     "id": "timeout",
+     "label": "Lock wait timeout",
+     "does": "limiting the wait to acquire a lock"
+    },
+    {
+     "id": "partial",
+     "label": "Retry second write",
+     "does": "repeating one write without rechecking the pair"
+    },
+    {
+     "id": "rollback",
+     "label": "ROLLBACK",
+     "does": "discarding every change in the current transaction"
+    },
+    {
+     "id": "lock",
+     "label": "SELECT FOR UPDATE",
+     "does": "locking each row as it is read in the transaction"
+    },
+    {
+     "id": "sort",
+     "label": "Lower room number first",
+     "does": "ordering both requests as 31 then 46"
+    }
+   ],
+   "done": "Both requests lock 31 before 46 in one transaction. Save both reservations or undo both. A cancelled transaction must restart from the first check."
+  },
+  "canvas": {
+   "title": "Two devices claim one parking bay",
+   "brief": "Show two drivers using separate devices to request the same parking bay. One app service handles both requests. A shared database must decide who gets the hold and report how many rows changed.",
+   "parts": [
+    "client",
+    "server",
+    "database",
+    "cache",
+    "queue"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "first",
+      "part": "client",
+      "x": 0.15,
+      "y": 0.28
+     },
+     {
+      "id": "second",
+      "part": "client",
+      "x": 0.15,
+      "y": 0.72
+     },
+     {
+      "id": "app",
+      "part": "server",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "store",
+      "part": "database",
+      "x": 0.85,
+      "y": 0.5
+     }
+    ],
+    "edges": [
+     [
+      "first",
+      "app"
+     ],
+     [
+      "second",
+      "app"
+     ],
+     [
+      "app",
+      "store"
+     ]
+    ]
+   },
+   "why": {
+    "server>database": "The service sends a conditional update for each claim. It checks that the bay is unbooked and has no active hold, then uses the affected row count.",
+    "client>server": "The first driver sends a claim for the bay and slot shown on the device."
+   },
+   "done": "With one available bay and no expiry during the race, one committed update changes one row. The other changes zero, so that driver gets no confirmation."
+  },
+  "design": {
+   "title": "Reserve equipment for a college festival",
+   "brief": "Design the reservation flow for a camera desk. Explain how you handle competing requests, a pair of items, slow payment and a late confirmation. Include a concurrency test.",
+   "constraints": [
+    "Each item has 1 row per rental slot. Up to 150 requests can compete for the same available item at once.",
+    "A request needs either 1 camera or a pair of 2 items, a camera and a lens. A partial pair is unacceptable.",
+    "A hold lasts 8 minutes. Payment confirmation can arrive after 10 minutes.",
+    "Allow at most 3 total attempts for a transaction cancelled by a deadlock or serialization error."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Let the database award the hold",
+     "points": [
+      "Target the item and slot in one UPDATE. Require an unbooked item with no hold or an expired hold.",
+      "Set a hold ID and an expiry 8 minutes ahead. One changed row means the claim succeeded within the transaction. Zero means the item was unavailable.",
+      "Report success after commit. Add a unique rule on item and slot in the confirmed reservations table."
+     ]
+    },
+    {
+     "heading": "Keep the pair together",
+     "points": [
+      "For a pair, update both rows in one transaction, starting with the lower item ID. Use the same hold ID and expiry for both.",
+      "Roll back if either update changes zero rows. This prevents a camera hold from surviving a failed lens claim."
+     ]
+    },
+    {
+     "heading": "Check ownership again at payment",
+     "points": [
+      "Commit the holds before waiting for payment. A saved hold can last 8 minutes without keeping a row lock for that time.",
+      "Mark each item booked with a conditional update requiring the matching hold ID, an unexpired hold and an unbooked item. For a pair, use the same order and one transaction again.",
+      "If confirmation arrives after 10 minutes, the original hold has expired. Reject that claim and roll back any partial confirmation."
+     ]
+    },
+    {
+     "heading": "Test and recover",
+     "points": [
+      "Send 150 simultaneous claims for one available camera before any hold expires. With successful database operations, expect one committed hold and 149 unsuccessful claims.",
+      "On a deadlock cancellation or serialization error, restart the entire transaction. Stop after 3 total attempts and tell the user if it still fails.",
+      "Keep payment and SMS outside retries. Limit lock waits and monitor waits, deadlocks and zero-row updates."
+     ]
+    }
+   ],
+   "checklist": [
+    "I put availability and the write in the same update.",
+    "I used a fixed item order and rolled back incomplete pairs.",
+    "I released locks before payment and checked the hold ID and expiry at confirmation.",
+    "I limited retries and kept payment and SMS outside them.",
+    "I tested for one winner and added a unique rule for confirmed reservations."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"What if the database team says ACID already protects this flow?\"",
+    "answer": [
+     "Atomicity makes a transaction all or nothing. Consistency requires it to preserve the database rules. Durability protects committed changes across a crash.",
+     "Isolation controls how concurrent transactions affect one another. Check the configured level and how the database implements it.",
+     "At read committed, two transactions can read the same available item before either writes. Put the availability condition in the write."
+    ],
+    "say": "\"I'd check the isolation level and show how the update prevents two claims from succeeding.\""
+   },
+   {
+    "q": "\"What if a branch must keep at least one of its three cameras available for walk-ins?\"",
+    "answer": [
+     "With two cameras available, two requests could each count two and reserve different cameras. Per-camera versions can both pass.",
+     "Under read committed, make every reservation for that branch and slot lock the same common row before counting. Reserve if at least one camera will remain.",
+     "Alternatively, use serializable for the check and reservation, and retry the full transaction on a serialization failure."
+    ],
+    "say": "\"The rule spans cameras, so I'll protect the count and the reservation together.\""
+   },
+   {
+    "q": "\"What if the catalogue still shows an item as available while a hold is being written?\"",
+    "answer": [
+     "With MVCC, an ordinary read can see the previous committed version while the new hold is uncommitted.",
+     "A competing write to that row may still wait. Use the conditional write result to decide whether to grant a hold."
+    ],
+    "say": "\"The catalogue shows what the read could see. I'll confirm a hold after its conditional update commits.\""
+   }
+  ],
+  "interview": [
+   "I'd start by tracing two requests for the same rental item, because both can read the same available row before either writes, and putting those steps in a read committed transaction still leaves that gap.",
+   "I'd use one conditional update to set a hold ID and expiry if the item is unbooked and has no active hold, check whether one row changed, and tell the user they have the hold once the transaction commits.",
+   "I'd wait for payment outside the transaction, check the hold ID and expiry again in the confirmation write, and for a pair of items I'd update both in a fixed order in one transaction and roll back if either fails.",
+   "If a rule depends on a count across rows, I'd use serializable or lock a common row before counting under read committed, then test competing requests, track lock waits and deadlocks, and retry cancelled transactions from the start with a limit on attempts."
+  ],
+  "cheatsheet": {
+   "title": "Concurrency checks for a code review",
+   "points": [
+    "Read, calculate, write can lose an update when two requests read the same old value.",
+    "For a busy row, combine the check and write. Inspect the affected row count.",
+    "For rare conflicts, match the version and increment it in the same write. Reload on a mismatch.",
+    "Keep locks short, acquire them in a fixed order and wait for payment outside the transaction.",
+    "Read committed can show a newer value. Repeatable read stabilises an existing row. Serializable gives a result consistent with a serial order.",
+    "For write skew, use serializable or lock a common row before counting under read committed. Retry cancelled transactions in full with bounded attempts."
+   ]
+  }
+ },
+ "hi": {
+  "pre": [
+   {
+    "id": "adv-2.1-pre-1",
+    "scenario": "Ek game player ke 40 points hain. 10 aur 25 points ke do rewards ek saath aate hain. Dono requests 40 padhti hain. Ek 50 likhti hai, phir doosri 65 likhti hai.",
+    "prompt": "Player ko 75 ki jagah 65 points kyun dikhte hain?",
+    "choices": [
+     {
+      "text": "Doosri request ne purana total use kiya.",
+      "why": "Usne 40 mein 25 jode. Uske write se pehle reward ke 10 points mit gaye.",
+      "best": true
+     },
+     {
+      "text": "Pehli request ne kam points jode.",
+      "why": "Pehli request ne poore 10 points jode. Dikkat tab hui jab agle write ne 50 ko replace kar diya."
+     },
+     {
+      "text": "Doosri request ne reward do baar joda.",
+      "why": "40 mein do baar 25 jodne se 90 hote. Final value mein 25 ek baar juda hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.1-pre-2",
+    "scenario": "Do students ko ek hi time slot mein wahi lab microscope chahiye. Dono screens par woh available dikh raha hai. Dono Reserve dabaate hain.",
+    "prompt": "Reservation confirm karne ke liye app ko kaunsa result use karna chahiye?",
+    "choices": [
+     {
+      "text": "Tap se pehle screen par availability dikhi thi.",
+      "why": "Dono screens par wahi purani information dikh sakti hai. Kisi bhi screen se pata nahi chalta ki reservation hua ya nahi."
+     },
+     {
+      "text": "Server ko student ki reservation request mili thi.",
+      "why": "Server ko dono requests mili thi. Request milne se microscope reserve nahi ho jaata."
+     },
+     {
+      "text": "Database ne available slot par student ka claim save kiya.",
+      "why": "Agar database claim save karte waqt availability check kare, toh ek student ko slot milega aur doosre ko bata sakte hain ki slot book ho gaya.",
+      "best": true
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-2.1-post-1",
+    "scenario": "Interviewer tumhe ek workshop ka case deta hai. 3 places bache hain aur 80 sign-ups ek saath aate hain. Har request ko ek place chahiye. Har workshop ki ek row hai. Baar-baar retry karne se load badhega.",
+    "prompt": "Target row ke liye tum kaunsa write chunoge?",
+    "choices": [
+     {
+      "text": "Places padho, app mein ek ghatao, phir result save karo.",
+      "why": "Kai requests 3 padhkar 2 likh sakti hain. App zaroorat se zyada logon ko entry de sakti hai."
+     },
+     {
+      "text": "SET places = places - 1 WHERE places > 0 chalao.",
+      "why": "Database ek hi update mein check karta hai aur count ghataata hai. Agar commits successful hain aur cancellation nahi hai, toh teen requests ek-ek row badlengi aur baaki zero.",
+      "best": true
+     },
+     {
+      "text": "Version padho, phir har version conflict par success tak retry karo.",
+      "why": "Kai requests same version par takraayengi. Retries se load badhega aur sirf version check se count ko zero se neeche jaane se nahi rok sakte."
+     },
+     {
+      "text": "SET places = places - 1 chalao, phir naya count check karo.",
+      "why": "Condition ya rollback ke bina app ke check se pehle hi write count ko zero se neeche le ja sakta hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.1-post-2",
+    "scenario": "Interviewer ek report ke baare mein poochta hai jo ek transaction mein wahi existing row do baar padhti hai. Beech mein doosri transaction ek change commit karti hai. Report ko us row ki value stable chahiye. Nayi matching rows se farq nahi padta.",
+    "prompt": "Lesson mein padhe isolation levels mein se ordinary reads ke liye yeh guarantee dene wala lowest level kaunsa hai?",
+    "choices": [
+     {
+      "text": "Read committed, kyunki dono reads ko committed values milti hain.",
+      "why": "Doosre read ko nayi committed value dikh sakti hai. Dono values committed hokar bhi alag ho sakti hain."
+     },
+     {
+      "text": "Serializable, kyunki result ek serial order ke hisaab se aata hai.",
+      "why": "Isse zaroori protection milti hai, lekin report ka kaam repeatable read ki guarantee se bhi ho jaata hai."
+     },
+     {
+      "text": "Read committed, kyunki MVCC purane row versions rakhta hai.",
+      "why": "Purane versions rakhne se ordinary readers ko aksar wait nahi karna padta. Isse dono read committed statements ko same version milne ki guarantee nahi hoti."
+     },
+     {
+      "text": "Repeatable read, kyunki existing row ki value stable rehti hai.",
+      "why": "Yahan us row ko dobara ordinary read karne par wahi value milegi. Kuch databases mein is level par nayi matching rows phir bhi dikh sakti hain.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-2.1-post-3",
+    "scenario": "Tum bike rental app ke liye on call ho. Trace mein SELECT FOR UPDATE ke baad rider ki payment details ke liye 95 seconds ka wait hai, phir COMMIT hai. Usi bike ki requests database connections khatam kar rahi hain.",
+    "prompt": "Kaunsa change bike ko reserve rakhte hue problem ki wajah door karega?",
+    "choices": [
+     {
+      "text": "Timed hold save karo, commit karo, phir transaction ke bahar payment ka wait karo.",
+      "why": "Saved hold bike ko reserve rakhta hai aur row lock khul jaata hai. Confirmation ke update mein hold ID aur expiry check karo.",
+      "best": true
+     },
+     {
+      "text": "Connection pool badhao, phir payment details bharne tak row ko locked rakho.",
+      "why": "Zyada connections se pool thodi der baad khatam hoga. Rider ke type karte waqt har waiting request phir bhi connection rok sakti hai."
+     },
+     {
+      "text": "Availability check karke commit karo, phir payment aane par hold save karo.",
+      "why": "Commit par lock khul jaata hai. Hold save hone se pehle koi aur rider bike claim kar sakta hai."
+     },
+     {
+      "text": "Lock wait limit badhao, phir rider ki payment poori hone par commit karo.",
+      "why": "Lambi wait limit se blocked requests aur der tak connections rok sakti hain. Slow step transaction ke andar hi rehta hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.1-post-4",
+    "scenario": "Do editors ek hi course description ko kam hi ek saath badalte hain. Dono ne version 14 khola. Ek ne version 15 save kar diya. Doosre ka UPDATE version = 14 check karta hai aur 0 rows changed dikhaata hai. Row abhi bhi hai.",
+    "prompt": "Doosre editor ke liye tumhara save handler kya kare?",
+    "choices": [
+     {
+      "text": "Success dikhao kyunki database ne koi SQL error nahi diya.",
+      "why": "Statement chala, lekin zero rows badli. Editor ka text save nahi hua."
+     },
+     {
+      "text": "Version 15 khud bhar kar wahi text dobara save karo.",
+      "why": "Isse pehle editor ka kaam doosre editor ko dikhaaye bina replace ho sakta hai."
+     },
+     {
+      "text": "Saved text reload karo aur editor ko conflict dikhao.",
+      "why": "Version check ne purana edit pakad liya. Editor dobara save karne se pehle latest text dekh sakta hai.",
+      "best": true
+     },
+     {
+      "text": "Thoda wait karke version 14 ke saath original update dobara chalao.",
+      "why": "Wait karne se version 14 wapas nahi aayega. Version badhne par bhi wahi condition fail hogi."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.1-post-5",
+    "scenario": "Design review ek warehouse ke baare mein hai jiske do dispatch gates khule hain. Kam se kam ek khula rehna chahiye. PostgreSQL repeatable read mein dono closing transactions ko do gates khule dikhte hain. Phir har transaction alag gate ka version check karke use band karti hai.",
+    "prompt": "Is design ki protection mein kya kami hai?",
+    "choices": [
+     {
+      "text": "Count mein uncommitted changes hain, isliye dono transactions dirty data padhti hain.",
+      "why": "Committed data mein dono gates sach mein khule the. Is problem ke liye uncommitted read hona zaroori nahi hai."
+     },
+     {
+      "text": "Har version ek gate ko protect karta hai, jabki rule dono gates par hai.",
+      "why": "Alag rows par dono version checks pass ho sakte hain. Yeh write skew hai. Serializable use karo ya read committed mein count se pehle common warehouse row lock karo.",
+      "best": true
+     },
+     {
+      "text": "Dono transactions wahi gate overwrite karti hain, isliye ek closing update kho jaata hai.",
+      "why": "Dono alag rows likhti hain. Dono updates save ho sakte hain aur zero gates khule bach sakte hain."
+     },
+     {
+      "text": "Har transaction doosre ke gate ka wait karti hai, isliye locks ka cycle banta hai.",
+      "why": "Har transaction apna alag gate update karti hai. Diye gaye steps mein circular lock wait nahi banta."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-2.1-est-1",
+    "prompt": "Lost update ki wajah se kitne storage credits gayab hue?",
+    "given": [
+     "Team ke paas shuru mein 240 credits hain.",
+     "Do requests 35 aur 60 credits jodti hain. Kisi bhi write se pehle dono 240 padhti hain.",
+     "60 jodne wali request aakhir mein likhti hai. Koi aur change nahi hai."
+    ],
+    "unit": "credits",
+    "answer": 35,
+    "tolerance": 0.05,
+    "working": [
+     "Expected total 240 + 35 + 60 = 335 hai.",
+     "Aakhri write 240 + 60 = 300 save karta hai.",
+     "Gayab amount 335 - 300 = 35 credits hai."
+    ]
+   },
+   {
+    "id": "adv-2.1-est-2",
+    "prompt": "Baaki requests ke liye kitne database connections available bachte hain?",
+    "given": [
+     "Pool mein 64 connections hain. Ek transaction row lock pakad kar ek connection use kar rahi hai.",
+     "47 aur requests us lock ka wait kar rahi hain. Har request ek connection use kar rahi hai.",
+     "8 aur connections use mein hain. Abhi tak kisi ne connection nahi chhoda hai."
+    ],
+    "unit": "connections",
+    "answer": 8,
+    "tolerance": 0.05,
+    "working": [
+     "Lock holder aur wait karne wali requests 1 + 47 = 48 connections use karti hain.",
+     "Total usage 48 + 8 = 56 connections hai.",
+     "Pool mein 64 - 56 = 8 connections bache hain."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Do recording rooms ek saath reserve karo",
+   "intro": "Har job ko us database ya app action se match karo jo use sambhaalta hai. Group ko dono rooms saath chahiye.",
+   "given": "Do groups same slot ke liye rooms 31 aur 46 maangte hain. Ek request mein 46 pehle hai. Slot ke liye har room ki ek row hai. Locking reads use karo.",
+   "rows": [
+    [
+     "order",
+     "guard"
+    ],
+    [
+     "fail",
+     "save"
+    ],
+    [
+     "limit",
+     "recover"
+    ]
+   ],
+   "rowLabels": [
+    "Dono rooms check karo",
+    "Transaction poori karo",
+    "Problem sambhaalo"
+   ],
+   "slots": {
+    "order": {
+     "role": "Dono groups ke liye rooms ka order ek jaisa rakho",
+     "answer": "sort"
+    },
+    "guard": {
+     "role": "Check aur write ke dauraan doosre locking read ko wait karao",
+     "answer": "lock"
+    },
+    "fail": {
+     "role": "Doosra room booked ho toh pehla reservation bhi hatao",
+     "answer": "rollback"
+    },
+    "save": {
+     "role": "Dono successful reservations saath save karo aur locks chhodo",
+     "answer": "commit"
+    },
+    "limit": {
+     "role": "Busy row ke liye request kitni der rukegi, uski limit rakho",
+     "answer": "timeout"
+    },
+    "recover": {
+     "role": "Deadlock mein database transaction cancel kare toh kaam dobara shuru karo",
+     "answer": "retry"
+    }
+   },
+   "chips": [
+    {
+     "id": "input",
+     "label": "Request ka order",
+     "does": "har group ka diya hua room order follow karna"
+    },
+    {
+     "id": "retry",
+     "label": "Limited transaction retry",
+     "does": "cancel hui poori transaction ko limited attempts tak dobara chalaana"
+    },
+    {
+     "id": "commit",
+     "label": "COMMIT",
+     "does": "transaction ke changes save karke use khatam karna"
+    },
+    {
+     "id": "timeout",
+     "label": "Lock wait timeout",
+     "does": "lock milne ke wait ki limit lagaana"
+    },
+    {
+     "id": "partial",
+     "label": "Doosra write dohrao",
+     "does": "dono rooms dobara check kiye bina ek write dohraana"
+    },
+    {
+     "id": "rollback",
+     "label": "ROLLBACK",
+     "does": "current transaction ke saare changes hataana"
+    },
+    {
+     "id": "lock",
+     "label": "SELECT FOR UPDATE",
+     "does": "transaction mein padhte waqt har row lock karna"
+    },
+    {
+     "id": "sort",
+     "label": "Chhota room number pehle",
+     "does": "dono requests mein pehle 31 phir 46 lena"
+    }
+   ],
+   "done": "Dono requests ek transaction mein 46 se pehle 31 lock karti hain. Dono reservations save karo ya dono hatao. Cancel hui transaction pehle check se dobara chalao."
+  },
+  "canvas": {
+   "title": "Do devices ek parking bay claim karte hain",
+   "brief": "Do drivers ko alag devices se same parking bay maangte hue dikhao. Ek app service dono requests sambhaalti hai. Shared database ko decide karna hai ki hold kise milega aur kitni rows badli hain.",
+   "parts": [
+    "client",
+    "server",
+    "database",
+    "cache",
+    "queue"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "first",
+      "part": "client",
+      "x": 0.15,
+      "y": 0.28
+     },
+     {
+      "id": "second",
+      "part": "client",
+      "x": 0.15,
+      "y": 0.72
+     },
+     {
+      "id": "app",
+      "part": "server",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "store",
+      "part": "database",
+      "x": 0.85,
+      "y": 0.5
+     }
+    ],
+    "edges": [
+     [
+      "first",
+      "app"
+     ],
+     [
+      "second",
+      "app"
+     ],
+     [
+      "app",
+      "store"
+     ]
+    ]
+   },
+   "why": {
+    "server>database": "Service har claim ke liye conditional update bhejti hai. Update check karta hai ki bay booked nahi hai aur koi active hold nahi hai. Phir service affected row count use karti hai.",
+    "client>server": "Pehla driver device par dikh rahe bay aur slot ke liye claim bhejta hai."
+   },
+   "done": "Agar ek bay available hai aur race ke beech hold expire nahi hota, toh ek committed update ek row badalta hai. Doosra zero rows badalta hai, isliye us driver ko confirmation nahi milta."
+  },
+  "design": {
+   "title": "College fest ke liye equipment reserve karo",
+   "brief": "Camera desk ka reservation flow design karo. Samjhao ki competing requests, do items ki booking, slow payment aur late confirmation kaise sambhaaloge. Ek concurrency test bhi do.",
+   "constraints": [
+    "Har rental slot mein har item ki 1 row hai. Ek available item ke liye 150 tak requests ek saath aa sakti hain.",
+    "Request ko ya toh 1 camera chahiye ya 2 items ka pair, ek camera aur ek lens. Adhoora pair nahi chalega.",
+    "Hold 8 minutes ka hai. Payment confirmation 10 minutes baad bhi aa sakta hai.",
+    "Deadlock ya serialization error se cancel hui transaction ke liye total 3 attempts tak allow karo."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Database ko hold decide karne do",
+     "points": [
+      "Ek UPDATE mein item aur slot target karo. Item booked nahi hona chahiye aur hold ya toh na ho ya expire ho chuka ho.",
+      "Hold ID aur 8 minutes baad ki expiry set karo. Ek row badli toh transaction ke andar claim successful hai. Zero ka matlab item available nahi tha.",
+      "Commit ke baad success batao. Confirmed reservations table mein item aur slot par unique rule lagaao."
+     ]
+    },
+    {
+     "heading": "Pair ko saath rakho",
+     "points": [
+      "Pair ke liye ek transaction mein dono rows update karo. Chhoti item ID se shuru karo. Dono ke liye same hold ID aur expiry rakho.",
+      "Kisi bhi update se zero rows badlein toh rollback karo. Isse lens na milne par camera ka hold bhi nahi bachega."
+     ]
+    },
+    {
+     "heading": "Payment par ownership dobara check karo",
+     "points": [
+      "Payment ka wait karne se pehle holds commit karo. Saved hold 8 minutes reh sakta hai bina utni der row lock pakde.",
+      "Har item ko conditional update se booked karo. Hold ID match honi chahiye, hold expire nahi hua ho aur item booked na ho. Pair ke liye phir same order aur ek transaction use karo.",
+      "Agar confirmation 10 minutes baad aata hai, original hold expire ho chuka hai. Woh claim reject karo aur partial confirmation rollback karo."
+     ]
+    },
+    {
+     "heading": "Test aur recovery karo",
+     "points": [
+      "Kisi hold ke expire hone se pehle ek available camera par 150 claims ek saath bhejo. Database operations successful hon toh ek committed hold aur 149 unsuccessful claims expect karo.",
+      "Deadlock cancellation ya serialization error par poori transaction shuru se chalao. Total 3 attempts ke baad ruk jao aur phir bhi fail ho toh user ko batao.",
+      "Payment aur SMS ko retries se bahar rakho. Lock wait ki limit lagaao aur waits, deadlocks aur zero-row updates monitor karo."
+     ]
+    }
+   ],
+   "checklist": [
+    "Maine availability check aur write ek hi update mein rakhe.",
+    "Maine item order fix rakha aur adhoore pairs rollback kiye.",
+    "Maine payment se pehle locks chhode aur confirmation par hold ID aur expiry check ki.",
+    "Maine retries ki limit rakhi aur payment aur SMS unse bahar rakhe.",
+    "Maine ek winner ke liye test kiya aur confirmed reservations par unique rule lagaaya."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"Agar database team kahe ki ACID se flow pehle hi protected hai toh?\"",
+    "answer": [
+     "Atomicity mein transaction ka poora kaam hota hai ya kuch bhi nahi. Consistency mein database ke rules bane rehne chahiye. Durability se committed changes crash ke baad bhi bachte hain.",
+     "Isolation tay karta hai ki concurrent transactions ek doosre ko kaise affect karti hain. Configured level aur database ka implementation check karo.",
+     "Read committed mein dono transactions kisi bhi write se pehle wahi available item padh sakti hain. Availability ki condition write mein rakho."
+    ],
+    "say": "\"Main isolation level check karunga aur dikhaunga ki update do claims ko ek saath successful hone se kaise rokta hai.\""
+   },
+   {
+    "q": "\"Agar branch ko walk-ins ke liye teen cameras mein se kam se kam ek available rakhna ho toh?\"",
+    "answer": [
+     "Do cameras available hon toh dono requests do gin kar alag cameras reserve kar sakti hain. Dono cameras ke version checks pass ho sakte hain.",
+     "Read committed mein us branch aur slot ki har reservation mein count karne se pehle wahi common row lock karo. Reserve tab karo jab kam se kam ek camera available bachega.",
+     "Ya check aur reservation ke liye serializable use karo aur serialization failure par poori transaction retry karo."
+    ],
+    "say": "\"Rule kai cameras par hai, isliye main count aur reservation ko saath protect karunga.\""
+   },
+   {
+    "q": "\"Agar hold likhte waqt catalogue mein item abhi bhi available dikhe toh?\"",
+    "answer": [
+     "MVCC mein jab naya hold commit nahi hua hai, tab ordinary read ko pichhla committed version dikh sakta hai.",
+     "Us row par doosre write ko phir bhi wait karna pad sakta hai. Hold dene ka decision conditional write ke result se lo."
+    ],
+    "say": "\"Catalogue wahi dikhaata hai jo read ko dikha. Main hold tab confirm karunga jab uska conditional update commit ho jaaye.\""
+   }
+  ],
+  "interview": [
+   "Main same rental item ki do requests trace karunga, kyunki kisi bhi write se pehle dono ko wahi row available dikh sakti hai, aur steps ko read committed transaction mein rakhne par bhi yeh gap rehta hai.",
+   "Main ek conditional update se hold ID aur expiry tab set karunga jab item booked na ho aur koi active hold na ho, phir check karunga ki ek row badli hai ya nahi aur commit ke baad user ko hold milne ki baat bataunga.",
+   "Main payment ka wait transaction ke bahar karunga, confirmation write mein hold ID aur expiry dobara check karunga, aur pair ke liye dono items ko ek transaction mein fixed order mein update karke kisi bhi failure par rollback karunga.",
+   "Agar rule kai rows ke count par depend karta hai, toh main serializable use karunga ya read committed mein count se pehle common row lock karunga, phir competing requests test karunga, lock waits aur deadlocks track karunga aur cancelled transactions ko limited attempts tak shuru se chalaunga."
+  ],
+  "cheatsheet": {
+   "title": "Code review ke liye concurrency checks",
+   "points": [
+    "Read, calculate, write mein do requests wahi purani value padhein toh ek update kho sakta hai.",
+    "Busy row ke liye check aur write saath karo. Affected row count dekho.",
+    "Conflicts kam hon toh same write mein version match karke badhao. Mismatch par reload karo.",
+    "Locks kam der rakho, fixed order mein lo aur payment ka wait transaction ke bahar karo.",
+    "Read committed mein nayi value dikh sakti hai. Repeatable read mein existing row stable rehti hai. Serializable mein result kisi serial order ke hisaab se aata hai.",
+    "Write skew ke liye serializable use karo ya read committed mein count se pehle common row lock karo. Cancel hui poori transaction ko limited attempts tak retry karo."
+   ]
+  }
+ }
+}
