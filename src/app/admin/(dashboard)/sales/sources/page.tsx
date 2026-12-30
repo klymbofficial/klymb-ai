@@ -9,31 +9,35 @@ import { rangeDays, RANGES } from "@/lib/admin/analytics";
 import { requireKlymbAdmin } from "@/lib/admin/auth";
 import { getLeadSources } from "@/lib/admin/lead-sources";
 import { formatINR } from "@/lib/format";
-import { linkKind, linkName, SHARE_LINKS, type SourcePerson } from "@/lib/lead-sources";
+import { SHARE_LINKS, type SourcePerson } from "@/lib/lead-sources";
 import { personHref } from "@/lib/person-href";
 import { formatPhone, labelOf, STAGES } from "@/lib/sales";
 import { site } from "@/data/config";
 
-const SHOWN = 200;
-const when = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short" });
+const SHOWN = 50;
+/** "30 Dec, 6:12 pm". Midnight exactly means only the day is known, so only the day is shown. */
+const when = (iso: string) => new Date(iso).toLocaleString("en-IN", {
+  timeZone: "Asia/Kolkata", day: "numeric", month: "short",
+  ...(new Date(iso).toISOString().endsWith("T18:30:00.000Z") ? {} : { hour: "numeric", minute: "2-digit" }),
+});
 
 /** What this person has done so far, in a word or two. */
 function Outcome({ p }: { p: SourcePerson }) {
   if (p.paid === "paid") return <span className="font-bold text-emerald-800">Paid {formatINR(p.amount / 100)}{p.paidLater && <span className="block text-xs font-normal text-muted">after filling the form</span>}</span>;
   if (p.paid === "refunded") return <span className="text-muted">Paid, then refunded</span>;
   if (p.reachedPayment) return <span className="font-bold text-red-deep">Stopped at payment</span>;
-  return <span className="text-muted">Filled the form</span>;
+  return <span className="text-muted">{p.leadId && !p.what.startsWith("Free") ? "Filled the form" : "Registered"}</span>;
 }
 
 /** Which ad or link brought whom, and who paid. For the Klymb account alone: not other owners, not sales managers. */
-export default async function SalesSourcesPage({ searchParams }: { searchParams: Promise<{ range?: string; link?: string }> }) {
+export default async function SalesSourcesPage({ searchParams }: { searchParams: Promise<{ range?: string; link?: string; all?: string }> }) {
   await requireKlymbAdmin();
-  const { range, link: picked } = await searchParams;
+  const { range, link: picked, all } = await searchParams;
   const days = rangeDays(range);
   const { ok, visitsKnown, links, people } = await getLeadSources(days);
   const link = picked === undefined ? undefined : links.find((l) => l.link === picked);
   const shown = link ? people.filter((p) => p.link === link.link) : people;
-  const href = (to?: string) => `/admin/sales/sources?${new URLSearchParams({ ...(range ? { range } : {}), ...(to === undefined ? {} : { link: to }) })}`;
+  const href = (to?: string, everyone = false) => `/admin/sales/sources?${new URLSearchParams({ ...(range ? { range } : {}), ...(to === undefined ? {} : { link: to }), ...(everyone ? { all: "1" } : {}) })}`;
   const ads = links.filter((l) => l.ad);
   // As text, so the tile shows it at once: a count-up that hasn't started would read as zero.
   const sum = (rows: typeof links, get: (l: (typeof links)[number]) => number | null) => rows.reduce((s, l) => s + (get(l) ?? 0), 0).toLocaleString("en-IN");
@@ -42,7 +46,7 @@ export default async function SalesSourcesPage({ searchParams }: { searchParams:
       <PageTitle
         eyebrow="Sales"
         title="Ads and sources"
-        intro="Which ad or link each person came from, and who paid."
+        intro="Every new registration, the ad or link it came from, and who paid."
         actions={<RangeTabs param="range" current={range ?? "30d"} options={RANGES.map((r) => ({ key: r.key, label: r.label }))} />}
       />
       <SalesTabs current="sources" klymb />
@@ -57,9 +61,50 @@ export default async function SalesSourcesPage({ searchParams }: { searchParams:
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatTile label="Sign-ups from ads" value={sum(ads, (l) => l.forms)} hint={`Meta ads, last ${days} days`} tone="red" />
         <StatTile label="Paid from ads" value={sum(ads, (l) => l.paid)} hint="Meta ads" tone="red" />
-        <StatTile label="All sign-ups" value={sum(links, (l) => l.forms)} hint="Join forms, every link" />
+        <StatTile label="All sign-ups" value={sum(links, (l) => l.forms)} hint="Every form on the site" />
         <StatTile label="All paid" value={sum(links, (l) => l.paid)} hint="Every course, refunds left out" />
       </div>
+
+      <section id="people" aria-labelledby="people-title" className="mt-8 scroll-mt-6">
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-3">
+          <h2 id="people-title" className="display text-2xl">{link ? link.name : "Every new registration"}</h2>
+          {link && <Link href={`${href()}#people`} className="text-xs font-bold underline underline-offset-4">Show every link</Link>}
+        </div>
+        {shown.length === 0 ? (
+          <EmptyState title="Nobody yet" body="People show here once they register or reach payment." />
+        ) : (
+          <div className="card overflow-x-auto">
+            <table className="w-full min-w-[640px] text-left text-sm sm:min-w-[820px]">
+              <thead className="border-b border-line/30 text-xs uppercase tracking-wider text-muted">
+                <tr><th className="px-4 py-3">Person</th><th className="px-4 py-3">Signed up from</th><th className="px-4 py-3">For</th><th className="px-4 py-3">When</th><th className="px-4 py-3">So far</th></tr>
+              </thead>
+              <tbody className="divide-y divide-line/20">
+                {shown.slice(0, all === "1" ? undefined : SHOWN).map((p) => (
+                  <tr key={p.key}>
+                    <td className="px-4 py-3">
+                      <Link href={p.leadId ? `/admin/sales/leads/${p.leadId}` : personHref(p.email ?? "")} className="font-bold underline-offset-4 hover:underline">{p.name}</Link>
+                      <span className="nums block text-xs text-muted">{[p.phone && formatPhone(p.phone), p.email !== p.name && p.email, p.org].filter(Boolean).join(" · ")}</span>
+                    </td>
+                    <td className="px-4 py-3 text-xs">
+                      <span className={p.kind === "Meta ad" ? "font-bold text-red-deep" : "font-semibold"}>{p.from}</span>
+                      {p.url && <span className="block break-all text-muted">{p.url}</span>}
+                    </td>
+                    <td className="px-4 py-3 text-xs">{p.what}</td>
+                    <td className="nums whitespace-nowrap px-4 py-3 text-xs">{when(p.at)}</td>
+                    <td className="px-4 py-3"><Outcome p={p} />{p.stage && <span className="mt-1 block"><StageBadge stage={p.stage} label={labelOf(STAGES, p.stage)} /></span>}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        {shown.length > SHOWN && (
+          <p className="mt-2 text-xs text-muted">
+            {all === "1" ? `All ${shown.length}.` : <>The latest {SHOWN} of {shown.length}. <Link href={`${href(link?.link, true)}#people`} className="font-bold text-ink underline underline-offset-4">Show all</Link></>}
+          </p>
+        )}
+        <p className="mt-2 text-xs text-muted">&ldquo;Link not marked&rdquo;: they came through a plain link. &ldquo;Link not saved&rdquo;: that form doesn&apos;t record links yet.</p>
+      </section>
 
       <section aria-labelledby="links" className="mt-8">
         <h2 id="links" className="display mb-3 text-2xl">By ad and link</h2>
@@ -91,43 +136,10 @@ export default async function SalesSourcesPage({ searchParams }: { searchParams:
           </table>
         </div>
         <p className="mt-2 text-xs text-muted">
-          Sign-ups and payments are exact. A dash means it can&apos;t be counted: the Vibe Code ad opens the course page, so it has no form.
+          Sign-ups and payments are exact. Form visits are counted for the join pages only. A dash means there is nothing to count.
           {visitsKnown ? " Visits come from Google Analytics, which misses people who block tracking." : " Visits need Google Analytics, which isn't answering."}
           {" "}Ad spend is in Meta Ads Manager.
         </p>
-      </section>
-
-      <section id="people" aria-labelledby="people-title" className="mt-8 scroll-mt-6">
-        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-3">
-          <h2 id="people-title" className="display text-2xl">{link ? link.name : "Everyone, newest first"}</h2>
-          {link && <Link href={`${href()}#people`} className="text-xs font-bold underline underline-offset-4">Show every link</Link>}
-        </div>
-        {shown.length === 0 ? (
-          <EmptyState title="Nobody yet" body="People show here once they fill the form or reach payment." />
-        ) : (
-          <div className="card overflow-x-auto">
-            <table className="w-full min-w-[720px] text-left text-sm">
-              <thead className="border-b border-line/30 text-xs uppercase tracking-wider text-muted">
-                <tr><th className="px-4 py-3">Person</th><th className="px-4 py-3">Came from</th><th className="px-4 py-3">Date</th><th className="px-4 py-3">Sales stage</th><th className="px-4 py-3">So far</th></tr>
-              </thead>
-              <tbody className="divide-y divide-line/20">
-                {shown.slice(0, SHOWN).map((p) => (
-                  <tr key={p.key}>
-                    <td className="px-4 py-3">
-                      <Link href={p.leadId ? `/admin/sales/leads/${p.leadId}` : personHref(p.email ?? "")} className="font-bold underline-offset-4 hover:underline">{p.name}</Link>
-                      <span className="nums block text-xs text-muted">{[p.phone && formatPhone(p.phone), p.email !== p.name && p.email, p.org].filter(Boolean).join(" · ")}</span>
-                    </td>
-                    <td className="px-4 py-3 text-xs">{linkKind(p.link)}<span className="block text-muted">{linkName(p.link)}</span></td>
-                    <td className="nums px-4 py-3 text-xs">{when(p.at)}</td>
-                    <td className="px-4 py-3">{p.stage ? <StageBadge stage={p.stage} label={labelOf(STAGES, p.stage)} /> : <span className="text-xs text-muted">No form filled</span>}</td>
-                    <td className="px-4 py-3"><Outcome p={p} /></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-        {shown.length > SHOWN && <p className="mt-2 text-xs text-muted">Showing the latest {SHOWN} of {shown.length}.</p>}
       </section>
 
       <section aria-labelledby="share" className="mt-8">

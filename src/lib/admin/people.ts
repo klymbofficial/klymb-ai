@@ -26,7 +26,7 @@ export const COURSE_NAMES: Record<string, string> = {
   [SUBSCRIPTION]: `${SUBSCRIPTION_NAME} subscription`,
   ...Object.fromEntries(allTracks.map((t) => [t.slug, t.kind === "challenge" && t.slug === "claude" ? "Claude bootcamp" : t.name])),
 };
-const courseName = (c: string) => COURSE_NAMES[c] ?? c;
+export const courseName = (c: string) => COURSE_NAMES[c] ?? c;
 const trackDays = (slug: string) => (allTracks.find((t) => t.slug === slug)?.kind === "challenge" ? 60 : 30);
 
 const iso = (v: string | Date | null | undefined) => (v ? new Date(v).toISOString() : null);
