@@ -19,7 +19,7 @@ const ok = "border-line/40 focus:border-ink/50 focus:ring-4 focus:ring-ink/5";
 const bad = "border-error/60 focus:ring-4 focus:ring-error/10";
 
 const ROLES: { key: SdRole; label: string }[] = [
-  { key: "student", label: "Student" },
+  { key: "student", label: "Student or fresher" },
   { key: "working", label: "Working professional" },
 ];
 
@@ -104,7 +104,7 @@ export function WorkshopRegister() {
         <div className="grid justify-items-start gap-4 px-6 py-7" role="status">
           <span className="grid size-12 place-items-center rounded-full bg-red-strong text-white"><Check size={24} strokeWidth={3} aria-hidden="true" /></span>
           <strong className="display text-3xl">{done.state === "waiting" ? "You’re on the waitlist" : done.state === "cancelled" ? "Registration cancelled" : "Your seat is saved"}</strong>
-          <p className="mt-3 text-base leading-relaxed">{done.state === "waiting" ? "If a seat opens up, we’ll email your ticket. Please wait for confirmation before joining." : done.state === "cancelled" ? "This registration was cancelled. Contact Klymb for help." : done.delayed ? "Your seat is saved, but we could not confirm email delivery. Contact Klymb if your ticket does not arrive." : "Check your email for your personal ticket. Use it to join on 26 December. Please keep the link private."}</p>
+          <p className="mt-3 text-base leading-relaxed">{done.state === "waiting" ? "If a seat opens up, we’ll email your ticket. Please wait for confirmation before joining." : done.state === "cancelled" ? "This registration was cancelled. Contact Klymb for help." : done.delayed ? "Your seat is saved, but we could not confirm email delivery. Contact Klymb if your ticket does not arrive." : `Check your email for your personal ticket. Use it to join on ${WEBINAR.dateLabel}, ${WEBINAR.timeLabel}. Please keep the link private.`}</p>
           {(!done.state || done.state === "confirmed") && <a href={googleCalendarLink()} target="_blank" rel="noopener noreferrer" className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-line/50 bg-white px-5 py-3.5 text-[15px] font-bold text-ink no-underline hover:border-ink/40">
             <CalendarPlus size={18} aria-hidden="true" />Add to Google Calendar
           </a>}
@@ -116,8 +116,9 @@ export function WorkshopRegister() {
         </div>
       ) : (
         <form noValidate onSubmit={submit} onFocus={() => { if (!started) { setStarted(true); trackEvent("webinar_form_start", { form: "ticket" }, { form: "ticket" }); } }} className="grid gap-4 px-6 py-6">
+          {/* Not on phones: the strip at the top counts down too, and the fields need to be close. */}
           {phase === "before" && (
-            <ul className="nums grid grid-cols-4 gap-1.5" aria-label="Time until the webinar starts">
+            <ul className="nums hidden grid-cols-4 sm:grid gap-1.5" aria-label="Time until the webinar starts">
               {parts.map((c) => (
                 <li key={c.l} className="grid justify-items-start gap-0.5 rounded-xl bg-red-tint px-3 py-2.5">
                   <strong className="display display-soft text-[26px] leading-none text-red-strong">{c.v}</strong>

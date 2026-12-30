@@ -77,14 +77,14 @@ export function TopStrip() {
   );
 }
 
-/** The bar that follows you down the page: register, then add to calendar. */
+/** The bar that follows you down the page: register, then add to calendar. It steps aside while the form is being filled in. */
 export function StickyBar() {
   const { registered, open } = useWorkshop();
   const { phase, parts } = useCountdownParts();
   const title = registered ? "You’re registered" : open ? `${WEBINAR.title} · ${webinarFee()}` : "Registration is closed";
   const cta = registered ? "Add to calendar" : WEBINAR.price ? `Save a seat · ${WEBINAR.price.label}` : "Register free";
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 pb-2.5 pl-2.5 pr-24 sm:pb-4 sm:pl-8 sm:pr-24 xl:px-8">
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 group-has-[form:focus-within]/page:hidden pb-2.5 pl-2.5 pr-24 sm:pb-4 sm:pl-8 sm:pr-24 xl:px-8">
       <div className="pointer-events-auto mx-auto flex max-w-[880px] items-center gap-4 rounded-2xl bg-ink py-2.5 pl-4 pr-2.5 text-paper shadow-float sm:rounded-full sm:pl-6">
         <div className="hidden min-w-0 flex-1 sm:block">
           <p className="display display-soft truncate text-base">{title}</p>

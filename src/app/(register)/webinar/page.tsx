@@ -46,7 +46,8 @@ export default function WebinarPage() {
   const { now, open } = webinarClock();
   return (
     <WorkshopProvider serverNow={now}>
-      <div className="overflow-x-clip bg-paper pb-28 text-ink">
+      {/* The cookie notice and the bottom bar hide while a form in here has focus. */}
+      <div className="group group/page overflow-x-clip bg-paper pb-28 text-ink">
         <TopStrip />
 
         <div className="sticky top-0 z-30 px-3 pt-3 sm:px-8">
@@ -166,8 +167,8 @@ export default function WebinarPage() {
         </div>
 
         <StickyBar />
+        <CookieBanner compact />
       </div>
-      <CookieBanner />
       {open && <JsonLd data={eventJsonLd()} />}
     </WorkshopProvider>
   );
