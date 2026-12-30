@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { HackathonConfig, HackathonPhase } from "@/data/hackathon";
+import { PostContestBanner } from "../PostContestBanner";
 import "./hackathon-hub.css";
 
 type HubItem = { hackathon: HackathonConfig; phase: HackathonPhase; enrolled: boolean };
@@ -38,6 +39,8 @@ export function HackathonHub({ items }: { items: HubItem[] }) {
           <span>Free enrollment</span><span>Solo or teams of 3</span><span>Students and professionals</span>
         </div>
       </header>
+
+      <div className="mx-auto mt-10 w-full max-w-[1320px] empty:hidden"><PostContestBanner /></div>
 
       <section className="hkh-grid" aria-label="Open hackathons">
         {items.map(({ hackathon, phase, enrolled }, index) => {

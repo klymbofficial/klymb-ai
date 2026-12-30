@@ -1,8 +1,9 @@
 import Image from "next/image";
 import type { CSSProperties, ReactNode } from "react";
 import { Briefs } from "@/components/hackathon/Briefs";
+import { PostContestBanner } from "@/components/hackathon/PostContestBanner";
 import { site } from "@/data/config";
-import { type HackathonConfig, type HackathonPhase } from "@/data/hackathon";
+import { NEXT_HACKATHON, type HackathonConfig, type HackathonPhase } from "@/data/hackathon";
 import { announcementFor, storyFor } from "@/data/hackathon/winners";
 import type { myTeam, publishedResults } from "@/lib/hackathon";
 import type { PreviewStage } from "@/lib/hackathon-preview";
@@ -115,6 +116,9 @@ export function HackathonLanding({ phase, results, team, hackathon: h, inApp = f
         message={message}
         partner={h.partner}
       />
+
+      {/* The contest is for the December events' projects, not the next hackathon's. */}
+      {h !== NEXT_HACKATHON && <div className="hk-section empty:hidden"><PostContestBanner /></div>}
 
       {phase === "results" ? <>{winners}{middle}</> : middle}
 
