@@ -1,0 +1,886 @@
+{
+ "en": {
+  "pre": [
+   {
+    "id": "adv-5.7-pre-1",
+    "scenario": "A railway helpline takes 4 seconds to fetch a booking. Callers often repeat their question during the silence.",
+    "prompt": "What would make the wait less confusing?",
+    "choices": [
+     {
+      "text": "Say the search has started when it begins.",
+      "why": "The caller knows the bot heard the request and is working on it.",
+      "best": true
+     },
+     {
+      "text": "Stay silent until the booking details arrive.",
+      "why": "The caller still cannot tell whether the bot heard the question."
+     },
+     {
+      "text": "Read the booking details faster once they arrive.",
+      "why": "Faster speech shortens the reply but leaves the initial silence unchanged."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.7-pre-2",
+    "scenario": "A caller says 'I want tickets for...' and pauses to check a calendar. The bot starts listing ticket types.",
+    "prompt": "Which clue should make the bot wait longer?",
+    "choices": [
+     {
+      "text": "The caller's voice was clear before the pause.",
+      "why": "Clear audio helps recognise words. It does not show that the request is complete."
+     },
+     {
+      "text": "The caller's last words leave the request unfinished.",
+      "why": "The caller seems ready to supply more information, such as a date.",
+      "best": true
+     },
+     {
+      "text": "The bot has a list of ticket types ready.",
+      "why": "Having a reply ready tells us nothing about whether the caller has finished speaking."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-5.7-post-1",
+    "scenario": "An interviewer shows two traces for a hotel bot. Both finish the full reply in 3.6 seconds. One starts speaking after 650 ms and the other after 1,450 ms.",
+    "prompt": "Which production metric best captures the silence callers experience across slow calls?",
+    "choices": [
+     {
+      "text": "Average time from speech ending to first sound",
+      "why": "The average can hide long waits on a smaller share of calls."
+     },
+     {
+      "text": "p95 time from request start to full reply",
+      "why": "This includes the caller's speaking time and the length of the reply."
+     },
+     {
+      "text": "p95 time from speech ending to first sound",
+      "why": "This measures the gap callers hear and highlights waits near the slow end of the distribution.",
+      "best": true
+     },
+     {
+      "text": "p95 time from model start to first words",
+      "why": "This misses the wait before the model starts and the time to produce audible speech."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.7-post-2",
+    "scenario": "An interviewer proposes a faster voice-to-voice model for a bus booking bot. The team must check the seat number in the reply before playback. The three-stage version already meets its latency target.",
+    "prompt": "Which design would you defend?",
+    "choices": [
+     {
+      "text": "Use direct voice and review the recording after playback.",
+      "why": "The caller may hear an incorrect seat number before the review."
+     },
+     {
+      "text": "Keep three stages and check text before speech synthesis.",
+      "why": "The text gives the team a place to check the number while meeting the speed target.",
+      "best": true
+     },
+     {
+      "text": "Use direct voice and ask callers to flag incorrect numbers.",
+      "why": "This shifts detection to the caller after the number has been spoken."
+     },
+     {
+      "text": "Keep three stages and check text after sending the audio.",
+      "why": "Once audio is sent, playback may begin before the check finishes."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.7-post-3",
+    "scenario": "On call, you see 'reply 42 cancelled' in the logs. A caller clearly interrupted, yet the phone played another 1.8 seconds of reply 42. The phone provider had buffered that audio.",
+    "prompt": "What should the interruption handler do alongside model cancellation?",
+    "choices": [
+     {
+      "text": "Clear the local audio list and restart speech recognition.",
+      "why": "The provider already has the audio. Clearing local data cannot remove it there."
+     },
+     {
+      "text": "Wait for playback marks and then start the next reply.",
+      "why": "Waiting lets the buffered speech keep playing over the caller."
+     },
+     {
+      "text": "Close the speech synthesis stream and keep the phone buffer.",
+      "why": "Closing synthesis stops new audio production. The provider can still play what it holds."
+     },
+     {
+      "text": "Send a clear event and discard late reply 42 audio.",
+      "why": "Clear removes pending playback at the provider. Checking the reply ID keeps late chunks from restarting it.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-5.7-post-4",
+    "scenario": "A ticket helpline expects 1,800 simultaneous calls. Its 24 servers handle 90 calls each in tests. Speech recognition accepts 1,200 concurrent calls. The model and speech synthesis each support 2,200.",
+    "prompt": "Which change addresses the current capacity gap?",
+    "choices": [
+     {
+      "text": "Add recognition capacity for at least 600 more calls.",
+      "why": "Recognition falls short by 1,800 minus 1,200, or 600 calls. The other stages have enough tested or stated capacity.",
+      "best": true
+     },
+     {
+      "text": "Add seven servers for another 630 concurrent calls.",
+      "why": "App servers already support 2,160 calls. More servers leave the recognition limit unchanged."
+     },
+     {
+      "text": "Raise the model limit by another 600 concurrent calls.",
+      "why": "The model already has room for the expected traffic. Recognition still caps the flow."
+     },
+     {
+      "text": "Reserve a second speech synthesis service for 600 calls.",
+      "why": "Extra output capacity cannot turn more incoming calls into text."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.7-post-5",
+    "scenario": "A theatre bot reads that a booking is editable. It confirms a new seat with the caller, then runs UPDATE bookings SET seat = 18 WHERE id = 81. Staff can lock the booking during the conversation.",
+    "prompt": "Which change fixes the race in this design?",
+    "choices": [
+     {
+      "text": "Read the lock again just before running the same update.",
+      "why": "Staff can still lock the booking between the second read and the write."
+     },
+     {
+      "text": "Ask for seat confirmation again before running the same update.",
+      "why": "The caller can confirm the seat but cannot guarantee the booking is still editable."
+     },
+     {
+      "text": "Add AND locked = false to the update and check affected rows.",
+      "why": "The write itself checks eligibility. If no row changes, the bot must not announce success.",
+      "best": true
+     },
+     {
+      "text": "Check the lock after the update before sending the confirmation.",
+      "why": "The seat may already have changed on a locked booking by then."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-5.7-est-1",
+    "prompt": "How long until the first sound after tuning a complete request?",
+    "given": [
+     "With streaming enabled, the delays add in sequence. Network takes 80 ms, silence detection 360 ms and final transcription 90 ms.",
+     "First model words take 460 ms and first audio takes 170 ms.",
+     "A faster model saves 180 ms. A complete sentence cuts the silence wait by 70 ms."
+    ],
+    "unit": "ms",
+    "answer": 910,
+    "tolerance": 0.05,
+    "working": [
+     "Original gap = 80 + 360 + 90 + 460 + 170 = 1,160 ms.",
+     "After the model change, 1,160 - 180 = 980 ms.",
+     "For a complete sentence, 980 - 70 = 910 ms."
+    ]
+   },
+   {
+    "id": "adv-5.7-est-2",
+    "prompt": "How many app servers do you need, including the requested spare capacity?",
+    "given": [
+     "Peak load is 1,550 simultaneous calls.",
+     "One server handled 80 calls in a test. Keep 3 additional servers as spares."
+    ],
+    "unit": "servers",
+    "answer": 23,
+    "tolerance": 0.05,
+    "working": [
+     "1,550 / 80 = 19.375 servers at tested capacity.",
+     "Round up to 20 servers to cover the load.",
+     "Add the spares to get 20 + 3 = 23 servers."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Handle an interruption on a rental call",
+   "intro": "Match each job to the action that handles it. The phone provider returns marks even for audio removed by clear.",
+   "given": "Reply 16 is playing. The caller cuts in with 'Change the pickup point'. A rental change request is already running.",
+   "rows": [
+    [
+     "generate",
+     "buffer",
+     "late"
+    ],
+    [
+     "heard",
+     "action"
+    ]
+   ],
+   "rowLabels": [
+    "Stop the old reply",
+    "Reconcile the call"
+   ],
+   "slots": {
+    "generate": {
+     "role": "Stop producing more words",
+     "answer": "cancel"
+    },
+    "buffer": {
+     "role": "Remove sound waiting at the phone provider",
+     "answer": "clear"
+    },
+    "late": {
+     "role": "Reject old sound arriving after the interruption",
+     "answer": "filter"
+    },
+    "heard": {
+     "role": "Keep the spoken portion in conversation notes",
+     "answer": "marks"
+    },
+    "action": {
+     "role": "Find out whether the rental change went through",
+     "answer": "status"
+    }
+   },
+   "chips": [
+    {
+     "id": "clear",
+     "label": "Phone clear event",
+     "does": "emptying the provider's pending playback buffer"
+    },
+    {
+     "id": "status",
+     "label": "Tool status lookup",
+     "does": "checking the outcome of an action already started"
+    },
+    {
+     "id": "silence",
+     "label": "Longer silence wait",
+     "does": "giving a caller more time to finish an incomplete sentence"
+    },
+    {
+     "id": "marks",
+     "label": "Playback marks before clear",
+     "does": "tracking played audio while excluding marks returned by clearing"
+    },
+    {
+     "id": "cancel",
+     "label": "Model cancellation",
+     "does": "stopping further reply generation"
+    },
+    {
+     "id": "filter",
+     "label": "Reply ID check",
+     "does": "identifying chunks from a cancelled reply"
+    }
+   ],
+   "done": "The old reply stops, the notes reflect what played, and the rental action has its own status check."
+  },
+  "canvas": {
+   "title": "Draw a voice booking assistant",
+   "brief": "Show a caller's phone, an app server that handles streaming speech in both directions, a model that drafts replies, a booking database and a separate store for call summaries. The app server handles verified booking lookups and saves progress after each turn. Show who initiates each exchange.",
+   "parts": [
+    "client",
+    "server",
+    "model",
+    "database",
+    "session",
+    "cdn",
+    "replica"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "phone",
+      "part": "client",
+      "x": 0.12,
+      "y": 0.5
+     },
+     {
+      "id": "app",
+      "part": "server",
+      "x": 0.45,
+      "y": 0.5
+     },
+     {
+      "id": "brain",
+      "part": "model",
+      "x": 0.8,
+      "y": 0.2
+     },
+     {
+      "id": "bookings",
+      "part": "database",
+      "x": 0.8,
+      "y": 0.5
+     },
+     {
+      "id": "notes",
+      "part": "session",
+      "x": 0.8,
+      "y": 0.8
+     }
+    ],
+    "edges": [
+     [
+      "phone",
+      "app"
+     ],
+     [
+      "app",
+      "brain"
+     ],
+     [
+      "app",
+      "bookings"
+     ],
+     [
+      "app",
+      "notes"
+     ]
+    ]
+   },
+   "why": {
+    "server>session": "The app saves turn summaries and can retrieve them after a verified reconnect.",
+    "server>database": "The app requests booking data once identity is verified.",
+    "server>model": "The app sends recognised text and context to get the first reply words.",
+    "client>server": "The caller opens the call and sends audio chunks. Reply audio returns over the call."
+   },
+   "done": "The app coordinates speech, booking access and recovery. A replacement server can retrieve the saved summary after verification."
+  },
+  "design": {
+   "title": "Design a coach ticket change helpline",
+   "brief": "Callers want to change their boarding stop. Sketch the voice flow, explain how to handle corrections and describe what happens if a server fails mid-call.",
+   "constraints": [
+    "Target a p95 gap of at most 1,000 ms from the end of caller speech to first sound.",
+    "A booking lookup takes 2.4 seconds. Stop changes are allowed until the booking is locked.",
+    "Expect 960 simultaneous calls. One server handled 80 calls in testing.",
+    "The speech recognition provider supports 750 concurrent calls. Hand off after 2 failed attempts to understand a caller."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Get the first sound out",
+     "points": [
+      "Stream transcription as the caller speaks. Combine voice activity detection with sentence completeness to decide when to answer.",
+      "Stream the model's first words into speech synthesis. Measure first sound and full answer separately on real calls.",
+      "Verify a code sent to the saved number before opening the booking. Announce the lookup when it actually starts."
+     ]
+    },
+    {
+     "heading": "Handle interruptions and changes",
+     "points": [
+      "On a genuine interruption, cancel generation, clear queued phone audio and reject late chunks by reply ID.",
+      "Keep played words in the notes. Check any running action separately before telling the caller its outcome.",
+      "Repeat the boarding stop, repeat any correction and get confirmation. Check that the booking is unlocked in the same update and send an SMS on success."
+     ]
+    },
+    {
+     "heading": "Plan for peak traffic and failure",
+     "points": [
+      "960 / 80 gives a minimum of 12 servers. Add spare capacity and let existing calls finish during deployment.",
+      "Cover the 210-call recognition gap with a higher limit or another provider. Check model and synthesis limits and test all 960 calls together.",
+      "Save a summary outside the server after each turn. After a failure, verify the returning caller before resuming from it."
+     ]
+    },
+    {
+     "heading": "Give callers a way out",
+     "points": [
+      "Disclose automation and recording at the start. Get permission where required, remove card numbers from audio and text and set retention periods for both.",
+      "Transfer with a summary on request, after two misunderstandings or when the caller is angry. Offer a wait estimate or callback if no agent is available."
+     ]
+    }
+   ],
+   "checklist": [
+    "I measured p95 time to first sound separately from full answer time.",
+    "I explained how to stop buffered audio and handle late chunks.",
+    "I verified identity, confirmed the stop and guarded the update against a lock.",
+    "I calculated server needs and covered the provider shortfall.",
+    "I covered recovery, recording safeguards and human handoff."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"What if a caller says 'yes' while the bot is speaking?\"",
+    "answer": [
+     "Use the conversation context. During an explanation, 'yes' may just mean the caller is listening.",
+     "After a confirmation question, treat 'yes' as an answer. Filter the bot's own echo before interpreting speech."
+    ],
+    "say": "\"I'd check what the bot just said before deciding whether 'yes' changes the turn.\""
+   },
+   {
+    "q": "\"What if playback marks arrive after we clear the phone buffer?\"",
+    "answer": [
+     "Some providers also return marks for discarded audio. Record when clear was sent.",
+     "Exclude marks caused by clear when updating the conversation notes. Use the reply ID to reject late audio."
+    ],
+    "say": "\"I'd keep the playback history limited to audio we know was played.\""
+   },
+   {
+    "q": "\"What if the caller interrupts just after we submit a ticket change?\"",
+    "answer": [
+     "Stop the spoken reply and clear pending playback. The submitted action may still finish.",
+     "Check the action status before saying whether the ticket changed. Listen to the correction and confirm it before a further change."
+    ],
+    "say": "\"I can stop the audio immediately, but I need the booking system to tell me what happened to the change.\""
+   }
+  ],
+  "interview": [
+   "I'd start by measuring p95 time from the caller's last word to the first audible reply, and track the full answer separately because a booking lookup can take several seconds.",
+   "I'd stream speech to text, model output and speech synthesis, use sentence completeness to decide how long to wait, and keep a text check before speaking important numbers.",
+   "When the caller interrupts, I'd cancel generation, clear the phone buffer, reject late audio by reply ID and check the status of any action already submitted.",
+   "I'd verify identity before opening a booking, confirm corrections before a conditional update, test peak calls against every provider's limit and save summaries for recovery or human handoff."
+  ],
+  "cheatsheet": {
+   "title": "Voice assistant design review",
+   "points": [
+    "Measure end of speech to first sound at p95. Track full answers separately.",
+    "Stream all three stages. Wait longer for unfinished sentences.",
+    "On interruption, cancel generation, clear playback and reject late reply IDs.",
+    "Save what played. Check running tools separately.",
+    "Verify identity, repeat critical details and check eligibility inside the update.",
+    "Test peak capacity across providers. Save summaries for recovery and handoff."
+   ]
+  }
+ },
+ "hi": {
+  "pre": [
+   {
+    "id": "adv-5.7-pre-1",
+    "scenario": "Railway helpline ko booking nikaalne mein 4 second lagte hain. Chuppi ke dauraan callers aksar apna sawaal dohraate hain.",
+    "prompt": "Kis cheez se caller ko wait karte waqt kam confusion hoga?",
+    "choices": [
+     {
+      "text": "Search shuru hote hi batao ki search chal rahi hai.",
+      "why": "Caller ko pata chal jaata hai ki bot ne baat suni aur kaam shuru kar diya hai.",
+      "best": true
+     },
+     {
+      "text": "Booking ki details aane tak chup raho.",
+      "why": "Caller ko phir bhi pata nahi chalega ki bot ne sawaal suna ya nahi."
+     },
+     {
+      "text": "Booking ki details aate hi unhe tez padho.",
+      "why": "Tez bolne se reply jaldi khatam hoga, par shuru ki chuppi utni hi rahegi."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.7-pre-2",
+    "scenario": "Caller kehta hai 'Mujhe tickets chahiye, date hai...' aur calendar dekhne ke liye rukta hai. Bot ticket types ginaane lagta hai.",
+    "prompt": "Kis clue se bot ko samajhna chahiye ki thoda aur rukna hai?",
+    "choices": [
+     {
+      "text": "Pause se pehle caller ki awaaz clear thi.",
+      "why": "Clear audio se words samajhne mein madad milti hai. Isse pata nahi chalta ki request poori hui hai."
+     },
+     {
+      "text": "Caller ke aakhri words se request adhoori lagti hai.",
+      "why": "Lagta hai caller abhi aur information dene wala hai, jaise date.",
+      "best": true
+     },
+     {
+      "text": "Bot ke paas ticket types ki list taiyaar hai.",
+      "why": "Reply taiyaar hone se pata nahi chalta ki caller ki baat khatam hui ya nahi."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-5.7-post-1",
+    "scenario": "Interviewer hotel bot ke do traces dikhaata hai. Dono poora reply 3.6 second mein khatam karte hain. Ek 650 ms baad bolta hai aur doosra 1,450 ms baad.",
+    "prompt": "Slow calls mein callers ko kitni chuppi mehsoos hoti hai, ye kaunsa production metric sabse achchha dikhaayega?",
+    "choices": [
+     {
+      "text": "Baat khatam hone se pehli awaaz tak ka average time",
+      "why": "Average mein kuch calls ka lamba wait chhup sakta hai."
+     },
+     {
+      "text": "Request shuru hone se poore reply tak ka p95 time",
+      "why": "Ismein caller ke bolne ka time aur reply ki length bhi shaamil hain."
+     },
+     {
+      "text": "Baat khatam hone se pehli awaaz tak ka p95 time",
+      "why": "Ye wahi gap naapta hai jo caller ko sunai deta hai aur slow calls ka wait dikhaata hai.",
+      "best": true
+     },
+     {
+      "text": "Model shuru hone se pehle words tak ka p95 time",
+      "why": "Ismein model shuru hone se pehle ka wait aur awaaz banne ka time chhoot jaata hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.7-post-2",
+    "scenario": "Interviewer bus booking bot ke liye tez voice-to-voice model suggest karta hai. Team ko awaaz bajaane se pehle reply ka seat number check karna hai. Teen stages wala version latency target poora kar raha hai.",
+    "prompt": "Tum kaunsa design chunoge aur defend karoge?",
+    "choices": [
+     {
+      "text": "Direct voice use karo aur playback ke baad recording check karo.",
+      "why": "Review se pehle caller galat seat number sun sakta hai."
+     },
+     {
+      "text": "Teen stages rakho aur awaaz banaane se pehle text check karo.",
+      "why": "Text mein team number check kar sakti hai aur speed target bhi poora ho raha hai.",
+      "best": true
+     },
+     {
+      "text": "Direct voice use karo aur callers se galat number bataane ko kaho.",
+      "why": "Ismein number bolne ke baad galti pakadne ka kaam caller par aa jaata hai."
+     },
+     {
+      "text": "Teen stages rakho aur audio bhejne ke baad text check karo.",
+      "why": "Audio bhejte hi check poora hone se pehle playback shuru ho sakta hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.7-post-3",
+    "scenario": "On-call par logs mein 'reply 42 cancelled' dikhta hai. Caller ne saaf taur par toka, phir bhi phone par reply 42 ki awaaz 1.8 second aur baji. Phone provider ne woh audio buffer mein rakha tha.",
+    "prompt": "Model cancel karne ke saath interruption handler ko kya karna chahiye?",
+    "choices": [
+     {
+      "text": "Local audio list saaf karo aur speech recognition restart karo.",
+      "why": "Audio provider ke paas pahunch chuka hai. Local data hataane se wahan ka audio nahi hatega."
+     },
+     {
+      "text": "Playback marks ka wait karo aur phir agla reply shuru karo.",
+      "why": "Wait karne se buffered speech caller ke bolte waqt bhi bajti rahegi."
+     },
+     {
+      "text": "Speech synthesis stream band karo aur phone buffer rehne do.",
+      "why": "Synthesis band karne se naya audio banna rukega. Provider ke paas jo audio hai woh abhi bhi baj sakta hai."
+     },
+     {
+      "text": "Clear event bhejo aur reply 42 ka late audio hata do.",
+      "why": "Clear se provider ka pending audio hat jaata hai. Reply ID check karne se late chunks dobara nahi bajte.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-5.7-post-4",
+    "scenario": "Ticket helpline par ek saath 1,800 calls expected hain. Test mein 24 servers ne har server par 90 calls sambhaali. Speech recognition ek saath 1,200 calls leti hai. Model aur speech synthesis dono ki limit 2,200 hai.",
+    "prompt": "Abhi capacity ki kami kis change se door hogi?",
+    "choices": [
+     {
+      "text": "Kam se kam 600 aur calls ki recognition capacity jodo.",
+      "why": "Recognition mein 1,800 minus 1,200, yaani 600 calls ki kami hai. Baaki stages ki tested ya bataayi gayi capacity kaafi hai.",
+      "best": true
+     },
+     {
+      "text": "630 aur concurrent calls ke liye saat servers jodo.",
+      "why": "App servers pehle hi 2,160 calls sambhaal sakte hain. Aur servers se recognition limit nahi badhegi."
+     },
+     {
+      "text": "Model ki limit 600 aur concurrent calls se badha do.",
+      "why": "Model ke paas expected traffic ke liye jagah hai. Recognition ki limit phir bhi rahegi."
+     },
+     {
+      "text": "600 calls ke liye doosri speech synthesis service rakho.",
+      "why": "Output capacity badhaane se zyada incoming calls ka text nahi ban paayega."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.7-post-5",
+    "scenario": "Theatre bot check karta hai ki booking edit ho sakti hai. Caller se nayi seat confirm karke woh UPDATE bookings SET seat = 18 WHERE id = 81 chalaata hai. Baatcheet ke beech staff booking lock kar sakta hai.",
+    "prompt": "Is design ki race condition kis change se theek hogi?",
+    "choices": [
+     {
+      "text": "Wahi update chalaane se theek pehle lock dobara padho.",
+      "why": "Doosri read aur write ke beech bhi staff booking lock kar sakta hai."
+     },
+     {
+      "text": "Wahi update chalaane se pehle seat phir se confirm karao.",
+      "why": "Caller seat confirm kar sakta hai, par booking abhi bhi editable hai iski guarantee nahi de sakta."
+     },
+     {
+      "text": "Update mein AND locked = false jodo aur affected rows dekho.",
+      "why": "Write ke andar hi eligibility check hoti hai. Koi row change na ho toh bot ko success nahi bolna chahiye.",
+      "best": true
+     },
+     {
+      "text": "Update ke baad confirmation bhejne se pehle lock check karo.",
+      "why": "Tab tak locked booking ki seat badal chuki ho sakti hai."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-5.7-est-1",
+    "prompt": "Poori request par tuning ke baad pehli awaaz kitni der mein aayegi?",
+    "given": [
+     "Streaming chalu hone par delays ek ke baad ek judte hain. Network 80 ms, silence detection 360 ms aur final transcription 90 ms lete hain.",
+     "Model ke pehle words 460 ms aur pehla audio 170 ms lete hain.",
+     "Tez model se 180 ms bachte hain. Poore sentence par silence wait 70 ms kam hota hai."
+    ],
+    "unit": "ms",
+    "answer": 910,
+    "tolerance": 0.05,
+    "working": [
+     "Pehle ka gap = 80 + 360 + 90 + 460 + 170 = 1,160 ms.",
+     "Model badalne ke baad 1,160 - 180 = 980 ms.",
+     "Poore sentence ke liye 980 - 70 = 910 ms."
+    ]
+   },
+   {
+    "id": "adv-5.7-est-2",
+    "prompt": "Maangi gayi extra capacity milaakar kitne app servers chahiye?",
+    "given": [
+     "Peak par ek saath 1,550 calls hain.",
+     "Test mein ek server ne 80 calls sambhaali. 3 extra servers spare rakho."
+    ],
+    "unit": "servers",
+    "answer": 23,
+    "tolerance": 0.05,
+    "working": [
+     "Tested capacity par 1,550 / 80 = 19.375 servers.",
+     "Load sambhaalne ke liye round up karke 20 servers lo.",
+     "Spare jodkar 20 + 3 = 23 servers hue."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Rental call par interruption sambhaalo",
+   "intro": "Har kaam ko uske action se match karo. Phone provider clear se hate hue audio ke marks bhi lautaata hai.",
+   "given": "Reply 16 baj raha hai. Caller beech mein kehta hai 'Pickup point badlo'. Rental change ki ek request pehle se chal rahi hai.",
+   "rows": [
+    [
+     "generate",
+     "buffer",
+     "late"
+    ],
+    [
+     "heard",
+     "action"
+    ]
+   ],
+   "rowLabels": [
+    "Purana reply roko",
+    "Call ka record theek karo"
+   ],
+   "slots": {
+    "generate": {
+     "role": "Aur words banna roko",
+     "answer": "cancel"
+    },
+    "buffer": {
+     "role": "Phone provider ke paas pending awaaz hatao",
+     "answer": "clear"
+    },
+    "late": {
+     "role": "Tokne ke baad aaya purana audio reject karo",
+     "answer": "filter"
+    },
+    "heard": {
+     "role": "Notes mein utna hi rakho jitna baja tha",
+     "answer": "marks"
+    },
+    "action": {
+     "role": "Pata karo ki rental change hua ya nahi",
+     "answer": "status"
+    }
+   },
+   "chips": [
+    {
+     "id": "clear",
+     "label": "Phone clear event",
+     "does": "provider ka pending playback buffer khaali karne ke liye"
+    },
+    {
+     "id": "status",
+     "label": "Tool status check",
+     "does": "shuru ho chuke kaam ka result dekhne ke liye"
+    },
+    {
+     "id": "silence",
+     "label": "Lamba silence wait",
+     "does": "caller ko adhoori baat poori karne ka time dene ke liye"
+    },
+    {
+     "id": "marks",
+     "label": "Clear se pehle ke marks",
+     "does": "clear se laute marks chhodkar baja hua audio track karne ke liye"
+    },
+    {
+     "id": "cancel",
+     "label": "Model cancellation",
+     "does": "aage ka reply banna rokne ke liye"
+    },
+    {
+     "id": "filter",
+     "label": "Reply ID check",
+     "does": "cancelled reply ke chunks pehchaanne ke liye"
+    }
+   ],
+   "done": "Purana reply rukta hai, notes mein baja hua hissa rehta hai aur rental action ka status alag se check hota hai."
+  },
+  "canvas": {
+   "title": "Voice booking assistant ka design banao",
+   "brief": "Caller ka phone, dono taraf streaming speech sambhaalne wala app server, reply banaane wala model, booking database aur call summaries ka alag store dikhao. App server verification ke baad booking dekhta hai aur har turn ke baad progress save karta hai. Dikhao ki har exchange kaun shuru karta hai.",
+   "parts": [
+    "client",
+    "server",
+    "model",
+    "database",
+    "session",
+    "cdn",
+    "replica"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "phone",
+      "part": "client",
+      "x": 0.12,
+      "y": 0.5
+     },
+     {
+      "id": "app",
+      "part": "server",
+      "x": 0.45,
+      "y": 0.5
+     },
+     {
+      "id": "brain",
+      "part": "model",
+      "x": 0.8,
+      "y": 0.2
+     },
+     {
+      "id": "bookings",
+      "part": "database",
+      "x": 0.8,
+      "y": 0.5
+     },
+     {
+      "id": "notes",
+      "part": "session",
+      "x": 0.8,
+      "y": 0.8
+     }
+    ],
+    "edges": [
+     [
+      "phone",
+      "app"
+     ],
+     [
+      "app",
+      "brain"
+     ],
+     [
+      "app",
+      "bookings"
+     ],
+     [
+      "app",
+      "notes"
+     ]
+    ]
+   },
+   "why": {
+    "server>session": "App har turn ka summary save karta hai aur dobara call par verification ke baad use padh sakta hai.",
+    "server>database": "Identity verify hone ke baad app booking data maangta hai.",
+    "server>model": "App pehle reply words ke liye pehchaana hua text aur context bhejta hai.",
+    "client>server": "Caller call shuru karta hai aur audio chunks bhejta hai. Reply ka audio isi call par waapas aata hai."
+   },
+   "done": "App speech, booking access aur recovery sambhaalta hai. Verification ke baad naya server saved summary padh sakta hai."
+  },
+  "design": {
+   "title": "Coach ticket change helpline design karo",
+   "brief": "Callers apna boarding stop badalna chahte hain. Voice flow banao, corrections kaise sambhaaloge batao aur samjhao ki call ke beech server fail ho toh kya hoga.",
+   "constraints": [
+    "Caller ki baat khatam hone se pehli awaaz tak p95 gap ka target zyada se zyada 1,000 ms hai.",
+    "Booking lookup mein 2.4 second lagte hain. Booking lock hone tak stop badal sakte hain.",
+    "Ek saath 960 calls expected hain. Test mein ek server ne 80 calls sambhaali.",
+    "Speech recognition provider ek saath 750 calls leta hai. Caller ki baat 2 baar samajh na aaye toh human agent ko call do."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Pehli awaaz jaldi sunao",
+     "points": [
+      "Caller ke bolte waqt transcription stream karo. Jawab kab dena hai, iske liye voice activity detection ke saath dekho ki sentence poora hai ya nahi.",
+      "Model ke pehle words speech synthesis mein stream karo. Real calls par pehli awaaz aur poore jawab ka time alag naapo.",
+      "Booking kholne se pehle saved number par bheja code verify karo. Lookup sach mein shuru ho tab caller ko batao."
+     ]
+    },
+    {
+     "heading": "Interruption aur changes sambhaalo",
+     "points": [
+      "Caller sach mein toke toh generation cancel karo, phone ka queued audio clear karo aur reply ID se late chunks hatao.",
+      "Notes mein baje hue words rakho. Chal rahe action ka result bataane se pehle uska status alag check karo.",
+      "Boarding stop dohrao, correction ho toh use bhi dohrao aur confirmation lo. Usi update mein check karo ki booking unlocked hai aur success par SMS bhejo."
+     ]
+    },
+    {
+     "heading": "Peak traffic aur failure ki planning karo",
+     "points": [
+      "960 / 80 se kam se kam 12 servers chahiye. Extra capacity rakho aur deployment mein purani calls poori hone do.",
+      "Recognition mein 210 calls ki kami ke liye limit badhwao ya doosra provider rakho. Model aur synthesis limits check karo aur 960 calls ek saath test karo.",
+      "Har turn ke baad summary server ke baahar save karo. Failure ke baad caller dobara call kare toh resume karne se pehle verify karo."
+     ]
+    },
+    {
+     "heading": "Caller ko human help ka raasta do",
+     "points": [
+      "Shuru mein batao ki bot baat kar raha hai aur call record hogi. Jahaan zaroori ho permission lo, audio aur text se card numbers hatao aur dono ka retention period tay karo.",
+      "Caller maange, do baar baat samajh na aaye ya caller gusse mein ho toh summary ke saath transfer karo. Agent available na ho toh wait time batao ya callback offer karo."
+     ]
+    }
+   ],
+   "checklist": [
+    "Maine pehli awaaz ka p95 aur poore jawab ka time alag naapa.",
+    "Maine bataaya ki buffered audio kaise rokunga aur late chunks kaise sambhaalunga.",
+    "Maine identity verify ki, stop confirm kiya aur update mein lock check kiya.",
+    "Maine servers ki zaroorat nikaali aur provider ki capacity ki kami door ki.",
+    "Maine recovery, recording ki protection aur human handoff samjhaaya."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"Agar bot ke bolte waqt caller 'haan' kahe toh?\"",
+    "answer": [
+     "Conversation ka context dekho. Explanation ke beech 'haan' ka matlab ho sakta hai ki caller sun raha hai.",
+     "Confirmation ke sawaal ke baad 'haan' ko jawab samjho. Speech samajhne se pehle bot ki apni echo hatao."
+    ],
+    "say": "\"Main pehle dekhunga ki bot ne abhi kya kaha tha, phir tay karunga ki 'haan' par turn badalna hai ya nahi.\""
+   },
+   {
+    "q": "\"Phone buffer clear karne ke baad playback marks aaye toh?\"",
+    "answer": [
+     "Kuch providers hate hue audio ke marks bhi lautaate hain. Clear bhejne ka time record karo.",
+     "Conversation notes update karte waqt clear ki wajah se aaye marks mat gino. Late audio reject karne ke liye reply ID dekho."
+    ],
+    "say": "\"Main playback history mein wahi audio rakhunga jiske bajne ka pata hai.\""
+   },
+   {
+    "q": "\"Ticket change submit karte hi caller beech mein tok de toh?\"",
+    "answer": [
+     "Bolna roko aur pending playback clear karo. Submit hua action phir bhi poora ho sakta hai.",
+     "Ticket badla ya nahi bataane se pehle action status check karo. Correction suno aur agla change karne se pehle use confirm karo."
+    ],
+    "say": "\"Main audio turant rok sakta hoon, par change ka kya hua ye booking system se check karna padega.\""
+   }
+  ],
+  "interview": [
+   "Main caller ke aakhri word se pehli sunai dene wali awaaz tak ka p95 naapunga aur poore jawab ka time alag dekhunga, kyunki booking lookup mein kai second lag sakte hain.",
+   "Main speech to text, model output aur speech synthesis stream karunga, sentence poora hai ya nahi dekhkar wait tay karunga aur zaroori numbers bolne se pehle text check karunga.",
+   "Caller toke toh main generation cancel karunga, phone buffer clear karunga, reply ID se late audio hataunga aur submit ho chuke action ka status check karunga.",
+   "Booking kholne se pehle main identity verify karunga, conditional update se pehle corrections confirm karunga, peak calls har provider ki limit ke saath test karunga aur recovery ya human handoff ke liye summaries save karunga."
+  ],
+  "cheatsheet": {
+   "title": "Voice assistant design review",
+   "points": [
+    "Baat khatam hone se pehli awaaz tak ka p95 naapo. Poore jawab alag track karo.",
+    "Teeno stages stream karo. Adhoore sentence par zyada ruko.",
+    "Caller toke toh generation cancel karo, playback clear karo aur purani reply ID ka audio hatao.",
+    "Jitna baja utna save karo. Chal rahe tools alag check karo.",
+    "Identity verify karo, zaroori details dohrao aur update ke andar eligibility check karo.",
+    "Sabhi providers ki peak capacity test karo. Recovery aur handoff ke liye summaries save karo."
+   ]
+  }
+ }
+}

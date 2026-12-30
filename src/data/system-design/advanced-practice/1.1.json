@@ -1,0 +1,916 @@
+{
+ "en": {
+  "pre": [
+   {
+    "id": "adv-1.1-pre-1",
+    "scenario": "A sports club has one guest pass left. Two reception desks lose their network connection to each other. Both screens still show one pass.",
+    "prompt": "What could go wrong if both desks issue a pass using their own screen?",
+    "choices": [
+     {
+      "text": "Two guests could get the same remaining pass.",
+      "why": "Neither desk can see whether the other has issued the pass.",
+      "best": true
+     },
+     {
+      "text": "The second desk would see the updated count.",
+      "why": "The broken connection prevents the update from reaching the other desk."
+     },
+     {
+      "text": "Both screens would automatically show zero passes.",
+      "why": "Losing a connection does not change the count already stored at either desk."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.1-pre-2",
+    "scenario": "A learning app shows course likes and lets students claim limited lab slots. Updates between its databases sometimes arrive late.",
+    "prompt": "Which action needs the strongest protection against old data?",
+    "choices": [
+     {
+      "text": "Showing the likes on a course card",
+      "why": "A slightly old like count does not give away a scarce resource."
+     },
+     {
+      "text": "Confirming the last available lab slot",
+      "why": "An old count could lead to two students getting the same slot.",
+      "best": true
+     },
+     {
+      "text": "Showing the likes on a search page",
+      "why": "A delayed update here changes what students see, but it does not allocate a slot."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-1.1-post-1",
+    "scenario": "An interviewer describes two live databases that cannot exchange messages. A ticket cancellation is confirmed at one site. The other site must answer a later status request without showing old data.",
+    "prompt": "What can you promise during this partition?",
+    "choices": [
+     {
+      "text": "Serve the local status and guarantee a fresh result.",
+      "why": "The local copy may still show the ticket as active."
+     },
+     {
+      "text": "Return an error and count the request as available.",
+      "why": "An error does not provide the requested status, so it does not satisfy CAP availability."
+     },
+     {
+      "text": "Wait for verification and give up guaranteed availability.",
+      "why": "Waiting protects strong consistency, but a live site may be unable to complete the request during the partition.",
+      "best": true
+     },
+     {
+      "text": "Retry the local read and guarantee both properties.",
+      "why": "Reading the same copy again cannot recover an update that has not arrived."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.1-post-2",
+    "scenario": "An interviewer gives you seven copies of a booking database. A partition leaves the old primary with two other copies. The remaining four can communicate, and one has every confirmed entry. Elections and writes require a majority.",
+    "prompt": "Where can new bookings be confirmed?",
+    "choices": [
+     {
+      "text": "On the four-copy side after a safe election",
+      "why": "Four votes can elect an up-to-date primary. Four copies can then record each new booking.",
+      "best": true
+     },
+     {
+      "text": "On the three-copy side under the old primary",
+      "why": "The old primary cannot collect the four writes needed for confirmation."
+     },
+     {
+      "text": "On both sides after each elects a local primary",
+      "why": "The smaller side cannot collect four votes. Counting a local majority would change the rule."
+     },
+     {
+      "text": "On neither side until the old primary reconnects",
+      "why": "The four connected copies have enough votes and an eligible candidate to resume bookings."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.1-post-3",
+    "scenario": "Your print service runs UPDATE accounts SET credits = credits - 8 WHERE id = 42 AND credits >= 8. The database reports zero rows changed. The transaction is still open.",
+    "prompt": "What should the service do next?",
+    "choices": [
+     {
+      "text": "Commit the transaction and release the print job.",
+      "why": "No credits were deducted, so releasing the job would grant an unpaid print."
+     },
+     {
+      "text": "Remove the credit check and retry the deduction.",
+      "why": "Removing the condition could take an existing account below zero."
+     },
+     {
+      "text": "Record a successful deduction and check credits later.",
+      "why": "A success record would disagree with the result of the update."
+     },
+     {
+      "text": "Roll back and reject the print request.",
+      "why": "The account was missing or had fewer than eight credits. The conditional deduction did not happen.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-1.1-post-4",
+    "scenario": "An on-call alert shows payment ID p84, local entry saved, replica wait cancelled. The customer asks if they should submit the payment again.",
+    "prompt": "What is the safest next action?",
+    "choices": [
+     {
+      "text": "Mark it failed and issue a fresh payment ID.",
+      "why": "The original entry may still exist. A new ID could lead to another deduction."
+     },
+     {
+      "text": "Check the payment status using the original ID.",
+      "why": "Cancelling the wait does not prove rollback. Use p84 to find out what happened before deciding on a retry.",
+      "best": true
+     },
+     {
+      "text": "Mark it confirmed using the local entry alone.",
+      "why": "A local entry does not prove that the required second copy recorded it."
+     },
+     {
+      "text": "Reverse the deduction before checking the payment record.",
+      "why": "A reversal assumes an outcome that the alert has not established."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.1-post-5",
+    "scenario": "In a design review, a team shows two requests for the last rental bike. Both read stock 1 before either writes. One writes stock 0 to A and B. The other writes stock 0 to B and C. Both get confirmation.",
+    "prompt": "Which flaw explains both confirmations?",
+    "choices": [
+     {
+      "text": "The two write groups shared too few database copies.",
+      "why": "The groups already overlap at B. More overlap alone would not stop repeated blind writes of zero."
+     },
+     {
+      "text": "The service needed a faster network between database copies.",
+      "why": "Both reads can finish before either write even on a healthy network."
+     },
+     {
+      "text": "The stock check and reservation were separate operations.",
+      "why": "B accepted zero twice without checking stock. One primary should check and reserve atomically for each request.",
+      "best": true
+     },
+     {
+      "text": "The service needed a fresh stock read after confirmation.",
+      "why": "A later read would show zero after both customers had already received confirmation."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-1.1-est-1",
+    "prompt": "How many copies must record a booking before confirmation?",
+    "given": [
+     "There are nine database copies, including the primary.",
+     "A write needs the smallest majority of all copies."
+    ],
+    "unit": "copies",
+    "answer": 5,
+    "tolerance": 0.05,
+    "working": [
+     "Half of nine is 4.5.",
+     "The smallest whole number above 4.5 is 5."
+    ]
+   },
+   {
+    "id": "adv-1.1-est-2",
+    "prompt": "How long after the request arrives can the primary first confirm the booking?",
+    "given": [
+     "Five copies require three recorded entries, including the primary's entry.",
+     "The primary finishes its local write in 6 ms, then sends all four updates together.",
+     "Replies confirming writes arrive 12, 19, 31 and 44 ms after sending. Ignore other delays."
+    ],
+    "unit": "ms",
+    "answer": 25,
+    "tolerance": 0.05,
+    "working": [
+     "The local write counts as one, so two more replies are needed.",
+     "The second reply arrives 19 ms after sending.",
+     "Total time is 6 + 19 = 25 ms."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Protect the last studio booking",
+   "intro": "Place each action where it belongs in the booking and recovery flow.",
+   "given": "A studio has one slot left. A is primary. A and B record booking k17, then A loses contact. C has missed k17.",
+   "rows": [
+    [
+     "route",
+     "reserve"
+    ],
+    [
+     "retry",
+     "commit"
+    ],
+    [
+     "isolate",
+     "elect"
+    ]
+   ],
+   "rowLabels": [
+    "Handle competing requests",
+    "Confirm k17",
+    "Recover after the split"
+   ],
+   "slots": {
+    "route": {
+     "role": "Send every request for this slot to one decision maker",
+     "answer": "primary"
+    },
+    "reserve": {
+     "role": "Prevent a second request from slipping between check and update",
+     "answer": "atomic"
+    },
+    "retry": {
+     "role": "Identify a repeated submission within the booking transaction",
+     "answer": "unique"
+    },
+    "commit": {
+     "role": "Require enough recorded copies before reporting success",
+     "answer": "majority"
+    },
+    "isolate": {
+     "role": "Stop the disconnected former leader from confirming bookings",
+     "answer": "pause"
+    },
+    "elect": {
+     "role": "Choose a replacement that retains the confirmed booking",
+     "answer": "vote"
+    }
+   },
+   "chips": [
+    {
+     "id": "vote",
+     "label": "Elect B",
+     "does": "giving B its own vote and C's vote because B has k17"
+    },
+    {
+     "id": "blind",
+     "label": "Write zero directly",
+     "does": "overwriting the count without checking current availability"
+    },
+    {
+     "id": "atomic",
+     "label": "Atomic reservation",
+     "does": "checking availability and reserving in one step"
+    },
+    {
+     "id": "majority",
+     "label": "Two recorded copies",
+     "does": "waiting for two of three copies to record k17"
+    },
+    {
+     "id": "pause",
+     "label": "Pause confirmations on A",
+     "does": "withholding confirmation when A cannot reach a majority"
+    },
+    {
+     "id": "primary",
+     "label": "Route to A",
+     "does": "sending competing bookings through the same primary"
+    },
+    {
+     "id": "stale",
+     "label": "Promote C immediately",
+     "does": "putting a copy missing k17 in charge"
+    },
+    {
+     "id": "unique",
+     "label": "Unique booking ID",
+     "does": "saving k17's ID in the same transaction to recognise retries"
+    }
+   ],
+   "done": "A and B recorded k17 before confirmation. After the split, B can lead with two votes, and C can catch up."
+  },
+  "canvas": {
+   "title": "Draw a replicated booking service",
+   "brief": "A customer submits a booking through an app. Application logic must send competing reservations to one primary database. The primary is responsible for updating two additional copies independently. Confirmation needs two recorded copies in total. Draw the request and update paths.",
+   "parts": [
+    "client",
+    "server",
+    "database",
+    "replica",
+    "cache",
+    "queue"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "customer",
+      "part": "client",
+      "x": 0.1,
+      "y": 0.5
+     },
+     {
+      "id": "app",
+      "part": "server",
+      "x": 0.36,
+      "y": 0.5
+     },
+     {
+      "id": "primary",
+      "part": "database",
+      "x": 0.62,
+      "y": 0.5
+     },
+     {
+      "id": "first",
+      "part": "replica",
+      "x": 0.89,
+      "y": 0.28
+     },
+     {
+      "id": "second",
+      "part": "replica",
+      "x": 0.89,
+      "y": 0.72
+     }
+    ],
+    "edges": [
+     [
+      "customer",
+      "app"
+     ],
+     [
+      "app",
+      "primary"
+     ],
+     [
+      "primary",
+      "first"
+     ],
+     [
+      "primary",
+      "second"
+     ]
+    ]
+   },
+   "why": {
+    "database>replica": "The primary sends the booking entry to this copy. Its write can supply the second confirmation.",
+    "server>database": "The primary processes competing requests in order and checks and reserves atomically.",
+    "client>server": "The customer submits the booking request to the application."
+   },
+   "done": "The primary sends updates to both copies. Its own write and one replica write meet the majority rule."
+  },
+  "design": {
+   "title": "Design a shared equipment booking system",
+   "brief": "A college app lists cameras for rent. Explain how you would show stock, confirm a booking and recover when the primary loses its connection. Include what the app does if a confirmation is uncertain.",
+   "constraints": [
+    "There are three database copies in separate locations.",
+    "Two students can request the last camera at the same time.",
+    "The listing may show a count that is one update behind.",
+    "A confirmed booking must survive the isolation of any one copy."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Separate browsing from booking",
+     "points": [
+      "Allow a slightly old stock count on the listing. Copies converge once updates stop and all pending updates arrive.",
+      "Treat the displayed count as a hint. Check actual stock when the student submits the booking."
+     ]
+    },
+    {
+     "heading": "Protect the last camera",
+     "points": [
+      "Route bookings for the same stock to one primary and process them in order.",
+      "Use a conditional update that reduces stock by one when stock is at least one. Roll back and reject if zero rows change.",
+      "Save a unique booking ID in the same transaction to prevent a retry from reserving another camera."
+     ]
+    },
+    {
+     "heading": "Decide when to confirm",
+     "points": [
+      "Wait for the primary and at least one other copy to record the booking. The extra wait adds latency.",
+      "If the wait is cancelled, check status with the same booking ID. The local entry may still exist."
+     ]
+    },
+    {
+     "heading": "Recover from a partition",
+     "points": [
+      "An isolated primary cannot confirm a new booking because it lacks a second write.",
+      "The connected pair elects a primary with all confirmed entries using two votes. Bookings may pause during voting.",
+      "Bring the older copy up to date. The isolated side loses booking availability while it cannot reach a majority."
+     ]
+    }
+   ],
+   "checklist": [
+    "I explained why a displayed count cannot guarantee a booking.",
+    "I combined the stock check and reservation in one atomic step.",
+    "I required two recorded copies before confirmation.",
+    "I handled uncertain outcomes with the original booking ID.",
+    "I explained how two votes protect confirmed bookings during recovery."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"What if the isolated primary is still running and customers can reach it?\"",
+    "answer": [
+     "Customer connectivity does not give the primary a second recorded copy.",
+     "Pause confirmations there. The connected pair can elect an up-to-date primary and continue."
+    ],
+    "say": "\"The old primary can receive requests, but it cannot confirm them without a majority.\""
+   },
+   {
+    "q": "\"What if we require every copy to write, but keep the stock check separate?\"",
+    "answer": [
+     "Two requests can still read the same available unit before either writes.",
+     "Every copy could accept zero twice. Use an atomic conditional reservation at the primary.",
+     "Waiting for every copy also blocks confirmation if one copy is unreachable."
+    ],
+    "say": "\"More acknowledgements cannot fix a race between checking stock and reserving it.\""
+   },
+   {
+    "q": "\"What if one primary becomes overloaded as the number of rental centres grows?\"",
+    "answer": [
+     "Split independent inventories across different databases to spread the load.",
+     "Keep competing requests for the same inventory on one primary with the same atomic check and majority rule."
+    ],
+    "say": "\"I would spread independent inventories across databases while keeping one decision maker for each stock count.\""
+   }
+  ],
+  "interview": [
+   "I would first ask what happens if a customer sees old data, because a slightly stale listing may be acceptable while two confirmed bookings for the last camera would be a serious problem.",
+   "For bookings, I would send competing requests to one primary, check and reduce stock in one atomic operation, and save a unique booking ID in the same transaction so a retry cannot reserve another unit.",
+   "With three copies, I would wait for two to record the booking because if the primary alone recorded it and then got isolated, the other two could elect a primary missing that booking and book the same camera again, and I would check the original booking ID if the wait were cancelled.",
+   "If the primary gets isolated, the other two can elect an up-to-date replacement with two votes, so bookings can resume there while the isolated side gives up availability to protect consistency during the partition."
+  ],
+  "cheatsheet": {
+   "title": "Consistency, CAP and quorum",
+   "points": [
+    "Strong consistency means a read starting after a confirmed write cannot return an older value.",
+    "During a partition, strong consistency and availability cannot both be guaranteed. An error does not count as availability.",
+    "A majority is more than half of all copies. Any two majorities overlap.",
+    "Quorum alone cannot prevent a race. Check and reserve atomically at one primary.",
+    "Elect a primary with all confirmed entries. Check uncertain outcomes using the original unique ID.",
+    "With eventual consistency, copies agree once updates stop and all pending updates arrive."
+   ]
+  }
+ },
+ "hi": {
+  "pre": [
+   {
+    "id": "adv-1.1-pre-1",
+    "scenario": "Ek sports club mein ek guest pass bacha hai. Dono reception desks ka aapas ka network connection toot gaya hai. Dono screens par abhi bhi ek pass dikh raha hai.",
+    "prompt": "Agar dono desks apni screen dekh kar pass issue kar dein, toh kya gadbad ho sakti hai?",
+    "choices": [
+     {
+      "text": "Do guests ko wahi bacha hua pass mil sakta hai.",
+      "why": "Kisi bhi desk ko pata nahi chal raha ki doosre ne pass issue kiya hai ya nahi.",
+      "best": true
+     },
+     {
+      "text": "Doosre desk ko updated count dikh jaayega.",
+      "why": "Connection tootne ki wajah se update doosre desk tak nahi pahunch paayega."
+     },
+     {
+      "text": "Dono screens par apne aap zero passes dikhne lagenge.",
+      "why": "Connection tootne se kisi bhi desk par pehle se saved count nahi badalta."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.1-pre-2",
+    "scenario": "Ek learning app course likes dikhata hai aur students ko limited lab slots book karne deta hai. Databases ke beech updates kabhi kabhi late pahunchte hain.",
+    "prompt": "Kis action ko purane data se sabse zyada protection chahiye?",
+    "choices": [
+     {
+      "text": "Course card par likes dikhana",
+      "why": "Thoda purana like count dikhne se koi limited resource allocate nahi hota."
+     },
+     {
+      "text": "Aakhri available lab slot confirm karna",
+      "why": "Purane count ki wajah se do students ko wahi slot mil sakta hai.",
+      "best": true
+     },
+     {
+      "text": "Search page par likes dikhana",
+      "why": "Yahan late update se students ko purana count dikhega, lekin koi slot allocate nahi hoga."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-1.1-post-1",
+    "scenario": "Interviewer batata hai ki do databases chal rahe hain, lekin messages exchange nahi kar paa rahe. Ek site par ticket cancellation confirm ho gaya. Doosri site ko uske baad aayi status request ka jawab purana data dikhaye bina dena hai.",
+    "prompt": "Is partition ke dauraan tum kya guarantee de sakte ho?",
+    "choices": [
+     {
+      "text": "Local status dikhao aur fresh result ki guarantee do.",
+      "why": "Local copy mein ticket abhi bhi active dikh sakta hai."
+     },
+     {
+      "text": "Error bhejo aur request ko available maan lo.",
+      "why": "Error se maanga hua status nahi milta, isliye CAP availability ki guarantee poori nahi hoti."
+     },
+     {
+      "text": "Verification ka wait karo aur availability ki guarantee chhodo.",
+      "why": "Wait karne se strong consistency bachti hai, lekin partition ke dauraan chalti hui site bhi request poori nahi kar paayegi.",
+      "best": true
+     },
+     {
+      "text": "Local read retry karo aur dono guarantees do.",
+      "why": "Wahi copy dobara padhne se woh update nahi milega jo abhi pahuncha hi nahi."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.1-post-2",
+    "scenario": "Interviewer tumhe booking database ki saat copies deta hai. Partition ke baad purane primary ke saath do aur copies hain. Baaki chaar aapas mein baat kar sakti hain aur ek ke paas saari confirmed entries hain. Election aur writes ke liye majority chahiye.",
+    "prompt": "Nayi bookings kahan confirm ho sakti hain?",
+    "choices": [
+     {
+      "text": "Safe election ke baad chaar copies wali side par",
+      "why": "Chaar votes se saari confirmed entries wala primary chuna ja sakta hai. Phir chaar copies har nayi booking likh sakti hain.",
+      "best": true
+     },
+     {
+      "text": "Purane primary ke saath teen copies wali side par",
+      "why": "Purana primary confirmation ke liye zaroori chaar writes nahi le sakta."
+     },
+     {
+      "text": "Dono sides par apna local primary chunne ke baad",
+      "why": "Chhoti side ko chaar votes nahi mil sakte. Local majority ginne se rule badal jaayega."
+     },
+     {
+      "text": "Purana primary reconnect hone tak kisi bhi side par nahi",
+      "why": "Chaar connected copies ke paas bookings phir se shuru karne ke liye kaafi votes aur ek eligible candidate hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.1-post-3",
+    "scenario": "Tumhari print service UPDATE accounts SET credits = credits - 8 WHERE id = 42 AND credits >= 8 chalati hai. Database batata hai ki zero rows badli hain. Transaction abhi open hai.",
+    "prompt": "Service ko ab kya karna chahiye?",
+    "choices": [
+     {
+      "text": "Transaction commit karo aur print job bhej do.",
+      "why": "Credits nahi kate hain, isliye job bhejne par bina credits kaate print mil jaayega."
+     },
+     {
+      "text": "Credit check hatao aur deduction dobara chalao.",
+      "why": "Condition hatane se existing account ke credits zero se neeche ja sakte hain."
+     },
+     {
+      "text": "Successful deduction record karo aur credits baad mein check karo.",
+      "why": "Success record update ke result se match nahi karega."
+     },
+     {
+      "text": "Rollback karo aur print request reject karo.",
+      "why": "Account mila nahi ya usmein aath se kam credits the. Conditional deduction nahi hua.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-1.1-post-4",
+    "scenario": "On-call alert mein payment ID p84, local entry saved, replica wait cancelled dikh raha hai. Customer poochta hai ki payment dobara submit kare ya nahi.",
+    "prompt": "Ab sabse safe action kya hai?",
+    "choices": [
+     {
+      "text": "Failed mark karo aur nayi payment ID do.",
+      "why": "Original entry abhi bhi saved ho sakti hai. Nayi ID se dobara deduction ho sakta hai."
+     },
+     {
+      "text": "Original ID se payment ka status check karo.",
+      "why": "Wait cancel hone se rollback prove nahi hota. Retry decide karne se pehle p84 se pata karo ki kya hua.",
+      "best": true
+     },
+     {
+      "text": "Local entry dekh kar payment confirmed mark karo.",
+      "why": "Local entry se prove nahi hota ki zaroori doosri copy ne bhi entry likh li."
+     },
+     {
+      "text": "Payment record check karne se pehle deduction reverse karo.",
+      "why": "Reversal karne par tum ek aisa result maan rahe ho jo alert se confirm nahi hua."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.1-post-5",
+    "scenario": "Design review mein team aakhri rental bike ki do requests dikhati hai. Kisi bhi write se pehle dono stock 1 padhti hain. Ek A aur B par stock 0 likhti hai. Doosri B aur C par stock 0 likhti hai. Dono confirm ho jaati hain.",
+    "prompt": "Design ki kis galti se dono confirmations mili?",
+    "choices": [
+     {
+      "text": "Dono write groups mein bahut kam common database copies thi.",
+      "why": "Dono groups mein B common hai. Sirf overlap badhane se bina check kiye zero dobara likhna nahi rukega."
+     },
+     {
+      "text": "Service ko database copies ke beech faster network chahiye tha.",
+      "why": "Healthy network par bhi dono reads kisi bhi write se pehle poori ho sakti hain."
+     },
+     {
+      "text": "Stock check aur reservation alag operations the.",
+      "why": "B ne stock check kiye bina do baar zero likh liya. Ek primary ko har request ke liye stock check aur reserve ek hi atomic step mein karna chahiye.",
+      "best": true
+     },
+     {
+      "text": "Service ko confirmation ke baad fresh stock read chahiye tha.",
+      "why": "Baad ka read zero dikhayega, lekin tab tak dono customers ko confirmation mil chuki hogi."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-1.1-est-1",
+    "prompt": "Confirmation se pehle kitni copies par booking likhni hogi?",
+    "given": [
+     "Primary samet nau database copies hain.",
+     "Write ke liye saari copies ki sabse chhoti majority chahiye."
+    ],
+    "unit": "copies",
+    "answer": 5,
+    "tolerance": 0.05,
+    "working": [
+     "Nau ka aadha 4.5 hai.",
+     "4.5 se bada sabse chhota poora number 5 hai."
+    ]
+   },
+   {
+    "id": "adv-1.1-est-2",
+    "prompt": "Request aane ke kitne waqt baad primary sabse pehle booking confirm kar sakta hai?",
+    "given": [
+     "Paanch copies mein primary ki entry samet teen recorded entries chahiye.",
+     "Primary 6 ms mein local write poori karta hai, phir chaaron updates saath bhejta hai.",
+     "Bhejne ke 12, 19, 31 aur 44 ms baad writes confirm karne wale replies aate hain. Baaki delays ignore karo."
+    ],
+    "unit": "ms",
+    "answer": 25,
+    "tolerance": 0.05,
+    "working": [
+     "Local write ek count hoti hai, isliye do aur replies chahiye.",
+     "Doosra reply bhejne ke 19 ms baad aata hai.",
+     "Total time 6 + 19 = 25 ms hai."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Aakhri studio booking ko safe rakho",
+   "intro": "Booking aur recovery flow mein har action ko uski sahi jagah rakho.",
+   "given": "Studio mein ek slot bacha hai. A primary hai. A aur B booking k17 likhte hain, phir A ka connection toot jaata hai. C ko k17 nahi mili hai.",
+   "rows": [
+    [
+     "route",
+     "reserve"
+    ],
+    [
+     "retry",
+     "commit"
+    ],
+    [
+     "isolate",
+     "elect"
+    ]
+   ],
+   "rowLabels": [
+    "Saath aayi requests sambhalo",
+    "k17 confirm karo",
+    "Partition ke baad recover karo"
+   ],
+   "slots": {
+    "route": {
+     "role": "Is slot ki har request ek hi jagah decision ke liye bhejo",
+     "answer": "primary"
+    },
+    "reserve": {
+     "role": "Check aur update ke beech doosri request ko ghusne se roko",
+     "answer": "atomic"
+    },
+    "retry": {
+     "role": "Booking transaction mein repeat submission pehchaano",
+     "answer": "unique"
+    },
+    "commit": {
+     "role": "Success batane se pehle zaroori copies par entry likhwao",
+     "answer": "majority"
+    },
+    "isolate": {
+     "role": "Disconnected purane leader ko bookings confirm karne se roko",
+     "answer": "pause"
+    },
+    "elect": {
+     "role": "Aisa replacement chuno jiske paas confirmed booking hai",
+     "answer": "vote"
+    }
+   },
+   "chips": [
+    {
+     "id": "vote",
+     "label": "B ko chuno",
+     "does": "B ke paas k17 hone par use B aur C ke votes dena"
+    },
+    {
+     "id": "blind",
+     "label": "Seedha zero likho",
+     "does": "Current availability check kiye bina count badalna"
+    },
+    {
+     "id": "atomic",
+     "label": "Atomic reservation",
+     "does": "Ek step mein availability check aur reserve karna"
+    },
+    {
+     "id": "majority",
+     "label": "Do recorded copies",
+     "does": "Teen mein se do copies par k17 likhne ka wait karna"
+    },
+    {
+     "id": "pause",
+     "label": "A par confirmations roko",
+     "does": "A ko majority na milne par confirmation rokna"
+    },
+    {
+     "id": "primary",
+     "label": "A ko bhejo",
+     "does": "Saari competing bookings ek primary ko bhejna"
+    },
+    {
+     "id": "stale",
+     "label": "C ko turant chuno",
+     "does": "k17 ke bina wali copy ko primary banana"
+    },
+    {
+     "id": "unique",
+     "label": "Unique booking ID",
+     "does": "Retries pehchaanne ke liye usi transaction mein k17 ki ID save karna"
+    }
+   ],
+   "done": "Confirmation se pehle A aur B ne k17 likh li. Partition ke baad B do votes se primary ban sakta hai aur C apna record update kar sakta hai."
+  },
+  "canvas": {
+   "title": "Replicated booking service banao",
+   "brief": "Customer app se booking bhejta hai. Application logic ko competing reservations ek primary database par bhejni hain. Do aur copies ko alag alag update karne ki zimmedari primary ki hai. Confirmation ke liye total do copies par entry chahiye. Request aur update ke paths banao.",
+   "parts": [
+    "client",
+    "server",
+    "database",
+    "replica",
+    "cache",
+    "queue"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "customer",
+      "part": "client",
+      "x": 0.1,
+      "y": 0.5
+     },
+     {
+      "id": "app",
+      "part": "server",
+      "x": 0.36,
+      "y": 0.5
+     },
+     {
+      "id": "primary",
+      "part": "database",
+      "x": 0.62,
+      "y": 0.5
+     },
+     {
+      "id": "first",
+      "part": "replica",
+      "x": 0.89,
+      "y": 0.28
+     },
+     {
+      "id": "second",
+      "part": "replica",
+      "x": 0.89,
+      "y": 0.72
+     }
+    ],
+    "edges": [
+     [
+      "customer",
+      "app"
+     ],
+     [
+      "app",
+      "primary"
+     ],
+     [
+      "primary",
+      "first"
+     ],
+     [
+      "primary",
+      "second"
+     ]
+    ]
+   },
+   "why": {
+    "database>replica": "Primary is copy ko booking entry bhejta hai. Iski write se doosri confirmation mil sakti hai.",
+    "server>database": "Primary competing requests ko ek ek karke process karta hai aur atomic step mein check aur reserve karta hai.",
+    "client>server": "Customer booking request application ko bhejta hai."
+   },
+   "done": "Primary dono copies ko updates bhejta hai. Uski apni write aur ek replica ki write se majority poori hoti hai."
+  },
+  "design": {
+   "title": "Shared equipment booking system design karo",
+   "brief": "Ek college app rent par cameras dikhata hai. Samjhao ki tum stock kaise dikhaoge, booking kaise confirm karoge aur primary ka connection tootne par kaise recover karoge. Confirmation unclear ho toh app kya karega, yeh bhi batao.",
+   "constraints": [
+    "Alag locations par teen database copies hain.",
+    "Do students ek hi waqt par aakhri camera maang sakte hain.",
+    "Listing mein count ek update purana dikh sakta hai.",
+    "Kisi bhi ek copy ke isolate hone par confirmed booking bachni chahiye."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Browsing aur booking alag rakho",
+     "points": [
+      "Listing par thoda purana stock count chal sakta hai. Updates rukne aur saare pending updates pahunchne par copies ka count same ho jaayega.",
+      "Dikhaye gaye count ko ek hint maano. Student booking bheje tab actual stock check karo."
+     ]
+    },
+    {
+     "heading": "Aakhri camera ki booking safe rakho",
+     "points": [
+      "Usi stock ki bookings ek primary ko bhejo aur unhe ek ek karke process karo.",
+      "Conditional update se stock kam se kam ek hone par ek ghatao. Zero rows badlein toh rollback karke reject karo.",
+      "Usi transaction mein unique booking ID save karo taaki retry se doosra camera reserve na ho."
+     ]
+    },
+    {
+     "heading": "Tay karo kab confirm karna hai",
+     "points": [
+      "Primary aur kam se kam ek aur copy par booking likhne ka wait karo. Is wait se latency badhti hai.",
+      "Wait cancel ho toh usi booking ID se status check karo. Local entry abhi bhi saved ho sakti hai."
+     ]
+    },
+    {
+     "heading": "Partition se recover karo",
+     "points": [
+      "Isolated primary nayi booking confirm nahi kar sakta kyunki use doosri write nahi milti.",
+      "Connected pair do votes se aisa primary chunta hai jiske paas saari confirmed entries hain. Voting ke dauraan bookings ruk sakti hain.",
+      "Purani copy ko update karo. Jab tak isolated side majority tak nahi pahunchti, wahan booking availability nahi milegi."
+     ]
+    }
+   ],
+   "checklist": [
+    "Maine samjhaya ki displayed count se booking guarantee kyun nahi hoti.",
+    "Maine stock check aur reservation ko ek atomic step mein rakha.",
+    "Maine confirmation se pehle do copies par entry zaroori rakhi.",
+    "Maine unclear result ko original booking ID se handle kiya.",
+    "Maine samjhaya ki recovery mein do votes se confirmed bookings kaise safe rehti hain."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"Agar isolated primary abhi bhi chal raha hai aur customers us tak pahunch sakte hain toh?\"",
+    "answer": [
+     "Customers ka connected hona primary ko doosri recorded copy nahi deta.",
+     "Wahan confirmations roko. Connected pair saari confirmed entries wala primary chun kar kaam jaari rakh sakta hai."
+    ],
+    "say": "\"Purana primary requests le sakta hai, lekin majority ke bina unhe confirm nahi kar sakta.\""
+   },
+   {
+    "q": "\"Agar hum har copy par write zaroori kar dein, lekin stock check alag rakhein toh?\"",
+    "answer": [
+     "Kisi bhi write se pehle dono requests wahi available unit padh sakti hain.",
+     "Har copy do baar zero accept kar sakti hai. Primary par atomic conditional reservation use karo.",
+     "Har copy ka wait karne se ek copy unreachable hone par bhi confirmation ruk jaayegi."
+    ],
+    "say": "\"Zyada acknowledgements se stock check aur reservation ke beech ki race fix nahi hogi.\""
+   },
+   {
+    "q": "\"Agar rental centres badhne se ek primary overload ho jaaye toh?\"",
+    "answer": [
+     "Load baantne ke liye independent inventories ko alag databases mein rakho.",
+     "Same inventory ki competing requests ek primary par rakho aur wahi atomic check aur majority rule use karo."
+    ],
+    "say": "\"Main independent inventories ko alag databases mein baantunga aur har stock count ke liye ek hi primary rakhunga.\""
+   }
+  ],
+  "interview": [
+   "Main pehle poochunga ki customer ko purana data dikhne se kya nuksaan hoga, kyunki listing thodi purani chal sakti hai lekin aakhri camera ki do confirmed bookings serious problem hongi.",
+   "Bookings ke liye main competing requests ek primary ko bhejunga, ek atomic operation mein stock check karke ghataunga aur usi transaction mein unique booking ID save karunga taaki retry se doosri unit reserve na ho.",
+   "Main teen mein se do copies par booking likhne ka wait karunga, kyunki agar sirf primary ne booking likhi aur phir woh isolate ho gaya, toh baaki dono aisa primary chun sakte hain jiske paas woh booking nahi hai aur wahi camera dobara book ho sakta hai, aur wait cancel ho toh main original booking ID se status check karunga.",
+   "Agar primary isolate ho jaaye toh baaki dono do votes se saari confirmed entries wala naya primary chun sakte hain, isliye wahan bookings phir shuru ho sakti hain jabki isolated side partition ke dauraan consistency bachane ke liye availability chhodti hai."
+  ],
+  "cheatsheet": {
+   "title": "Consistency, CAP aur quorum",
+   "points": [
+    "Strong consistency mein confirmed write ke baad shuru hua read usse purani value nahi de sakta.",
+    "Partition mein strong consistency aur availability dono ki guarantee saath nahi milti. Error bhejna availability nahi hai.",
+    "Majority saari copies ke aadhe se zyada hoti hai. Koi bhi do majorities mein common copy hoti hai.",
+    "Sirf quorum race nahi rok sakta. Ek primary par atomic step mein check aur reserve karo.",
+    "Saari confirmed entries wala primary chuno. Unclear result ko original unique ID se check karo.",
+    "Eventual consistency mein updates rukne aur saare pending updates pahunchne par copies ek hi value dikhati hain."
+   ]
+  }
+ }
+}

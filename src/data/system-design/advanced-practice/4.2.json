@@ -1,0 +1,908 @@
+{
+ "en": {
+  "pre": [
+   {
+    "id": "adv-4.2-pre-1",
+    "scenario": "A library app sorts book titles alphabetically. A reader searches for 'space'. Two titles are 'Exploring Space' and 'Life in Space'.",
+    "prompt": "Which lookup would find both books directly?",
+    "choices": [
+     {
+      "text": "Keep a list of book IDs for each word.",
+      "why": "Both titles contain 'space', so both IDs appear on the same list.",
+      "best": true
+     },
+     {
+      "text": "Group books by the first letter of each title.",
+      "why": "The books fall under E and L. Looking under S misses both."
+     },
+     {
+      "text": "Keep a list of titles for each book ID.",
+      "why": "The reader supplied a word. You still have to inspect titles to find its IDs."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.2-pre-2",
+    "scenario": "A ticket app suggests destinations as you type. You type 'Mumbai' quickly without pausing. The phone sends six requests, and you see the last response.",
+    "prompt": "How can the phone send fewer requests while keeping suggestions available during typing?",
+    "choices": [
+     {
+      "text": "Send each request but display the latest response.",
+      "why": "This changes what you see. The phone still sends six requests."
+     },
+     {
+      "text": "Wait for a short pause before requesting suggestions.",
+      "why": "Several quick keystrokes can share one request when typing pauses.",
+      "best": true
+     },
+     {
+      "text": "Request suggestions when the user submits the search.",
+      "why": "The user loses the chance to pick a suggestion while typing."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-4.2-post-1",
+    "scenario": "An interviewer gives you 80 lakh course titles. 'Python BASICS' and 'Basics of Python' should both match 'python basic'. A course about basic maths should stay out.",
+    "prompt": "Which plan supports fast lookup and the required matches?",
+    "choices": [
+     {
+      "text": "Normalize both sides and combine IDs matching either word.",
+      "why": "A course matching 'basic' alone could enter the results."
+     },
+     {
+      "text": "Normalize titles and look up the complete query as a prefix.",
+      "why": "The title starting with 'Basics' would be missed."
+     },
+     {
+      "text": "Normalize both sides and intersect the word ID lists.",
+      "why": "Lowercasing and reducing 'basics' to 'basic' align the terms. Common IDs contain both words in either order.",
+      "best": true
+     },
+     {
+      "text": "Lowercase both sides and intersect lists of unchanged word forms.",
+      "why": "Lowercasing leaves 'basics' and 'basic' as separate terms."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.2-post-2",
+    "scenario": "An interviewer asks about 'guitar cise'. Both 'case' and 'cite' are one edit from 'cise'. 'Case' is searched more often and frequently follows 'guitar'. The app also accepts two-letter terms.",
+    "prompt": "Which correction policy fits these facts and the AUTO limits?",
+    "choices": [
+     {
+      "text": "Prefer 'case' using search patterns and keep two-letter terms exact.",
+      "why": "Popularity and context break the tie. AUTO allows one edit for four letters and none for two.",
+      "best": true
+     },
+     {
+      "text": "Prefer 'case' using search patterns and allow short terms one edit.",
+      "why": "A single edit can change half of a two-letter term. AUTO keeps it exact."
+     },
+     {
+      "text": "Prefer 'cite' by alphabetical order and keep two-letter terms exact.",
+      "why": "Alphabetical order gives no evidence of intent and would put 'case' first anyway."
+     },
+     {
+      "text": "Keep 'cise' exact and allow two edits for other four-letter terms.",
+      "why": "The input has four letters, so one edit is allowed. Two edits would admit more unrelated words."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.2-post-3",
+    "scenario": "On call, you see a highly rated 12-litre backpack above 20-litre bags. The user selected the 20-litre filter. Logs show that capacity currently adds points to the score.",
+    "prompt": "Which change fixes the result while preserving useful ranking?",
+    "choices": [
+     {
+      "text": "Give capacity more weight than ratings in the final score.",
+      "why": "A score boost still lets a 12-litre bag qualify."
+     },
+     {
+      "text": "Rank by BM25 first and boost matching capacities afterwards.",
+      "why": "Changing the order of scoring still leaves unsuitable bags eligible."
+     },
+     {
+      "text": "Sort by capacity first and use ratings to break ties.",
+      "why": "Sorting arranges different capacities together without excluding unwanted ones."
+     },
+     {
+      "text": "Require 20 litres and rank survivors by relevance and ratings.",
+      "why": "The filter decides eligibility. Text relevance and ratings decide the order among eligible bags.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-4.2-post-4",
+    "scenario": "An alert reports that a listing has reappeared in search. The worker applied delete version 38, then received update version 36 for the same listing. The primary database still shows it as deleted.",
+    "prompt": "Which worker change prevents this replay from restoring the listing?",
+    "choices": [
+     {
+      "text": "Apply events in arrival order after a short wait.",
+      "why": "A delay cannot establish which change is newer. Version 36 still arrives last here."
+     },
+     {
+      "text": "Retain version 38 after deletion and reject older updates.",
+      "why": "The worker can compare 36 with 38 even after removing the listing from results.",
+      "best": true
+     },
+     {
+      "text": "Compare versions when the listing exists in search results.",
+      "why": "Deletion removes the listing, so this check skips the very case that caused the alert."
+     },
+     {
+      "text": "Apply the update and rely on a later database comparison.",
+      "why": "A later comparison can repair the index, but users could see the listing until then."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.2-post-5",
+    "scenario": "A design review covers a music catalogue split across six shards by track ID. Each shard has two copies. Matching tracks can be anywhere. The proposal asks the least busy copy across the whole cluster for the top 15.",
+    "prompt": "Where is the flaw, and how would you fix it?",
+    "choices": [
+     {
+      "text": "One copy may be slow. Ask both copies of the selected shard.",
+      "why": "Both copies cover the same shard. Five shards still contribute no tracks."
+     },
+     {
+      "text": "Fifteen candidates are too few. Ask the selected copy for 90 tracks.",
+      "why": "More tracks from one shard cannot recover matches stored on another shard."
+     },
+     {
+      "text": "Five shards are skipped. Merge the top 15 from each shard.",
+      "why": "Ask one less busy copy per shard. Compare up to 90 candidates to return the overall top 15 using the same ranking order.",
+      "best": true
+     },
+     {
+      "text": "The load is uneven. Rotate the selected shard after each request.",
+      "why": "Rotation spreads traffic but leaves each individual search incomplete."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-4.2-est-1",
+    "prompt": "How many autocomplete requests per second does the typing pause save on average?",
+    "given": [
+     "1,80,000 users each type one query in a 60-second interval.",
+     "Each query sends nine requests before the change and three afterwards."
+    ],
+    "unit": "requests/s",
+    "answer": 18000,
+    "tolerance": 0.05,
+    "working": [
+     "Requests saved per query = 9 - 3 = 6.",
+     "Total saved = 1,80,000 × 6 = 10,80,000.",
+     "Average saved per second = 10,80,000 ÷ 60 = 18,000."
+    ]
+   },
+   {
+    "id": "adv-4.2-est-2",
+    "prompt": "How many candidate results do all shards return together for this offset-based page?",
+    "given": [
+     "There are eight shards with enough matches on each. One copy per shard responds.",
+     "Page numbering starts at 1. The user requests page 120 with 25 results per page.",
+     "Each shard returns the offset plus the page size."
+    ],
+    "unit": "candidates",
+    "answer": 24000,
+    "tolerance": 0.05,
+    "working": [
+     "Offset = (120 - 1) × 25 = 2,975.",
+     "Each shard returns 2,975 + 25 = 3,000 candidates.",
+     "Eight shards return 8 × 3,000 = 24,000 candidates."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Build autocomplete for a recipe app",
+   "intro": "Place each step where it belongs. Prepare suggestions before a user starts typing.",
+   "given": "Past searches include 'paneer tikka', 'paneer roll', a common misspelling 'paner' and some offensive phrases. A user starts typing 'pane'.",
+   "rows": [
+    [
+     "clean",
+     "repair",
+     "prepare"
+    ],
+    [
+     "reduce",
+     "hot"
+    ]
+   ],
+   "rowLabels": [
+    "Prepare suggestions",
+    "Serve while typing"
+   ],
+   "slots": {
+    "clean": {
+     "role": "Remove offensive phrases before publishing",
+     "answer": "moderate"
+    },
+    "repair": {
+     "role": "Connect 'paner' to the intended spelling",
+     "answer": "typos"
+    },
+    "prepare": {
+     "role": "Store ready completions along letter paths",
+     "answer": "trie"
+    },
+    "reduce": {
+     "role": "Group quick keystrokes into fewer phone requests",
+     "answer": "pause"
+    },
+    "hot": {
+     "role": "Keep popular parts of the tree handy for repeated reads",
+     "answer": "cache"
+    }
+   },
+   "chips": [
+    {
+     "id": "pause",
+     "label": "Typing debounce",
+     "does": "waiting for a brief pause before sending a request"
+    },
+    {
+     "id": "moderate",
+     "label": "Offensive phrase filter",
+     "does": "removing unsuitable suggestions during preparation"
+    },
+    {
+     "id": "cache",
+     "label": "Prefix cache",
+     "does": "keeping frequently requested tree sections quick to access"
+    },
+    {
+     "id": "rank",
+     "label": "BM25 scoring",
+     "does": "ranking matching documents by text relevance"
+    },
+    {
+     "id": "trie",
+     "label": "Trie",
+     "does": "organizing ready suggestion lists by typed prefix"
+    },
+    {
+     "id": "cursor",
+     "label": "Search after",
+     "does": "continuing a result list from its last item"
+    },
+    {
+     "id": "typos",
+     "label": "Common typo mappings",
+     "does": "linking frequent misspellings to intended suggestions"
+    }
+   ],
+   "done": "The phone waits for a pause. The service can then return prepared suggestions for 'pane' and reuse cached parts of the trie."
+  },
+  "canvas": {
+   "title": "Draw the catalogue update and search paths",
+   "brief": "A rental app must accept listing edits, update a searchable copy in the background, answer searches and check current availability at booking. Use the source store for primary records and the database for the search index. Show change events as a direct connection without a separate queue.",
+   "parts": [
+    "client",
+    "server",
+    "source",
+    "worker",
+    "database",
+    "cdn",
+    "session"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "phone",
+      "part": "client",
+      "x": 0.12,
+      "y": 0.48
+     },
+     {
+      "id": "app",
+      "part": "server",
+      "x": 0.39,
+      "y": 0.48
+     },
+     {
+      "id": "primary",
+      "part": "source",
+      "x": 0.67,
+      "y": 0.2
+     },
+     {
+      "id": "indexer",
+      "part": "worker",
+      "x": 0.89,
+      "y": 0.5
+     },
+     {
+      "id": "index",
+      "part": "database",
+      "x": 0.67,
+      "y": 0.8
+     }
+    ],
+    "edges": [
+     [
+      "phone",
+      "app"
+     ],
+     [
+      "app",
+      "primary"
+     ],
+     [
+      "primary",
+      "indexer"
+     ],
+     [
+      "indexer",
+      "index"
+     ],
+     [
+      "app",
+      "index"
+     ]
+    ]
+   },
+   "why": {
+    "server>database": "The app looks up matching listings here for search requests.",
+    "worker>database": "The worker applies newer changes to the searchable copy.",
+    "source>worker": "Change data capture sends updates and deletes with versions.",
+    "server>source": "The app saves listing changes and checks current availability here at booking.",
+    "client>server": "The phone submits edits, searches and booking requests."
+   },
+   "done": "Listing saves can succeed while search is unavailable. The searchable copy can lag, so booking checks the primary records."
+  },
+  "design": {
+   "title": "Design search for a sports equipment rental app",
+   "brief": "Sketch the path from typing 'tenis' to finding a tennis racket and booking it. Explain how a rental shop edits availability while customers search.",
+   "constraints": [
+    "The catalogue has 60 lakh listings across six shards, with two copies per shard.",
+    "Return 12 results per page. Users can move forward through pages.",
+    "At peak, 90,000 users type one query each in 60 seconds, averaging eight keystrokes per query.",
+    "Search may lag by a few seconds. Booking must check current availability for the selected item, even if search shows one left."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Handle typing and spelling",
+     "points": [
+      "A request per keystroke gives 90,000 × 8 ÷ 60 = 12,000 requests per second on average. Wait for a short typing pause.",
+      "Prepare a trie from past searches, remove offensive suggestions and cache popular prefixes.",
+      "For 'tenis', one insertion gives 'tennis'. Check the word list and use search frequency and surrounding words if candidates tie."
+     ]
+    },
+    {
+     "heading": "Find and order matching rackets",
+     "points": [
+      "Normalize listing text and queries alike. Intersect the inverted lists for 'tennis' and 'racket' when both are required.",
+      "Apply selected filters as eligibility checks. Use BM25, give titles more weight than descriptions and include ratings in ranking.",
+      "Track which results get clicks and how often queries return nothing."
+     ]
+    },
+    {
+     "heading": "Merge results and continue browsing",
+     "points": [
+      "Ask a less busy copy of every shard for its top 12. Merge up to 72 candidates and return the best 12.",
+      "Use the last result's score and ID with search_after for the next page. This supports forward browsing without a large offset."
+     ]
+    },
+    {
+     "heading": "Keep availability trustworthy",
+     "points": [
+      "Save edits in the primary database. Send versioned changes and deletes to the index worker through change data capture.",
+      "Reject older events and periodically compare the index with primary records to catch missed changes.",
+      "Read current availability from the primary database at booking. Show the shop its saved edit from there too."
+     ]
+    }
+   ],
+   "checklist": [
+    "I estimated typing traffic and explained how to reduce it.",
+    "I traced 'tenis' through correction and word lookup.",
+    "I separated filter decisions from ranking signals.",
+    "I covered all six shards and explained the next page.",
+    "I explained stale results, event versions and the booking check."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"What if a shop wants to see its new listing immediately, but search is down?\"",
+    "answer": [
+     "Save the listing in the primary database and show the saved record to the shop.",
+     "Update search through the event path. Explain that public visibility depends on the index catching up."
+    ],
+    "say": "I can confirm the save immediately from the primary database while search catches up separately."
+   },
+   {
+    "q": "\"What if we change how plural words are reduced while search is live?\"",
+    "answer": [
+     "Build a second index with the new rules while the old one serves queries.",
+     "Send changes to both indexes. Switch after the new one catches up and passes tests.",
+     "Keep the old index current for a while so you can switch back."
+    ],
+    "say": "I would test the new index against live changes before moving searches to it."
+   },
+   {
+    "q": "\"What if a customer mistypes booking ID 7318 as 7319?\"",
+    "answer": [
+     "Look up the exact ID within the customer's own bookings.",
+     "If it is absent, return no match. A nearby number could identify a different booking."
+    ],
+    "say": "I would require both an exact booking ID and a match to the signed-in customer's bookings."
+   }
+  ],
+  "interview": [
+   "I would start with the query 'tenis racket' and show how the phone waits for a short pause, how a trie supplies popular completions, and how a word list can recover 'tennis' with one insertion if the user submits the typo.",
+   "I would normalize the query and listing text the same way, intersect the word lists, apply the user's filters and rank the remaining results using BM25, extra weight for title matches and signals such as ratings, then check clicks and empty searches to judge the ranking.",
+   "For a page of 12, I would ask one less busy copy of each of six shards for its best 12, merge up to 72 candidates, and use the last score and ID for forward pagination, explaining that this gives up direct jumps to distant pages.",
+   "I would save edits in the primary database, update the index through versioned events and check for missed changes periodically, so I can explain why search may briefly show an old listing and why booking must check current availability at the primary database."
+  ],
+  "cheatsheet": {
+   "title": "Search and autocomplete at a glance",
+   "points": [
+    "Normalize both sides. For AND, intersect the inverted index lists.",
+    "AUTO allows zero edits for 1 to 2 letters, one for 3 to 5 and two for 6 or more. Keep IDs exact and scoped to the user.",
+    "Filters decide eligibility. BM25 uses term frequency, text length and term rarity.",
+    "Debounce typing, prepare trie suggestions and cache popular prefixes.",
+    "Ask one copy per shard, merge top results and pass the last score and ID to search_after.",
+    "The index can lag. Version updates and deletes, reconcile missed changes and check the primary database at checkout."
+   ]
+  }
+ },
+ "hi": {
+  "pre": [
+   {
+    "id": "adv-4.2-pre-1",
+    "scenario": "Ek library app book titles ko alphabetical order mein rakhta hai. Reader 'space' search karta hai. Do titles hain 'Exploring Space' aur 'Life in Space'.",
+    "prompt": "Kaun sa lookup dono books ko seedha dhoondh lega?",
+    "choices": [
+     {
+      "text": "Har word ke liye book IDs ki list rakho.",
+      "why": "Dono titles mein 'space' hai, toh dono IDs ek hi list mein milengi.",
+      "best": true
+     },
+     {
+      "text": "Har title ke pehle letter se books group karo.",
+      "why": "Books E aur L mein jayengi. S mein dekhne par dono chhoot jayengi."
+     },
+     {
+      "text": "Har book ID ke liye titles ki list rakho.",
+      "why": "Reader ne word diya hai. Uski IDs dhoondhne ke liye ab bhi titles padhne padenge."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.2-pre-2",
+    "scenario": "Ek ticket app type karte waqt destinations suggest karta hai. Tum bina ruke jaldi se 'Mumbai' likhte ho. Phone chhe requests bhejta hai aur tum aakhri response dekhte ho.",
+    "prompt": "Typing ke dauraan suggestions dete hue phone kam requests kaise bhej sakta hai?",
+    "choices": [
+     {
+      "text": "Har request bhejo par latest response dikhao.",
+      "why": "Isse screen par dikhne wala response badlega. Phone ab bhi chhe requests bhejega."
+     },
+     {
+      "text": "Suggestions maangne se pehle chhote se pause ka wait karo.",
+      "why": "Jaldi se kai letters type karne ke baad rukoge toh ek request se kaam ho sakta hai.",
+      "best": true
+     },
+     {
+      "text": "User search submit kare tab suggestions maango.",
+      "why": "User typing ke beech suggestion choose nahi kar paayega."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-4.2-post-1",
+    "scenario": "Interviewer tumhe 80 lakh course titles deta hai. 'python basic' se 'Python BASICS' aur 'Basics of Python' dono milne chahiye. Basic maths ka course nahi aana chahiye.",
+    "prompt": "Kaun sa plan fast lookup ke saath sahi matches dega?",
+    "choices": [
+     {
+      "text": "Dono taraf normalize karo aur kisi bhi word ki IDs jodo.",
+      "why": "Sirf 'basic' se match hone wala course bhi results mein aa sakta hai."
+     },
+     {
+      "text": "Titles normalize karo aur poori query ko prefix ki tarah dhoondho.",
+      "why": "'Basics' se shuru hone wala title chhoot jayega."
+     },
+     {
+      "text": "Dono taraf normalize karo aur word lists ki common IDs lo.",
+      "why": "Lowercase karne aur 'basics' ko 'basic' banane se terms match hote hain. Common IDs mein dono words kisi bhi order mein milte hain.",
+      "best": true
+     },
+     {
+      "text": "Dono taraf lowercase karo aur original word forms ki common IDs lo.",
+      "why": "Lowercase karne ke baad bhi 'basics' aur 'basic' alag terms rahenge."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.2-post-2",
+    "scenario": "Interviewer 'guitar cise' ke baare mein poochta hai. 'cise' se 'case' aur 'cite' dono ek edit door hain. 'Case' zyada search hota hai aur aksar 'guitar' ke baad aata hai. App do-letter terms bhi leta hai.",
+    "prompt": "Kaun si correction policy in facts aur AUTO limits ke hisaab se sahi hai?",
+    "choices": [
+     {
+      "text": "Search patterns se 'case' chuno aur do-letter terms exact rakho.",
+      "why": "Popularity aur context se tie toot jaata hai. AUTO chaar letters par ek edit aur do par zero edits deta hai.",
+      "best": true
+     },
+     {
+      "text": "Search patterns se 'case' chuno aur chhote terms mein ek edit do.",
+      "why": "Ek edit do-letter term ka aadha hissa badal sakta hai. AUTO ise exact rakhta hai."
+     },
+     {
+      "text": "Alphabetical order se 'cite' chuno aur do-letter terms exact rakho.",
+      "why": "Alphabetical order se intent pata nahi chalta aur waise bhi 'case' pehle aata hai."
+     },
+     {
+      "text": "'cise' exact rakho aur baaki chaar-letter terms mein do edits do.",
+      "why": "Input mein chaar letters hain, toh ek edit milta hai. Do edits se aur unrelated words aa sakte hain."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.2-post-3",
+    "scenario": "On call tum dekhte ho ki high rating wala 12-litre backpack, 20-litre bags se upar hai. User ne 20-litre filter chuna tha. Logs mein capacity score mein points jod rahi hai.",
+    "prompt": "Kaun sa change result theek karega aur useful ranking bhi rakhega?",
+    "choices": [
+     {
+      "text": "Final score mein capacity ko ratings se zyada weight do.",
+      "why": "Score boost ke baad bhi 12-litre bag qualify kar sakta hai."
+     },
+     {
+      "text": "Pehle BM25 se rank karo phir matching capacity ko boost do.",
+      "why": "Scoring ka order badalne se bhi galat capacity wale bags eligible rahenge."
+     },
+     {
+      "text": "Pehle capacity se sort karo aur tie ho toh ratings dekho.",
+      "why": "Sorting alag capacities ko order mein rakhti hai par unwanted bags hataati nahi hai."
+     },
+     {
+      "text": "20 litres zaroori rakho aur bache bags ko relevance aur ratings se rank karo.",
+      "why": "Filter eligibility tay karta hai. Eligible bags ka order text relevance aur ratings se tay hota hai.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-4.2-post-4",
+    "scenario": "Alert aata hai ki ek listing search mein phir dikh rahi hai. Worker ne delete version 38 lagaya, phir usi listing ka update version 36 aaya. Primary database mein listing ab bhi deleted hai.",
+    "prompt": "Worker mein kaun sa change is replay ko listing wapas laane se rokega?",
+    "choices": [
+     {
+      "text": "Thoda wait karke events ko arrival order mein lagao.",
+      "why": "Wait karne se pata nahi chalta kaun sa change naya hai. Yahan version 36 phir bhi baad mein aata hai."
+     },
+     {
+      "text": "Delete ke baad version 38 yaad rakho aur purane updates reject karo.",
+      "why": "Listing results se hatne ke baad bhi worker 36 ko 38 se compare kar paayega.",
+      "best": true
+     },
+     {
+      "text": "Listing search results mein ho tab versions compare karo.",
+      "why": "Delete se listing hat jaati hai, toh alert wale case mein check chalega hi nahi."
+     },
+     {
+      "text": "Update lagao aur baad mein database se milaan par bharosa karo.",
+      "why": "Baad ka milaan index theek kar sakta hai par tab tak users listing dekh sakte hain."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.2-post-5",
+    "scenario": "Design review mein music catalogue track ID se chhe shards mein bata hai. Har shard ki do copies hain. Matching tracks kahin bhi ho sakte hain. Proposal poore cluster ki sabse kam busy copy se top 15 maangta hai.",
+    "prompt": "Kami kahan hai aur tum ise kaise theek karoge?",
+    "choices": [
+     {
+      "text": "Ek copy slow ho sakti hai. Chune hue shard ki dono copies se poocho.",
+      "why": "Dono copies ek hi shard ki hain. Baaki paanch shards se koi track nahi aayega."
+     },
+     {
+      "text": "Pandrah candidates kam hain. Chuni hui copy se 90 tracks maango.",
+      "why": "Ek shard se zyada tracks lene par doosre shard ke matches nahi milenge."
+     },
+     {
+      "text": "Paanch shards chhoot rahe hain. Har shard ke top 15 merge karo.",
+      "why": "Har shard ki ek kam busy copy se poocho. Same ranking order se 90 tak candidates compare karke overall top 15 do.",
+      "best": true
+     },
+     {
+      "text": "Load uneven hai. Har request ke baad chuna hua shard badlo.",
+      "why": "Rotation traffic baant deta hai par har search adhoori hi rahegi."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-4.2-est-1",
+    "prompt": "Typing pause se average mein har second kitni autocomplete requests bachti hain?",
+    "given": [
+     "60 seconds mein 1,80,000 users ek-ek query type karte hain.",
+     "Change se pehle har query par nau requests jaati hain aur baad mein teen."
+    ],
+    "unit": "requests/s",
+    "answer": 18000,
+    "tolerance": 0.05,
+    "working": [
+     "Har query par bachi requests = 9 - 3 = 6.",
+     "Kul bachi requests = 1,80,000 × 6 = 10,80,000.",
+     "Har second average bachat = 10,80,000 ÷ 60 = 18,000."
+    ]
+   },
+   {
+    "id": "adv-4.2-est-2",
+    "prompt": "Offset wali is page request ke liye saare shards milkar kitne candidate results bhejenge?",
+    "given": [
+     "Aath shards hain aur har shard par kaafi matches hain. Har shard ki ek copy jawab deti hai.",
+     "Page numbering 1 se shuru hoti hai. User page 120 maangta hai aur har page par 25 results hain.",
+     "Har shard offset aur page size ka total bhejta hai."
+    ],
+    "unit": "candidates",
+    "answer": 24000,
+    "tolerance": 0.05,
+    "working": [
+     "Offset = (120 - 1) × 25 = 2,975.",
+     "Har shard 2,975 + 25 = 3,000 candidates bhejta hai.",
+     "Aath shards 8 × 3,000 = 24,000 candidates bhejte hain."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Recipe app ke liye autocomplete banao",
+   "intro": "Har step ko uski jagah rakho. User ki typing se pehle suggestions taiyaar karo.",
+   "given": "Past searches mein 'paneer tikka', 'paneer roll', common typo 'paner' aur kuch offensive phrases hain. User 'pane' type karna shuru karta hai.",
+   "rows": [
+    [
+     "clean",
+     "repair",
+     "prepare"
+    ],
+    [
+     "reduce",
+     "hot"
+    ]
+   ],
+   "rowLabels": [
+    "Suggestions taiyaar karo",
+    "Typing ke waqt jawab do"
+   ],
+   "slots": {
+    "clean": {
+     "role": "Publish karne se pehle offensive phrases hatao",
+     "answer": "moderate"
+    },
+    "repair": {
+     "role": "'paner' ko sahi spelling se jodo",
+     "answer": "typos"
+    },
+    "prepare": {
+     "role": "Letters ke paths par ready completions rakho",
+     "answer": "trie"
+    },
+    "reduce": {
+     "role": "Tez typing par phone se kam requests bhejo",
+     "answer": "pause"
+    },
+    "hot": {
+     "role": "Baar-baar padhne ke liye tree ke popular hisse paas rakho",
+     "answer": "cache"
+    }
+   },
+   "chips": [
+    {
+     "id": "pause",
+     "label": "Typing debounce",
+     "does": "request bhejne se pehle chhote pause ka wait karna"
+    },
+    {
+     "id": "moderate",
+     "label": "Offensive phrase filter",
+     "does": "taiyaari ke waqt unsuitable suggestions hatana"
+    },
+    {
+     "id": "cache",
+     "label": "Prefix cache",
+     "does": "popular tree sections ko jaldi access karna"
+    },
+    {
+     "id": "rank",
+     "label": "BM25 scoring",
+     "does": "matching documents ko text relevance se rank karna"
+    },
+    {
+     "id": "trie",
+     "label": "Trie",
+     "does": "typed prefix ke hisaab se ready suggestion lists rakhna"
+    },
+    {
+     "id": "cursor",
+     "label": "Search after",
+     "does": "aakhri item se result list aage badhana"
+    },
+    {
+     "id": "typos",
+     "label": "Common typo mappings",
+     "does": "common galat spellings ko sahi suggestions se jodna"
+    }
+   ],
+   "done": "Phone pause ka wait karta hai. Phir service 'pane' ke ready suggestions de sakti hai aur trie ke cached hisse dobara use kar sakti hai."
+  },
+  "canvas": {
+   "title": "Catalogue update aur search ke paths banao",
+   "brief": "Rental app ko listing edits lene hain, background mein searchable copy update karni hai, search ka jawab dena hai aur booking par current availability check karni hai. Primary records ke liye source store aur search index ke liye database use karo. Change events ko alag queue ke bina direct connection se dikhao.",
+   "parts": [
+    "client",
+    "server",
+    "source",
+    "worker",
+    "database",
+    "cdn",
+    "session"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "phone",
+      "part": "client",
+      "x": 0.12,
+      "y": 0.48
+     },
+     {
+      "id": "app",
+      "part": "server",
+      "x": 0.39,
+      "y": 0.48
+     },
+     {
+      "id": "primary",
+      "part": "source",
+      "x": 0.67,
+      "y": 0.2
+     },
+     {
+      "id": "indexer",
+      "part": "worker",
+      "x": 0.89,
+      "y": 0.5
+     },
+     {
+      "id": "index",
+      "part": "database",
+      "x": 0.67,
+      "y": 0.8
+     }
+    ],
+    "edges": [
+     [
+      "phone",
+      "app"
+     ],
+     [
+      "app",
+      "primary"
+     ],
+     [
+      "primary",
+      "indexer"
+     ],
+     [
+      "indexer",
+      "index"
+     ],
+     [
+      "app",
+      "index"
+     ]
+    ]
+   },
+   "why": {
+    "server>database": "App search requests ke liye yahan matching listings dhoondhta hai.",
+    "worker>database": "Worker searchable copy par naye changes lagata hai.",
+    "source>worker": "Change data capture versions ke saath updates aur deletes bhejta hai.",
+    "server>source": "App yahan listing changes save karta hai aur booking par current availability check karta hai.",
+    "client>server": "Phone edits, searches aur booking requests bhejta hai."
+   },
+   "done": "Search unavailable ho tab bhi listing save ho sakti hai. Searchable copy peeche reh sakti hai, isliye booking par primary records check hote hain."
+  },
+  "design": {
+   "title": "Sports equipment rental app ka search design karo",
+   "brief": "'tenis' type karne se tennis racket dhoondhne aur book karne tak ka flow banao. Samjhao ki customers ki search ke beech rental shop availability kaise edit karegi.",
+   "constraints": [
+    "Catalogue mein 60 lakh listings chhe shards mein bati hain. Har shard ki do copies hain.",
+    "Har page par 12 results do. Users agle pages par ja sakte hain.",
+    "Peak par 60 seconds mein 90,000 users ek-ek query type karte hain. Har query mein average aath keystrokes hain.",
+    "Search kuch seconds peeche reh sakti hai. Search mein ek item bacha dikhe tab bhi booking par uski current availability check karni hai."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Typing aur spelling sambhalo",
+     "points": [
+      "Har keystroke par request bhejne se average 90,000 × 8 ÷ 60 = 12,000 requests per second banti hain. Chhote typing pause ka wait karo.",
+      "Past searches se trie banao, offensive suggestions hatao aur popular prefixes cache karo.",
+      "'tenis' mein ek letter jodne se 'tennis' banta hai. Word list dekho aur tie ho toh search frequency aur aas-paas ke words use karo."
+     ]
+    },
+    {
+     "heading": "Matching rackets dhoondho aur order tay karo",
+     "points": [
+      "Listing text aur queries ko ek jaise normalize karo. Dono words chahiye toh 'tennis' aur 'racket' ki inverted lists ki common IDs lo.",
+      "Chune hue filters se eligibility check karo. BM25 use karo, title ko description se zyada weight do aur ranking mein ratings jodo.",
+      "Track karo ki kin results par clicks aate hain aur kitni baar queries khaali jaati hain."
+     ]
+    },
+    {
+     "heading": "Results merge karo aur browsing aage badhao",
+     "points": [
+      "Har shard ki kam busy copy se top 12 maango. 72 tak candidates merge karke best 12 do.",
+      "Agle page ke liye search_after ke saath aakhri result ka score aur ID bhejo. Isse bade offset ke bina aage browse kar sakte ho."
+     ]
+    },
+    {
+     "heading": "Availability ka sahi check rakho",
+     "points": [
+      "Edits primary database mein save karo. Change data capture se version wale changes aur deletes index worker ko bhejo.",
+      "Purane events reject karo aur chhoote changes pakadne ke liye index ko primary records se samay-samay par milao.",
+      "Booking par current availability primary database se padho. Shop ko uska saved edit bhi wahin se dikhao."
+     ]
+    }
+   ],
+   "checklist": [
+    "Maine typing traffic ka estimate nikala aur use kam karne ka tareeka bataya.",
+    "Maine 'tenis' ka correction aur word lookup samjhaya.",
+    "Maine filter ke decisions aur ranking signals alag rakhe.",
+    "Maine saare chhe shards cover kiye aur agla page samjhaya.",
+    "Maine stale results, event versions aur booking check samjhaye."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"Agar shop ko nayi listing turant dekhni hai par search down hai toh kya karoge?\"",
+    "answer": [
+     "Listing primary database mein save karo aur shop ko saved record dikhao.",
+     "Event ke through search update karo. Samjhao ki public ko listing tab dikhegi jab index catch up karega."
+    ],
+    "say": "Main primary database se save turant confirm kar sakta hoon aur search alag se catch up karegi."
+   },
+   {
+    "q": "\"Agar live search ke beech plural words ko base form mein laane ke rules badlein toh kya karoge?\"",
+    "answer": [
+     "Purana index queries serve karta rahe aur naye rules se doosra index banao.",
+     "Changes dono indexes mein bhejo. Naya index catch up kare aur tests pass kare tab switch karo.",
+     "Kuch waqt tak purana index bhi updated rakho taaki wapas switch kar sako."
+    ],
+    "say": "Main searches shift karne se pehle naye index ko live changes ke saath test karunga."
+   },
+   {
+    "q": "\"Agar customer booking ID 7318 ki jagah 7319 type kare toh kya karoge?\"",
+    "answer": [
+     "Customer ki apni bookings mein exact ID dhoondho.",
+     "ID na mile toh no match dikhao. Paas ka number kisi aur booking ka ho sakta hai."
+    ],
+    "say": "Main exact booking ID aur signed-in customer ki apni booking, dono check karunga."
+   }
+  ],
+  "interview": [
+   "Main 'tenis racket' query se shuru karunga aur dikhaunga ki phone chhote pause ka wait kaise karta hai, trie popular completions kaise deta hai aur typo submit hone par word list se ek letter jodkar 'tennis' kaise milta hai.",
+   "Main query aur listing text ko ek jaise normalize karunga, word lists ki common IDs lunga, user ke filters lagaunga aur bache results ko BM25, title matches ke extra weight aur ratings jaise signals se rank karunga, phir clicks aur khaali searches se ranking jaanchunga.",
+   "12 results ke page ke liye main chhe shards ki ek-ek kam busy copy se best 12 maangunga, 72 tak candidates merge karunga aur aage ke pages ke liye last score aur ID use karunga, saath hi bataunga ki ismein door ke page par seedha jump nahi kar sakte.",
+   "Main edits primary database mein save karunga, version wale events se index update karunga aur samay-samay par chhoote changes check karunga, taaki samjha sakun ki search mein kuch waqt purani listing kyun dikh sakti hai aur booking par primary database se current availability kyun check karni hai."
+  ],
+  "cheatsheet": {
+   "title": "Search aur autocomplete ek nazar mein",
+   "points": [
+    "Dono taraf normalize karo. AND ke liye inverted index lists ki common IDs lo.",
+    "AUTO mein 1 se 2 letters par zero edits, 3 se 5 par ek aur 6 ya zyada par do milte hain. IDs exact rakho aur user ke records mein dhoondho.",
+    "Filters eligibility tay karte hain. BM25 term frequency, text length aur term ki rarity dekhta hai.",
+    "Typing debounce karo, trie suggestions taiyaar rakho aur popular prefixes cache karo.",
+    "Har shard ki ek copy se poocho, top results merge karo aur search_after ko last score aur ID do.",
+    "Index peeche reh sakta hai. Updates aur deletes par version lagao, chhoote changes ka milaan karo aur checkout par primary database check karo."
+   ]
+  }
+ }
+}

@@ -1,0 +1,774 @@
+{
+ "en": {
+  "pre": [
+   {
+    "id": "adv-0.3-pre-1",
+    "scenario": "A grocery app must check stock before accepting an order. It also sends a thank-you email. The email service is slow.",
+    "prompt": "Which result should the app wait for before accepting the order?",
+    "choices": [
+     {
+      "text": "Wait for the stock check and the email.",
+      "why": "A slow email would delay an order even when stock is available."
+     },
+     {
+      "text": "Wait for stock and send the email later.",
+      "why": "Stock decides whether the order can go ahead. The email can wait.",
+      "best": true
+     },
+     {
+      "text": "Accept the order and check stock later.",
+      "why": "The app could accept an order for an item it cannot supply."
+     }
+    ]
+   },
+   {
+    "id": "adv-0.3-pre-2",
+    "scenario": "A learning app loads a video and suggested courses together. Suggestions take 8 seconds. The video is ready in 1 second and can play without them.",
+    "prompt": "What should the learner see if suggestions are taking too long?",
+    "choices": [
+     {
+      "text": "A loading screen until both results arrive.",
+      "why": "The learner has to wait for something the video does not need."
+     },
+     {
+      "text": "The video with a message saying no courses match.",
+      "why": "A late response tells us nothing about how many courses match."
+     },
+     {
+      "text": "The video with a suggestions unavailable message.",
+      "why": "The learner can start watching, and the message explains what is missing.",
+      "best": true
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-0.3-post-1",
+    "scenario": "An interviewer asks you to design a courier pickup flow. Before confirming a pickup, the driver service must immediately check and hold an available driver. Analytics and a customer email can follow later.",
+    "prompt": "How should the pickup service communicate?",
+    "choices": [
+     {
+      "text": "Call the driver service, then wait for email and analytics calls.",
+      "why": "This makes confirmation depend on two tasks that can finish later."
+     },
+     {
+      "text": "Publish a pickup confirmation, then request a driver hold.",
+      "why": "The event claims the pickup is confirmed before the driver hold succeeds."
+     },
+     {
+      "text": "Call for a driver hold, then publish the pickup confirmation.",
+      "why": "Wait for the driver hold to succeed before confirming. Email and analytics can each subscribe to the confirmation event.",
+      "best": true
+     },
+     {
+      "text": "Call for email delivery, then publish a driver hold request.",
+      "why": "Email delivery cannot tell the pickup service whether the driver hold succeeded."
+     }
+    ]
+   },
+   {
+    "id": "adv-0.3-post-2",
+    "scenario": "An interviewer gives you three interfaces. Partners use ordinary HTTP tools. Two internal services exchange frequent packed messages under a shared contract. Mobile screens need different sets of fields.",
+    "prompt": "Which mapping best fits these requirements, in that order?",
+    "choices": [
+     {
+      "text": "REST for partners, gRPC internally, GraphQL for mobile.",
+      "why": "REST works with ordinary HTTP tools. gRPC commonly uses Protocol Buffers for contracts and messages, and GraphQL lets screens select fields.",
+      "best": true
+     },
+     {
+      "text": "GraphQL for partners, REST internally, gRPC for mobile.",
+      "why": "This misses the strongest fit for the internal contract and the mobile screens' field selection."
+     },
+     {
+      "text": "gRPC for partners, GraphQL internally, REST for mobile.",
+      "why": "The frequent internal calls are the natural fit for gRPC. Partners want an interface they can use with ordinary HTTP tools."
+     },
+     {
+      "text": "REST for partners, GraphQL internally, gRPC for mobile.",
+      "why": "The partner choice fits, but field selection matters on mobile and packed contract messages matter internally."
+     }
+    ]
+   },
+   {
+    "id": "adv-0.3-post-3",
+    "scenario": "On call, you see 'payment_id=P82 timeout after 700 ms'. The payment service may still be processing the request. The checkout screen needs a status.",
+    "prompt": "What should checkout do next?",
+    "choices": [
+     {
+      "text": "Show failed and start another payment with a new ID.",
+      "why": "P82 may have succeeded. A new payment could charge the customer again."
+     },
+     {
+      "text": "Show paid and check the result when the receipt arrives.",
+      "why": "Checkout has no confirmation that the payment succeeded."
+     },
+     {
+      "text": "Show failed and ask the customer to check their account.",
+      "why": "The timeout says checkout stopped waiting. It does not establish failure."
+     },
+     {
+      "text": "Show pending and check payment status using P82.",
+      "why": "The result is unknown. Using the same ID lets checkout ask about the original payment.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-0.3-post-4",
+    "scenario": "An alert shows that slow avatar calls have occupied all 60 shared gateway workers. Message sending is stuck even though it needs no avatars. Avatars are optional. Each avatar call already has a timeout.",
+    "prompt": "Which change protects message capacity even during a burst of avatar requests?",
+    "choices": [
+     {
+      "text": "Double the shared worker count and keep the existing timeout.",
+      "why": "A larger burst can still occupy the entire shared pool."
+     },
+     {
+      "text": "Reserve message workers and cap concurrent avatar calls.",
+      "why": "This bulkhead keeps avatar calls out of the reserved workers. Extra requests can skip avatars immediately.",
+      "best": true
+     },
+     {
+      "text": "Shorten avatar timeouts and keep one shared worker pool.",
+      "why": "A shorter wait helps, but a burst can still occupy every worker before the timeout."
+     },
+     {
+      "text": "Pause avatar calls after repeated failures in the shared pool.",
+      "why": "A circuit breaker helps after failures accumulate. It reserves no capacity during the initial burst."
+     }
+    ]
+   },
+   {
+    "id": "adv-0.3-post-5",
+    "scenario": "In a design review, a team proposes changing the event field 'distance' from metres to kilometres. Its name and numeric type stay the same. The schema registry passes both compatibility checks. Older listeners still expect metres.",
+    "prompt": "Which flaw should you flag?",
+    "choices": [
+     {
+      "text": "The format passes, but older listeners will misread the unit.",
+      "why": "The team must check meaning itself. Keep 'distance' in metres and add an optional field for kilometres if needed.",
+      "best": true
+     },
+     {
+      "text": "The registry needs more health checks to detect older listeners.",
+      "why": "Health checks help discover running service copies. They do not check how a listener interprets distance."
+     },
+     {
+      "text": "The publisher needs a longer timeout for older event listeners.",
+      "why": "Waiting longer cannot fix a change in units. The publisher need not wait for these listeners."
+     },
+     {
+      "text": "The field needs a new name in place of the existing name.",
+      "why": "Removing the old name would break listeners that still read 'distance'."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-0.3-est-1",
+    "prompt": "How many seconds of incoming traffic will fill the gateway's worker pool?",
+    "given": [
+     "The gateway starts with 72 idle workers. Each handles one request at a time.",
+     "Menu requests arrive at a steady rate of 12 per second. There is no other traffic.",
+     "Each request holds one worker for 9 seconds while waiting for photos."
+    ],
+    "unit": "s",
+    "answer": 6,
+    "tolerance": 0.05,
+    "working": [
+     "Each second, another 12 workers become busy.",
+     "72 ÷ 12 = 6 seconds of traffic fill the pool.",
+     "6 is less than 9, so no request has finished by then."
+    ]
+   },
+   {
+    "id": "adv-0.3-est-2",
+    "prompt": "How many requests in this burst should skip photos immediately?",
+    "given": [
+     "The menu service allows 8 simultaneous photo calls. There are 3 already running.",
+     "14 menu requests arrive together. Each wants one photo call.",
+     "No call finishes during admission. Requests above the cap skip photos without waiting."
+    ],
+    "unit": "requests",
+    "answer": 9,
+    "tolerance": 0.05,
+    "working": [
+     "8 − 3 = 5 more photo calls can start.",
+     "14 − 5 = 9 requests skip photos immediately."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Keep a restaurant menu usable",
+   "intro": "Match each job to the component or rule that handles it. The menu works without food photos.",
+   "given": "A phone requests a menu. Service addresses change, and the photo service has started responding slowly.",
+   "rows": [
+    [
+     "entry",
+     "find",
+     "combine"
+    ],
+    [
+     "wait",
+     "cap",
+     "pause"
+    ]
+   ],
+   "rowLabels": [
+    "Handle the request",
+    "Contain photo delays"
+   ],
+   "slots": {
+    "entry": {
+     "role": "Check login, limit requests and route traffic",
+     "answer": "gateway"
+    },
+    "find": {
+     "role": "List the addresses of healthy service copies",
+     "answer": "registry"
+    },
+    "combine": {
+     "role": "Combine service replies for the mobile screen",
+     "answer": "bff"
+    },
+    "wait": {
+     "role": "Stop waiting for a photo reply after 250 ms",
+     "answer": "timeout"
+    },
+    "cap": {
+     "role": "Skip photos when 6 photo calls are already active",
+     "answer": "bulkhead"
+    },
+    "pause": {
+     "role": "Pause calls after repeated failures, then test recovery",
+     "answer": "breaker"
+    }
+   },
+   "chips": [
+    {
+     "id": "event",
+     "label": "Confirmation event",
+     "does": "telling subscribers that an action has completed"
+    },
+    {
+     "id": "bulkhead",
+     "label": "Bulkhead",
+     "does": "limiting how much shared capacity one dependency can occupy"
+    },
+    {
+     "id": "gateway",
+     "label": "API gateway",
+     "does": "checking access and routing incoming requests"
+    },
+    {
+     "id": "schema",
+     "label": "Schema registry",
+     "does": "storing event formats and checking compatibility"
+    },
+    {
+     "id": "breaker",
+     "label": "Circuit breaker",
+     "does": "pausing calls to a failing service before trying a test request"
+    },
+    {
+     "id": "timeout",
+     "label": "Timeout",
+     "does": "bounding how long the caller waits for a reply"
+    },
+    {
+     "id": "bff",
+     "label": "Backend for frontend",
+     "does": "assembling one response for a particular client"
+    },
+    {
+     "id": "registry",
+     "label": "Service registry",
+     "does": "tracking current addresses of healthy service copies"
+    }
+   ],
+   "done": "The phone gets one menu response. If photos time out, hit the cap or get blocked by the breaker, show 'Photos unavailable' and keep the menu usable."
+  },
+  "design": {
+   "title": "Design a grocery checkout that survives slow recommendations",
+   "brief": "Sketch how the mobile basket loads and how an order gets confirmed. Explain which replies matter, what the customer sees during failures and how follow-up work starts.",
+   "constraints": [
+    "The phone should make 1 basket request for items, totals and optional recommendations.",
+    "Each gateway copy has 80 workers. Reserve 32 for checkout.",
+    "Allow at most 7 recommendation calls at once per basket service copy. Wait at most 200 ms for each.",
+    "Confirmation needs 2 successful results, a stock hold and payment. Email and analytics can run later."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Give the phone one entry point",
+     "points": [
+      "Use multiple API gateway copies to check login, limit requests and route traffic. The gateway uses service discovery to find healthy backend service copies.",
+      "A mobile backend for frontend combines items, totals and available recommendations into one reply.",
+      "REST suits a public HTTP API. Consider gRPC for frequent internal calls with a shared contract."
+     ]
+    },
+    {
+     "heading": "Keep checkout workers available",
+     "points": [
+      "Reserve 32 gateway workers for checkout. The remaining 48 can handle other requests.",
+      "If 7 recommendation calls are active on a basket service copy, skip the next one immediately.",
+      "After 200 ms, stop waiting and request cancellation. Show 'Recommendations unavailable' because the result is unknown.",
+      "After repeated failures, pause calls with a circuit breaker. Try a test request after the pause."
+     ]
+    },
+    {
+     "heading": "Confirm the order carefully",
+     "points": [
+      "Call the stock service to check and hold items in one step. Once it succeeds, call payment. Set timeouts on both calls.",
+      "If payment times out, show pending and check status with the same payment ID. Confirm after both successes are known.",
+      "Save the confirmed order and its event together so a crash between separate saves cannot lose the news."
+     ]
+    },
+    {
+     "heading": "Let subscribers finish later",
+     "points": [
+      "Publish the order confirmation event. Email and analytics subscribe independently, so checkout need not wait for them.",
+      "Add optional event fields and preserve existing meanings. Check compatibility both ways in a schema registry."
+     ]
+    }
+   ],
+   "checklist": [
+    "I explained how the phone gets one basket response.",
+    "I reserved 32 workers and enforced the 7-call cap.",
+    "I described the 200 ms timeout, fallback and recovery test.",
+    "I kept payment pending until I knew its result.",
+    "I saved the event with the order and identified both subscribers."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"What if a mobile GraphQL query asks for so much data that the server slows down?\"",
+    "answer": [
+     "A single query can create a lot of work even when the phone sends one request.",
+     "Limit how much work a query can ask for. Keep field selection for screens that need different data."
+    ],
+    "say": "\"I'd keep GraphQL for field selection and limit how much work a query can ask for so one screen cannot overload the server.\""
+   },
+   {
+    "q": "\"What if we rename 'total' to 'orderTotal' while older apps still read 'total'?\"",
+    "answer": [
+     "Add 'orderTotal' as an optional field and keep sending 'total' with the same meaning.",
+     "Track older app usage before retiring 'total'. For a major change, run both API versions together."
+    ],
+    "say": "\"I'd send both fields during migration and check how many clients still depend on 'total' before removing it.\""
+   },
+   {
+    "q": "\"What if checkout grows to eight steps and a failure means undoing earlier steps?\"",
+    "answer": [
+     "With choreography, each service reacts to events. That can stay simple for a short flow.",
+     "Use orchestration here. A coordinator tracks progress and tells services which steps to run or undo."
+    ],
+    "say": "\"I'd use a coordinator so we can see which steps finished and direct the undo work if a later step fails.\""
+   }
+  ],
+  "interview": [
+   "I'd start by asking which results the customer needs before moving ahead, then put an API gateway in front of the services for login checks, request limits and routing, with a mobile backend for frontend to combine basket data into one response.",
+   "I'd call stock and payment directly because both must succeed before confirmation, keep a timed-out payment pending while checking the same ID, and save the confirmed order with its event so email and analytics can follow independently.",
+   "I'd set a timeout on each call, reserve checkout workers and cap concurrent recommendation calls to prevent cascading failure, then pause repeated failures with a circuit breaker and test recovery before resuming normal traffic.",
+   "I'd choose REST for a public API, consider gRPC with Protocol Buffers for frequent internal calls, and use GraphQL with query limits when different screens need different fields, while keeping existing API clients and event listeners compatible as formats evolve."
+  ],
+  "cheatsheet": {
+   "title": "Choosing how services talk",
+   "points": [
+    "Need the result to proceed? Make a direct call with a timeout.",
+    "Announcing completed work? Save the event with the change. Subscribers may finish later.",
+    "REST fits public HTTP APIs, gRPC fits frequent contract-based calls, and GraphQL lets screens choose fields. Limit large queries.",
+    "A gateway checks and routes requests. A backend for frontend combines replies. Service discovery finds healthy copies.",
+    "Timeouts limit waiting, bulkheads isolate capacity, and circuit breakers pause failing calls. A payment timeout leaves the result unknown.",
+    "Prefer optional fields. Check event formats both ways and review field meanings separately."
+   ]
+  }
+ },
+ "hi": {
+  "pre": [
+   {
+    "id": "adv-0.3-pre-1",
+    "scenario": "Ek grocery app ko order accept karne se pehle stock check karna hai. Woh thank-you email bhi bhejti hai. Email service slow hai.",
+    "prompt": "Order accept karne se pehle app ko kis result ka wait karna chahiye?",
+    "choices": [
+     {
+      "text": "Stock check aur email dono ka wait karo.",
+      "why": "Stock available hone par bhi slow email ki wajah se order late hoga."
+     },
+     {
+      "text": "Stock ka wait karo aur email baad mein bhejo.",
+      "why": "Stock se pata chalega ki order aage badh sakta hai ya nahi. Email baad mein bhi ja sakta hai.",
+      "best": true
+     },
+     {
+      "text": "Order accept karo aur stock baad mein check karo.",
+      "why": "App aise item ka order accept kar sakti hai jo woh de hi nahi sakti."
+     }
+    ]
+   },
+   {
+    "id": "adv-0.3-pre-2",
+    "scenario": "Ek learning app video aur suggested courses saath mein load karti hai. Suggestions mein 8 seconds lagte hain. Video 1 second mein ready hai aur unke bina chal sakta hai.",
+    "prompt": "Agar suggestions mein bahut time lag raha hai toh learner ko kya dikhna chahiye?",
+    "choices": [
+     {
+      "text": "Dono results aane tak loading screen dikhao.",
+      "why": "Learner ko us cheez ka wait karna padega jiski video ko zaroorat nahi hai."
+     },
+     {
+      "text": "Video ke saath dikhao ki koi course match nahi hua.",
+      "why": "Late response se pata nahi chalta ki kitne courses match hue."
+     },
+     {
+      "text": "Video ke saath dikhao ki suggestions abhi available nahi hain.",
+      "why": "Learner video dekhna shuru kar sakta hai aur message se pata chalega ki kya missing hai.",
+      "best": true
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-0.3-post-1",
+    "scenario": "Interviewer tumse courier pickup ka flow design karne ko kehta hai. Pickup confirm karne se pehle driver service ko turant ek available driver check karke hold karna hai. Analytics aur customer email baad mein ho sakte hain.",
+    "prompt": "Pickup service ko kaise communicate karna chahiye?",
+    "choices": [
+     {
+      "text": "Driver service ko call karo, phir email aur analytics calls ka wait karo.",
+      "why": "Isse confirmation do aise kaamon par depend karega jo baad mein ho sakte hain."
+     },
+     {
+      "text": "Pickup confirmation publish karo, phir driver hold ki request bhejo.",
+      "why": "Driver hold successful hone se pehle hi event keh raha hai ki pickup confirm ho gaya."
+     },
+     {
+      "text": "Driver hold ke liye call karo, phir pickup confirmation publish karo.",
+      "why": "Confirm karne se pehle driver hold successful hone ka wait karo. Email aur analytics dono confirmation event ko subscribe kar sakte hain.",
+      "best": true
+     },
+     {
+      "text": "Email delivery ke liye call karo, phir driver hold request publish karo.",
+      "why": "Email delivery se pickup service ko pata nahi chalega ki driver hold successful hua ya nahi."
+     }
+    ]
+   },
+   {
+    "id": "adv-0.3-post-2",
+    "scenario": "Interviewer tumhe teen interfaces deta hai. Partners normal HTTP tools use karte hain. Do internal services shared contract ke saath baar-baar packed messages bhejti hain. Mobile screens ko alag-alag fields chahiye.",
+    "prompt": "Isi order mein kaunsi mapping in requirements ke liye sabse achhi hai?",
+    "choices": [
+     {
+      "text": "Partners ke liye REST, internally gRPC, mobile ke liye GraphQL.",
+      "why": "REST normal HTTP tools ke saath chalta hai. gRPC mein contracts aur messages ke liye aam taur par Protocol Buffers use hote hain, aur GraphQL mein screens fields chun sakti hain.",
+      "best": true
+     },
+     {
+      "text": "Partners ke liye GraphQL, internally REST, mobile ke liye gRPC.",
+      "why": "Ismein internal contract aur mobile screens ke field selection ke liye sabse useful options miss ho rahe hain."
+     },
+     {
+      "text": "Partners ke liye gRPC, internally GraphQL, mobile ke liye REST.",
+      "why": "Frequent internal calls ke liye gRPC achha fit hai. Partners ko aisa interface chahiye jo normal HTTP tools se chal sake."
+     },
+     {
+      "text": "Partners ke liye REST, internally GraphQL, mobile ke liye gRPC.",
+      "why": "Partners ka choice theek hai, lekin field selection mobile par chahiye aur packed contract messages internally chahiye."
+     }
+    ]
+   },
+   {
+    "id": "adv-0.3-post-3",
+    "scenario": "On-call par tumhe 'payment_id=P82 timeout after 700 ms' dikhta hai. Payment service abhi bhi request process kar rahi ho sakti hai. Checkout screen par status dikhana hai.",
+    "prompt": "Checkout ko ab kya karna chahiye?",
+    "choices": [
+     {
+      "text": "Failed dikhao aur nayi ID se doosri payment shuru karo.",
+      "why": "P82 successful ho sakti hai. Nayi payment se customer ka paisa dobara kat sakta hai."
+     },
+     {
+      "text": "Paid dikhao aur receipt aane par result check karo.",
+      "why": "Checkout ke paas payment successful hone ka confirmation nahi hai."
+     },
+     {
+      "text": "Failed dikhao aur customer se account check karne ko kaho.",
+      "why": "Timeout ka matlab hai checkout ne wait karna chhod diya. Isse failure confirm nahi hota."
+     },
+     {
+      "text": "Pending dikhao aur P82 se payment status check karo.",
+      "why": "Result abhi pata nahi hai. Usi ID se checkout original payment ke baare mein pooch sakta hai.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-0.3-post-4",
+    "scenario": "Alert mein dikh raha hai ki slow avatar calls ne gateway ke saare 60 shared workers busy kar diye hain. Message bhejna bhi ruk gaya hai, jabki uske liye avatar nahi chahiye. Avatars optional hain. Har avatar call par timeout pehle se hai.",
+    "prompt": "Avatar requests ka burst aaye tab bhi kaunsa change messages ke liye capacity bachayega?",
+    "choices": [
+     {
+      "text": "Shared workers double karo aur existing timeout rehne do.",
+      "why": "Bada burst ab bhi poore shared pool ko busy kar sakta hai."
+     },
+     {
+      "text": "Messages ke liye workers reserve karo aur concurrent avatar calls limit karo.",
+      "why": "Is bulkhead se avatar calls reserved workers ko use nahi kar paayengi. Extra requests turant avatar skip kar sakti hain.",
+      "best": true
+     },
+     {
+      "text": "Avatar timeout ghatao aur ek shared worker pool rakho.",
+      "why": "Wait kam hoga, lekin timeout se pehle burst saare workers busy kar sakta hai."
+     },
+     {
+      "text": "Shared pool mein baar-baar failures ke baad avatar calls rok do.",
+      "why": "Failures badhne par circuit breaker help karega. Shuru ke burst mein woh messages ke liye capacity reserve nahi karta."
+     }
+    ]
+   },
+   {
+    "id": "adv-0.3-post-5",
+    "scenario": "Design review mein team event ki 'distance' field ko metres se kilometres mein badalna chahti hai. Naam aur numeric type wahi rahenge. Schema registry ke dono compatibility checks pass ho gaye. Purane listeners ab bhi metres expect karte hain.",
+    "prompt": "Tumhe kaunsi problem point out karni chahiye?",
+    "choices": [
+     {
+      "text": "Format pass hai, lekin purane listeners unit galat samjhenge.",
+      "why": "Meaning team ko khud check karna hai. 'distance' metres mein rakho aur zaroorat ho toh kilometres ke liye optional field jodo.",
+      "best": true
+     },
+     {
+      "text": "Purane listeners dhoondhne ke liye registry ko aur health checks chahiye.",
+      "why": "Health checks se running service copies ka pata chalta hai. Woh nahi batate ki listener distance ko kaise samajhta hai."
+     },
+     {
+      "text": "Publisher ko purane event listeners ke liye lamba timeout chahiye.",
+      "why": "Zyada wait karne se unit ka change theek nahi hoga. Publisher ko in listeners ka wait karne ki zaroorat bhi nahi hai."
+     },
+     {
+      "text": "Field ka existing naam hata kar naya naam rakhna chahiye.",
+      "why": "Purana naam hataane se 'distance' padhne wale listeners kaam karna band kar sakte hain."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-0.3-est-1",
+    "prompt": "Kitne seconds ka incoming traffic gateway ka worker pool bhar dega?",
+    "given": [
+     "Gateway par shuru mein 72 workers khaali hain. Har worker ek waqt par ek request sambhalta hai.",
+     "Har second 12 menu requests steady rate se aati hain. Aur koi traffic nahi hai.",
+     "Photos ka wait karte waqt har request ek worker ko 9 seconds tak busy rakhti hai."
+    ],
+    "unit": "s",
+    "answer": 6,
+    "tolerance": 0.05,
+    "working": [
+     "Har second 12 aur workers busy ho jaate hain.",
+     "72 ÷ 12 = 6 seconds ke traffic se pool bhar jaata hai.",
+     "6, 9 se kam hai, isliye tab tak koi request complete nahi hui hogi."
+    ]
+   },
+   {
+    "id": "adv-0.3-est-2",
+    "prompt": "Is burst mein kitni requests ko turant photos skip karni chahiye?",
+    "given": [
+     "Menu service ek saath 8 photo calls allow karti hai. 3 pehle se chal rahi hain.",
+     "14 menu requests ek saath aati hain. Har request ko ek photo call chahiye.",
+     "Requests accept karte waqt koi call complete nahi hoti. Limit ke upar waali requests bina wait kiye photos skip karti hain."
+    ],
+    "unit": "requests",
+    "answer": 9,
+    "tolerance": 0.05,
+    "working": [
+     "8 − 3 = 5 aur photo calls shuru ho sakti hain.",
+     "14 − 5 = 9 requests turant photos skip karengi."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Restaurant menu ko usable rakho",
+   "intro": "Har kaam ko us component ya rule se match karo jo use sambhalta hai. Menu food photos ke bina bhi chal sakta hai.",
+   "given": "Phone menu maangta hai. Services ke addresses badalte rehte hain aur photo service slow respond karne lagi hai.",
+   "rows": [
+    [
+     "entry",
+     "find",
+     "combine"
+    ],
+    [
+     "wait",
+     "cap",
+     "pause"
+    ]
+   ],
+   "rowLabels": [
+    "Request sambhalo",
+    "Photo delays ko control karo"
+   ],
+   "slots": {
+    "entry": {
+     "role": "Login check karo, requests limit karo aur traffic route karo",
+     "answer": "gateway"
+    },
+    "find": {
+     "role": "Healthy service copies ke addresses ki list rakho",
+     "answer": "registry"
+    },
+    "combine": {
+     "role": "Mobile screen ke liye services ke replies jodo",
+     "answer": "bff"
+    },
+    "wait": {
+     "role": "250 ms ke baad photo reply ka wait chhod do",
+     "answer": "timeout"
+    },
+    "cap": {
+     "role": "6 photo calls active hon toh photos skip karo",
+     "answer": "bulkhead"
+    },
+    "pause": {
+     "role": "Baar-baar failures par calls roko, phir recovery test karo",
+     "answer": "breaker"
+    }
+   },
+   "chips": [
+    {
+     "id": "event",
+     "label": "Confirmation event",
+     "does": "subscribers ko batane ke liye ki kaam ho chuka hai"
+    },
+    {
+     "id": "bulkhead",
+     "label": "Bulkhead",
+     "does": "ek dependency kitni shared capacity use kar sakti hai, yeh limit karne ke liye"
+    },
+    {
+     "id": "gateway",
+     "label": "API gateway",
+     "does": "access check karne aur incoming requests route karne ke liye"
+    },
+    {
+     "id": "schema",
+     "label": "Schema registry",
+     "does": "event formats rakhne aur compatibility check karne ke liye"
+    },
+    {
+     "id": "breaker",
+     "label": "Circuit breaker",
+     "does": "fail ho rahi service ki calls rok kar test request bhejne ke liye"
+    },
+    {
+     "id": "timeout",
+     "label": "Timeout",
+     "does": "caller ka wait time limit karne ke liye"
+    },
+    {
+     "id": "bff",
+     "label": "Backend for frontend",
+     "does": "ek particular client ke liye ek response banane ke liye"
+    },
+    {
+     "id": "registry",
+     "label": "Service registry",
+     "does": "healthy service copies ke current addresses track karne ke liye"
+    }
+   ],
+   "done": "Phone ko menu ka ek response milta hai. Photos ka timeout ho, limit bhar jaaye ya breaker call rok de, toh 'Photos abhi available nahi hain' dikhao aur menu chalta rehne do."
+  },
+  "design": {
+   "title": "Aisa grocery checkout design karo jo slow recommendations ke saath bhi chale",
+   "brief": "Sketch karo ki mobile basket kaise load hoti hai aur order kaise confirm hota hai. Samjhao ki kaunse replies zaroori hain, failure par customer ko kya dikhega aur baaki kaam kaise shuru honge.",
+   "constraints": [
+    "Items, totals aur optional recommendations ke liye phone se 1 basket request jaani chahiye.",
+    "Har gateway copy par 80 workers hain. Checkout ke liye 32 reserve rakho.",
+    "Basket service ki har copy par ek saath maximum 7 recommendation calls chalao. Har call ke liye maximum 200 ms wait karo.",
+    "Confirmation ke liye 2 successful results chahiye, stock hold aur payment. Email aur analytics baad mein chal sakte hain."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Phone ko ek entry point do",
+     "points": [
+      "Login check, request limits aur routing ke liye API gateway ki multiple copies rakho. Healthy backend service copies dhoondhne ke liye gateway service discovery use karta hai.",
+      "Mobile backend for frontend items, totals aur available recommendations ko ek reply mein jodta hai.",
+      "Public HTTP API ke liye REST achha fit hai. Shared contract waali frequent internal calls ke liye gRPC consider karo."
+     ]
+    },
+    {
+     "heading": "Checkout workers ko available rakho",
+     "points": [
+      "Checkout ke liye 32 gateway workers reserve rakho. Baaki 48 doosri requests sambhal sakte hain.",
+      "Basket service ki ek copy par 7 recommendation calls active hain toh agli waali turant skip karo.",
+      "200 ms ke baad wait chhodo aur cancellation request bhejo. Result pata nahi hai, isliye 'Recommendations abhi available nahi hain' dikhao.",
+      "Baar-baar failures par circuit breaker se calls roko. Pause ke baad ek test request bhejo."
+     ]
+    },
+    {
+     "heading": "Soch-samajh kar order confirm karo",
+     "points": [
+      "Stock service ko call karke ek hi step mein items check aur hold karo. Success ke baad payment call karo. Dono calls par timeout rakho.",
+      "Payment timeout ho toh pending dikhao aur usi payment ID se status check karo. Dono ki success pata chalne par confirm karo.",
+      "Confirmed order aur uska event saath save karo taaki do alag saves ke beech crash se event na kho jaaye."
+     ]
+    },
+    {
+     "heading": "Subscribers ko baaki kaam baad mein karne do",
+     "points": [
+      "Order confirmation event publish karo. Email aur analytics alag se subscribe karte hain, isliye checkout ko unka wait nahi karna padta.",
+      "Optional event fields jodo aur existing fields ka meaning wahi rakho. Schema registry mein dono taraf compatibility check karo."
+     ]
+    }
+   ],
+   "checklist": [
+    "Maine samjhaya ki phone ko basket ka ek response kaise milta hai.",
+    "Maine 32 workers reserve kiye aur 7 calls ki limit lagayi.",
+    "Maine 200 ms ka timeout, fallback aur recovery test samjhaya.",
+    "Maine result pata chalne tak payment pending rakhi.",
+    "Maine event order ke saath save kiya aur dono subscribers bataye."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"Agar mobile ki GraphQL query itna data maange ki server slow ho jaaye toh?\"",
+    "answer": [
+     "Phone ek request bheje tab bhi ek query server par bahut kaam daal sakti hai.",
+     "Ek query kitna kaam maang sakti hai, uski limit lagao. Alag data maangne waali screens ke liye field selection rakho."
+    ],
+    "say": "\"Main field selection ke liye GraphQL rakhunga aur ek query kitna kaam maang sakti hai, uski limit lagaunga taaki ek screen ki request server ko overload na kare.\""
+   },
+   {
+    "q": "\"Agar hum 'total' ko 'orderTotal' kar dein aur purani apps ab bhi 'total' padhti hon toh?\"",
+    "answer": [
+     "'orderTotal' ko optional field ki tarah jodo aur 'total' ko usi meaning ke saath bhejte raho.",
+     "'total' hataane se pehle purani app ka usage track karo. Bade change ke liye dono API versions saath chalao."
+    ],
+    "say": "\"Main migration ke waqt dono fields bhejunga aur 'total' hataane se pehle dekhunga ki kitne clients ab bhi us par depend karte hain.\""
+   },
+   {
+    "q": "\"Agar checkout mein aath steps ho jaayein aur failure par pehle ke steps undo karne padein toh?\"",
+    "answer": [
+     "Choreography mein har service events sun kar kaam karti hai. Chhote flow mein yeh simple reh sakta hai.",
+     "Yahan orchestration use karo. Coordinator progress track karta hai aur services ko batata hai ki kaunse steps chalane ya undo karne hain."
+    ],
+    "say": "\"Main coordinator use karunga taaki dikhe kaunse steps complete hue aur baad ka step fail ho toh undo ka kaam sambhal sakein.\""
+   }
+  ],
+  "interview": [
+   "Main pehle poochunga ki customer ko aage badhne se pehle kaunse results chahiye, phir login checks, request limits aur routing ke liye services ke aage API gateway rakhunga aur basket data ka ek response banane ke liye mobile backend for frontend use karunga.",
+   "Main stock aur payment ko direct call karunga kyunki confirmation se pehle dono successful hone chahiye, timeout par payment pending rakh kar usi ID se status check karunga aur confirmed order ke saath event save karunga taaki email aur analytics alag se ho sakein.",
+   "Main har call par timeout lagaunga, checkout workers reserve karunga aur cascading failure rokne ke liye concurrent recommendation calls limit karunga, phir baar-baar failures par circuit breaker se calls rokunga aur normal traffic shuru karne se pehle recovery test karunga.",
+   "Main public API ke liye REST chununga, frequent internal calls ke liye Protocol Buffers ke saath gRPC consider karunga aur alag screens ko alag fields chahiye toh query limits ke saath GraphQL use karunga, saath hi format badalte waqt purane API clients aur event listeners ka dhyan rakhunga."
+  ],
+  "cheatsheet": {
+   "title": "Services kaise baat karein, kaise chunein",
+   "points": [
+    "Aage badhne ke liye result chahiye? Timeout ke saath direct call karo.",
+    "Kaam ho chuka hai? Change ke saath event save karo. Subscribers baad mein kaam poora kar sakte hain.",
+    "Public HTTP APIs ke liye REST, frequent contract-based calls ke liye gRPC aur fields chunne ke liye GraphQL useful hai. Badi queries limit karo.",
+    "Gateway requests check aur route karta hai. Backend for frontend replies jodta hai. Service discovery healthy copies dhoondhti hai.",
+    "Timeout wait limit karta hai, bulkhead capacity alag rakhta hai aur circuit breaker fail ho rahi calls rokta hai. Payment timeout par result pata nahi hota.",
+    "Optional fields jodna behtar hai. Event formats dono taraf check karo aur fields ka meaning alag se review karo."
+   ]
+  }
+ }
+}

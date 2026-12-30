@@ -1,0 +1,910 @@
+{
+ "en": {
+  "pre": [
+   {
+    "id": "adv-4.11-pre-1",
+    "scenario": "A music app keeps three copies of each playlist on separate machines. One power switch controls an entire rack.",
+    "prompt": "Where would you put the copies so two survive a rack outage?",
+    "choices": [
+     {
+      "text": "On three machines in one rack",
+      "why": "One power failure can take out all three copies."
+     },
+     {
+      "text": "On one machine in each of three racks",
+      "why": "A rack outage takes out one copy and leaves two available.",
+      "best": true
+     },
+     {
+      "text": "On three machines across two racks",
+      "why": "One rack must hold two copies. Losing that rack leaves just one."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.11-pre-2",
+    "scenario": "A notes app saves an edit on machines A and B. Machine C still has the old note. The app reads from whichever machine replies first.",
+    "prompt": "What could happen when you reopen the note?",
+    "choices": [
+     {
+      "text": "You see the edit because two machines saved it.",
+      "why": "The first reply could come from C, which missed the edit."
+     },
+     {
+      "text": "You wait until C has saved the edit too.",
+      "why": "The app returns the first reply without waiting for C to catch up."
+     },
+     {
+      "text": "You see the old note if C replies first.",
+      "why": "A fast reply can come from a machine with an older copy.",
+      "best": true
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-4.11-post-1",
+    "scenario": "An interviewer gives you six fixed replicas per key. A write finishes after four replicas save it. There are no concurrent writes or substitute replicas.",
+    "prompt": "What is the smallest read count that guarantees overlap with the completed write?",
+    "choices": [
+     {
+      "text": "Wait for two replica replies.",
+      "why": "Both replies could come from the two replicas that missed the write."
+     },
+     {
+      "text": "Wait for three replica replies.",
+      "why": "Four plus three exceeds six. At least one reply must come from a replica that saved the write.",
+      "best": true
+     },
+     {
+      "text": "Wait for four replica replies.",
+      "why": "Four gives overlap, but three already gives it. Waiting for four needs another healthy replica."
+     },
+     {
+      "text": "Wait for five replica replies.",
+      "why": "Five works but adds two unnecessary replies to the minimum."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.11-post-2",
+    "scenario": "An interviewer shows two edits to a shared reading list. Their version vectors are [5,2] and [4,4]. Each edit adds a different title. Machine B, the second entry, will save the merge. Every save adds one to the saving machine's count.",
+    "prompt": "How should the app preserve both additions and record the merge?",
+    "choices": [
+     {
+      "text": "Keep the first list and save [5,3].",
+      "why": "The first vector is behind on B. Keeping that list loses the other addition."
+     },
+     {
+      "text": "Keep the second list and save [4,5].",
+      "why": "The second vector is behind on A. Its larger B count cannot settle the conflict."
+     },
+     {
+      "text": "Merge both lists and save [5,4].",
+      "why": "These are the component-wise maxima. B still needs to increment its counter for the new save."
+     },
+     {
+      "text": "Merge both lists and save [5,5].",
+      "why": "Neither vector dominates. Take [5,4] from the two versions, then increment B to record the merge.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-4.11-post-3",
+    "scenario": "On call, you see 'Unavailable, required 2, alive 1' in Cassandra. The keyspace has two replicas and uses QUORUM. The team wants to keep majority acknowledgement through one machine failure.",
+    "prompt": "Which change also puts existing data on the new replica?",
+    "choices": [
+     {
+      "text": "Raise replication to three and run a full repair.",
+      "why": "Two of three form a majority. Repair fills the new replica with existing data.",
+      "best": true
+     },
+     {
+      "text": "Raise replication to three and wait for new writes.",
+      "why": "Keys that see no new writes can still be missing on the new replica."
+     },
+     {
+      "text": "Keep two replicas and run a full repair.",
+      "why": "Repair can sync data, but a majority of two still requires both replicas."
+     },
+     {
+      "text": "Keep two replicas and accept one acknowledgement.",
+      "why": "One of two is half. It falls short of the team's majority requirement."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.11-post-4",
+    "scenario": "A replica rejoins after 18 hours. Hints expire after 6 hours. Its shared key range has millions of entries, and most keys rarely get read.",
+    "prompt": "How would you find missed updates while limiting data transfer?",
+    "choices": [
+     {
+      "text": "Replay the remaining hints and mark the range synced.",
+      "why": "Expired hints can leave gaps even after every remaining hint is delivered."
+     },
+     {
+      "text": "Wait for user reads to repair the affected keys.",
+      "why": "Rarely read keys could stay stale for a long time."
+     },
+     {
+      "text": "Compare Merkle trees and sync the differing branches.",
+      "why": "Compare hashes for the same range from the top. Matching branches can be skipped.",
+      "best": true
+     },
+     {
+      "text": "Copy the entire shared range from a healthy replica.",
+      "why": "This transfers matching entries too, even if very few keys differ."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.11-post-5",
+    "scenario": "A design review claims N=3, R=2, W=2 guarantees overlap. Owners are A, B and C. During a network split, A and substitute D acknowledge a write. Before handoff, B and C answer a read.",
+    "prompt": "Where does the overlap argument fail?",
+    "choices": [
+     {
+      "text": "The read needs a leader to compare the versions.",
+      "why": "Any machine can coordinate the read. Neither reply contains the new write here."
+     },
+     {
+      "text": "The write counted D outside the three owners.",
+      "why": "The sets {A,D} and {B,C} do not overlap. R+W>N assumes both sets come from the same N replicas.",
+      "best": true
+     },
+     {
+      "text": "The read needs both owners to return matching versions.",
+      "why": "B and C can agree on the same stale value. Agreement would miss the update too."
+     },
+     {
+      "text": "The write needs a later timestamp on owner A.",
+      "why": "A timestamp on A cannot change what B and C have before delivery."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-4.11-est-1",
+    "prompt": "How many machines do you need at minimum for the stored copies?",
+    "given": [
+     "There are 48 TB of unique values.",
+     "Each value has three copies in total.",
+     "Each machine has 4 TB usable for copies. Assume even placement across three racks and ignore overhead."
+    ],
+    "unit": "machines",
+    "answer": 36,
+    "tolerance": 0.05,
+    "working": [
+     "Stored data = 48 × 3 = 144 TB.",
+     "Machines = 144 ÷ 4 = 36, or 12 per rack."
+    ]
+   },
+   {
+    "id": "adv-4.11-est-2",
+    "prompt": "What Lamport count does machine P record when it receives the second message?",
+    "given": [
+     "P starts at 12 and receives a message carrying 17.",
+     "P then handles two local events and receives a message carrying 15. No other events occur."
+    ],
+    "unit": "ticks",
+    "answer": 21,
+    "tolerance": 0.001,
+    "working": [
+     "First receive = max(12,17) + 1 = 18.",
+     "Two local events take P to 18 + 2 = 20.",
+     "Second receive = max(20,15) + 1 = 21."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Save a bookmark through an outage",
+   "intro": "Match each job to the mechanism that handles it. Follow the write through recovery.",
+   "given": "A student bookmarks a lecture. Two of its three owners are unreachable. One owner and a neighbour can save the write. W=2.",
+   "rows": [
+    [
+     "place",
+     "health"
+    ],
+    [
+     "persist",
+     "count"
+    ],
+    [
+     "return",
+     "compare"
+    ]
+   ],
+   "rowLabels": [
+    "Route the write",
+    "Confirm the save",
+    "Catch up"
+   ],
+   "slots": {
+    "place": {
+     "role": "Find owners on the ring across separate racks",
+     "answer": "hashing"
+    },
+    "health": {
+     "role": "Spread reports of unreachable machines among peers",
+     "answer": "gossip"
+    },
+    "persist": {
+     "role": "Make each local write survive a restart before acknowledgement",
+     "answer": "log"
+    },
+    "count": {
+     "role": "Count the neighbour's reply toward the required two",
+     "answer": "sloppy"
+    },
+    "return": {
+     "role": "Deliver the neighbour's saved update to its returning owner",
+     "answer": "handoff"
+    },
+    "compare": {
+     "role": "Locate differing ranges after saved notes expire",
+     "answer": "merkle"
+    }
+   },
+   "chips": [
+    {
+     "id": "log",
+     "label": "Durable disk log",
+     "does": "persisting a write locally before saying saved"
+    },
+    {
+     "id": "vector",
+     "label": "Version vector",
+     "does": "detecting independent edits using per-machine counters"
+    },
+    {
+     "id": "hashing",
+     "label": "Rack-aware consistent hashing",
+     "does": "selecting distinct racks as you walk the ring"
+    },
+    {
+     "id": "stone",
+     "label": "Tombstone",
+     "does": "recording a versioned deletion"
+    },
+    {
+     "id": "gossip",
+     "label": "Gossip",
+     "does": "sharing which machines peers have recently heard from"
+    },
+    {
+     "id": "handoff",
+     "label": "Hinted handoff",
+     "does": "holding an update for an absent owner and forwarding it on return"
+    },
+    {
+     "id": "merkle",
+     "label": "Merkle tree",
+     "does": "comparing range hashes to narrow down differences"
+    },
+    {
+     "id": "sloppy",
+     "label": "Sloppy quorum",
+     "does": "accepting substitute acknowledgements toward a quorum"
+    }
+   ],
+   "done": "The write can finish with one owner and a neighbour. Until delivery, the other owners may still serve an old bookmark list."
+  },
+  "canvas": {
+   "title": "Draw a leaderless write",
+   "brief": "A phone saves a favourite route. Show the phone, the app handling its request and three equal storage machines in separate racks. The app must attempt all three saves and may confirm after two durable replies. Use a database box for each storage machine.",
+   "parts": [
+    "client",
+    "server",
+    "database",
+    "cache",
+    "queue"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "phone",
+      "part": "client",
+      "x": 0.12,
+      "y": 0.5
+     },
+     {
+      "id": "app",
+      "part": "server",
+      "x": 0.43,
+      "y": 0.5
+     },
+     {
+      "id": "a",
+      "part": "database",
+      "x": 0.8,
+      "y": 0.18
+     },
+     {
+      "id": "b",
+      "part": "database",
+      "x": 0.8,
+      "y": 0.5
+     },
+     {
+      "id": "c",
+      "part": "database",
+      "x": 0.8,
+      "y": 0.82
+     }
+    ],
+    "edges": [
+     [
+      "phone",
+      "app"
+     ],
+     [
+      "app",
+      "a"
+     ],
+     [
+      "app",
+      "b"
+     ],
+     [
+      "app",
+      "c"
+     ]
+    ]
+   },
+   "why": {
+    "server>database": "The app sends the write to the first owner for a durable save.",
+    "client>server": "The phone submits the route key and value for a put."
+   },
+   "done": "The app coordinates this request. No storage machine is a permanent primary. Any two durable replies meet W=2."
+  },
+  "design": {
+   "title": "Design a shared shortlist store",
+   "brief": "A job portal lets users save job IDs from a phone and laptop. Design put, get and delete for a shortlist key. Explain what users see during a network split and how copies recover.",
+   "constraints": [
+    "Store 24 TB of unique data with 3 copies and 2 TB usable per machine.",
+    "Keep reads and writes working through 1 rack outage across 3 racks.",
+    "Accept an addition with 1 owner and 1 reachable substitute. Briefly stale reads are acceptable.",
+    "Hints last 4 hours. A replica can be away for 10 hours."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Size and place the copies",
+     "points": [
+      "24 × 3 ÷ 2 gives a storage minimum of 36 machines, assuming even placement and no extra overhead.",
+      "Hash the shortlist key onto the ring. Walk forward and skip racks already chosen for this key."
+     ]
+    },
+    {
+     "heading": "Trace a put and a get",
+     "points": [
+      "Any machine can coordinate. Send the put to all three owners. Each saves to its disk log and updates its memory table before replying.",
+      "Use W=2 and R=2. Two owners remain after one rack fails. For comparable versions, return the newer one and repair the stale copy.",
+      "With fixed owners, the two groups overlap. This alone does not resolve concurrent edits."
+     ]
+    },
+    {
+     "heading": "Handle a network split",
+     "points": [
+      "Use gossip to spread suspected failures. Silence can also mean a broken network path.",
+      "Count a substitute's durable save toward W=2 and keep a hint for the owner. A read from two other owners may miss this addition.",
+      "For independent additions, return both versions to the app. Merge the job IDs, take each counter's maximum and increment the saving machine's counter."
+     ]
+    },
+    {
+     "heading": "Recover without undoing deletes",
+     "points": [
+      "Deliver surviving hints on return. After a 10-hour outage, compare Merkle trees over shared ranges to find updates missing after hint expiry.",
+      "For a shortlist delete, write a versioned tombstone. Clear it once every copy has seen the delete and no older hint remains."
+     ]
+    }
+   ],
+   "checklist": [
+    "I calculated the storage minimum and placed copies across racks.",
+    "I explained when a replica can acknowledge a write.",
+    "I showed how a substitute can break read and write overlap.",
+    "I explained how to preserve two independent additions.",
+    "I covered expired hints and safe tombstone removal."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"What if the product team wants one-reply reads for a rarely changed theme setting?\"",
+    "answer": [
+     "With three fixed replicas, use R=1 and W=3 for overlap with a completed write.",
+     "A setting change must wait if even one owner is unreachable. Check that the product accepts this."
+    ],
+    "say": "\"I'd make reads fast by waiting for all three owners on writes, provided setting changes can wait during an outage.\""
+   },
+   {
+    "q": "\"What if one event has Lamport count 31 and another has 38? Did the first cause the second?\"",
+    "answer": [
+     "A causal link implies increasing counts. Increasing counts alone do not prove a causal link.",
+     "Use per-machine version vectors to identify independent edits to the same key."
+    ],
+    "say": "\"Those counts are consistent with that order, but the events could also be independent.\""
+   },
+   {
+    "q": "\"What if two users can claim the last seat by reading the same available count?\"",
+    "answer": [
+     "Both can read one available seat before either saves zero. Even overlapping quorums do not make that sequence atomic.",
+     "Use a transactional database that protects the seat check and update together against concurrent claims."
+    ],
+    "say": "\"I'd put the seat check and update in a protected transaction so two claims can't both succeed.\""
+   }
+  ],
+  "interview": [
+   "I'd first ask whether a brief stale read is acceptable, whether writes must continue during a network split, and what the app should do if two devices independently edit the same key.",
+   "For a shared list, I'd use consistent hashing to place three copies in separate racks, let any machine coordinate, and wait for two durable write acknowledgements or two read replies so one rack can fail without stopping either operation.",
+   "With fixed owners those groups overlap, but if I count a neighbour's save during a split, two owners can still return an old list, so I'd explain that trade-off and use version vectors to let the app detect and merge independent additions.",
+   "When machines return, I'd deliver hints, repair stale copies found on reads, compare Merkle trees for gaps left by expired hints, and retain each delete marker until every copy has seen it and no older hint remains."
+  ],
+  "cheatsheet": {
+   "title": "Key-value store decisions to remember",
+   "points": [
+    "Walk the hash ring and skip racks already used for the key.",
+    "Acknowledge a local write after the disk log is durable and the memory table is updated.",
+    "R+W>N guarantees overlap within the same fixed replica set. Concurrent edits still need handling.",
+    "Sloppy quorum can keep writes going with substitutes. Reads can miss them before handoff.",
+    "Lamport counts help order events. Version vectors detect independent edits.",
+    "Use Merkle trees to locate differences. Keep tombstones until deletes reach every copy and older hints are gone."
+   ]
+  }
+ },
+ "hi": {
+  "pre": [
+   {
+    "id": "adv-4.11-pre-1",
+    "scenario": "Ek music app har playlist ki teen copies alag machines par rakhti hai. Ek power switch poore rack ko control karta hai.",
+    "prompt": "Tum copies kahan rakhoge taaki ek rack band hone par do copies bach jaayein?",
+    "choices": [
+     {
+      "text": "Ek rack mein teen machines par",
+      "why": "Ek power failure se teenon copies band ho sakti hain."
+     },
+     {
+      "text": "Teen racks mein ek-ek machine par",
+      "why": "Ek rack band hua toh ek copy jaayegi aur do available rahengi.",
+      "best": true
+     },
+     {
+      "text": "Do racks mein teen machines par",
+      "why": "Ek rack mein do copies hongi. Woh rack gaya toh ek hi copy bachegi."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.11-pre-2",
+    "scenario": "Ek notes app edit ko machines A aur B par save karti hai. C par abhi purana note hai. App sabse pehle reply karne wali machine se padhti hai.",
+    "prompt": "Tum note dobara kholo toh kya ho sakta hai?",
+    "choices": [
+     {
+      "text": "Edit dikhega kyunki do machines ne use save kiya hai.",
+      "why": "Pehla reply C se aa sakta hai, jahan edit nahi pahuncha."
+     },
+     {
+      "text": "Tumhe C par bhi edit save hone tak rukna padega.",
+      "why": "App pehla reply de deti hai, C ke update hone ka wait nahi karti."
+     },
+     {
+      "text": "C pehle reply kare toh purana note dikhega.",
+      "why": "Fast reply us machine se bhi aa sakta hai jiske paas purani copy hai.",
+      "best": true
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-4.11-post-1",
+    "scenario": "Interviewer tumhe har key ke liye chhe fixed replicas deta hai. Chaar replicas save kar dein toh write complete hoti hai. Concurrent writes ya substitute replicas nahi hain.",
+    "prompt": "Completed write ke saath overlap pakka karne ke liye kam se kam kitne read replies chahiye?",
+    "choices": [
+     {
+      "text": "Do replicas ke replies lo.",
+      "why": "Dono replies un replicas se aa sakte hain jahan write nahi pahunchi."
+     },
+     {
+      "text": "Teen replicas ke replies lo.",
+      "why": "Chaar aur teen milkar chhe se zyada hote hain. Kam se kam ek reply write save karne wale replica se aayega.",
+      "best": true
+     },
+     {
+      "text": "Chaar replicas ke replies lo.",
+      "why": "Chaar se overlap milega, lekin teen se bhi milta hai. Chaar ke liye ek aur healthy replica chahiye."
+     },
+     {
+      "text": "Paanch replicas ke replies lo.",
+      "why": "Paanch se kaam chalega, lekin minimum se do extra replies lene padenge."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.11-post-2",
+    "scenario": "Interviewer shared reading list ke do edits dikhata hai. Unke version vectors [5,2] aur [4,4] hain. Dono edits alag titles jodte hain. Doosri entry wali machine B merge save karegi. Har save par save karne wali machine ki count ek badhti hai.",
+    "prompt": "App dono additions kaise bachaye aur merge kaise record kare?",
+    "choices": [
+     {
+      "text": "Pehli list rakho aur [5,3] save karo.",
+      "why": "Pehla vector B par peeche hai. Woh list rakhne se doosra addition kho jaayega."
+     },
+     {
+      "text": "Doosri list rakho aur [4,5] save karo.",
+      "why": "Doosra vector A par peeche hai. B ki badi count se conflict decide nahi hota."
+     },
+     {
+      "text": "Dono lists jodo aur [5,4] save karo.",
+      "why": "Ye har entry ki badi counts hain. Naye save ke liye B ko apni count bhi badhaani hai."
+     },
+     {
+      "text": "Dono lists jodo aur [5,5] save karo.",
+      "why": "Koi vector doosre se poora aage nahi hai. Dono se [5,4] lo, phir merge ke liye B ki count badhao.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-4.11-post-3",
+    "scenario": "On call tumhe Cassandra mein 'Unavailable, required 2, alive 1' dikhta hai. Keyspace ke do replicas hain aur QUORUM laga hai. Team ek machine fail hone par bhi majority acknowledgement chahti hai.",
+    "prompt": "Kaun se change se purana data bhi naye replica tak pahunchega?",
+    "choices": [
+     {
+      "text": "Replication teen karo aur full repair chalao.",
+      "why": "Teen mein se do majority hain. Repair naye replica par purana data bhi laata hai.",
+      "best": true
+     },
+     {
+      "text": "Replication teen karo aur nayi writes ka wait karo.",
+      "why": "Jin keys par nayi writes nahi aati, woh naye replica se gayab reh sakti hain."
+     },
+     {
+      "text": "Do replicas rakho aur full repair chalao.",
+      "why": "Repair data sync kar sakta hai, lekin do ki majority ke liye dono replicas chahiye."
+     },
+     {
+      "text": "Do replicas rakho aur ek acknowledgement lo.",
+      "why": "Do mein se ek aadha hai. Team ki majority ki condition poori nahi hoti."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.11-post-4",
+    "scenario": "Ek replica 18 ghante baad wapas aata hai. Hints 6 ghante mein expire hote hain. Shared key range mein millions of entries hain aur zyaadatar keys rarely read hoti hain.",
+    "prompt": "Kam data transfer karke tum missed updates kaise dhoondhoge?",
+    "choices": [
+     {
+      "text": "Bache hints replay karo aur range ko synced maan lo.",
+      "why": "Bache hue saare hints pahunchne ke baad bhi expired hints ki wajah se gaps reh sakte hain."
+     },
+     {
+      "text": "Affected keys repair karne ke liye user reads ka wait karo.",
+      "why": "Kam read hone wali keys kaafi der tak stale reh sakti hain."
+     },
+     {
+      "text": "Merkle trees compare karo aur alag branches sync karo.",
+      "why": "Same range ke hashes upar se compare karo. Matching branches ko skip kar sakte ho.",
+      "best": true
+     },
+     {
+      "text": "Healthy replica se poori shared range copy karo.",
+      "why": "Bahut kam keys alag hon tab bhi matching entries transfer hongi."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.11-post-5",
+    "scenario": "Design review mein claim hai ki N=3, R=2, W=2 se overlap pakka hai. Owners A, B aur C hain. Network split mein A aur substitute D write acknowledge karte hain. Handoff se pehle B aur C read ka reply dete hain.",
+    "prompt": "Overlap ki reasoning kahan fail hoti hai?",
+    "choices": [
+     {
+      "text": "Versions compare karne ke liye read ko leader chahiye.",
+      "why": "Koi bhi machine read coordinate kar sakti hai. Yahan kisi reply mein nayi write nahi hai."
+     },
+     {
+      "text": "Write ne teen owners ke bahar D ko gina.",
+      "why": "{A,D} aur {B,C} mein koi common machine nahi hai. R+W>N ke liye dono sets same N replicas se aane chahiye.",
+      "best": true
+     },
+     {
+      "text": "Read ke liye dono owners ke matching versions chahiye.",
+      "why": "B aur C same purani value de sakte hain. Dono agree karein tab bhi update miss ho sakti hai."
+     },
+     {
+      "text": "Write ke liye owner A par baad ka timestamp chahiye.",
+      "why": "Delivery se pehle A ka timestamp B aur C ka data nahi badal sakta."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-4.11-est-1",
+    "prompt": "Saari copies rakhne ke liye minimum kitni machines chahiye?",
+    "given": [
+     "Unique values ka size 48 TB hai.",
+     "Har value ki total teen copies hain.",
+     "Har machine par copies ke liye 4 TB usable hai. Teen racks mein even placement maano aur overhead chhod do."
+    ],
+    "unit": "machines",
+    "answer": 36,
+    "tolerance": 0.05,
+    "working": [
+     "Stored data = 48 × 3 = 144 TB.",
+     "Machines = 144 ÷ 4 = 36, yaani har rack mein 12."
+    ]
+   },
+   {
+    "id": "adv-4.11-est-2",
+    "prompt": "Doosra message milne par machine P ki Lamport count kya hogi?",
+    "given": [
+     "P ki count 12 hai aur use 17 wala message milta hai.",
+     "Phir P do local events handle karti hai aur use 15 wala message milta hai. Beech mein aur koi event nahi hai."
+    ],
+    "unit": "ticks",
+    "answer": 21,
+    "tolerance": 0.001,
+    "working": [
+     "Pehle receive par max(12,17) + 1 = 18.",
+     "Do local events ke baad P ki count 18 + 2 = 20 hai.",
+     "Doosre receive par max(20,15) + 1 = 21."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Outage ke beech bookmark save karo",
+   "intro": "Har job ko uske mechanism se match karo. Write ko recovery tak follow karo.",
+   "given": "Ek student lecture bookmark karta hai. Teen owners mein se do unreachable hain. Ek owner aur ek neighbour write save kar sakte hain. W=2 hai.",
+   "rows": [
+    [
+     "place",
+     "health"
+    ],
+    [
+     "persist",
+     "count"
+    ],
+    [
+     "return",
+     "compare"
+    ]
+   ],
+   "rowLabels": [
+    "Write route karo",
+    "Save confirm karo",
+    "Copies update karo"
+   ],
+   "slots": {
+    "place": {
+     "role": "Ring par alag racks mein owners dhoondho",
+     "answer": "hashing"
+    },
+    "health": {
+     "role": "Unreachable machines ki khabar peers mein phailao",
+     "answer": "gossip"
+    },
+    "persist": {
+     "role": "Acknowledgement se pehle local write ko aise save karo ki restart ke baad bhi rahe",
+     "answer": "log"
+    },
+    "count": {
+     "role": "Zaroori do replies mein neighbour ka reply gino",
+     "answer": "sloppy"
+    },
+    "return": {
+     "role": "Neighbour ka saved update lautne wale owner ko do",
+     "answer": "handoff"
+    },
+    "compare": {
+     "role": "Saved notes expire hone ke baad alag ranges dhoondho",
+     "answer": "merkle"
+    }
+   },
+   "chips": [
+    {
+     "id": "log",
+     "label": "Durable disk log",
+     "does": "saved bolne se pehle write disk par pakki karne ke liye"
+    },
+    {
+     "id": "vector",
+     "label": "Version vector",
+     "does": "har machine ki count se independent edits pakadne ke liye"
+    },
+    {
+     "id": "hashing",
+     "label": "Rack-aware consistent hashing",
+     "does": "ring par chalte hue alag racks chunne ke liye"
+    },
+    {
+     "id": "stone",
+     "label": "Tombstone",
+     "does": "version ke saath delete record karne ke liye"
+    },
+    {
+     "id": "gossip",
+     "label": "Gossip",
+     "does": "peers ne haal mein kin machines se suna hai, ye batane ke liye"
+    },
+    {
+     "id": "handoff",
+     "label": "Hinted handoff",
+     "does": "absent owner ka update rakhne aur uske lautne par bhejne ke liye"
+    },
+    {
+     "id": "merkle",
+     "label": "Merkle tree",
+     "does": "range hashes compare karke fark dhoondhne ke liye"
+    },
+    {
+     "id": "sloppy",
+     "label": "Sloppy quorum",
+     "does": "quorum mein substitute ke replies ginne ke liye"
+    }
+   ],
+   "done": "Ek owner aur neighbour se write complete ho sakti hai. Delivery tak baaki owners purani bookmark list dikha sakte hain."
+  },
+  "canvas": {
+   "title": "Leaderless write draw karo",
+   "brief": "Phone ek favourite route save karta hai. Phone, request handle karne wali app aur alag racks mein teen barabar storage machines dikhao. App ko teenon saves try karne hain, aur woh do durable replies par confirmation de sakti hai. Har storage machine ke liye database box use karo.",
+   "parts": [
+    "client",
+    "server",
+    "database",
+    "cache",
+    "queue"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "phone",
+      "part": "client",
+      "x": 0.12,
+      "y": 0.5
+     },
+     {
+      "id": "app",
+      "part": "server",
+      "x": 0.43,
+      "y": 0.5
+     },
+     {
+      "id": "a",
+      "part": "database",
+      "x": 0.8,
+      "y": 0.18
+     },
+     {
+      "id": "b",
+      "part": "database",
+      "x": 0.8,
+      "y": 0.5
+     },
+     {
+      "id": "c",
+      "part": "database",
+      "x": 0.8,
+      "y": 0.82
+     }
+    ],
+    "edges": [
+     [
+      "phone",
+      "app"
+     ],
+     [
+      "app",
+      "a"
+     ],
+     [
+      "app",
+      "b"
+     ],
+     [
+      "app",
+      "c"
+     ]
+    ]
+   },
+   "why": {
+    "server>database": "App durable save ke liye pehle owner ko write bhejti hai.",
+    "client>server": "Phone put ke liye route ki key aur value bhejta hai."
+   },
+   "done": "App is request ko coordinate karti hai. Koi storage machine permanent primary nahi hai. Koi bhi do durable replies W=2 poora karte hain."
+  },
+  "design": {
+   "title": "Shared shortlist ka store design karo",
+   "brief": "Ek job portal par users phone aur laptop se job IDs save karte hain. Shortlist key ke liye put, get aur delete design karo. Samjhao ki network split mein users ko kya dikhega aur copies kaise recover hongi.",
+   "constraints": [
+    "24 TB unique data rakho, har key ki 3 copies aur har machine par 2 TB usable hai.",
+    "3 racks mein se 1 band ho toh reads aur writes chalti rahen.",
+    "1 owner aur 1 reachable substitute se addition accept karo. Thodi der stale reads chalengi.",
+    "Hints 4 ghante rehte hain. Replica 10 ghante tak unreachable ho sakta hai."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Copies ka size aur placement tay karo",
+     "points": [
+      "Even placement aur bina extra overhead ke 24 × 3 ÷ 2 se minimum 36 machines chahiye.",
+      "Shortlist key ko ring par hash karo. Aage chalte hue is key ke liye chune hue racks skip karo."
+     ]
+    },
+    {
+     "heading": "Put aur get ka flow batao",
+     "points": [
+      "Koi bhi machine coordinate kar sakti hai. Put teenon owners ko bhejo. Har owner reply se pehle disk log mein save kare aur memory table update kare.",
+      "W=2 aur R=2 rakho. Ek rack fail hone par do owners bachenge. Versions comparable hon toh naya wala do aur purani copy repair karo.",
+      "Fixed owners ke saath dono groups overlap karte hain. Sirf overlap se concurrent edits resolve nahi hote."
+     ]
+    },
+    {
+     "heading": "Network split sambhalo",
+     "points": [
+      "Suspected failures ki khabar gossip se phailao. Silence ka matlab network path tootna bhi ho sakta hai.",
+      "Substitute ka durable save W=2 mein gino aur owner ke liye hint rakho. Do doosre owners se read ye addition miss kar sakti hai.",
+      "Independent additions ke liye app ko dono versions do. Job IDs jodo, har counter ka maximum lo aur save karne wali machine ka counter badhao."
+     ]
+    },
+    {
+     "heading": "Deletes ko palte bina recover karo",
+     "points": [
+      "Machine lautne par bache hints deliver karo. 10 ghante ke outage ke baad shared ranges ke Merkle trees compare karke expired hints se chhoote updates dhoondho.",
+      "Shortlist delete karne par versioned tombstone likho. Jab har copy tak delete pahunch jaaye aur koi purana hint na bache, tab use hatao."
+     ]
+    }
+   ],
+   "checklist": [
+    "Maine minimum storage machines gini aur copies alag racks mein rakhi.",
+    "Maine bataya ki replica kab write acknowledge kar sakta hai.",
+    "Maine dikhaya ki substitute se read aur write ka overlap kaise toot sakta hai.",
+    "Maine samjhaya ki do independent additions kaise bachenge.",
+    "Maine expired hints aur tombstone ko safely hataane ka tareeka bataya."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"Agar product team rarely change hone wali theme setting ke liye ek reply mein read chahe toh?\"",
+    "answer": [
+     "Teen fixed replicas mein completed write se overlap ke liye R=1 aur W=3 rakho.",
+     "Ek bhi owner unreachable ho toh setting change ko rukna padega. Check karo ki product team ko ye chalega."
+    ],
+    "say": "\"Main fast reads ke liye write par teenon owners ka wait karunga, agar outage mein setting change ruk sakta hai.\""
+   },
+   {
+    "q": "\"Agar ek event ki Lamport count 31 hai aur doosre ki 38, toh kya pehle ki wajah se doosra hua?\"",
+    "answer": [
+     "Causal link ho toh count badhti hai. Sirf count badhne se causal link prove nahi hota.",
+     "Same key ke independent edits pehchaanne ke liye har machine ki count wale version vectors use karo."
+    ],
+    "say": "\"Ye counts us order se match karti hain, lekin events independent bhi ho sakte hain.\""
+   },
+   {
+    "q": "\"Agar do users same available count padhkar aakhri seat claim kar sakte hain toh?\"",
+    "answer": [
+     "Dono zero save hone se pehle ek available seat padh sakte hain. Overlapping quorums bhi is sequence ko atomic nahi banaate.",
+     "Aisa transactional database lo jo seat check aur update ko saath mein concurrent claims se protect kare."
+    ],
+    "say": "\"Main seat check aur update ko ek protected transaction mein rakhunga taaki dono claims ek saath succeed na karein.\""
+   }
+  ],
+  "interview": [
+   "Main pehle poochunga ki thodi der stale read chalegi ya nahi, network split mein writes chalni chahiye ya nahi, aur do devices same key ko independently edit karein toh app kya kare.",
+   "Shared list ke liye main consistent hashing se teen copies alag racks mein rakhunga, kisi bhi machine ko coordinate karne dunga aur do durable write acknowledgements ya do read replies loonga, taaki ek rack fail hone par bhi dono operations chalein.",
+   "Fixed owners ke saath ye groups overlap karte hain, lekin split mein neighbour ka save ginun toh do owners purani list de sakte hain, isliye main ye trade-off samjhaunga aur version vectors se app ko independent additions pehchaanne aur jodne dunga.",
+   "Machines wapas aayen toh main hints deliver karunga, reads mein mili stale copies repair karunga, expired hints se chhoote updates ke liye Merkle trees compare karunga aur delete marker tab tak rakhunga jab tak har copy tak delete na pahunche aur purane hints khatam na ho jaayein."
+  ],
+  "cheatsheet": {
+   "title": "Key-value store ke zaroori decisions",
+   "points": [
+    "Hash ring par aage badho aur key ke liye use ho chuke racks skip karo.",
+    "Disk log mein write pakki hone aur memory table update hone ke baad acknowledgement do.",
+    "Same fixed replica set mein R+W>N se overlap pakka hai. Concurrent edits phir bhi handle karne hain.",
+    "Sloppy quorum substitutes se writes chala sakta hai. Handoff se pehle reads unhe miss kar sakti hain.",
+    "Lamport counts events ka order banane mein help karti hain. Version vectors independent edits pakadte hain.",
+    "Fark dhoondhne ke liye Merkle trees use karo. Har copy tak delete pahunchne aur purane hints khatam hone tak tombstones rakho."
+   ]
+  }
+ }
+}

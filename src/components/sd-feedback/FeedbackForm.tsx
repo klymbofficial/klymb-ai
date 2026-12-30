@@ -84,7 +84,7 @@ function Advanced({ value, onPick }: { value: Answers["advanced"]; onPick: (v: C
     <div className="flex flex-col gap-4">
       <p className="m-0 text-base leading-normal">After the 21 days, it goes deeper: the design problems asked in senior interviews, and how large AI systems are built.</p>
       <ul className="m-0 grid list-none grid-cols-3 gap-2 p-0 text-center">
-        {[[String(ADVANCED_MODULES.length), "modules", "violet"], [String(ADVANCED_LESSON_COUNT), "videos", "blue"], ["7¾", "hours", "green"]].map(([n, what, c]) => (
+        {[[String(ADVANCED_MODULES.length), "modules", "violet"], [String(ADVANCED_LESSON_COUNT), "videos", "blue"], ["8", "hours", "green"]].map(([n, what, c]) => (
           <li key={what} style={colour(c)} className="fb-box px-1 py-2.5"><span className="block text-2xl leading-tight font-extrabold text-(--c)">{n}</span><span className="text-sm font-semibold">{what}</span></li>
         ))}
       </ul>
@@ -102,7 +102,7 @@ function Advanced({ value, onPick }: { value: Answers["advanced"]; onPick: (v: C
           </details>
         ))}
       </div>
-      <p className="m-0 text-sm leading-normal text-(--fb-dim)">Launching soon. {ADVANCED_LANGUAGE} Your answer only tells us if you are interested. It does not enrol you.</p>
+      <p className="m-0 text-sm leading-normal text-(--fb-dim)">It is out now. {ADVANCED_LANGUAGE} Your answer only tells us if you are interested. It does not enrol you.</p>
       <div role="group" aria-label={`Do you want the ${ADVANCED_TITLE} course?`} className="grid gap-3 sm:grid-cols-3">
         {ADVANCED.map((o, i) => (
           <button key={o.id} type="button" aria-pressed={value === o.id} onClick={() => onPick(o.id)} style={colour(["green", "blue", "dim"][i])} className="fb-box flex min-h-14 items-center justify-center gap-2 px-3 text-base font-extrabold">{value === o.id && <Check size={20} strokeWidth={3.5} className="text-(--c)" />}{o.label}</button>

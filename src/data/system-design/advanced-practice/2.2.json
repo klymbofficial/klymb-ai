@@ -1,0 +1,912 @@
+{
+ "en": {
+  "pre": [
+   {
+    "id": "adv-2.2-pre-1",
+    "scenario": "A ticket booking app confirms a booking. The power fails before the updated table reaches disk. A separate file on disk has the booking change and its commit record.",
+    "prompt": "How can the database recover the confirmed booking?",
+    "choices": [
+     {
+      "text": "Read the file and apply the saved change.",
+      "why": "The durable change and commit record tell the database which confirmed work to finish.",
+      "best": true
+     },
+     {
+      "text": "Read the old table and infer the booking.",
+      "why": "The old table does not yet contain the booking details."
+     },
+     {
+      "text": "Ask the customer to submit another booking.",
+      "why": "The database already has enough information to recover. Another submission could create a duplicate."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.2-pre-2",
+    "scenario": "A delivery app stores parcel scans and customer accounts together. Scans arrive much faster than account changes. As writes pile up, the disk falls behind.",
+    "prompt": "What would you check before moving scans to another database?",
+    "choices": [
+     {
+      "text": "Compare the total row counts of both tables.",
+      "why": "Row counts miss how quickly writes arrive and how users look up scans."
+     },
+     {
+      "text": "Measure scan writes and check common lookup keys.",
+      "why": "The write load and read pattern help you judge whether a different storage engine would fit.",
+      "best": true
+     },
+     {
+      "text": "Compare the average sizes of the two records.",
+      "why": "A small record can still cause a whole page write. Record size alone misses that cost."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-2.2-post-1",
+    "scenario": "An interviewer gives you a seat reservation service. A booking must update the seat and reservation together. There is one leader and two followers. Confirmed bookings must survive leader failure, and one unavailable follower should not block writes.",
+    "prompt": "Which confirmation and failover policy fits?",
+    "choices": [
+     {
+      "text": "Commit on the leader and promote the fastest responding follower.",
+      "why": "A fast follower may be missing confirmed bookings if the leader did not wait for replication."
+     },
+     {
+      "text": "Wait for both followers and promote either after leader failure.",
+      "why": "Waiting for both stops confirmations when one follower is unavailable."
+     },
+     {
+      "text": "Wait for one follower and promote a copy with every confirmed booking.",
+      "why": "Use a SQL transaction for the two changes. A second durable copy protects the booking, and failover must preserve every confirmation.",
+      "best": true
+     },
+     {
+      "text": "Wait for one follower and promote whichever follower has lower latency.",
+      "why": "The lower-latency follower may be behind. Check its confirmed records before promoting it."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.2-post-2",
+    "scenario": "An interviewer sets up five fixed replicas for a product description. A write succeeds after three copies save it. A later read asks three copies. Concurrent edits are possible.",
+    "prompt": "What does this configuration guarantee?",
+    "choices": [
+     {
+      "text": "The two groups share at least one replica.",
+      "why": "Three plus three exceeds five. The overlap holds for the same fixed set, but concurrent writes can still complicate version selection.",
+      "best": true
+     },
+     {
+      "text": "The read gets matching values from three replicas.",
+      "why": "Some replicas in the read group may still hold an older version."
+     },
+     {
+      "text": "The latest real-world edit wins despite clock differences.",
+      "why": "A clock that runs ahead can give an earlier edit a later timestamp."
+     },
+     {
+      "text": "The two groups share at least two replicas.",
+      "why": "A write to A, B, C and a read from C, D, E share just C."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.2-post-3",
+    "scenario": "A support page takes four seconds to find one case among 8 million rows. An index exists on case_id. You want to see the planned access path without running the query.",
+    "prompt": "Which Postgres command should you run first?",
+    "choices": [
+     {
+      "text": "EXPLAIN ANALYZE SELECT * FROM cases WHERE case_id = 731",
+      "why": "This measures actual execution time by running the query."
+     },
+     {
+      "text": "EXPLAIN SELECT * FROM cases WHERE case_id = 731",
+      "why": "EXPLAIN shows whether the plan uses an index or scans the table without executing the SELECT.",
+      "best": true
+     },
+     {
+      "text": "SELECT * FROM cases WHERE case_id = 731 LIMIT 1",
+      "why": "This runs a lookup and returns a row. It does not show the access path."
+     },
+     {
+      "text": "EXPLAIN SELECT * FROM cases ORDER BY case_id LIMIT 1",
+      "why": "This plans a different query. Finding the first ID can use a different path from finding case 731."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.2-post-4",
+    "scenario": "Your Cassandra service stores auction bids. After a large batch of deletes, bid history slows down. Some reads report too many tombstones. Pending compactions are rising.",
+    "prompt": "What should you investigate first?",
+    "choices": [
+     {
+      "text": "Check whether replica clocks disagree on the latest bid.",
+      "why": "Clock differences can affect version selection, but they do not explain the reported deletion markers."
+     },
+     {
+      "text": "Check whether the write quorum waits for extra replicas.",
+      "why": "That could slow confirmations. The alert points to read work after deletes."
+     },
+     {
+      "text": "Check whether Bloom filters can remove deleted bid versions.",
+      "why": "Bloom filters help skip files for absent keys. They do not remove versions or tombstones."
+     },
+     {
+      "text": "Check compaction capacity and files opened per read.",
+      "why": "Deletes leave tombstones until eligible for cleanup. Check disk space and speed for compaction, and measure how many files reads touch.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-2.2-post-5",
+    "scenario": "A design review proposes two regional leaders for warehouse stock. Both can edit the same quantity. The higher timestamp wins. The team claims this preserves both changes even when server clocks differ.",
+    "prompt": "Which flaw should you flag?",
+    "choices": [
+     {
+      "text": "A nearby leader must wait for the remote leader on each edit.",
+      "why": "The design allows local writes. It does not specify a wait for the remote leader."
+     },
+     {
+      "text": "A timestamp comparison can discard an edit or favour an older one.",
+      "why": "Picking one value loses the other change. Clock differences can even give the earlier edit the winning timestamp.",
+      "best": true
+     },
+     {
+      "text": "A second leader makes the stock records lose their key ordering.",
+      "why": "Storage order does not determine how leaders resolve competing updates."
+     },
+     {
+      "text": "A durable log on each leader will combine the two stock changes.",
+      "why": "Logs preserve local changes for recovery. The proposed conflict rule still selects one value."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-2.2-est-1",
+    "prompt": "How many times larger are the page writes than the changed record data?",
+    "given": [
+     "A batch changes 600 records of 128 bytes each.",
+     "Each change touches a different page. Each page is written once and is 4,096 bytes.",
+     "Ignore the log and other disk work."
+    ],
+    "unit": "x",
+    "answer": 32,
+    "tolerance": 0.05,
+    "working": [
+     "Changed data = 600 × 128 = 76,800 bytes.",
+     "Page writes = 600 × 4,096 = 2,457,600 bytes.",
+     "2,457,600 ÷ 76,800 = 32 times."
+    ]
+   },
+   {
+    "id": "adv-2.2-est-2",
+    "prompt": "What is the smallest read group that guarantees overlap with a successful write group?",
+    "given": [
+     "There are 7 fixed replicas for this key.",
+     "A write succeeds after 4 distinct replicas save it.",
+     "Reads use the same replica set. Overlap requires R + W > N."
+    ],
+    "unit": "replicas",
+    "answer": 4,
+    "tolerance": 0.05,
+    "working": [
+     "Substitute W = 4 and N = 7 to get R + 4 > 7.",
+     "R must exceed 3, so the smallest whole number is 4."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Trace a parcel scan through an LSM engine",
+   "intro": "Match each storage job to the mechanism that does it.",
+   "given": "A hub records a new parcel scan. Later, support looks up its key across several sorted files.",
+   "rows": [
+    [
+     "record",
+     "hold",
+     "write"
+    ],
+    [
+     "skip",
+     "verify",
+     "merge"
+    ]
+   ],
+   "rowLabels": [
+    "Accept the scan",
+    "Read and maintain files"
+   ],
+   "slots": {
+    "record": {
+     "role": "Append a recovery record before updating memory",
+     "answer": "wal"
+    },
+    "hold": {
+     "role": "Keep incoming records sorted in memory",
+     "answer": "memtable"
+    },
+    "write": {
+     "role": "Write the full memory batch as a new sorted file",
+     "answer": "flush"
+    },
+    "skip": {
+     "role": "Rule out files that cannot contain this key",
+     "answer": "bloom"
+    },
+    "verify": {
+     "role": "Confirm whether a possible match actually exists",
+     "answer": "lookup"
+    },
+    "merge": {
+     "role": "Combine older sorted files in the background",
+     "answer": "compaction"
+    }
+   },
+   "chips": [
+    {
+     "id": "lookup",
+     "label": "File lookup",
+     "does": "checking the actual key inside a candidate file"
+    },
+    {
+     "id": "tombstone",
+     "label": "Tombstone",
+     "does": "marking a record as deleted"
+    },
+    {
+     "id": "wal",
+     "label": "Write ahead log",
+     "does": "recording changes for crash recovery"
+    },
+    {
+     "id": "bloom",
+     "label": "Bloom filter",
+     "does": "skipping files where the key is definitely absent"
+    },
+    {
+     "id": "compaction",
+     "label": "Compaction",
+     "does": "merging sorted files and clearing eligible old versions"
+    },
+    {
+     "id": "memtable",
+     "label": "Memtable",
+     "does": "holding recent writes in sorted order in memory"
+    },
+    {
+     "id": "plan",
+     "label": "EXPLAIN",
+     "does": "showing a query's planned access path"
+    },
+    {
+     "id": "flush",
+     "label": "Memtable flush",
+     "does": "writing a sorted memory batch to disk"
+    }
+   ],
+   "done": "A scan goes into the log and memtable before a flush. A filter can rule a file out, but a possible match needs a lookup. Compaction uses disk capacity too."
+  },
+  "canvas": {
+   "title": "Keep confirmed reservations through a leader failure",
+   "brief": "A customer submits a reservation through an app. One database accepts writes. Two followers need copies of its log. One follower must save the change before confirmation, while the other can catch up later. Draw the request and log delivery paths.",
+   "parts": [
+    "client",
+    "server",
+    "database",
+    "replica",
+    "cache",
+    "queue"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "customer",
+      "part": "client",
+      "x": 0.1,
+      "y": 0.5
+     },
+     {
+      "id": "app",
+      "part": "server",
+      "x": 0.35,
+      "y": 0.5
+     },
+     {
+      "id": "leader",
+      "part": "database",
+      "x": 0.6,
+      "y": 0.5
+     },
+     {
+      "id": "sync",
+      "part": "replica",
+      "x": 0.87,
+      "y": 0.27
+     },
+     {
+      "id": "async",
+      "part": "replica",
+      "x": 0.87,
+      "y": 0.73
+     }
+    ],
+    "edges": [
+     [
+      "customer",
+      "app"
+     ],
+     [
+      "app",
+      "leader"
+     ],
+     [
+      "leader",
+      "sync"
+     ],
+     [
+      "leader",
+      "async"
+     ]
+    ]
+   },
+   "why": {
+    "database>replica": "The leader sends its log and waits for this follower to save the change before confirming.",
+    "server>database": "The app submits the transaction to the single write leader.",
+    "client>server": "The customer sends the reservation request to the app."
+   },
+   "done": "The leader waits for one durable follower copy. If it fails, promote a follower that holds every confirmed reservation."
+  },
+  "design": {
+   "title": "Design storage for a live auction app",
+   "brief": "The app records viewer reactions and final sales. Choose storage, keys and replication for each. Explain how you would check the design under load.",
+   "constraints": [
+    "At peak, 60,000 reactions arrive per second across 3,000 auctions. A load test shows scattered page writes saturate the current disk.",
+    "Viewers request the last 30 minutes of one auction in time order. An auction can run for 8 hours.",
+    "Each final sale changes 2 records together, the item and the sale. Staff look up sales by ID and by time range.",
+    "Use 3 copies per record. A confirmed sale must survive 1 leader failure. A briefly stale reaction list is acceptable."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Separate the workloads",
+     "points": [
+      "Use an LSM engine for reactions. Sorted batch writes address the measured cost of scattered page updates.",
+      "Use a SQL transaction to update the item and sale together. B-tree indexes on sale ID and sale time support the two lookups."
+     ]
+    },
+    {
+     "heading": "Choose the reaction key",
+     "points": [
+      "Use PRIMARY KEY ((auction_id, hour_bucket), reacted_at, id). Each bucket identifies a specific hour on the timeline.",
+      "The partition key bounds one auction's data per partition by time. Within it, sort by timestamp and use ID to distinguish ties.",
+      "A 30-minute window touches at most two hourly buckets. Check the busiest auction separately for load."
+     ]
+    },
+    {
+     "heading": "Set confirmation rules",
+     "points": [
+      "For sales, use one leader and two followers. Confirm after the leader and one follower durably save the transaction.",
+      "Promote a follower with every confirmed sale. A lagging follower is unsafe for this role.",
+      "For reactions, one option is leaderless replication with N = 3, W = 2 and R = 2. The groups overlap, but concurrent or incomplete writes can still complicate reads."
+     ]
+    },
+    {
+     "heading": "Test the choices",
+     "points": [
+      "Replay realistic traffic and measure writes and data per machine before spreading partitions across more machines.",
+      "Track pending compactions and files opened per read. Reserve disk space and speed for merges.",
+      "Use EXPLAIN on both sales queries and agree who will handle database incidents."
+     ]
+    }
+   ],
+   "checklist": [
+    "I linked each storage choice to writes, reads and correctness needs.",
+    "I showed how a read crosses an hourly bucket boundary.",
+    "I explained when a sale is confirmed and which copy can take over.",
+    "I explained what replica overlap guarantees and where it falls short.",
+    "I included a load test, query plans and compaction checks."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"What if the existing SQL database handles the peak comfortably?\"",
+    "answer": [
+     "Keep the workload in SQL if realistic tests meet the read and write needs.",
+     "Before adding another engine, identify the measured bottleneck and who will operate it."
+    ],
+    "say": "\"I'd keep SQL while it meets the workload and revisit the choice when measurements show a problem.\""
+   },
+   {
+    "q": "\"What if a Bloom filter says the key may be in four files?\"",
+    "answer": [
+     "A possible match can be a false positive. Check candidate files as needed to find the relevant version.",
+     "Skip files with a definite negative. Track files opened per read and the compaction backlog."
+    ],
+    "say": "\"A Bloom filter can rule out a file, but I still need to verify a possible match.\""
+   },
+   {
+    "q": "\"What if the leader fails just after confirming a sale and one follower is behind?\"",
+    "answer": [
+     "Check which surviving copy contains all confirmed sales, including the last one.",
+     "Promote that copy. If no survivor can be verified as complete, a safe promotion has not been established."
+    ],
+    "say": "\"I'd verify the confirmed sales before choosing a new leader, even if the other follower responds faster.\""
+   }
+  ],
+  "interview": [
+   "I start by asking how fast writes arrive, which keys and ranges people read, and what must survive a failure. For an auction, reactions and final sales give me very different answers.",
+   "For a final sale, I'd update the item and sale in one SQL transaction, check the ID and time indexes with EXPLAIN, and confirm after the leader and one follower save the transaction durably. On failover, I'd check that the new leader has every confirmed sale.",
+   "If reaction writes hit scattered pages and saturate the disk, I'd test an LSM engine that logs each change, sorts incoming records in memory and writes batches to disk. I'd partition by auction and hour, then order by time and ID so a short history read touches few buckets.",
+   "With three fixed reaction replicas, reading and writing two gives overlap, though clock differences and concurrent writes can still affect the result. I'd test realistic traffic, measure files opened per read and leave disk capacity for compaction before adding machines."
+  ],
+  "cheatsheet": {
+   "title": "Choose storage and replication from the workload",
+   "points": [
+    "For crash recovery, persist the WAL change and commit record before confirming. Table pages can follow later.",
+    "B-tree indexes support key and range lookups. Scattered small updates can trigger whole page writes.",
+    "EXPLAIN shows the plan. EXPLAIN ANALYZE runs the query, including an UPDATE or DELETE.",
+    "LSM engines flush sorted memory batches. Bloom filters skip definite misses. Compaction needs disk capacity and can clear eligible tombstones.",
+    "For critical transactions, wait for a durable follower copy and promote a complete copy. Multiple leaders need a conflict rule.",
+    "R + W > N gives overlap on a fixed replica set. Clock differences, concurrent edits and partial writes still matter."
+   ]
+  }
+ },
+ "hi": {
+  "pre": [
+   {
+    "id": "adv-2.2-pre-1",
+    "scenario": "Ticket booking app ne booking confirm kar di. Updated table disk par pahunchne se pehle power chali gayi. Disk par ek alag file mein booking ka change aur commit record hai.",
+    "prompt": "Database confirmed booking kaise recover kar sakta hai?",
+    "choices": [
+     {
+      "text": "File padhe aur saved change apply kare.",
+      "why": "Disk par saved change aur commit record se pata chalta hai ki kaunsa confirmed kaam poora karna hai.",
+      "best": true
+     },
+     {
+      "text": "Purani table padhe aur booking ka andaaza lagaye.",
+      "why": "Purani table mein abhi booking ki details nahi hain."
+     },
+     {
+      "text": "Customer se dobara booking karne ko kahe.",
+      "why": "Recovery ke liye database ke paas kaafi information hai. Dobara submit karne se duplicate booking ban sakti hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.2-pre-2",
+    "scenario": "Delivery app parcel scans aur customer accounts saath rakhta hai. Account changes ke muqable scans bahut tez aate hain. Writes badhne par disk peeche reh jaati hai.",
+    "prompt": "Scans ko doosre database mein le jaane se pehle tum kya check karoge?",
+    "choices": [
+     {
+      "text": "Dono tables ke total row counts compare karoge.",
+      "why": "Row counts se write rate aur users ke scan lookup ka tareeka pata nahi chalta."
+     },
+     {
+      "text": "Scan writes measure karoge aur common lookup keys dekhoge.",
+      "why": "Write load aur read pattern se samajh aayega ki doosra storage engine fit hoga ya nahi.",
+      "best": true
+     },
+     {
+      "text": "Dono tarah ke records ka average size compare karoge.",
+      "why": "Chhote record ke liye bhi poora page likhna pad sakta hai. Sirf record size se yeh cost nahi dikhti."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-2.2-post-1",
+    "scenario": "Interviewer tumhe seat reservation service deta hai. Booking mein seat aur reservation saath update honi chahiye. Ek leader aur do followers hain. Leader fail ho toh confirmed bookings bachni chahiye, aur ek follower unavailable ho toh writes chalni chahiye.",
+    "prompt": "Kaunsi confirmation aur failover policy fit hogi?",
+    "choices": [
+     {
+      "text": "Leader par commit karo aur sabse tez response wale follower ko promote karo.",
+      "why": "Leader ne replication ka wait nahi kiya toh tez response wale follower par confirmed bookings missing ho sakti hain."
+     },
+     {
+      "text": "Dono followers ka wait karo aur leader fail hone par kisi ko bhi promote karo.",
+      "why": "Dono ka wait karne se ek follower unavailable hote hi confirmations ruk jaayengi."
+     },
+     {
+      "text": "Ek follower ka wait karo aur saari confirmed bookings wali copy ko promote karo.",
+      "why": "Dono changes ke liye SQL transaction use karo. Doosri durable copy booking ko bachati hai, aur failover mein saari confirmations bachni chahiye.",
+      "best": true
+     },
+     {
+      "text": "Ek follower ka wait karo aur kam latency wale follower ko promote karo.",
+      "why": "Kam latency wala follower peeche ho sakta hai. Promote karne se pehle uske confirmed records check karo."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.2-post-2",
+    "scenario": "Interviewer product description ke liye paanch fixed replicas rakhta hai. Teen copies save kar lein toh write successful hai. Baad mein read teen copies se poochti hai. Concurrent edits ho sakte hain.",
+    "prompt": "Yeh configuration kya guarantee karti hai?",
+    "choices": [
+     {
+      "text": "Dono groups mein kam se kam ek replica common hoga.",
+      "why": "Teen plus teen paanch se zyada hai. Usi fixed set mein overlap pakka hai, lekin concurrent writes mein version chunna phir bhi mushkil ho sakta hai.",
+      "best": true
+     },
+     {
+      "text": "Read ko teen replicas se matching values milengi.",
+      "why": "Read group ke kuch replicas par abhi bhi purana version ho sakta hai."
+     },
+     {
+      "text": "Clocks alag hone par bhi asli latest edit hi jeetega.",
+      "why": "Aage chalti clock pehle hue edit ko bhi baad ka timestamp de sakti hai."
+     },
+     {
+      "text": "Dono groups mein kam se kam do replicas common honge.",
+      "why": "A, B, C par write aur C, D, E se read mein sirf C common hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.2-post-3",
+    "scenario": "Support page ko 80 lakh rows mein se ek case dhoondhne mein chaar second lagte hain. case_id par index hai. Tum query chalaye bina planned access path dekhna chahte ho.",
+    "prompt": "Tum pehle kaunsi Postgres command chalaoge?",
+    "choices": [
+     {
+      "text": "EXPLAIN ANALYZE SELECT * FROM cases WHERE case_id = 731",
+      "why": "Yeh query chala kar actual execution time measure karta hai."
+     },
+     {
+      "text": "EXPLAIN SELECT * FROM cases WHERE case_id = 731",
+      "why": "EXPLAIN bina SELECT chalaye dikhata hai ki plan index use karega ya table scan karega.",
+      "best": true
+     },
+     {
+      "text": "SELECT * FROM cases WHERE case_id = 731 LIMIT 1",
+      "why": "Yeh lookup chala kar row deta hai. Isse access path nahi dikhta."
+     },
+     {
+      "text": "EXPLAIN SELECT * FROM cases ORDER BY case_id LIMIT 1",
+      "why": "Yeh alag query ka plan hai. Pehli ID aur case 731 dhoondhne ke paths alag ho sakte hain."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.2-post-4",
+    "scenario": "Tumhari Cassandra service auction bids rakhti hai. Bahut saare deletes ke baad bid history slow ho gayi. Kuch reads mein too many tombstones ka error hai. Pending compactions badh rahe hain.",
+    "prompt": "Tum sabse pehle kya investigate karoge?",
+    "choices": [
+     {
+      "text": "Check karo ki replica clocks latest bid par disagree kar rahi hain kya.",
+      "why": "Clock differences version selection ko affect kar sakte hain, lekin deletion markers ka error isse explain nahi hota."
+     },
+     {
+      "text": "Check karo ki write quorum extra replicas ka wait kar raha hai kya.",
+      "why": "Isse confirmations slow ho sakti hain. Alert deletes ke baad badhe read work ki taraf ishara karta hai."
+     },
+     {
+      "text": "Check karo ki Bloom filters deleted bid versions hata sakte hain kya.",
+      "why": "Bloom filters absent keys ke liye files skip karne mein help karte hain. Yeh versions ya tombstones nahi hataate."
+     },
+     {
+      "text": "Compaction capacity aur har read mein khulne wali files check karo.",
+      "why": "Deletes ke baad cleanup tak tombstones rehte hain. Compaction ke liye disk space aur speed dekho, aur measure karo ki ek read kitni files kholti hai.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-2.2-post-5",
+    "scenario": "Design review mein warehouse stock ke liye do regional leaders propose hue hain. Dono same quantity edit kar sakte hain. Bada timestamp jeetta hai. Team ka kehna hai ki server clocks alag hon tab bhi dono changes bachenge.",
+    "prompt": "Tum kaunsi kami highlight karoge?",
+    "choices": [
+     {
+      "text": "Paas wale leader ko har edit par remote leader ka wait karna padega.",
+      "why": "Design local writes allow karta hai. Ismein remote leader ka wait karne ki shart nahi hai."
+     },
+     {
+      "text": "Timestamp comparison ek edit hata sakta hai ya purane edit ko jita sakta hai.",
+      "why": "Ek value chunne se doosra change kho jaata hai. Clocks alag hon toh pehle wale edit ko bhi winning timestamp mil sakta hai.",
+      "best": true
+     },
+     {
+      "text": "Doosra leader aane se stock records ka key order bigad jaata hai.",
+      "why": "Storage order se yeh tay nahi hota ki leaders competing updates kaise resolve karenge."
+     },
+     {
+      "text": "Har leader ka durable log dono stock changes ko jod dega.",
+      "why": "Logs recovery ke liye local changes bachate hain. Proposed conflict rule phir bhi ek hi value chunta hai."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-2.2-est-1",
+    "prompt": "Page writes ka size changed record data se kitne guna hai?",
+    "given": [
+     "Ek batch mein 600 records badalte hain, har record 128 bytes ka hai.",
+     "Har change alag page ko touch karta hai. Har page ek baar likha jaata hai aur 4,096 bytes ka hai.",
+     "Log aur baaki disk work ko ignore karo."
+    ],
+    "unit": "x",
+    "answer": 32,
+    "tolerance": 0.05,
+    "working": [
+     "Changed data = 600 × 128 = 76,800 bytes.",
+     "Page writes = 600 × 4,096 = 2,457,600 bytes.",
+     "2,457,600 ÷ 76,800 = 32 guna."
+    ]
+   },
+   {
+    "id": "adv-2.2-est-2",
+    "prompt": "Successful write group ke saath overlap pakka karne ke liye sabse chhota read group kitna hoga?",
+    "given": [
+     "Is key ke liye 7 fixed replicas hain.",
+     "4 alag replicas save kar lein toh write successful hai.",
+     "Reads usi replica set ko use karti hain. Overlap ke liye R + W > N chahiye."
+    ],
+    "unit": "replicas",
+    "answer": 4,
+    "tolerance": 0.05,
+    "working": [
+     "W = 4 aur N = 7 rakho toh R + 4 > 7 milta hai.",
+     "R ko 3 se bada hona hai, isliye sabse chhota whole number 4 hai."
+    ]
+   }
+  ],
+  "build": {
+   "title": "LSM engine mein parcel scan ka safar dekho",
+   "intro": "Har storage job ko uska kaam karne wale mechanism se match karo.",
+   "given": "Hub ek naya parcel scan record karta hai. Baad mein support uski key kai sorted files mein dhoondhta hai.",
+   "rows": [
+    [
+     "record",
+     "hold",
+     "write"
+    ],
+    [
+     "skip",
+     "verify",
+     "merge"
+    ]
+   ],
+   "rowLabels": [
+    "Scan lo",
+    "Files padho aur maintain karo"
+   ],
+   "slots": {
+    "record": {
+     "role": "Memory update se pehle recovery record append karo",
+     "answer": "wal"
+    },
+    "hold": {
+     "role": "Incoming records ko memory mein sorted rakho",
+     "answer": "memtable"
+    },
+    "write": {
+     "role": "Poora memory batch ek nayi sorted file mein likho",
+     "answer": "flush"
+    },
+    "skip": {
+     "role": "Jin files mein yeh key ho hi nahi sakti unhe skip karo",
+     "answer": "bloom"
+    },
+    "verify": {
+     "role": "Check karo ki possible match sach mein hai ya nahi",
+     "answer": "lookup"
+    },
+    "merge": {
+     "role": "Background mein purani sorted files ko milao",
+     "answer": "compaction"
+    }
+   },
+   "chips": [
+    {
+     "id": "lookup",
+     "label": "File lookup",
+     "does": "candidate file ke andar actual key check karne ke liye"
+    },
+    {
+     "id": "tombstone",
+     "label": "Tombstone",
+     "does": "record ko deleted mark karne ke liye"
+    },
+    {
+     "id": "wal",
+     "label": "Write ahead log",
+     "does": "crash recovery ke liye changes record karne ke liye"
+    },
+    {
+     "id": "bloom",
+     "label": "Bloom filter",
+     "does": "jahan key pakka nahi hai woh files skip karne ke liye"
+    },
+    {
+     "id": "compaction",
+     "label": "Compaction",
+     "does": "sorted files milane aur hatane layak purane versions saaf karne ke liye"
+    },
+    {
+     "id": "memtable",
+     "label": "Memtable",
+     "does": "recent writes memory mein sorted order mein rakhne ke liye"
+    },
+    {
+     "id": "plan",
+     "label": "EXPLAIN",
+     "does": "query ka planned access path dikhane ke liye"
+    },
+    {
+     "id": "flush",
+     "label": "Memtable flush",
+     "does": "sorted memory batch disk par likhne ke liye"
+    }
+   ],
+   "done": "Flush se pehle scan log aur memtable mein jaata hai. Filter file ko rule out kar sakta hai, lekin possible match ke liye lookup chahiye. Compaction bhi disk capacity use karta hai."
+  },
+  "canvas": {
+   "title": "Leader fail hone par confirmed reservations bachao",
+   "brief": "Customer app se reservation submit karta hai. Ek database writes leta hai. Do followers ko uske log ki copies chahiye. Confirmation se pehle ek follower ko change save karna hai, doosra baad mein catch up kar sakta hai. Request aur log delivery ke paths banao.",
+   "parts": [
+    "client",
+    "server",
+    "database",
+    "replica",
+    "cache",
+    "queue"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "customer",
+      "part": "client",
+      "x": 0.1,
+      "y": 0.5
+     },
+     {
+      "id": "app",
+      "part": "server",
+      "x": 0.35,
+      "y": 0.5
+     },
+     {
+      "id": "leader",
+      "part": "database",
+      "x": 0.6,
+      "y": 0.5
+     },
+     {
+      "id": "sync",
+      "part": "replica",
+      "x": 0.87,
+      "y": 0.27
+     },
+     {
+      "id": "async",
+      "part": "replica",
+      "x": 0.87,
+      "y": 0.73
+     }
+    ],
+    "edges": [
+     [
+      "customer",
+      "app"
+     ],
+     [
+      "app",
+      "leader"
+     ],
+     [
+      "leader",
+      "sync"
+     ],
+     [
+      "leader",
+      "async"
+     ]
+    ]
+   },
+   "why": {
+    "database>replica": "Leader log bhejta hai aur confirm karne se pehle is follower ke change save karne ka wait karta hai.",
+    "server>database": "App transaction ko single write leader ke paas bhejta hai.",
+    "client>server": "Customer reservation request app ko bhejta hai."
+   },
+   "done": "Leader ek durable follower copy ka wait karta hai. Leader fail ho toh us follower ko promote karo jiske paas saari confirmed reservations hain."
+  },
+  "design": {
+   "title": "Live auction app ka storage design karo",
+   "brief": "App viewer reactions aur final sales record karta hai. Dono ke liye storage, keys aur replication chuno. Samjhao ki load mein design kaise check karoge.",
+   "constraints": [
+    "Peak par 3,000 auctions mein har second 60,000 reactions aate hain. Load test mein alag alag pages ki writes se current disk saturate ho jaati hai.",
+    "Viewers ek auction ke pichhle 30 minute ke reactions time order mein dekhte hain. Auction 8 ghante chal sakta hai.",
+    "Har final sale mein 2 records saath badalte hain, item aur sale. Staff ID aur time range se sales dhoondhta hai.",
+    "Har record ki 3 copies rakho. Ek leader fail ho toh confirmed sale bachni chahiye. Thodi der ke liye purani reaction list chalegi."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Workloads alag karo",
+     "points": [
+      "Reactions ke liye LSM engine lo. Sorted batch writes se alag alag pages update karne ki measured cost kam ho sakti hai.",
+      "Item aur sale ko saath update karne ke liye SQL transaction lo. Sale ID aur sale time par B-tree indexes dono lookups mein help karte hain."
+     ]
+    },
+    {
+     "heading": "Reaction key chuno",
+     "points": [
+      "PRIMARY KEY ((auction_id, hour_bucket), reacted_at, id) use karo. Har bucket timeline ke ek specific ghante ko identify karta hai.",
+      "Partition key auction ke data ko time ke hisaab se alag partitions mein baantti hai taaki ek partition bahut bada na ho. Har partition ke andar timestamp se sort karo aur same timestamp wale records ko alag pehchanne ke liye ID rakho.",
+      "30 minute ki window zyada se zyada do hourly buckets touch karegi. Sabse busy auction ka load alag se check karo."
+     ]
+    },
+    {
+     "heading": "Confirmation rules tay karo",
+     "points": [
+      "Sales ke liye ek leader aur do followers rakho. Leader aur ek follower transaction durably save kar lein tab confirm karo.",
+      "Saari confirmed sales wale follower ko promote karo. Peeche chal raha follower is role ke liye unsafe hai.",
+      "Reactions ke liye ek option leaderless replication hai jahan N = 3, W = 2 aur R = 2 hain. Groups overlap karte hain, lekin concurrent ya incomplete writes se reads phir bhi ulajh sakti hain."
+     ]
+    },
+    {
+     "heading": "Choices test karo",
+     "points": [
+      "Realistic traffic replay karo aur zyada machines jodne se pehle har machine ki write aur data capacity measure karo.",
+      "Pending compactions aur har read mein khulne wali files track karo. Merges ke liye disk space aur speed bachao.",
+      "Dono sales queries par EXPLAIN use karo aur tay karo ki database incidents kaun sambhalega."
+     ]
+    }
+   ],
+   "checklist": [
+    "Maine har storage choice ko writes, reads aur correctness ki zaroorat se joda.",
+    "Maine dikhaya ki read ek hourly bucket se doosre mein kaise jaati hai.",
+    "Maine samjhaya ki sale kab confirm hogi aur kaunsi copy leader ban sakti hai.",
+    "Maine samjhaya ki replica overlap kya guarantee karta hai aur uski limit kya hai.",
+    "Maine load test, query plans aur compaction checks include kiye."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"Agar existing SQL database peak load aaraam se sambhaal le toh?\"",
+    "answer": [
+     "Realistic tests mein read aur write needs poori hon toh workload SQL mein rakho.",
+     "Doosra engine jodne se pehle measured bottleneck aur use sambhalne wali team identify karo."
+    ],
+    "say": "\"Jab tak SQL workload sambhaal raha hai, main use hi rakhunga aur measurements mein dikkat dikhe toh choice dobara dekhunga.\""
+   },
+   {
+    "q": "\"Agar Bloom filter ke hisaab se key chaar files mein ho sakti hai toh?\"",
+    "answer": [
+     "Possible match false positive ho sakta hai. Relevant version dhoondhne ke liye zaroorat ke hisaab se candidate files check karo.",
+     "Definite negative wali files skip karo. Har read mein khulne wali files aur compaction backlog track karo."
+    ],
+    "say": "\"Bloom filter file ko rule out kar sakta hai, lekin possible match mujhe verify karna padega.\""
+   },
+   {
+    "q": "\"Agar sale confirm karte hi leader fail ho jaaye aur ek follower peeche ho toh?\"",
+    "answer": [
+     "Check karo ki bachi hui kis copy mein last sale samet saari confirmed sales hain.",
+     "Us copy ko promote karo. Agar kisi bhi bachi copy ka complete hona verify nahi ho raha toh safe promotion ka bharosa nahi hai."
+    ],
+    "say": "\"Naya leader chunne se pehle main confirmed sales verify karunga, chahe doosra follower jaldi response de.\""
+   }
+  ],
+  "interview": [
+   "Main pehle poochunga ki writes kitni tez aati hain, log kaunsi keys aur ranges padhte hain, aur failure mein kya bachna zaroori hai. Auction mein reactions aur final sales ke jawab kaafi alag honge.",
+   "Final sale ke liye main item aur sale ek SQL transaction mein update karunga, EXPLAIN se ID aur time indexes ka use check karunga, aur leader aur ek follower ke durably save karne par confirm karunga. Failover mein check karunga ki naye leader ke paas saari confirmed sales hain.",
+   "Agar reaction writes alag alag pages par jaakar disk saturate kar dein, toh main LSM engine test karunga jo har change log karta hai, records memory mein sort karta hai aur batches disk par likhta hai. Main auction aur hour se partition karunga, phir time aur ID se order karunga taaki chhoti history ke liye kam buckets padhni padein.",
+   "Teen fixed reaction replicas mein do se read aur do par write karne se overlap milta hai, lekin clock differences aur concurrent writes result ko affect kar sakti hain. Machines jodne se pehle main realistic traffic test karunga, har read mein khulne wali files measure karunga aur compaction ke liye disk capacity bachaunga."
+  ],
+  "cheatsheet": {
+   "title": "Workload dekh kar storage aur replication chuno",
+   "points": [
+    "Crash recovery ke liye confirm karne se pehle WAL change aur commit record durably save karo. Table pages baad mein likhe ja sakte hain.",
+    "B-tree indexes key aur range lookups mein help karte hain. Alag alag jagah chhote updates se poore pages likhne pad sakte hain.",
+    "EXPLAIN plan dikhata hai. EXPLAIN ANALYZE query chala deta hai, UPDATE ya DELETE bhi.",
+    "LSM engines sorted memory batches flush karte hain. Bloom filters definite misses skip karte hain. Compaction ko disk capacity chahiye aur woh eligible tombstones hata sakta hai.",
+    "Critical transactions ke liye durable follower copy ka wait karo aur complete copy ko promote karo. Multiple leaders ke liye conflict rule chahiye.",
+    "Fixed replica set mein R + W > N se overlap milta hai. Clock differences, concurrent edits aur partial writes phir bhi matter karti hain."
+   ]
+  }
+ }
+}

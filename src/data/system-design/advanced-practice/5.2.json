@@ -1,0 +1,928 @@
+{
+ "en": {
+  "pre": [
+   {
+    "id": "adv-5.2-pre-1",
+    "scenario": "A college chatbot cannot find the hostel rules. You open the PDF and can read them clearly, but you cannot select a single word.",
+    "prompt": "What would you check first?",
+    "choices": [
+     {
+      "text": "Check whether the page is an image.",
+      "why": "A page can look readable to you while containing no searchable text.",
+      "best": true
+     },
+     {
+      "text": "Check whether the chatbot needs more memory.",
+      "why": "More memory cannot make words inside a photo searchable by itself."
+     },
+     {
+      "text": "Check whether the search returns enough results.",
+      "why": "Returning more results helps when the relevant text is already searchable."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.2-pre-2",
+    "scenario": "An employee asks about their travel allowance. Search picks eight matching passages across the company. All eight belong to other employees, so the app removes them.",
+    "prompt": "Which change gives this employee the best chance of finding their allowance?",
+    "choices": [
+     {
+      "text": "Pick sixteen company-wide matches before filtering them.",
+      "why": "All sixteen could still belong to other employees."
+     },
+     {
+      "text": "Search within the records this employee can access.",
+      "why": "Other employees' records can no longer crowd out the relevant passage.",
+      "best": true
+     },
+     {
+      "text": "Ask the employee to rephrase their allowance question.",
+      "why": "A clearer question can still match several employees' records equally well."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-5.2-post-1",
+    "scenario": "An interviewer shows you a scanned equipment catalogue. The extracted text reads 'Pump, Motor, 12, 18, months, months'. The original table has columns for item and warranty. Users need a warranty and its source.",
+    "prompt": "How would you prepare this table for search?",
+    "choices": [
+     {
+      "text": "Save each column separately with its heading and page number.",
+      "why": "A search result for the pump could omit the column containing its warranty."
+     },
+     {
+      "text": "Split the extracted text into equal pieces with page numbers.",
+      "why": "Equal cuts preserve the broken reading order and can separate related values further."
+     },
+     {
+      "text": "Save labelled rows with the table heading and page number.",
+      "why": "A row like 'Item Pump, Warranty 12 months' keeps the relationship intact. The heading and page let users check it.",
+      "best": true
+     },
+     {
+      "text": "Keep the flattened text together with the original table heading.",
+      "why": "Keeping the text together still leaves the search system to guess which number belongs to each item."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.2-post-2",
+    "scenario": "An interviewer asks about a public archive with 3 crore searchable pieces. Its IVF index opens four nearby groups per query. Tests show that several missed answers sit in the next few groups. There is room for slightly slower searches.",
+    "prompt": "Which experiment directly tests the suspected cause?",
+    "choices": [
+     {
+      "text": "Open more groups and measure recall and latency.",
+      "why": "Searching more groups can recover missed pieces. Measure how much extra time that takes.",
+      "best": true
+     },
+     {
+      "text": "Return more results from the same four groups.",
+      "why": "A longer result list cannot include pieces in groups the search skipped."
+     },
+     {
+      "text": "Store smaller vectors and keep four groups open.",
+      "why": "Using fewer bytes saves memory. It does not directly test whether skipped groups caused the misses."
+     },
+     {
+      "text": "Recheck the current candidates with full disk vectors.",
+      "why": "Rechecking can improve the order of selected candidates. It cannot recover a candidate that was skipped."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.2-post-3",
+    "scenario": "On call, you see 'LIMIT 8, returned 0' for a signed-in vendor. The server verified access to contract 731, which has 140 pieces. EXPLAIN shows a global HNSW search followed by a contract_id filter.",
+    "prompt": "Which fix makes the search consider all 140 permitted pieces?",
+    "choices": [
+     {
+      "text": "Raise the SQL result limit and keep the global HNSW plan.",
+      "why": "A higher limit requests more rows. The global candidate set can still miss the contract."
+     },
+     {
+      "text": "Increase HNSW search breadth and filter the global candidates afterward.",
+      "why": "A wider search may find more matches without covering every piece of this contract."
+     },
+     {
+      "text": "Enable iterative HNSW scanning and stop at eight matching rows.",
+      "why": "The scan can stop after eight matches or hit its scan limit before examining all 140."
+     },
+     {
+      "text": "Index contract_id and verify an exact search within that contract.",
+      "why": "Use EXPLAIN to confirm that the database selects the 140 rows first and compares each with the query.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-5.2-post-4",
+    "scenario": "Your team checks 240 real questions with one verified source page each. The top ten miss 36 pages. You trace 8 misses to scans, 19 to broken rows and 9 to search. Each fix takes similar effort.",
+    "prompt": "Which change should the team test first to address the largest group of misses?",
+    "choices": [
+     {
+      "text": "Tune the search index to explore more candidates.",
+      "why": "Nine misses came from search. Better candidate selection cannot restore broken rows."
+     },
+     {
+      "text": "Repair row extraction and rerun the same questions.",
+      "why": "Broken rows account for 19 of the 36 misses. Retesting shows how many pages the fix recovers.",
+      "best": true
+     },
+     {
+      "text": "Review uncertain OCR lines and repeat the scan tests.",
+      "why": "This targets eight misses, a smaller group than the broken rows."
+     },
+     {
+      "text": "Give the answer model more of the top ten pieces.",
+      "why": "For these 36 questions, the verified page is absent from the entire top ten."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.2-post-5",
+    "scenario": "In a design review, a team proposes replacing an embedding model. Both models produce 768 numbers. The team will overwrite old vectors in one live index in batches and switch queries to the new model immediately.",
+    "prompt": "Which flaw can make search unreliable during the change?",
+    "choices": [
+     {
+      "text": "The same vector length makes the two models return identical rankings.",
+      "why": "The number of values tells you the vector size. Different models can rank passages differently."
+     },
+     {
+      "text": "Batch updates force the search engine to compare every stored piece.",
+      "why": "Updating in batches does not itself force a full scan."
+     },
+     {
+      "text": "New query vectors may be incompatible with the remaining old vectors.",
+      "why": "Equal length does not ensure a shared meaning for the numbers. Use separate indexes and match each query model to its index.",
+      "best": true
+     },
+     {
+      "text": "Separate indexes would prevent new documents from appearing in both searches.",
+      "why": "The team can apply additions, edits and deletions to both indexes while checking versions."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-5.2-est-1",
+    "prompt": "How many GB would the raw vectors occupy before adding index overhead?",
+    "given": [
+     "There are 12 lakh manuals with 25 pieces each.",
+     "Each piece has 800 numbers at 4 bytes each.",
+     "Use 1 GB = 1,000,000,000 bytes."
+    ],
+    "unit": "GB",
+    "answer": 96,
+    "tolerance": 0.05,
+    "working": [
+     "1,200,000 × 25 = 30,000,000 pieces.",
+     "800 × 4 = 3,200 bytes per piece.",
+     "30,000,000 × 3,200 = 96,000,000,000 bytes = 96 GB."
+    ]
+   },
+   {
+    "id": "adv-5.2-est-2",
+    "prompt": "What is recall at ten as a percentage for this test?",
+    "given": [
+     "Reviewers marked one correct page for each of 320 questions.",
+     "For 48 questions, the correct page was missing from the top ten."
+    ],
+    "unit": "%",
+    "answer": 85,
+    "tolerance": 0.05,
+    "working": [
+     "320 - 48 = 272 questions with the correct page in the top ten.",
+     "272 ÷ 320 × 100 = 85%."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Make a scanned parts manual searchable",
+   "intro": "Match each job to the step that handles it. Keep the source easy to verify.",
+   "given": "A repair network uploads a batch of scanned manuals. Some files fail repeatedly. A spare parts table spans two pages.",
+   "rows": [
+    [
+     "pending",
+     "failed"
+    ],
+    [
+     "read",
+     "check"
+    ],
+    [
+     "bind",
+     "cite"
+    ]
+   ],
+   "rowLabels": [
+    "Handle the batch",
+    "Read the scans",
+    "Prepare the evidence"
+   ],
+   "slots": {
+    "pending": {
+     "role": "Hold incoming jobs until a worker is available",
+     "answer": "queue"
+    },
+    "failed": {
+     "role": "Keep repeated failures out of the active batch",
+     "answer": "isolate"
+    },
+    "read": {
+     "role": "Turn page images into text",
+     "answer": "ocr"
+    },
+    "check": {
+     "role": "Resolve doubtful lines against the original image",
+     "answer": "review"
+    },
+    "bind": {
+     "role": "Keep each part number linked to its dimensions",
+     "answer": "rows"
+    },
+    "cite": {
+     "role": "Let readers locate the exact source in the manual",
+     "answer": "source"
+    }
+   },
+   "chips": [
+    {
+     "id": "isolate",
+     "label": "Failed file isolation",
+     "does": "setting aside files that repeatedly fail processing"
+    },
+    {
+     "id": "queue",
+     "label": "Job queue",
+     "does": "holding work that is waiting for workers"
+    },
+    {
+     "id": "rewrite",
+     "label": "Query rewrite",
+     "does": "making a follow-up question clear using chat history"
+    },
+    {
+     "id": "ivf",
+     "label": "IVF index",
+     "does": "searching nearby groups of vectors"
+    },
+    {
+     "id": "review",
+     "label": "Human review",
+     "does": "checking uncertain readings against the scan"
+    },
+    {
+     "id": "rows",
+     "label": "Labelled table rows",
+     "does": "keeping values with their column names in each row"
+    },
+    {
+     "id": "ocr",
+     "label": "OCR",
+     "does": "reading words from a page image"
+    },
+    {
+     "id": "source",
+     "label": "Page and heading",
+     "does": "pointing readers to the original passage"
+    }
+   ],
+   "done": "Workers can keep processing the batch. Each searchable row carries its meaning and a way back to the manual."
+  },
+  "canvas": {
+   "title": "Draw the manual ingestion flow",
+   "brief": "A workshop uploads scanned manuals through an app. Show where the app accepts uploads, where jobs wait, what reads the scans and where searchable rows with page references are saved. Each job carries its scan.",
+   "parts": [
+    "client",
+    "server",
+    "queue",
+    "worker",
+    "database",
+    "cache",
+    "cdn"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "app",
+      "part": "client",
+      "x": 0.12,
+      "y": 0.25
+     },
+     {
+      "id": "api",
+      "part": "server",
+      "x": 0.5,
+      "y": 0.25
+     },
+     {
+      "id": "jobs",
+      "part": "queue",
+      "x": 0.88,
+      "y": 0.25
+     },
+     {
+      "id": "reader",
+      "part": "worker",
+      "x": 0.88,
+      "y": 0.73
+     },
+     {
+      "id": "pieces",
+      "part": "database",
+      "x": 0.5,
+      "y": 0.73
+     }
+    ],
+    "edges": [
+     [
+      "app",
+      "api"
+     ],
+     [
+      "api",
+      "jobs"
+     ],
+     [
+      "jobs",
+      "reader"
+     ],
+     [
+      "reader",
+      "pieces"
+     ]
+    ]
+   },
+   "why": {
+    "worker>database": "The worker saves labelled rows with their page numbers and headings for search.",
+    "queue>worker": "The queue delivers a scan to an available worker for OCR and table extraction.",
+    "server>queue": "The server submits a reading job so uploads can wait for processing.",
+    "client>server": "The workshop sends the manual to the app server."
+   },
+   "done": "Trace one scan from upload to a searchable row. Explain where you would set aside a file that keeps failing."
+  },
+  "design": {
+   "title": "Design search for a fleet repair assistant",
+   "brief": "A mechanic asks whether a vehicle's service agreement covers a brake repair, then asks 'And how long is it covered for?' Sketch how the assistant would find the evidence, handle the follow-up and show the source.",
+   "constraints": [
+    "The archive has 8 lakh scanned agreements. Some tables span 2 pages.",
+    "The mechanic can access 1 agreement containing 160 pieces.",
+    "The shared repair manuals contain 60 lakh pieces. The vector memory budget is tight.",
+    "Reviewers have labelled 300 questions with 1 correct page each. The answer model receives the top 4 pieces."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Check what the scans contain",
+     "points": [
+      "Inspect varied samples, including tables that continue onto another page. Test OCR confidence against verified readings.",
+      "Use a queue and workers. Send uncertain lines for review and set repeated failures aside.",
+      "Keep each repair with its labelled coverage and duration. Preserve the page and heading, and split long text at headings."
+     ]
+    },
+    {
+     "heading": "Choose the search scope",
+     "points": [
+      "Identify the mechanic from the login. Verify agreement access on the server before retrieving private pieces.",
+      "Select the permitted agreement by ID and compare all 160 pieces directly. Check the query plan.",
+      "For shared manuals, try IVF and measure the effect of opening more groups. HNSW is another option if its extra memory fits.",
+      "If needed, keep one-byte values in RAM and recheck finalists with full vectors on disk. Measure the extra latency."
+     ]
+    },
+    {
+     "heading": "Resolve the follow-up",
+     "points": [
+      "Use the earlier exchange to name the repair and agreement in the duration question when the reference is clear.",
+      "Save both versions to catch changed meaning. Search the original too when it contains useful terms.",
+      "Show the page and table heading with the answer so the mechanic can check the duration."
+     ]
+    },
+    {
+     "heading": "Find where answers go missing",
+     "points": [
+      "Measure recall at ten on all 300 questions. Also check how often the correct page reaches the top four.",
+      "Count misses caused by scans, broken tables and search. Start with the largest group if effort is comparable.",
+      "Check final answers separately, including cases where the model received the correct page."
+     ]
+    }
+   ],
+   "checklist": [
+    "I kept each repair linked to its duration and source.",
+    "I verified access before searching private records.",
+    "I explained why the two collections need different search methods.",
+    "I kept the original question to check the rewrite.",
+    "I measured page retrieval and final answer quality separately."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"What if the correct page ranks seventh, but the answer model sees four pieces?\"",
+    "answer": [
+     "This counts as a hit at ten. The model still misses the evidence if no earlier piece contains it.",
+     "Track the page's rank and recall at four. Check final answers separately."
+    ],
+    "say": "\"I would measure how often the evidence actually reaches the model, alongside recall at ten.\""
+   },
+   {
+    "q": "\"What if a filtered HNSW search over shared manuals returns three matches when we ask for ten?\"",
+    "answer": [
+     "Check whether filtering removes most candidates after the initial search.",
+     "Try hnsw.iterative_scan = strict_order so the index can keep looking for more matches.",
+     "The scan can hit hnsw.max_scan_tuples. Log short results and check the configured limit."
+    ],
+    "say": "\"I would try an iterative scan and log short results because the scan can stop before it finds ten matches.\""
+   },
+   {
+    "q": "\"What if a manual is deleted while we rebuild the index for a new embedding model?\"",
+    "answer": [
+     "Apply the deletion to both indexes. Check versions so an older rebuild job cannot restore the deleted copy.",
+     "Use each index's own model for queries. Compare the same real questions and inspect improvements and regressions.",
+     "Keep the old index current for rollback after switching. Budget for rebuilding vectors and running two indexes."
+    ],
+    "say": "\"I would update both indexes and reject stale writes so the rebuild cannot bring a deleted manual back.\""
+   }
+  ],
+  "interview": [
+   "When a document assistant misses an answer, I start with the source page and trace what survived extraction, especially whether OCR read the numbers correctly and each table row kept its column labels, heading and page number.",
+   "I check access on the server before searching, compare every piece directly for a small permitted document, and use an approximate index for a large shared collection, testing how much recall I gain for the extra time or memory.",
+   "For a follow-up, I use the conversation to make the question clear, keep the original to catch changes in meaning, and check whether the evidence ranks high enough to reach the answer model.",
+   "I test real questions against verified pages, group misses by cause and check final answers separately, then use the same questions to compare any new embedding model in a separate index before switching traffic."
+  ],
+  "cheatsheet": {
+   "title": "When document search misses the answer",
+   "points": [
+    "Test OCR confidence on verified scans. Review doubtful lines.",
+    "Keep labelled rows, page numbers and headings together.",
+    "Verify access first. Compare small permitted sets directly.",
+    "HNSW spends memory on links. IVF can miss unopened groups.",
+    "Keep both query versions. Check rank, recall and final answers.",
+    "Switch models with separate indexes, matching query models and version checks."
+   ]
+  }
+ },
+ "hi": {
+  "pre": [
+   {
+    "id": "adv-5.2-pre-1",
+    "scenario": "College ka chatbot hostel rules nahi dhoondh paa raha. Tum PDF kholte ho toh rules saaf dikhte hain, par ek bhi word select nahi hota.",
+    "prompt": "Tum sabse pehle kya check karoge?",
+    "choices": [
+     {
+      "text": "Check karo ki page ek image hai kya.",
+      "why": "Tumhe page saaf dikh sakta hai, par usmein searchable text shayad ho hi nahi.",
+      "best": true
+     },
+     {
+      "text": "Check karo ki chatbot ko aur memory chahiye kya.",
+      "why": "Zyada memory se photo ke andar ke words apne aap searchable nahi banenge."
+     },
+     {
+      "text": "Check karo ki search mein kaafi results aate hain kya.",
+      "why": "Zyada results tab kaam aate hain jab relevant text pehle se searchable ho."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.2-pre-2",
+    "scenario": "Ek employee apne travel allowance ke baare mein poochta hai. Search poori company se aath matching passages laati hai. Saare doosre employees ke hain, toh app unhe hata deta hai.",
+    "prompt": "Kis change se is employee ko apna allowance milne ka sabse achha chance hai?",
+    "choices": [
+     {
+      "text": "Filter karne se pehle company se solah matches lao.",
+      "why": "Solah ke solah matches bhi doosre employees ke ho sakte hain."
+     },
+     {
+      "text": "Un records mein search karo jo employee dekh sakta hai.",
+      "why": "Ab doosre employees ke records relevant passage ki jagah nahi lenge.",
+      "best": true
+     },
+     {
+      "text": "Employee se allowance ka sawaal alag shabdon mein poochhne ko kaho.",
+      "why": "Zyada clear sawaal bhi kai employees ke records se utna hi match kar sakta hai."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-5.2-post-1",
+    "scenario": "Interviewer tumhe ek scanned equipment catalogue dikhata hai. Extracted text hai 'Pump, Motor, 12, 18, months, months'. Original table mein item aur warranty ke columns hain. Users ko warranty aur uska source chahiye.",
+    "prompt": "Tum is table ko search ke liye kaise taiyaar karoge?",
+    "choices": [
+     {
+      "text": "Har column ko uski heading aur page number ke saath alag save karo.",
+      "why": "Pump ke search result mein uski warranty wala column chhoot sakta hai."
+     },
+     {
+      "text": "Extracted text ko barabar pieces mein baanto aur page numbers rakho.",
+      "why": "Barabar cuts se galat reading order bana rahega aur related values aur door ho sakti hain."
+     },
+     {
+      "text": "Labelled rows ko table heading aur page number ke saath save karo.",
+      "why": "'Item Pump, Warranty 12 months' jaisi row se dono ka connection bana rehta hai. Heading aur page se users ise verify kar sakte hain.",
+      "best": true
+     },
+     {
+      "text": "Flattened text ko original table heading ke saath ek jagah rakho.",
+      "why": "Text saath rakhne par bhi search system ko guess karna padega ki kaunsa number kis item ka hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.2-post-2",
+    "scenario": "Interviewer ek public archive ke baare mein poochta hai jismein 3 crore searchable pieces hain. IVF index har query par chaar nearby groups kholta hai. Tests mein kai missed answers agle kuch groups mein mile. Thodi slow search chal sakti hai.",
+    "prompt": "Kaunsa experiment seedha is wajah ko test karega?",
+    "choices": [
+     {
+      "text": "Zyada groups kholo aur recall aur latency maapo.",
+      "why": "Zyada groups search karne se chhoote hue pieces mil sakte hain. Dekho ismein kitna extra time lagta hai.",
+      "best": true
+     },
+     {
+      "text": "Unhi chaar groups se zyada results waapas lao.",
+      "why": "Lambi result list mein bhi skipped groups ke pieces nahi aa sakte."
+     },
+     {
+      "text": "Chhote vectors store karo aur chaar groups hi kholo.",
+      "why": "Kam bytes se memory bachegi. Isse seedha test nahi hoga ki misses skipped groups ki wajah se hue."
+     },
+     {
+      "text": "Maujooda candidates ko disk ke full vectors se dobara check karo.",
+      "why": "Dobara check karne se selected candidates ka order sudhar sakta hai. Jo candidate chhoot gaya tha, woh waapas nahi aayega."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.2-post-3",
+    "scenario": "On call tumhe ek signed-in vendor ke liye 'LIMIT 8, returned 0' dikhta hai. Server ne contract 731 ka access verify kiya hai. Usmein 140 pieces hain. EXPLAIN mein global HNSW search ke baad contract_id filter lag raha hai.",
+    "prompt": "Kis fix se search saare 140 permitted pieces ko consider karegi?",
+    "choices": [
+     {
+      "text": "SQL result limit badhao aur global HNSW plan rehne do.",
+      "why": "Badi limit zyada rows maangti hai. Global candidates mein contract phir bhi chhoot sakta hai."
+     },
+     {
+      "text": "HNSW search ka scope badhao aur global candidates ko baad mein filter karo.",
+      "why": "Wider search se zyada matches mil sakte hain, par contract ka har piece cover hona pakka nahi hai."
+     },
+     {
+      "text": "Iterative HNSW scan chalao aur aath matching rows par ruk jao.",
+      "why": "Scan aath matches par ruk sakta hai ya 140 pieces dekhne se pehle uski scan limit aa sakti hai."
+     },
+     {
+      "text": "contract_id par index banao aur contract ke andar exact search verify karo.",
+      "why": "EXPLAIN se confirm karo ki database pehle 140 rows nikaalta hai aur har row ko query se compare karta hai.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-5.2-post-4",
+    "scenario": "Tumhari team 240 real questions check karti hai. Har sawaal ka ek verified source page hai. Top ten mein 36 pages nahi mile. Inmein 8 misses scans se, 19 broken rows se aur 9 search se hue. Har fix mein lagbhag barabar effort lagega.",
+    "prompt": "Sabse bade group ke misses ko address karne ke liye team pehle kaunsa change test kare?",
+    "choices": [
+     {
+      "text": "Zyada candidates dekhne ke liye search index tune karo.",
+      "why": "Search ki wajah se nau misses hue. Better candidate selection se tooti rows waapas nahi judengi."
+     },
+     {
+      "text": "Row extraction theek karo aur wahi sawaal dobara chalao.",
+      "why": "36 mein se 19 misses tooti rows ki wajah se hue. Dobara test karne se pata chalega ki kitne pages waapas mile.",
+      "best": true
+     },
+     {
+      "text": "Uncertain OCR lines review karo aur scan tests dobara chalao.",
+      "why": "Isse aath misses par kaam hoga. Tooti rows wala group isse bada hai."
+     },
+     {
+      "text": "Answer model ko top ten mein se zyada pieces do.",
+      "why": "In 36 sawaalon ke liye verified page poore top ten mein hi nahi hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.2-post-5",
+    "scenario": "Design review mein team embedding model badalna chahti hai. Dono models 768 numbers banaate hain. Team ek hi live index mein batches mein purane vectors overwrite karegi aur queries turant naye model par bhejegi.",
+    "prompt": "Change ke dauraan kis kami se search unreliable ho sakti hai?",
+    "choices": [
+     {
+      "text": "Same vector length se dono models ki ranking ek jaisi ho jaayegi.",
+      "why": "Values ki ginti vector ka size batati hai. Alag models passages ko alag rank kar sakte hain."
+     },
+     {
+      "text": "Batch updates ki wajah se search engine ko har stored piece compare karna padega.",
+      "why": "Batches mein update karne se apne aap full scan zaroori nahi ho jaata."
+     },
+     {
+      "text": "Naye query vectors bache hue purane vectors se incompatible ho sakte hain.",
+      "why": "Length barabar hone se numbers ka matlab same hona pakka nahi hai. Alag indexes rakho aur har index ke liye usi ka query model use karo.",
+      "best": true
+     },
+     {
+      "text": "Alag indexes se naye documents dono searches mein nahi aa paayenge.",
+      "why": "Team versions check karke additions, edits aur deletions dono indexes mein apply kar sakti hai."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-5.2-est-1",
+    "prompt": "Index ka extra space jodne se pehle raw vectors kitne GB lenge?",
+    "given": [
+     "12 lakh manuals hain aur har manual mein 25 pieces hain.",
+     "Har piece mein 800 numbers hain aur har number 4 bytes ka hai.",
+     "1 GB = 1,000,000,000 bytes maano."
+    ],
+    "unit": "GB",
+    "answer": 96,
+    "tolerance": 0.05,
+    "working": [
+     "1,200,000 × 25 = 30,000,000 pieces.",
+     "800 × 4 = har piece ke liye 3,200 bytes.",
+     "30,000,000 × 3,200 = 96,000,000,000 bytes = 96 GB."
+    ]
+   },
+   {
+    "id": "adv-5.2-est-2",
+    "prompt": "Is test mein recall at ten kitne percent hai?",
+    "given": [
+     "Reviewers ne 320 sawaalon mein se har ek ka ek sahi page mark kiya.",
+     "48 sawaalon mein sahi page top ten mein nahi tha."
+    ],
+    "unit": "%",
+    "answer": 85,
+    "tolerance": 0.05,
+    "working": [
+     "320 - 48 = 272 sawaalon mein sahi page top ten mein tha.",
+     "272 ÷ 320 × 100 = 85%."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Scanned parts manual ko searchable banao",
+   "intro": "Har job ko uske sahi step se match karo. Source ko verify karna aasaan rakho.",
+   "given": "Ek repair network scanned manuals ka batch upload karta hai. Kuch files baar-baar fail hoti hain. Spare parts ki ek table do pages par hai.",
+   "rows": [
+    [
+     "pending",
+     "failed"
+    ],
+    [
+     "read",
+     "check"
+    ],
+    [
+     "bind",
+     "cite"
+    ]
+   ],
+   "rowLabels": [
+    "Batch sambhaalo",
+    "Scans padho",
+    "Saboot taiyaar karo"
+   ],
+   "slots": {
+    "pending": {
+     "role": "Worker milne tak incoming jobs ko rok kar rakho",
+     "answer": "queue"
+    },
+    "failed": {
+     "role": "Baar-baar fail hone wali files active batch se hatao",
+     "answer": "isolate"
+    },
+    "read": {
+     "role": "Page images se text nikaalo",
+     "answer": "ocr"
+    },
+    "check": {
+     "role": "Doubtful lines ko original image se milaakar theek karo",
+     "answer": "review"
+    },
+    "bind": {
+     "role": "Har part number ko uske dimensions ke saath rakho",
+     "answer": "rows"
+    },
+    "cite": {
+     "role": "Readers ko manual mein exact source tak pahunchne do",
+     "answer": "source"
+    }
+   },
+   "chips": [
+    {
+     "id": "isolate",
+     "label": "Failed files alag rakhna",
+     "does": "baar-baar fail hone wali files alag rakhne ke liye"
+    },
+    {
+     "id": "queue",
+     "label": "Job queue",
+     "does": "workers ka wait kar rahe jobs rakhne ke liye"
+    },
+    {
+     "id": "rewrite",
+     "label": "Query rewrite",
+     "does": "chat history se follow-up sawaal clear karne ke liye"
+    },
+    {
+     "id": "ivf",
+     "label": "IVF index",
+     "does": "vectors ke nearby groups search karne ke liye"
+    },
+    {
+     "id": "review",
+     "label": "Human review",
+     "does": "uncertain readings ko scan se milaane ke liye"
+    },
+    {
+     "id": "rows",
+     "label": "Labelled table rows",
+     "does": "har row mein values ko column names ke saath rakhne ke liye"
+    },
+    {
+     "id": "ocr",
+     "label": "OCR",
+     "does": "page image se words padhne ke liye"
+    },
+    {
+     "id": "source",
+     "label": "Page aur heading",
+     "does": "readers ko original passage tak le jaane ke liye"
+    }
+   ],
+   "done": "Workers batch par kaam jaari rakh sakte hain. Har searchable row mein values ka matlab aur manual ka source dono milte hain."
+  },
+  "canvas": {
+   "title": "Manual ingestion ka flow banao",
+   "brief": "Ek workshop app se scanned manuals upload karti hai. Dikhao ki app uploads kahaan leti hai, jobs kahaan wait karte hain, scans kaun padhta hai aur page references waali searchable rows kahaan save hoti hain. Har job mein uska scan hai.",
+   "parts": [
+    "client",
+    "server",
+    "queue",
+    "worker",
+    "database",
+    "cache",
+    "cdn"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "app",
+      "part": "client",
+      "x": 0.12,
+      "y": 0.25
+     },
+     {
+      "id": "api",
+      "part": "server",
+      "x": 0.5,
+      "y": 0.25
+     },
+     {
+      "id": "jobs",
+      "part": "queue",
+      "x": 0.88,
+      "y": 0.25
+     },
+     {
+      "id": "reader",
+      "part": "worker",
+      "x": 0.88,
+      "y": 0.73
+     },
+     {
+      "id": "pieces",
+      "part": "database",
+      "x": 0.5,
+      "y": 0.73
+     }
+    ],
+    "edges": [
+     [
+      "app",
+      "api"
+     ],
+     [
+      "api",
+      "jobs"
+     ],
+     [
+      "jobs",
+      "reader"
+     ],
+     [
+      "reader",
+      "pieces"
+     ]
+    ]
+   },
+   "why": {
+    "worker>database": "Worker search ke liye labelled rows ko page numbers aur headings ke saath save karta hai.",
+    "queue>worker": "Queue available worker ko OCR aur table extraction ke liye scan deti hai.",
+    "server>queue": "Server reading job bhejta hai taaki uploads processing ke liye wait kar sakein.",
+    "client>server": "Workshop manual ko app server par bhejti hai."
+   },
+   "done": "Ek scan ko upload se searchable row tak trace karo. Batao ki baar-baar fail hone wali file ko kahaan alag rakhoge."
+  },
+  "design": {
+   "title": "Fleet repair assistant ke liye search design karo",
+   "brief": "Ek mechanic poochta hai ki vehicle ke service agreement mein brake repair cover hota hai kya. Phir woh poochta hai 'Aur ye kitne time tak cover hota hai?' Sketch karo ki assistant saboot kaise dhoondhega, follow-up kaise sambhaalega aur source kaise dikhayega.",
+   "constraints": [
+    "Archive mein 8 lakh scanned agreements hain. Kuch tables 2 pages par hain.",
+    "Mechanic ko 1 agreement ka access hai jismein 160 pieces hain.",
+    "Shared repair manuals mein 60 lakh pieces hain. Vectors ke liye memory kam hai.",
+    "Reviewers ne 300 sawaalon ke liye har sawaal ka 1 sahi page mark kiya hai. Answer model ko top 4 pieces milte hain."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Scans mein kya hai, check karo",
+     "points": [
+      "Alag-alag samples dekho, jinmein agle page tak chalne wali tables bhi hon. OCR confidence ko verified readings se check karo.",
+      "Queue aur workers use karo. Uncertain lines review ke liye bhejo aur baar-baar fail hone wali files alag rakho.",
+      "Har repair ke saath labelled coverage aur duration rakho. Page aur heading saath rakho aur lamba text headings par split karo."
+     ]
+    },
+    {
+     "heading": "Search ka scope chuno",
+     "points": [
+      "Login se mechanic ko pehchaano. Private pieces laane se pehle server par agreement ka access verify karo.",
+      "ID se permitted agreement nikaalo aur saare 160 pieces seedhe compare karo. Query plan check karo.",
+      "Shared manuals ke liye IVF try karo aur zyada groups kholne ka asar maapo. Extra memory fit ho toh HNSW bhi ek option hai.",
+      "Zaroorat ho toh RAM mein one-byte values rakho aur final candidates ko disk ke full vectors se dobara check karo. Extra latency maapo."
+     ]
+    },
+    {
+     "heading": "Follow-up ka matlab samjho",
+     "points": [
+      "Jab reference clear ho, pichhli baat se duration waale sawaal mein repair aur agreement ka naam jodo.",
+      "Matlab badla hai ya nahi, ye dekhne ke liye dono versions save karo. Original mein useful terms hon toh usse bhi search karo.",
+      "Answer ke saath page aur table heading dikhao taaki mechanic duration verify kar sake."
+     ]
+    },
+    {
+     "heading": "Dhoondho ki jawab kahaan chhoot rahe hain",
+     "points": [
+      "Saare 300 sawaalon par recall at ten maapo. Ye bhi dekho ki sahi page kitni baar top four tak pahunchta hai.",
+      "Scans, tooti tables aur search se hue misses alag gino. Effort barabar ho toh sabse bade group se shuru karo.",
+      "Final answers alag se check karo, un cases mein bhi jahaan model ko sahi page mila tha."
+     ]
+    }
+   ],
+   "checklist": [
+    "Maine har repair ko uski duration aur source ke saath rakha.",
+    "Maine private records search karne se pehle access verify kiya.",
+    "Maine samjhaya ki dono collections ke liye alag search methods kyun chahiye.",
+    "Maine rewrite check karne ke liye original sawaal rakha.",
+    "Maine page retrieval aur final answer quality alag-alag maapi."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"Agar sahi page saatve number par hai, par answer model ko chaar pieces milte hain, toh kya hoga?\"",
+    "answer": [
+     "Ye top ten mein hit hai. Agar pehle ke kisi piece mein saboot nahi hai toh model ko woh phir bhi nahi milega.",
+     "Page ki rank aur recall at four track karo. Final answers alag se check karo."
+    ],
+    "say": "\"Main recall at ten ke saath ye bhi maapunga ki saboot kitni baar model tak pahunchta hai.\""
+   },
+   {
+    "q": "\"Agar shared manuals par filtered HNSW search mein das maangne par teen matches milein toh kya karoge?\"",
+    "answer": [
+     "Check karo ki initial search ke baad filter zyaadatar candidates ko hata raha hai kya.",
+     "hnsw.iterative_scan = strict_order try karo taaki index aur matches dhoondh sake.",
+     "Scan hnsw.max_scan_tuples ki limit tak pahunch sakta hai. Kam results ko log karo aur configured limit check karo."
+    ],
+    "say": "\"Main iterative scan try karunga aur kam results log karunga kyunki scan das matches milne se pehle ruk sakta hai.\""
+   },
+   {
+    "q": "\"Agar naye embedding model ke liye index rebuild karte waqt manual delete ho jaaye toh kya karoge?\"",
+    "answer": [
+     "Deletion dono indexes mein apply karo. Versions check karo taaki purana rebuild job deleted copy waapas na le aaye.",
+     "Queries ke liye har index ka apna model use karo. Wahi real sawaal compare karo aur dekho kahaan results sudhre ya bigde.",
+     "Switch ke baad rollback ke liye purana index updated rakho. Vectors dobara banaane aur do indexes chalaane ka kharcha jodo."
+    ],
+    "say": "\"Main dono indexes update karunga aur stale writes reject karunga taaki rebuild deleted manual ko waapas na laaye.\""
+   }
+  ],
+  "interview": [
+   "Jab document assistant koi jawab miss karta hai, main source page se shuru karke dekhta hoon ki extraction ke baad kya bacha, khaaskar OCR ne numbers sahi padhe ya nahi aur har table row ke saath column labels, heading aur page number rahe ya nahi.",
+   "Main search se pehle server par access check karta hoon, chhote permitted document ka har piece seedhe compare karta hoon aur bade shared collection ke liye approximate index use karke dekhta hoon ki extra time ya memory se recall kitna badhta hai.",
+   "Follow-up ke liye main pichhli baat se sawaal clear karta hoon, matlab mein badlaav pakadne ke liye original rakhta hoon aur dekhta hoon ki saboot ki rank itni achhi hai kya ki woh answer model tak pahunche.",
+   "Main real sawaalon ko verified pages se check karta hoon, misses ko wajah ke hisaab se group karta hoon aur final answers alag se jaanchta hoon, phir traffic switch karne se pehle naye embedding model ko alag index mein unhi sawaalon par compare karta hoon."
+  ],
+  "cheatsheet": {
+   "title": "Jab document search jawab miss kare",
+   "points": [
+    "Verified scans par OCR confidence test karo. Doubtful lines review karo.",
+    "Labelled rows, page numbers aur headings saath rakho.",
+    "Pehle access verify karo. Chhote permitted sets seedhe compare karo.",
+    "HNSW links ke liye memory leta hai. IVF mein band groups ke pieces chhoot sakte hain.",
+    "Query ke dono versions rakho. Rank, recall aur final answers check karo.",
+    "Model badalte waqt alag indexes, matching query models aur version checks use karo."
+   ]
+  }
+ }
+}

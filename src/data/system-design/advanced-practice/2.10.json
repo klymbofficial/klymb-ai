@@ -1,0 +1,926 @@
+{
+ "en": {
+  "pre": [
+   {
+    "id": "adv-2.10-pre-1",
+    "scenario": "A ticket app has 8 lakh users. A new seat picker might fail on some phones.",
+    "prompt": "How would you limit how many users see the bug while you check for it?",
+    "choices": [
+     {
+      "text": "Give a small fixed group the new picker.",
+      "why": "The rest keep using the old picker while you check whether bookings work.",
+      "best": true
+     },
+     {
+      "text": "Give everyone the new picker during low traffic.",
+      "why": "Fewer people may be online, but every active user gets the untested change."
+     },
+     {
+      "text": "Add more servers before everyone gets the picker.",
+      "why": "Extra capacity won't fix a bug on the phone."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.10-pre-2",
+    "scenario": "Exam results go live at noon. Traffic reaches its peak in 3 minutes. New servers take 9 minutes to get ready.",
+    "prompt": "When should you start the extra servers to cover the surge?",
+    "choices": [
+     {
+      "text": "Start them when the first results appear.",
+      "why": "They'll be ready at 12:09, six minutes after peak traffic arrives."
+     },
+     {
+      "text": "Start them 12 minutes before results appear.",
+      "why": "They'll be ready three minutes before results open.",
+      "best": true
+     },
+     {
+      "text": "Start them when traffic reaches its peak.",
+      "why": "The existing servers would face peak traffic for nine minutes without help."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-2.10-post-1",
+    "scenario": "An interviewer asks how to test a new checkout on 2% of shoppers. Each shopper makes several requests and should see one consistent checkout.",
+    "prompt": "Which canary plan would you propose?",
+    "choices": [
+     {
+      "text": "Pick 2% of requests randomly and compare checkout success.",
+      "why": "One shopper could switch versions partway through checkout."
+     },
+     {
+      "text": "Keep 2% of shoppers fixed and compare checkout success.",
+      "why": "Each shopper stays on one version. Comparing successful checkouts shows whether the change hurts users.",
+      "best": true
+     },
+     {
+      "text": "Rotate the 2% group frequently and compare checkout success.",
+      "why": "A returning shopper could see a different checkout, and more shoppers get exposed over time."
+     },
+     {
+      "text": "Keep 2% of shoppers fixed and compare container readiness.",
+      "why": "A ready container can still serve a broken checkout."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.10-post-2",
+    "scenario": "An interviewer gives you two jobs. A certificate export runs occasionally and can tolerate startup delay. A support service keeps 80,000 connections open continuously.",
+    "prompt": "Which setup best fits both workloads while limiting idle resources?",
+    "choices": [
+     {
+      "text": "Run exports in dedicated VMs and support in containers.",
+      "why": "Dedicated export machines would sit idle between occasional requests."
+     },
+     {
+      "text": "Run exports in containers and support on serverless functions.",
+      "why": "The continuously connected service is a better fit for running containers. The occasional export can start on demand."
+     },
+     {
+      "text": "Run both services on separate sets of dedicated VMs.",
+      "why": "You would manage operating systems for both jobs and keep machines available for rare exports."
+     },
+     {
+      "text": "Use serverless for exports and containers for support.",
+      "why": "Exports can tolerate a cold start. Containers suit the steady load and long-lived connections.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-2.10-post-3",
+    "scenario": "One hour before a sale, a developer sends a small change. The pipeline builds it, but the coupon test fails. The developer says it worked on their laptop.",
+    "prompt": "What should happen next?",
+    "choices": [
+     {
+      "text": "Stop the release, fix the cause and run every step again.",
+      "why": "A failed test must stop the release. After the fix, the new code goes through all the steps again, because the fix itself can break something.",
+      "best": true
+     },
+     {
+      "text": "Release it to 2% of users and let the canary find any problem.",
+      "why": "A canary is for bugs that tests cannot catch. Here a test has already caught one."
+     },
+     {
+      "text": "Run the failed test again and again, and release once it passes.",
+      "why": "One lucky pass does not explain the failure. A test that passes only sometimes must be fixed."
+     },
+     {
+      "text": "Skip the coupon test for now, and turn it back on after the sale.",
+      "why": "Coupons matter most during the sale, so this removes the check exactly when it is needed."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.10-post-4",
+    "scenario": "A mobile app already has both address screens installed. The new one crashes. Phones fetch the feature flag whenever the app opens.",
+    "prompt": "Which recovery plan gives an accurate expectation?",
+    "choices": [
+     {
+      "text": "Turn the flag off and expect open screens to change instantly.",
+      "why": "Open apps haven't fetched the new flag value yet."
+     },
+     {
+      "text": "Roll back the app server and expect phones to reinstall automatically.",
+      "why": "A server rollback doesn't replace the app installed on a phone."
+     },
+     {
+      "text": "Turn the flag off and expect recovery when phones next fetch it.",
+      "why": "Both screens are installed. The next flag check tells the app to use the old one.",
+      "best": true
+     },
+     {
+      "text": "Publish a patched app and expect recovery when the upload finishes.",
+      "why": "Publishing a build doesn't install it on every phone."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.10-post-5",
+    "scenario": "In a blue-green review, the team keeps both full server sets ready. Green reads a new column. Right after switching traffic to Green, the team drops the column Blue needs.",
+    "prompt": "Which flaw makes the proposed rollback unsafe?",
+    "choices": [
+     {
+      "text": "Keeping Blue running may double the temporary server count.",
+      "why": "That is an expected resource trade-off. It keeps the previous version available."
+     },
+     {
+      "text": "Switching back leaves Blue without its required database column.",
+      "why": "The load balancer changes traffic routing. It doesn't restore a dropped column.",
+      "best": true
+     },
+     {
+      "text": "Testing Green before switching traffic delays the planned release.",
+      "why": "Testing Green can catch problems before users reach it. The missing column still blocks rollback."
+     },
+     {
+      "text": "Sending traffic through one switch makes Blue restart on rollback.",
+      "why": "Blue is already running. Routing traffic back doesn't require restarting that set."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-2.10-est-1",
+    "prompt": "How many additional servers must be ready for registration?",
+    "given": [
+     "Peak traffic is 36,000 requests per second.",
+     "One server handles 600 requests per second within the response time limit.",
+     "Keep 12 spare servers. You already have 18 ready servers."
+    ],
+    "unit": "servers",
+    "answer": 54,
+    "tolerance": 0.05,
+    "working": [
+     "Peak load needs 36,000 / 600 = 60 servers.",
+     "With spares, the target is 60 + 12 = 72.",
+     "Start 72 - 18 = 54 additional servers."
+    ]
+   },
+   {
+    "id": "adv-2.10-est-2",
+    "prompt": "What do the servers cost for every 1 lakh requests?",
+    "given": [
+     "The system runs 50 servers. Each one costs ₹18 per hour.",
+     "It handles 25,000 requests per second for the whole hour."
+    ],
+    "unit": "₹",
+    "answer": 1,
+    "tolerance": 0.05,
+    "working": [
+     "Cost for one hour is 50 × ₹18 = ₹900.",
+     "Requests in one hour are 25,000 × 3,600 = 9 crore, which is 900 lakh.",
+     "₹900 / 900 = ₹1 for every 1 lakh requests."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Prepare a course registration launch",
+   "intro": "Match each job to the action that handles it. The aim is a safe release before a known rush.",
+   "given": "Registration opens at a known time. A new form is ready, and the course catalogue gets many repeated reads.",
+   "rows": [
+    [
+     "peak",
+     "loss"
+    ],
+    [
+     "sample",
+     "disable"
+    ],
+    [
+     "capacity",
+     "reads"
+    ]
+   ],
+   "rowLabels": [
+    "Rehearse",
+    "Release the form",
+    "Handle the rush"
+   ],
+   "slots": {
+    "peak": {
+     "role": "Find the first bottleneck under simulated peak traffic",
+     "answer": "load"
+    },
+    "loss": {
+     "role": "Check whether registration survives losing one server",
+     "answer": "drill"
+    },
+    "sample": {
+     "role": "Compare submissions for a small fixed group against the rest",
+     "answer": "canary"
+    },
+    "disable": {
+     "role": "Turn off the new form without installing another build",
+     "answer": "flag"
+    },
+    "capacity": {
+     "role": "Have extra servers ready before registration opens",
+     "answer": "early"
+    },
+    "reads": {
+     "role": "Reduce repeated catalogue reads hitting the database",
+     "answer": "cache"
+    }
+   },
+   "chips": [
+    {
+     "id": "load",
+     "label": "Load test",
+     "does": "sending simulated traffic to a production-like setup"
+    },
+    {
+     "id": "cache",
+     "label": "Catalogue cache",
+     "does": "serving repeated reads from a stored copy"
+    },
+    {
+     "id": "probe",
+     "label": "Readiness probe",
+     "does": "checking whether a container is ready for traffic"
+    },
+    {
+     "id": "early",
+     "label": "Add servers early",
+     "does": "starting extra capacity ahead of a known surge"
+    },
+    {
+     "id": "canary",
+     "label": "Canary release",
+     "does": "exposing a fixed group to a new version and comparing outcomes"
+    },
+    {
+     "id": "freeze",
+     "label": "Release freeze",
+     "does": "holding back nonessential releases near a major event"
+    },
+    {
+     "id": "drill",
+     "label": "Failure drill",
+     "does": "taking a small part offline to check what keeps working"
+    },
+    {
+     "id": "flag",
+     "label": "Feature flag",
+     "does": "switching between installed features when the app checks the setting"
+    }
+   ],
+   "done": "You've tested load and failure separately, limited exposure to the form and prepared for the rush."
+  },
+  "canvas": {
+   "title": "Draw a reversible booking release",
+   "brief": "A booking app needs two full app server sets. Use the upper server for Blue and the lower one for Green. The team must be able to switch incoming bookings between them. Both versions must read and write the same booking records.",
+   "parts": [
+    "client",
+    "lb",
+    "server",
+    "database",
+    "queue",
+    "cdn"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "phone",
+      "part": "client",
+      "x": 0.1,
+      "y": 0.5
+     },
+     {
+      "id": "switch",
+      "part": "lb",
+      "x": 0.36,
+      "y": 0.5
+     },
+     {
+      "id": "blue",
+      "part": "server",
+      "x": 0.62,
+      "y": 0.28
+     },
+     {
+      "id": "green",
+      "part": "server",
+      "x": 0.62,
+      "y": 0.72
+     },
+     {
+      "id": "bookings",
+      "part": "database",
+      "x": 0.89,
+      "y": 0.5
+     }
+    ],
+    "edges": [
+     [
+      "phone",
+      "switch"
+     ],
+     [
+      "switch",
+      "blue"
+     ],
+     [
+      "switch",
+      "green"
+     ],
+     [
+      "blue",
+      "bookings"
+     ],
+     [
+      "green",
+      "bookings"
+     ]
+    ]
+   },
+   "why": {
+    "server>database": "Blue must still understand the stored bookings if traffic returns.",
+    "lb>server": "This route serves the old version and stays available for rollback.",
+    "client>lb": "The phone sends bookings to one entry point so the team can change the active version."
+   },
+   "done": "Both routes are available. A switch back works if Blue is ready and can still use the database."
+  },
+  "design": {
+   "title": "Launch a new exam registration form",
+   "brief": "Plan the rollout and capacity for a university portal. Explain how you will detect a broken form, recover and keep submissions working during a rush.",
+   "constraints": [
+    "Traffic rises to 24,000 requests per second in 4 minutes. New servers take 11 minutes to become ready.",
+    "Each server handles 400 requests per second within the latency limit. Keep 15 spare servers.",
+    "Start with 3% of students. After 2,000 canary attempts, roll back if failures exceed 1% or average submission time exceeds 2 seconds.",
+    "Both versions share 1 database. A test shows repeated course list reads saturate it at 16,000 requests per second."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Size the server pool",
+     "points": [
+      "24,000 / 400 gives 60 serving machines. Add 15 spares for a target of 75 ready servers.",
+      "Start extra servers at least 11 minutes before opening and verify readiness. Scaling at opening would leave a 7-minute gap after peak arrives."
+     ]
+    },
+    {
+     "heading": "Test the shared database",
+     "points": [
+      "Cache repeated course list reads. Repeat the test on a separate setup like production at and above 24,000 requests per second.",
+      "Watch database load and submission times. Take one server offline in a small drill and check that submissions continue."
+     ]
+    },
+    {
+     "heading": "Set the rollout rules",
+     "points": [
+      "Start early with a fixed 3% group. Compare failures and submission times with the old version and watch the shared database.",
+      "At 2,000 attempts, more than 20 failures or an average above 2 seconds triggers automatic rollback. Expand in steps if both checks pass and the database is healthy.",
+      "Keep columns the old version needs. Put the new form behind a flag so the old form can return on the next flag check."
+     ]
+    },
+    {
+     "heading": "Protect submissions at opening",
+     "points": [
+      "Freeze new features near opening and allow essential fixes.",
+      "If traffic exceeds capacity, turn off optional features first and keep watching submission success."
+     ]
+    }
+   ],
+   "checklist": [
+    "I calculated the total capacity including spares.",
+    "I explained when servers must start and why.",
+    "I tested the database fix and a server failure.",
+    "I set measurable conditions for expanding or reversing the canary.",
+    "I kept rollback possible and chose what to disable under overload."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"What if a 1% canary slows down users on the old version too?\"",
+    "answer": [
+     "Check the shared database. Extra work from the new version can slow requests from both groups.",
+     "Stop expansion, route the group back and check whether database load and response times recover."
+    ],
+    "say": "\"The 1% limits who gets the new code. A shared database can spread the slowdown further.\""
+   },
+   {
+    "q": "\"What if someone changes a server setting by hand on the cloud website?\"",
+    "answer": [
+     "The real setup no longer matches the file. The next run of a tool such as Terraform may undo that change.",
+     "Read the plan first, because it shows what will be created, changed or deleted.",
+     "If the change is needed, write it in the file, review it in Git and then apply it."
+    ],
+    "say": "\"I would keep the whole setup in a file, read the plan before applying it, and avoid changes by hand.\""
+   },
+   {
+    "q": "\"What if Kubernetes reports 'Readiness probe failed: 503' during rollout?\"",
+    "answer": [
+     "Keep traffic away from the unready containers and pause replacement while healthy old containers serve requests.",
+     "Use kubectl rollout undo if the release needs reversing. Check database compatibility separately.",
+     "Verify the user action after recovery, even when readiness passes."
+    ],
+    "say": "\"I'll pause the rollout, keep healthy capacity serving and verify that users can complete the action.\""
+   }
+  ],
+  "interview": [
+   "Before a predictable rush, I'd divide peak requests per second by the tested capacity of one server, add spares and start the servers early enough to verify they're ready before traffic rises.",
+   "I'd load test a separate setup above the forecast, watch for a shared database bottleneck, repeat the test after any fix and take one server offline to check that the main action still works.",
+   "I'd release early to a small fixed group, compare actual completion rates and response times with the old version, and automatically route users back if either crosses its agreed limit after enough attempts.",
+   "I'd keep the database usable by the old version, put the feature behind a flag, freeze nonessential releases near the rush and turn off optional features first if the system starts struggling."
+  ],
+  "cheatsheet": {
+   "title": "Safe releases and peak traffic",
+   "points": [
+    "Rolling releases need spare capacity and a database both versions understand.",
+    "Canary groups stay fixed. Compare real user outcomes and watch shared resources.",
+    "Blue-green keeps two full sets ready. Switching traffic back won't undo database changes.",
+    "Every change passes build, tests and checks before a release. One failure stops it. Remove unused flags after rollout.",
+    "Keep servers and network in a file and read the plan before applying it. Put the database in a private subnet. Know when to use VMs, containers or serverless.",
+    "Divide peak load by tested capacity, round up and add spares. Elasticity adds and removes servers with load, but scale early for a known rush. Know the cost per request."
+   ]
+  }
+ },
+ "hi": {
+  "pre": [
+   {
+    "id": "adv-2.10-pre-1",
+    "scenario": "Ek ticket app ke 8 lakh users hain. Naya seat picker kuch phones par fail ho sakta hai.",
+    "prompt": "Bug check karte waqt kam se kam users ko bug dikhe, iske liye tum kya karoge?",
+    "choices": [
+     {
+      "text": "Ek chhote fixed group ko naya picker do.",
+      "why": "Jab tum check karoge ki booking ho rahi hai ya nahi, baaki log purana picker use karenge.",
+      "best": true
+     },
+     {
+      "text": "Kam traffic mein sabko naya picker de do.",
+      "why": "Online log kam ho sakte hain, lekin har active user ko bina jaancha change milega."
+     },
+     {
+      "text": "Sabko picker dene se pehle aur servers jodo.",
+      "why": "Extra capacity se phone ka bug theek nahi hoga."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.10-pre-2",
+    "scenario": "Exam results dopahar 12 baje aate hain. Traffic 3 minute mein peak par pahunchta hai. Naye servers ko ready hone mein 9 minute lagte hain.",
+    "prompt": "Bheed sambhaalne ke liye tum extra servers kab start karoge?",
+    "choices": [
+     {
+      "text": "Jab pehle results dikhein tab start karo.",
+      "why": "Servers 12:09 par ready honge, peak traffic ke 6 minute baad."
+     },
+     {
+      "text": "Results aane se 12 minute pehle start karo.",
+      "why": "Servers results khulne se 3 minute pehle ready honge.",
+      "best": true
+     },
+     {
+      "text": "Jab traffic peak par pahunche tab start karo.",
+      "why": "Maujooda servers ko 9 minute tak bina madad ke peak traffic sambhaalna padega."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-2.10-post-1",
+    "scenario": "Interviewer poochta hai ki 2% shoppers par naya checkout kaise test karoge. Har shopper kai requests bhejta hai aur use ek hi checkout dikhna chahiye.",
+    "prompt": "Tum kaunsa canary plan suggest karoge?",
+    "choices": [
+     {
+      "text": "Random 2% requests chuno aur checkout success compare karo.",
+      "why": "Ek shopper ka version checkout ke beech mein badal sakta hai."
+     },
+     {
+      "text": "2% shoppers fixed rakho aur checkout success compare karo.",
+      "why": "Har shopper ek version par rehta hai. Successful checkouts compare karne se pata chalta hai ki change se users ko dikkat hui ya nahi.",
+      "best": true
+     },
+     {
+      "text": "2% group baar baar badlo aur checkout success compare karo.",
+      "why": "Wapas aane wale shopper ko doosra checkout dikh sakta hai aur dheere dheere zyada shoppers change dekhenge."
+     },
+     {
+      "text": "2% shoppers fixed rakho aur container readiness compare karo.",
+      "why": "Ready container se bhi kharaab checkout mil sakta hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.10-post-2",
+    "scenario": "Interviewer tumhe do kaam deta hai. Certificate export kabhi kabhi chalta hai aur startup delay chal sakta hai. Support service lagataar 80,000 connections khule rakhti hai.",
+    "prompt": "Idle resources kam rakhte hue dono kaamon ke liye kaunsa setup sabse achha rahega?",
+    "choices": [
+     {
+      "text": "Exports dedicated VMs mein aur support containers mein chalao.",
+      "why": "Kabhi kabhi aane wali requests ke beech dedicated export machines khaali rahengi."
+     },
+     {
+      "text": "Exports containers mein aur support serverless functions par chalao.",
+      "why": "Lagataar connections wali service ke liye chalte hue containers behtar hain. Export zaroorat par start ho sakta hai."
+     },
+     {
+      "text": "Dono services ko dedicated VMs ke alag sets par chalao.",
+      "why": "Tumhe dono kaamon ke operating systems sambhaalne honge aur rare exports ke liye machines rakhni hongi."
+     },
+     {
+      "text": "Exports ke liye serverless aur support ke liye containers chuno.",
+      "why": "Exports mein cold start chal sakta hai. Steady load aur lambe connections ke liye containers achhe hain.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-2.10-post-3",
+    "scenario": "Sale se ek ghanta pehle developer ek chhota change bhejta hai. Pipeline use build karti hai, lekin coupon test fail ho jaata hai. Developer kehta hai ki laptop par sab chal raha tha.",
+    "prompt": "Ab kya hona chahiye?",
+    "choices": [
+     {
+      "text": "Release roko, wajah theek karo aur saare steps phir chalao.",
+      "why": "Test fail hone par release rukni chahiye. Fix ke baad naya code saare steps se phir guzarta hai, kyunki fix se bhi kuch toot sakta hai.",
+      "best": true
+     },
+     {
+      "text": "Ise 2% users ko do aur canary ko problem pakadne do.",
+      "why": "Canary un bugs ke liye hai jo tests nahi pakad paate. Yahan test bug pehle hi pakad chuka hai."
+     },
+     {
+      "text": "Fail hua test baar baar chalao, aur ek baar pass hote hi release karo.",
+      "why": "Ek baar pass hone se fail hone ki wajah pata nahi chalti. Jo test kabhi kabhi hi pass ho, use theek karna chahiye."
+     },
+     {
+      "text": "Abhi coupon test hata do, aur sale ke baad use wapas lagao.",
+      "why": "Sale mein coupons sabse zyada use honge, isliye check theek usi waqt hat jaayega jab uski zaroorat hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.10-post-4",
+    "scenario": "Mobile app mein dono address screens pehle se installed hain. Nayi screen crash hoti hai. App khulne par phone feature flag fetch karta hai.",
+    "prompt": "Kaunsa recovery plan sahi batata hai ki users ko kab raahat milegi?",
+    "choices": [
+     {
+      "text": "Flag off karo aur maan lo ki khuli screens turant badal jaayengi.",
+      "why": "Khuli apps ne flag ki nayi value abhi fetch nahi ki hai."
+     },
+     {
+      "text": "App server rollback karo aur maan lo ki phones par app khud reinstall hogi.",
+      "why": "Server rollback se phone mein installed app nahi badalti."
+     },
+     {
+      "text": "Flag off karo aur agle fetch par purani screen lautne ki ummeed rakho.",
+      "why": "Dono screens installed hain. Agle flag check par app ko purani screen use karne ka signal milega.",
+      "best": true
+     },
+     {
+      "text": "Patched app publish karo aur upload hote hi recovery ki ummeed rakho.",
+      "why": "Build publish karne se woh har phone par install nahi hoti."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.10-post-5",
+    "scenario": "Blue-green review mein team dono poore server sets ready rakhti hai. Green naya column padhta hai. Green par traffic bhejne ke turant baad team woh column hata deti hai jo Blue ko chahiye.",
+    "prompt": "Kis kami ki wajah se proposed rollback unsafe hai?",
+    "choices": [
+     {
+      "text": "Blue chalta rakhne se kuch waqt ke liye servers double ho sakte hain.",
+      "why": "Yeh expected resource trade-off hai. Isse purana version ready rehta hai."
+     },
+     {
+      "text": "Wapas switch karne par Blue ko zaroori database column nahi milega.",
+      "why": "Load balancer traffic ka raasta badalta hai. Woh hata hua column wapas nahi laata.",
+      "best": true
+     },
+     {
+      "text": "Traffic badalne se pehle Green test karne se release mein der hoti hai.",
+      "why": "Green test karne se users tak pahunchne se pehle dikkat mil sakti hai. Rollback mein rukawat missing column hai."
+     },
+     {
+      "text": "Ek switch se traffic bhejne par rollback mein Blue restart hoga.",
+      "why": "Blue pehle se chal raha hai. Traffic wapas bhejne ke liye us set ko restart karna zaroori nahi hai."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-2.10-est-1",
+    "prompt": "Registration ke liye kitne aur servers start karne honge?",
+    "given": [
+     "Peak traffic 36,000 requests per second hai.",
+     "Ek server response time limit ke andar 600 requests per second sambhaalta hai.",
+     "12 spare servers rakho. Tumhare paas 18 servers pehle se ready hain."
+    ],
+    "unit": "servers",
+    "answer": 54,
+    "tolerance": 0.05,
+    "working": [
+     "Peak load ke liye 36,000 / 600 = 60 servers chahiye.",
+     "Spares milaakar target 60 + 12 = 72 hai.",
+     "72 - 18 = 54 aur servers start karo."
+    ]
+   },
+   {
+    "id": "adv-2.10-est-2",
+    "prompt": "Har 1 lakh requests par servers ka kharcha kitna hai?",
+    "given": [
+     "System mein 50 servers chal rahe hain. Har server ka ek ghante ka kharcha ₹18 hai.",
+     "Poore ghante har second 25,000 requests aati hain."
+    ],
+    "unit": "₹",
+    "answer": 1,
+    "tolerance": 0.05,
+    "working": [
+     "Ek ghante ka kharcha 50 × ₹18 = ₹900 hai.",
+     "Ek ghante mein 25,000 × 3,600 = 9 crore requests aati hain, yaani 900 lakh.",
+     "₹900 / 900 = ₹1, har 1 lakh requests par."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Course registration launch ki taiyaari karo",
+   "intro": "Har kaam ko uske sahi action se milao. Maqsad hai ki bade rush se pehle release safe ho.",
+   "given": "Registration ka opening time pata hai. Naya form ready hai aur course catalogue baar baar padha jaata hai.",
+   "rows": [
+    [
+     "peak",
+     "loss"
+    ],
+    [
+     "sample",
+     "disable"
+    ],
+    [
+     "capacity",
+     "reads"
+    ]
+   ],
+   "rowLabels": [
+    "Practice karo",
+    "Form release karo",
+    "Bheed sambhaalo"
+   ],
+   "slots": {
+    "peak": {
+     "role": "Nakli peak traffic mein pehli rukawat dhoondho",
+     "answer": "load"
+    },
+    "loss": {
+     "role": "Check karo ki ek server band hone par registration chalta hai ya nahi",
+     "answer": "drill"
+    },
+    "sample": {
+     "role": "Chhote fixed group ke submissions baaki users se compare karo",
+     "answer": "canary"
+    },
+    "disable": {
+     "role": "Doosri build install kiye bina naya form band karo",
+     "answer": "flag"
+    },
+    "capacity": {
+     "role": "Registration khulne se pehle extra servers ready rakho",
+     "answer": "early"
+    },
+    "reads": {
+     "role": "Database par baar baar aane wali catalogue reads ghatao",
+     "answer": "cache"
+    }
+   },
+   "chips": [
+    {
+     "id": "load",
+     "label": "Load test",
+     "does": "Production jaise setup par nakli traffic bhejne ke liye"
+    },
+    {
+     "id": "cache",
+     "label": "Catalogue cache",
+     "does": "Stored copy se baar baar aane wali reads serve karne ke liye"
+    },
+    {
+     "id": "probe",
+     "label": "Readiness probe",
+     "does": "Container traffic ke liye ready hai ya nahi, yeh check karne ke liye"
+    },
+    {
+     "id": "early",
+     "label": "Pehle servers badhao",
+     "does": "Pata ho ki bheed kab aayegi toh pehle capacity badhane ke liye"
+    },
+    {
+     "id": "canary",
+     "label": "Canary release",
+     "does": "Fixed group ko naya version dekar results compare karne ke liye"
+    },
+    {
+     "id": "freeze",
+     "label": "Release freeze",
+     "does": "Bade event ke kareeb gairzaroori releases rokne ke liye"
+    },
+    {
+     "id": "drill",
+     "label": "Failure drill",
+     "does": "Chhota hissa band karke dekhne ke liye ki kya chalta rehta hai"
+    },
+    {
+     "id": "flag",
+     "label": "Feature flag",
+     "does": "App ke setting check karne par feature badalne ke liye"
+    }
+   ],
+   "done": "Tumne load aur failure alag test kiye, naya form kam users ko diya aur bheed ki taiyaari ki."
+  },
+  "canvas": {
+   "title": "Booking release ka design banao jise wapas le sako",
+   "brief": "Booking app ko app servers ke do poore sets chahiye. Upar wala server Blue aur neeche wala Green rakho. Team incoming bookings ko dono ke beech switch kar sake. Dono versions ko wahi booking records padhne aur likhne hain.",
+   "parts": [
+    "client",
+    "lb",
+    "server",
+    "database",
+    "queue",
+    "cdn"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "phone",
+      "part": "client",
+      "x": 0.1,
+      "y": 0.5
+     },
+     {
+      "id": "switch",
+      "part": "lb",
+      "x": 0.36,
+      "y": 0.5
+     },
+     {
+      "id": "blue",
+      "part": "server",
+      "x": 0.62,
+      "y": 0.28
+     },
+     {
+      "id": "green",
+      "part": "server",
+      "x": 0.62,
+      "y": 0.72
+     },
+     {
+      "id": "bookings",
+      "part": "database",
+      "x": 0.89,
+      "y": 0.5
+     }
+    ],
+    "edges": [
+     [
+      "phone",
+      "switch"
+     ],
+     [
+      "switch",
+      "blue"
+     ],
+     [
+      "switch",
+      "green"
+     ],
+     [
+      "blue",
+      "bookings"
+     ],
+     [
+      "green",
+      "bookings"
+     ]
+    ]
+   },
+   "why": {
+    "server>database": "Traffic lautne par Blue ko stored bookings ab bhi samajh aani chahiye.",
+    "lb>server": "Yeh route purana version serve karta hai aur rollback ke liye ready rehta hai.",
+    "client>lb": "Phone ek hi entry point par bookings bhejta hai taaki team active version badal sake."
+   },
+   "done": "Dono routes available hain. Blue ready ho aur database ab bhi use kar sake toh wapas switch karna kaam karega."
+  },
+  "design": {
+   "title": "Naya exam registration form launch karo",
+   "brief": "University portal ka rollout aur capacity plan banao. Batao ki kharaab form ka pata kaise lagaoge, recovery kaise karoge aur bheed mein submissions kaise chalu rakhoge.",
+   "constraints": [
+    "Traffic 4 minute mein 24,000 requests per second tak pahunchta hai. Naye servers 11 minute mein ready hote hain.",
+    "Har server latency limit ke andar 400 requests per second sambhaalta hai. 15 spare servers rakho.",
+    "3% students se shuru karo. 2,000 canary attempts ke baad failures 1% se zyada hon ya average submission time 2 second se zyada ho toh rollback karo.",
+    "Dono versions 1 database share karte hain. Test mein baar baar course list padhne se database 16,000 requests per second par apni limit tak pahunchta hai."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Servers ki ginti nikaalo",
+     "points": [
+      "24,000 / 400 se 60 serving machines aati hain. 15 spare jodkar 75 ready servers ka target rakho.",
+      "Opening se kam se kam 11 minute pehle extra servers start karo aur readiness check karo. Opening par scaling shuru ki toh peak ke baad 7 minute ka gap rahega."
+     ]
+    },
+    {
+     "heading": "Shared database test karo",
+     "points": [
+      "Baar baar aane wali course list reads cache karo. Production jaise alag setup par 24,000 requests per second aur usse upar dobara test karo.",
+      "Database load aur submission time dekho. Chhoti drill mein ek server band karke check karo ki submissions chalte hain."
+     ]
+    },
+    {
+     "heading": "Rollout ke rules tay karo",
+     "points": [
+      "Kaafi pehle fixed 3% group se shuru karo. Failures aur submission time purane version se compare karo aur shared database par nazar rakho.",
+      "2,000 attempts par 20 se zyada failures ya 2 second se zyada average ho toh automatic rollback karo. Dono checks pass hon aur database healthy ho toh group dheere dheere badhao.",
+      "Purane version ke zaroori columns rakho. Naya form flag ke peeche rakho taaki agle flag check par purana form laut sake."
+     ]
+    },
+    {
+     "heading": "Opening par submissions chalu rakho",
+     "points": [
+      "Opening ke kareeb naye features rok do aur zaroori fixes jaane do.",
+      "Traffic capacity se badhe toh pehle optional features band karo aur submission success dekhte raho."
+     ]
+    }
+   ],
+   "checklist": [
+    "Maine spares milaakar total capacity nikaali.",
+    "Maine bataya ki servers kab aur kyun start karne hain.",
+    "Maine database fix aur ek server ka failure test kiya.",
+    "Maine canary badhane ya wapas lene ke liye naapne layak conditions tay ki.",
+    "Maine rollback ka raasta khula rakha aur tay kiya ki overload mein kya band karna hai."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"Agar 1% canary se purane version ke users ko bhi slowdown dikhe toh?\"",
+    "answer": [
+     "Shared database check karo. Naye version ka extra kaam dono groups ki requests slow kar sakta hai.",
+     "Group badhana roko, users ko wapas bhejo aur dekho ki database load aur response time normal hote hain ya nahi."
+    ],
+    "say": "\"Naya code 1% ko milta hai. Shared database ke through slowdown aur logon tak pahunch sakta hai.\""
+   },
+   {
+    "q": "\"Agar koi cloud ki website par haath se server ki setting badal de toh?\"",
+    "answer": [
+     "Asli setup ab file jaisa nahi raha. Terraform jaisa tool agli baar chalne par woh change hata sakta hai.",
+     "Pehle plan padho, kyunki usmein dikhta hai ki kya banega, kya badlega aur kya mitega.",
+     "Agar change zaroori hai toh use file mein likho, Git mein review karo aur phir apply karo."
+    ],
+    "say": "\"Main poora setup file mein rakhunga, apply karne se pehle plan padhunga, aur haath se changes nahi karunga.\""
+   },
+   {
+    "q": "\"Agar rollout mein Kubernetes 'Readiness probe failed: 503' dikhaye toh?\"",
+    "answer": [
+     "Unready containers par traffic mat bhejo aur replacement roko. Healthy purane containers requests serve karte rahein.",
+     "Release wapas lena ho toh kubectl rollout undo use karo. Database compatibility alag se check karo.",
+     "Recovery ke baad readiness pass ho tab bhi user ka kaam check karo."
+    ],
+    "say": "\"Main rollout rokunga, healthy servers par traffic chalu rakhunga aur check karunga ki users ka kaam poora ho raha hai.\""
+   }
+  ],
+  "interview": [
+   "Jab bheed ka time pata ho, main peak requests per second ko ek server ki tested capacity se divide karunga, spares jodunga aur servers itni jaldi start karunga ki traffic badhne se pehle readiness check ho jaaye.",
+   "Main alag setup par andaaze se zyada traffic ke saath load test karunga, shared database mein rukawat dekhunga, fix ke baad test dohraunga aur ek server band karke check karunga ki main kaam ab bhi hota hai.",
+   "Main kaafi pehle chhote fixed group ko release dunga, actual completion rate aur response time purane version se compare karunga aur kaafi attempts ke baad koi bhi limit toote toh users ko automatically wapas bhejunga.",
+   "Main database ko purane version ke liye usable rakhunga, feature ko flag ke peeche rakhunga, bheed se pehle gairzaroori releases rokunga aur system par load zyada ho toh pehle optional features band karunga."
+  ],
+  "cheatsheet": {
+   "title": "Safe releases aur peak traffic",
+   "points": [
+    "Rolling release mein spare capacity aur dono versions ke saath chalne wala database chahiye.",
+    "Canary groups fixed rakho. Users ke actual results compare karo aur shared resources dekho.",
+    "Blue-green mein do poore sets ready rehte hain. Traffic wapas bhejne se database changes undo nahi hote.",
+    "Har change release se pehle build, tests aur checks se guzarta hai. Ek bhi fail ho toh release rukti hai. Rollout ke baad unused flags hatao.",
+    "Servers aur network ka setup file mein rakho aur apply karne se pehle plan padho. Database private subnet mein rakho. VMs, containers aur serverless kab lene hain, yeh yaad rakho.",
+    "Peak load ko tested capacity se divide karo, round up karo aur spares jodo. Elasticity mein servers load ke saath badhte aur ghatte hain, lekin bade rush ke liye pehle se scale karo. Cost per request bhi jaano."
+   ]
+  }
+ }
+}

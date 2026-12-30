@@ -1,0 +1,914 @@
+{
+ "en": {
+  "pre": [
+   {
+    "id": "adv-4.13-pre-1",
+    "scenario": "A concert app has 8 lakh viewers. Most phones in Pune are asking for the same few seconds of video at the same quality.",
+    "prompt": "Which change would reduce traffic from the main video server?",
+    "choices": [
+     {
+      "text": "Keep a shared copy near Pune viewers.",
+      "why": "Many phones can use the same nearby copy. The main server sends fewer copies.",
+      "best": true
+     },
+     {
+      "text": "Keep a separate copy for each viewer.",
+      "why": "Separate copies lose the benefit of everyone watching identical video."
+     },
+     {
+      "text": "Send every phone a higher quality video.",
+      "why": "Higher quality usually needs more bandwidth and increases the traffic."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.13-pre-2",
+    "scenario": "A dance show plays smoothly on a phone that keeps 8 seconds of video ready. Another phone keeps 2 seconds ready. Both lose network for 5 seconds.",
+    "prompt": "What should you expect during the outage?",
+    "choices": [
+     {
+      "text": "Both phones pause as soon as the network drops.",
+      "why": "Both phones can play the video they already have."
+     },
+     {
+      "text": "Only the phone with 2 seconds ready pauses.",
+      "why": "It runs out of video before the network returns. The other phone has enough for the gap.",
+      "best": true
+     },
+     {
+      "text": "Both phones play smoothly through the network gap.",
+      "why": "Two seconds of ready video cannot cover a five-second gap."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-4.13-post-1",
+    "scenario": "An interviewer asks you to design a live quiz for 1,500 contestants. They need to hear the host with roughly sub-second delay. The server decides when answers close.",
+    "prompt": "Which approach would you propose?",
+    "choices": [
+     {
+      "text": "Use 1-second CDN pieces and follow the server clock.",
+      "why": "Making a full piece already takes a second for an event at its start. Encoding and buffering add more delay."
+     },
+     {
+      "text": "Use WebRTC and close answers when the host says stop.",
+      "why": "Contestants can hear the host at different times. The server must decide which answers arrived in time."
+     },
+     {
+      "text": "Use WebRTC and enforce the server's closing time.",
+      "why": "WebRTC often delivers sub-second delay. Separate streams cost capacity, but the audience is modest and timing matters.",
+      "best": true
+     },
+     {
+      "text": "Use 4-second CDN pieces and remove the playback buffer.",
+      "why": "Removing the buffer still leaves the wait for a full piece and increases the risk of stalls."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.13-post-2",
+    "scenario": "In a design interview, 80 CDN servers miss the same new 720p piece together. Each server already collapses requests locally. The origin can handle 10 simultaneous fetches.",
+    "prompt": "How would you protect the origin from this burst?",
+    "choices": [
+     {
+      "text": "Increase the lifetime of completed pieces at each edge.",
+      "why": "A longer lifetime helps later hits. The new piece is missing everywhere on its first request."
+     },
+     {
+      "text": "Add a shared cache that collapses identical edge requests.",
+      "why": "Local locks can still produce 80 fetches. One shared cache can combine overlapping requests for this piece before they reach the origin.",
+      "best": true
+     },
+     {
+      "text": "Extend the local lock wait on every CDN server.",
+      "why": "Each lock coordinates requests inside one server. Waiting longer does not coordinate the 80 servers."
+     },
+     {
+      "text": "Keep the live playlist cached longer at every edge.",
+      "why": "A stale playlist can delay discovery of the piece. It cannot combine fetches across servers."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.13-post-3",
+    "scenario": "You are on call for a members' concert. Logs show MISS for every request to /720p/91.ts, each with a different token. The key is $uri$arg_token. The CDN checks access before lookup.",
+    "prompt": "Which change restores sharing while keeping access checks?",
+    "choices": [
+     {
+      "text": "Keep the current key and extend the piece lifetime.",
+      "why": "Different tokens still create different entries, even with a longer lifetime."
+     },
+     {
+      "text": "Use the piece number and check each viewer's token.",
+      "why": "The number alone can mix qualities. Piece 91 at 480p and 720p contains different data."
+     },
+     {
+      "text": "Use $uri and check tokens on cache misses.",
+      "why": "A cache hit would bypass the access check for that viewer."
+     },
+     {
+      "text": "Check each token and use $uri as the key.",
+      "why": "The path identifies both quality and piece. Authorised viewers can share the entry after their individual checks.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-4.13-post-4",
+    "scenario": "At 18:20:00 a phone requests piece 317 early and gets a 404. At 18:20:02 the origin serves it successfully. The same CDN server keeps returning 404 until 18:21:00. It caches both 200 and 404 for 60 seconds.",
+    "prompt": "Which setting should you change first?",
+    "choices": [
+     {
+      "text": "Cache 404 responses for about one second.",
+      "why": "An early miss can become outdated within seconds. A short lifetime lets the CDN retry soon.",
+      "best": true
+     },
+     {
+      "text": "Cache 200 responses for about one second.",
+      "why": "The stored response causing this incident is a 404. Changing the 200 lifetime leaves it in place."
+     },
+     {
+      "text": "Refresh the live playlist every one second.",
+      "why": "The phone already knows the piece address. The cached error at that address is blocking playback."
+     },
+     {
+      "text": "Enable request collapsing for the missing piece.",
+      "why": "Collapsing combines simultaneous fetches. It does not expire a stored error sooner."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.13-post-5",
+    "scenario": "A festival app filters 24,000 comments per second and sends small bundles to rooms. Its player waits for the next comment bundle before requesting each video piece. Chat slows down and the picture freezes.",
+    "prompt": "Which design flaw directly explains the freeze?",
+    "choices": [
+     {
+      "text": "The filter removes repeated comments before sending bundles.",
+      "why": "Removing repeats makes chat easier to read. Playback can continue while filtering runs independently."
+     },
+     {
+      "text": "The room sends several comments in one small bundle.",
+      "why": "Bundling controls delivery volume. It becomes a playback problem because the player waits for it."
+     },
+     {
+      "text": "The player makes video requests depend on chat delivery.",
+      "why": "Slow chat holds up the next piece until the buffer runs out. Video fetching should proceed independently.",
+      "best": true
+     },
+     {
+      "text": "The app splits the audience into separate comment rooms.",
+      "why": "Rooms help distribute comment delivery. They do not require the video player to wait."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-4.13-est-1",
+    "prompt": "How many servers would direct video delivery need at minimum?",
+    "given": [
+     "24 lakh viewers each receive 4 Mbps.",
+     "Each server can send 12 Gbps. Use 1 Gbps = 1,000 Mbps.",
+     "Assume full capacity and ignore spare servers."
+    ],
+    "unit": "servers",
+    "answer": 800,
+    "tolerance": 0.05,
+    "working": [
+     "2,400,000 × 4 = 9,600,000 Mbps.",
+     "9,600,000 ÷ 1,000 = 9,600 Gbps.",
+     "9,600 ÷ 12 = 800 servers before spare capacity."
+    ]
+   },
+   {
+    "id": "adv-4.13-est-2",
+    "prompt": "How far behind the stage is the phone when the lights come on?",
+    "given": [
+     "The lights come on at the start of a 3-second piece. The full piece must be ready before delivery.",
+     "Camera and encoding take 2 seconds. CDN delivery adds 1 second.",
+     "The phone waits for 3 additional pieces. Add these delays in sequence."
+    ],
+    "unit": "s",
+    "answer": 15,
+    "tolerance": 0.05,
+    "working": [
+     "Three extra pieces add 3 × 3 = 9 seconds.",
+     "Camera, encoding, piece completion and CDN take 2 + 3 + 1 = 6 seconds.",
+     "Total delay is 6 + 9 = 15 seconds."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Handle a burst at the CDN",
+   "intro": "Match each job to a setting. The path includes the stream, quality and piece number.",
+   "given": "Thousands of members request a new concert piece at once. Some phones ask before it is ready.",
+   "rows": [
+    [
+     "admit",
+     "share"
+    ],
+    [
+     "local",
+     "across"
+    ],
+    [
+     "early",
+     "discover"
+    ]
+   ],
+   "rowLabels": [
+    "Viewer access",
+    "Simultaneous misses",
+    "Freshness"
+   ],
+   "slots": {
+    "admit": {
+     "role": "Verify permission before serving a hit",
+     "answer": "token"
+    },
+    "share": {
+     "role": "Find the same copy across authorised viewers",
+     "answer": "path"
+    },
+    "local": {
+     "role": "Combine overlapping fetches inside one edge server",
+     "answer": "lock"
+    },
+    "across": {
+     "role": "Combine fetches from multiple edge servers",
+     "answer": "middle"
+    },
+    "early": {
+     "role": "Retry soon after a premature missing-piece error",
+     "answer": "error"
+    },
+    "discover": {
+     "role": "Let phones discover newly published pieces quickly",
+     "answer": "list"
+    }
+   },
+   "chips": [
+    {
+     "id": "token",
+     "label": "Per-request pass check",
+     "does": "checking whether this viewer has a valid pass"
+    },
+    {
+     "id": "list",
+     "label": "1-2s playlist cache",
+     "does": "refreshing the changing list of available pieces"
+    },
+    {
+     "id": "middle",
+     "label": "Shared collapsing cache",
+     "does": "merging matching requests from several CDN servers"
+    },
+    {
+     "id": "lock",
+     "label": "Edge cache lock",
+     "does": "making local callers wait for one in-flight fetch"
+    },
+    {
+     "id": "path",
+     "label": "URI cache key",
+     "does": "sharing an entry by stream, quality and piece"
+    },
+    {
+     "id": "private",
+     "label": "Token in key",
+     "does": "creating separate entries for different viewer tokens"
+    },
+    {
+     "id": "error",
+     "label": "1s 404 cache",
+     "does": "expiring a temporary missing-piece response quickly"
+    }
+   ],
+   "done": "Each viewer passes an access check. Matching requests share work, and a temporary 404 expires quickly."
+  },
+  "canvas": {
+   "title": "Draw the video and chat paths",
+   "brief": "A phone needs live playlists and video pieces from a nearby delivery service. Multiple delivery servers need a shared place to combine misses before fetching from the video origin. The phone also talks directly to a separate app server for comments, independent of the video delivery path.",
+   "parts": [
+    "client",
+    "cdn",
+    "cache",
+    "source",
+    "server",
+    "queue",
+    "database"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "phone",
+      "part": "client",
+      "x": 0.12,
+      "y": 0.35
+     },
+     {
+      "id": "edge",
+      "part": "cdn",
+      "x": 0.37,
+      "y": 0.35
+     },
+     {
+      "id": "shared",
+      "part": "cache",
+      "x": 0.62,
+      "y": 0.35
+     },
+     {
+      "id": "origin",
+      "part": "source",
+      "x": 0.87,
+      "y": 0.35
+     },
+     {
+      "id": "chat",
+      "part": "server",
+      "x": 0.37,
+      "y": 0.75
+     }
+    ],
+    "edges": [
+     [
+      "phone",
+      "edge"
+     ],
+     [
+      "edge",
+      "shared"
+     ],
+     [
+      "shared",
+      "origin"
+     ],
+     [
+      "phone",
+      "chat"
+     ]
+    ]
+   },
+   "why": {
+    "client>server": "The phone submits comments and requests room updates independently of playback.",
+    "cache>source": "The shared cache fetches missing video from the origin.",
+    "cdn>cache": "On a miss, the edge asks a shared cache that can combine matching requests across edges.",
+    "client>cdn": "The player requests the latest playlist and pieces at its chosen quality."
+   },
+   "done": "Trace a video miss to the origin. Then pause the chat server and check that the video path still works."
+  },
+  "design": {
+   "title": "Design a live music festival stream",
+   "brief": "Sketch the flow from the stage to a member's phone. Explain your playback settings, comment delivery, viewer count and response to a broken stage link.",
+   "constraints": [
+    "12 lakh concurrent viewers watch at an average of 3 Mbps each.",
+    "Target at most 10 seconds of delay for an event at the start of a piece. Allow 2 seconds for camera and encoding and 1 second for CDN delivery.",
+    "Comments peak at 36,000 per second. Use rooms of 4,000 viewers.",
+    "Each phone reports every 30 seconds. Remove it after 60 seconds of silence."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Choose the playback delay",
+     "points": [
+      "Make several qualities from the stage feed. Publish each new piece in a changing playlist so phones can switch quality.",
+      "Choose 2-second pieces and buffer 2 extra pieces. The estimated delay is 2 + 2 + 1 + 4 = 9 seconds.",
+      "A full 4-second buffer can cover a short network gap. Longer gaps can still stall playback."
+     ]
+    },
+    {
+     "heading": "Distribute the video",
+     "points": [
+      "Viewer traffic is 1,200,000 × 3 Mbps = 3,600 Gbps. Reserve capacity across multiple CDNs and prepare login for the opening rush.",
+      "Check each short-lived pass before lookup. Share pieces by stream, quality and piece number. Cache the playlist for 1 or 2 seconds.",
+      "Collapse simultaneous misses locally and again at a shared cache before the origin."
+     ]
+    },
+    {
+     "heading": "Keep chat and counting separate",
+     "points": [
+      "Use 1,200,000 ÷ 4,000 = 300 rooms. Filter abuse and repeats, select a few comments and send one small bundle per room each second.",
+      "Show the sender's comment immediately as sending until the server confirms. Video continues if chat slows down.",
+      "Expect 1,200,000 ÷ 30 = 40,000 reports per second on average. Route each phone consistently to one counting server and expire silent phones after 60 seconds."
+     ]
+    },
+    {
+     "heading": "Handle a stage link failure",
+     "points": [
+      "Bring in two time-aligned feeds over different routes.",
+      "Switch to the backup for the next piece. If the switch takes longer than the available buffer, viewers may see a pause."
+     ]
+    }
+   ],
+   "checklist": [
+    "I calculated the delay and stated how much video is ready.",
+    "I estimated bandwidth and explained how members share cached pieces.",
+    "I kept chat off the playback path and sized the rooms.",
+    "I estimated report traffic and explained why the count is approximate.",
+    "I explained how the backup feed takes over."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"What if viewers want less delay but their network often drops for 3 seconds?\"",
+    "answer": [
+     "Two extra 1-second pieces cover 2 seconds. A 3-second outage can exhaust that buffer.",
+     "Keep enough ready video for those gaps and consider sending small parts before a full piece is complete."
+    ],
+    "say": "I'd ask how much delay viewers can accept, then check whether the buffer covers their usual network gaps."
+   },
+   {
+    "q": "\"What if 90,000 viewers close the app just after reporting?\"",
+    "answer": [
+     "The displayed count may temporarily include those viewers because their latest reports are still fresh.",
+     "Remove each phone after 60 seconds without a report. Show the total as approximate."
+    ],
+    "say": "The count can stay high for about a minute after a sudden exit, so I'd label it as an estimate."
+   },
+   {
+    "q": "\"What if the backup feed is 5 seconds behind the main feed?\"",
+    "answer": [
+     "The backup may not have the next piece when the main link fails. Switching straight away could repeat earlier video.",
+     "Keep both feeds aligned in time and check that the backup can supply the next piece before the player's buffer empties."
+    ],
+    "say": "I'd test the switch at a piece boundary and check that playback continues from the same point."
+   }
+  ],
+  "interview": [
+   "I'd first ask how many people are watching and how much delay they can accept, because a large concert can share CDN pieces while a small interactive quiz may need WebRTC and a separate stream per viewer.",
+   "For the concert, I'd make several qualities, publish new pieces in a frequently refreshed playlist, check each viewer's pass before cache lookup and combine simultaneous misses at the edge and at a shared cache near the origin.",
+   "I'd add up camera and encoding time, the wait for the piece, CDN delivery and the player's buffer, then explain how shorter pieces with the same buffer count reduce delay but leave less video ready during a network gap.",
+   "I'd send selected comments in small room bundles independently of playback, estimate viewers from periodic phone reports, and prepare time-aligned backup feeds, multiple CDNs and enough login capacity for the opening rush."
+  ],
+  "cheatsheet": {
+   "title": "Live streaming with comments",
+   "points": [
+    "Viewer bandwidth = concurrent viewers × average bitrate.",
+    "Check every pass. Share cached video by stream, piece and quality.",
+    "Cache changing playlists for 1-2 seconds and early 404s for about 1 second.",
+    "Collapse matching misses per server. Use a shared cache across edges.",
+    "Delay includes encoding, piece wait, delivery and buffer. Less buffered time means less protection against stalls.",
+    "Keep chat independent, send selected bundles and estimate viewers from recent reports."
+   ]
+  }
+ },
+ "hi": {
+  "pre": [
+   {
+    "id": "adv-4.13-pre-1",
+    "scenario": "Ek concert app par 8 lakh viewers hain. Pune ke zyadaatar phones same quality mein video ke wahi kuch seconds maang rahe hain.",
+    "prompt": "Kis change se main video server ka traffic kam hoga?",
+    "choices": [
+     {
+      "text": "Pune ke viewers ke paas ek shared copy rakho.",
+      "why": "Kai phones paas wali same copy use kar sakte hain. Main server ko kam copies bhejni padengi.",
+      "best": true
+     },
+     {
+      "text": "Har viewer ke liye alag copy rakho.",
+      "why": "Alag copies se sabke same video dekhne ka fayda nahi milega."
+     },
+     {
+      "text": "Har phone ko higher quality video bhejo.",
+      "why": "Higher quality mein aam taur par zyada bandwidth chahiye, toh traffic badhega."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.13-pre-2",
+    "scenario": "Ek phone 8 seconds ka video ready rakhta hai aur dance show smoothly chalta hai. Doosra phone 2 seconds ready rakhta hai. Dono ka network 5 seconds ke liye chala jaata hai.",
+    "prompt": "Network jaane par tum kya expect karoge?",
+    "choices": [
+     {
+      "text": "Network jaate hi dono phones par video rukega.",
+      "why": "Dono phones pehle se ready video chala sakte hain."
+     },
+     {
+      "text": "Sirf 2 seconds ready rakhne wala phone rukega.",
+      "why": "Network lautne se pehle iska video khatam ho jaayega. Doosre phone ke paas gap ke liye kaafi video hai.",
+      "best": true
+     },
+     {
+      "text": "Network gap mein dono phones smoothly chalte rahenge.",
+      "why": "2 seconds ka ready video 5 seconds ka gap cover nahi kar sakta."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-4.13-post-1",
+    "scenario": "Interviewer tumse 1,500 contestants ke liye live quiz design karne ko kehta hai. Host ki awaaz lagbhag ek second se kam delay mein pahunchni chahiye. Answers kab band honge, server tay karta hai.",
+    "prompt": "Tum kaunsa approach suggest karoge?",
+    "choices": [
+     {
+      "text": "1-second CDN pieces lo aur server clock follow karo.",
+      "why": "Piece ke start par hua event dikhane ke liye poora piece banne mein hi ek second lagta hai. Encoding aur buffering ka delay alag hai."
+     },
+     {
+      "text": "WebRTC lo aur host ke stop bolte hi answers band karo.",
+      "why": "Contestants ko host alag waqt par sunai de sakta hai. Kaunse answers waqt par aaye, ye server ko tay karna hai."
+     },
+     {
+      "text": "WebRTC lo aur server ka closing time maano.",
+      "why": "WebRTC mein aksar delay ek second se kam hota hai. Alag streams ke liye capacity chahiye, lekin audience chhoti hai aur timing zaroori hai.",
+      "best": true
+     },
+     {
+      "text": "4-second CDN pieces lo aur playback buffer hata do.",
+      "why": "Buffer hatane par bhi poora piece banne ka wait rahega aur video rukne ka risk badhega."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.13-post-2",
+    "scenario": "Design interview mein 80 CDN servers par same naya 720p piece ek saath miss hota hai. Har server locally requests collapse karta hai. Origin 10 simultaneous fetches sambhaal sakta hai.",
+    "prompt": "Is burst se origin ko kaise bachaoge?",
+    "choices": [
+     {
+      "text": "Har edge par ready pieces ki cache lifetime badhao.",
+      "why": "Lambi lifetime se baad ke hits mein fayda hoga. Pehli request par naya piece har jagah missing hai."
+     },
+     {
+      "text": "Shared cache lagao jo same edge requests collapse kare.",
+      "why": "Local locks ke baad bhi 80 fetches aa sakte hain. Ek shared cache is piece ki overlapping requests origin se pehle ek mein mila sakta hai.",
+      "best": true
+     },
+     {
+      "text": "Har CDN server par local lock ka wait badhao.",
+      "why": "Har lock ek server ke andar requests sambhaalta hai. Zyada wait se 80 servers ke beech coordination nahi hoga."
+     },
+     {
+      "text": "Har edge par live playlist zyada der cache karo.",
+      "why": "Purani playlist se piece ka pata der se chalega. Ye servers ke fetches ko ek mein mila nahi sakti."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.13-post-3",
+    "scenario": "Tum members ke concert ke liye on call ho. /720p/91.ts ki har request par MISS hai aur token alag hai. Key $uri$arg_token hai. CDN lookup se pehle access check karta hai.",
+    "prompt": "Access checks rakhte hue sharing kaise wapas laoge?",
+    "choices": [
+     {
+      "text": "Current key rakho aur piece ki lifetime badhao.",
+      "why": "Lifetime badhne par bhi alag tokens se alag entries banengi."
+     },
+     {
+      "text": "Piece number lo aur har viewer ka token check karo.",
+      "why": "Sirf number se qualities mix ho sakti hain. 480p aur 720p ke piece 91 ka data alag hai."
+     },
+     {
+      "text": "$uri lo aur cache miss par token check karo.",
+      "why": "Cache hit par us viewer ka access check chhoot jaayega."
+     },
+     {
+      "text": "Har token check karo aur $uri ko key rakho.",
+      "why": "Path mein quality aur piece dono hain. Apna check pass karne ke baad viewers same entry use kar sakte hain.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-4.13-post-4",
+    "scenario": "18:20:00 par phone piece 317 jaldi maangta hai aur 404 milta hai. 18:20:02 par origin piece de raha hai. Wahi CDN server 18:21:00 tak 404 deta rehta hai. Woh 200 aur 404 dono 60 seconds cache karta hai.",
+    "prompt": "Tum pehle kaunsi setting badloge?",
+    "choices": [
+     {
+      "text": "404 responses ko kareeb ek second cache karo.",
+      "why": "Jaldi aaya miss kuch seconds mein purana ho sakta hai. Chhoti lifetime se CDN jaldi retry kar sakta hai.",
+      "best": true
+     },
+     {
+      "text": "200 responses ko kareeb ek second cache karo.",
+      "why": "Is incident ki wajah cached 404 hai. 200 ki lifetime badalne se woh wahin rahega."
+     },
+     {
+      "text": "Live playlist har ek second refresh karo.",
+      "why": "Phone ko piece ka address pata hai. Usi address par cached error playback rok raha hai."
+     },
+     {
+      "text": "Missing piece ke liye request collapsing chalu karo.",
+      "why": "Collapsing ek saath aaye fetches ko ek mein mila deta hai. Isse stored error jaldi expire nahi hota."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.13-post-5",
+    "scenario": "Festival app har second 24,000 comments filter karke rooms ko chhote bundles bhejta hai. Player har video piece maangne se pehle agle comment bundle ka wait karta hai. Chat slow hoti hai aur picture ruk jaati hai.",
+    "prompt": "Picture rukne ki seedhi wajah kaunsi design galti hai?",
+    "choices": [
+     {
+      "text": "Filter bundles bhejne se pehle repeated comments hata raha hai.",
+      "why": "Repeats hatane se chat padhna aasaan hai. Filtering alag chale toh playback chalta reh sakta hai."
+     },
+     {
+      "text": "Room kai comments ek chhote bundle mein bhej raha hai.",
+      "why": "Bundling delivery volume sambhaalti hai. Playback mein dikkat isliye hai kyunki player iska wait karta hai."
+     },
+     {
+      "text": "Player video requests ko chat delivery ke bharose rakhta hai.",
+      "why": "Slow chat agla piece rok deti hai aur buffer khatam ho jaata hai. Video fetching alag chalni chahiye.",
+      "best": true
+     },
+     {
+      "text": "App audience ko alag comment rooms mein baant raha hai.",
+      "why": "Rooms se comment delivery baantna aasaan hai. Inke liye video player ko wait karna zaroori nahi hai."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-4.13-est-1",
+    "prompt": "Direct video delivery ke liye kam se kam kitne servers chahiye?",
+    "given": [
+     "24 lakh viewers mein se har ek ko 4 Mbps milta hai.",
+     "Har server 12 Gbps bhej sakta hai. 1 Gbps = 1,000 Mbps lo.",
+     "Full capacity maano aur spare servers mat gino."
+    ],
+    "unit": "servers",
+    "answer": 800,
+    "tolerance": 0.05,
+    "working": [
+     "2,400,000 × 4 = 9,600,000 Mbps.",
+     "9,600,000 ÷ 1,000 = 9,600 Gbps.",
+     "9,600 ÷ 12 = 800 servers, spare capacity alag se."
+    ]
+   },
+   {
+    "id": "adv-4.13-est-2",
+    "prompt": "Lights jalne par phone stage se kitna peeche hai?",
+    "given": [
+     "3-second piece ke start par lights jalti hain. Delivery se pehle poora piece ready hona chahiye.",
+     "Camera aur encoding mein 2 seconds lagte hain. CDN delivery ka 1 second aur hai.",
+     "Phone 3 extra pieces ka wait karta hai. Ye delays ek ke baad ek jodo."
+    ],
+    "unit": "s",
+    "answer": 15,
+    "tolerance": 0.05,
+    "working": [
+     "Teen extra pieces se 3 × 3 = 9 seconds judte hain.",
+     "Camera, encoding, piece completion aur CDN mein 2 + 3 + 1 = 6 seconds lagte hain.",
+     "Total delay 6 + 9 = 15 seconds hai."
+    ]
+   }
+  ],
+  "build": {
+   "title": "CDN par burst sambhaalo",
+   "intro": "Har job ko ek setting se match karo. Path mein stream, quality aur piece number hain.",
+   "given": "Hazaaron members ek saath concert ka naya piece maangte hain. Kuch phones ready hone se pehle hi maang lete hain.",
+   "rows": [
+    [
+     "admit",
+     "share"
+    ],
+    [
+     "local",
+     "across"
+    ],
+    [
+     "early",
+     "discover"
+    ]
+   ],
+   "rowLabels": [
+    "Viewer ka access",
+    "Ek saath aaye misses",
+    "Freshness"
+   ],
+   "slots": {
+    "admit": {
+     "role": "Hit serve karne se pehle permission dekho",
+     "answer": "token"
+    },
+    "share": {
+     "role": "Authorised viewers ke liye same copy dhoondo",
+     "answer": "path"
+    },
+    "local": {
+     "role": "Ek edge server ke overlapping fetches ko ek mein milao",
+     "answer": "lock"
+    },
+    "across": {
+     "role": "Kai edge servers ke fetches ko ek mein milao",
+     "answer": "middle"
+    },
+    "early": {
+     "role": "Piece jaldi maangne par error aaye toh jaldi retry karo",
+     "answer": "error"
+    },
+    "discover": {
+     "role": "Phones ko naye published pieces ka jaldi pata chalne do",
+     "answer": "list"
+    }
+   },
+   "chips": [
+    {
+     "id": "token",
+     "label": "Har request ka pass check",
+     "does": "viewer ka pass valid hai ya nahi dekhna"
+    },
+    {
+     "id": "list",
+     "label": "1-2s playlist cache",
+     "does": "available pieces ki badalti list refresh karna"
+    },
+    {
+     "id": "middle",
+     "label": "Shared collapsing cache",
+     "does": "kai CDN servers ki matching requests ko ek mein milana"
+    },
+    {
+     "id": "lock",
+     "label": "Edge cache lock",
+     "does": "local callers ko ek chal rahe fetch ka wait karana"
+    },
+    {
+     "id": "path",
+     "label": "URI cache key",
+     "does": "stream, quality aur piece ke hisaab se entry share karna"
+    },
+    {
+     "id": "private",
+     "label": "Key mein token",
+     "does": "alag viewer tokens ki alag entries banana"
+    },
+    {
+     "id": "error",
+     "label": "1s 404 cache",
+     "does": "temporary missing-piece response jaldi expire karna"
+    }
+   ],
+   "done": "Har viewer ka access check hota hai. Matching requests ka kaam share hota hai aur temporary 404 jaldi expire hota hai."
+  },
+  "canvas": {
+   "title": "Video aur chat ke paths banao",
+   "brief": "Phone ko paas ki delivery service se live playlists aur video pieces chahiye. Kai delivery servers ke misses video origin tak pahunchne se pehle ek shared jagah par judne chahiye. Comments ke liye phone video delivery path se alag ek app server se seedhe connect karta hai.",
+   "parts": [
+    "client",
+    "cdn",
+    "cache",
+    "source",
+    "server",
+    "queue",
+    "database"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "phone",
+      "part": "client",
+      "x": 0.12,
+      "y": 0.35
+     },
+     {
+      "id": "edge",
+      "part": "cdn",
+      "x": 0.37,
+      "y": 0.35
+     },
+     {
+      "id": "shared",
+      "part": "cache",
+      "x": 0.62,
+      "y": 0.35
+     },
+     {
+      "id": "origin",
+      "part": "source",
+      "x": 0.87,
+      "y": 0.35
+     },
+     {
+      "id": "chat",
+      "part": "server",
+      "x": 0.37,
+      "y": 0.75
+     }
+    ],
+    "edges": [
+     [
+      "phone",
+      "edge"
+     ],
+     [
+      "edge",
+      "shared"
+     ],
+     [
+      "shared",
+      "origin"
+     ],
+     [
+      "phone",
+      "chat"
+     ]
+    ]
+   },
+   "why": {
+    "client>server": "Phone playback se alag comments bhejta hai aur room updates maangta hai.",
+    "cache>source": "Shared cache missing video origin se leta hai.",
+    "cdn>cache": "Miss par edge shared cache se maangta hai jo kai edges ki matching requests ko ek mein mila sakta hai.",
+    "client>cdn": "Player latest playlist aur apni chuni quality ke pieces maangta hai."
+   },
+   "done": "Video miss ko origin tak trace karo. Phir chat server rok kar dekho ki video path ab bhi kaam karta hai."
+  },
+  "design": {
+   "title": "Live music festival ka stream design karo",
+   "brief": "Stage se member ke phone tak ka flow banao. Playback settings, comment delivery, viewer count aur stage link tootne par apna plan samjhao.",
+   "constraints": [
+    "12 lakh concurrent viewers har ek average 3 Mbps par dekhte hain.",
+    "Piece ke start par hue event ke liye delay ka target zyada se zyada 10 seconds hai. Camera aur encoding ke 2 seconds aur CDN delivery ka 1 second maano.",
+    "Peak par har second 36,000 comments aate hain. Har room mein 4,000 viewers rakho.",
+    "Har phone 30 seconds mein report karta hai. 60 seconds tak report na aaye toh use hatao."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Playback delay chuno",
+     "points": [
+      "Stage feed se kai qualities banao. Har naya piece badalti playlist mein daalo taaki phones quality badal sakein.",
+      "2-second pieces chuno aur 2 extra pieces buffer karo. Estimated delay 2 + 2 + 1 + 4 = 9 seconds hai.",
+      "Poora 4-second buffer chhota network gap sambhaal sakta hai. Lambe gap mein playback phir bhi ruk sakta hai."
+     ]
+    },
+    {
+     "heading": "Video distribute karo",
+     "points": [
+      "Viewer traffic 1,200,000 × 3 Mbps = 3,600 Gbps hai. Kai CDNs par capacity pehle book karo aur opening rush ke liye login ready rakho.",
+      "Lookup se pehle har short-lived pass check karo. Stream, quality aur piece number se pieces share karo. Playlist ko 1 ya 2 seconds cache karo.",
+      "Simultaneous misses pehle locally aur phir origin se pehle shared cache par collapse karo."
+     ]
+    },
+    {
+     "heading": "Chat aur counting alag rakho",
+     "points": [
+      "1,200,000 ÷ 4,000 = 300 rooms banao. Abuse aur repeats hatao, kuch comments chuno aur har room ko har second ek chhota bundle bhejo.",
+      "Sender ko apna comment turant sending status ke saath dikhao jab tak server confirm na kare. Chat slow ho toh video chalta rahe.",
+      "Average 1,200,000 ÷ 30 = 40,000 reports per second aayengi. Har phone ko consistently ek hi counting server par bhejo aur 60 seconds se chup phones hatao."
+     ]
+    },
+    {
+     "heading": "Stage link failure sambhaalo",
+     "points": [
+      "Alag routes se do feeds lao aur unka time match rakho.",
+      "Agle piece ke liye backup par switch karo. Switch mein available buffer se zyada waqt laga toh viewers ka video ruk sakta hai."
+     ]
+    }
+   ],
+   "checklist": [
+    "Maine delay nikala aur bataya ki kitna video ready hai.",
+    "Maine bandwidth nikaali aur samjhaya ki members cached pieces kaise share karte hain.",
+    "Maine chat ko playback path se alag rakha aur rooms ki ginti nikaali.",
+    "Maine report traffic nikala aur samjhaya ki count approximate kyun hai.",
+    "Maine samjhaya ki backup feed kaise kaam sambhaalti hai."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"Agar viewers ko kam delay chahiye lekin unka network aksar 3 seconds ke liye jaata hai toh?\"",
+    "answer": [
+     "Do extra 1-second pieces 2 seconds cover karte hain. 3-second outage mein buffer khatam ho sakta hai.",
+     "Un gaps ke liye kaafi video ready rakho aur poora piece banne se pehle chhote parts bhejne ka option dekho."
+    ],
+    "say": "Main pehle poochunga ki viewers kitna delay seh sakte hain, phir dekhunga ki buffer unke usual network gaps cover karta hai ya nahi."
+   },
+   {
+    "q": "\"Agar 90,000 viewers report bhejte hi app band kar dein toh?\"",
+    "answer": [
+     "Display ki ginti mein ye viewers kuch waqt tak shaamil reh sakte hain, kyunki unki latest reports abhi fresh hain.",
+     "Har phone ko 60 seconds tak report na aane par hatao. Total ko approximate dikhao."
+    ],
+    "say": "Ek saath viewers nikalne par count kareeb ek minute tak zyada dikh sakta hai, isliye main ise estimate bataunga."
+   },
+   {
+    "q": "\"Agar backup feed main feed se 5 seconds peeche hai toh?\"",
+    "answer": [
+     "Main link tootne par backup ke paas agla piece shayad ready na ho. Turant switch karne se purana video repeat ho sakta hai.",
+     "Dono feeds ka time match rakho aur dekho ki player ka buffer khatam hone se pehle backup agla piece de sakta hai ya nahi."
+    ],
+    "say": "Main piece boundary par switch test karunga aur dekhunga ki playback usi point se aage chalta hai ya nahi."
+   }
+  ],
+  "interview": [
+   "Main pehle poochunga ki kitne log dekh rahe hain aur kitna delay chalega, kyunki bade concert mein CDN pieces share ho sakte hain jabki chhote interactive quiz mein WebRTC aur har viewer ke liye alag stream chahiye ho sakti hai.",
+   "Concert ke liye main kai qualities banaunga, baar-baar refresh hone wali playlist mein naye pieces daalunga, cache lookup se pehle har viewer ka pass check karunga aur simultaneous misses edge par aur origin ke paas shared cache par ek mein milaunga.",
+   "Main camera aur encoding ka time, piece ka wait, CDN delivery aur player buffer jodunga, phir samjhaunga ki buffer mein pieces ki ginti wahi rakh kar unhe chhota karne se delay kam hota hai lekin network gap ke liye kam video ready rehta hai.",
+   "Main playback se alag rooms mein chune hue comments ke chhote bundles bhejunga, phones ki periodic reports se viewers ka estimate lagaunga aur time-aligned backup feeds, kai CDNs aur opening rush ke liye kaafi login capacity ready rakhunga."
+  ],
+  "cheatsheet": {
+   "title": "Comments ke saath live streaming",
+   "points": [
+    "Viewer bandwidth = concurrent viewers × average bitrate.",
+    "Har pass check karo. Stream, piece aur quality se cached video share karo.",
+    "Badalti playlists 1-2 seconds aur jaldi aaye 404s kareeb 1 second cache karo.",
+    "Har server par matching misses collapse karo. Kai edges ke liye shared cache rakho.",
+    "Delay mein encoding, piece ka wait, delivery aur buffer aate hain. Kam buffer time se video rukne ka risk badhta hai.",
+    "Chat alag rakho, chune hue comments ke bundles bhejo aur recent reports se viewers ka estimate lagao."
+   ]
+  }
+ }
+}

@@ -1,0 +1,896 @@
+{
+ "en": {
+  "pre": [
+   {
+    "id": "adv-5.9-pre-1",
+    "scenario": "A wallet blocks transfers above ₹25,000 to new receivers. A customer needs to send ₹26,000 to a new landlord. A thief tries ₹24,500 to another new receiver.",
+    "prompt": "Which change would help tell these transfers apart?",
+    "choices": [
+     {
+      "text": "Lower the transfer limit to ₹20,000.",
+      "why": "Both transfers would stop, including the genuine one."
+     },
+     {
+      "text": "Check the phone and recent transfer activity.",
+      "why": "An unfamiliar phone and several quick transfers give clues beyond the amount.",
+      "best": true
+     },
+     {
+      "text": "Raise the transfer limit to ₹30,000.",
+      "why": "Both transfers would pass, including the theft."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.9-pre-2",
+    "scenario": "A ticket app flags 600 bookings as suspicious in an hour. Its team can check 100. Many flagged customers are genuine.",
+    "prompt": "How could the app reduce unnecessary waits?",
+    "choices": [
+     {
+      "text": "Ask uncertain customers to confirm their booking.",
+      "why": "A confirmation gives genuine customers a way forward without waiting for a reviewer.",
+      "best": true
+     },
+     {
+      "text": "Send every flagged booking for manual review.",
+      "why": "The team would have 500 unchecked bookings left after an hour."
+     },
+     {
+      "text": "Approve flagged bookings in their arrival order.",
+      "why": "Arrival order gives no clue about which bookings are risky."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-5.9-post-1",
+    "scenario": "An interviewer gives you 100 ms to return a wallet decision. Network and signal reads take 55 ms. Rules need 10 ms. The model sometimes takes 60 ms.",
+    "prompt": "Which plan leaves room for a risk-based decision within 100 ms when the model is slow?",
+    "choices": [
+     {
+      "text": "Wait 45 ms for the model, then apply rules.",
+      "why": "The total reaches 110 ms once rules run."
+     },
+     {
+      "text": "Wait 30 ms, then approve every pending transfer.",
+      "why": "This fits the budget but lets risky transfers through without using the available signals."
+     },
+     {
+      "text": "Wait 30 ms, then use risk-based rules.",
+      "why": "The fallback takes the total to 95 ms. Rules can distinguish small familiar transfers from large unfamiliar ones.",
+      "best": true
+     },
+     {
+      "text": "Wait 40 ms, then run the fallback rules.",
+      "why": "The rules finish at 105 ms, even without extra delays."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.9-post-2",
+    "scenario": "An interviewer shows you 50,000 bookings with 100 confirmed frauds. A classifier approves every booking and reports 99.8% accuracy.",
+    "prompt": "Which conclusion can you defend?",
+    "choices": [
+     {
+      "text": "Its recall is zero because every fraud passed.",
+      "why": "It caught 0 of 100 frauds. The large genuine majority explains the high accuracy.",
+      "best": true
+     },
+     {
+      "text": "Its precision is 100% because no genuine booking stopped.",
+      "why": "There were no stops, so the fraction of stops that were fraud is undefined."
+     },
+     {
+      "text": "Its recall is 99.8% because most approvals were valid.",
+      "why": "Recall uses the 100 actual frauds as its denominator."
+     },
+     {
+      "text": "Its fraud detection rate is 0.2% of bookings.",
+      "why": "The 0.2% describes how common fraud was. The classifier detected none."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.9-post-3",
+    "scenario": "During your on-call shift, you see a ₹32,000 transfer to a new receiver. The score calls for confirmation. The request came from a newly added phone, and the old phone is unavailable.",
+    "prompt": "What should the app do next?",
+    "choices": [
+     {
+      "text": "Ask for another PIN entry on the new phone.",
+      "why": "The new phone could be under the thief's control. Repeating the prompt there misses that risk."
+     },
+     {
+      "text": "Release the transfer after showing a scam warning.",
+      "why": "A warning can help a misled customer, but it does not establish who controls this phone."
+     },
+     {
+      "text": "Release it if the receiver confirms the amount.",
+      "why": "The receiver cannot establish that the account owner authorised the transfer."
+     },
+     {
+      "text": "Hold it until the bank verifies identity fully.",
+      "why": "The trusted phone is unavailable, so the bank needs to establish the sender's identity before release.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-5.9-post-4",
+    "scenario": "Your training query joins sent payments to confirmed complaints. A payment with two complaints appears twice. Complaints can take two months to arrive, and the query includes recent payments.",
+    "prompt": "Which edit fixes both problems?",
+    "choices": [
+     {
+      "text": "Keep recent payments and count distinct payment IDs after the join.",
+      "why": "Removing duplicates still leaves recent payments with incomplete complaint histories."
+     },
+     {
+      "text": "Wait for the complaint window to close and use EXISTS.",
+      "why": "The window gives complaints time to arrive. EXISTS returns one yes or no per payment even with multiple matches.",
+      "best": true
+     },
+     {
+      "text": "Use older payments and keep one row per confirmed complaint.",
+      "why": "The same payment still appears twice if it has two confirmed complaints."
+     },
+     {
+      "text": "Use EXISTS on recent payments and mark missing complaints as genuine.",
+      "why": "EXISTS fixes duplicate matches, but a complaint may still arrive later."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.9-post-5",
+    "scenario": "A design trains on older transfers and tests on later ones after complaints have settled. For each transfer, it uses the receiver's account age at training time. Production uses account age at payment time.",
+    "prompt": "Which flaw should you flag in review?",
+    "choices": [
+     {
+      "text": "The test needs a random mix of old and new transfers.",
+      "why": "A later test period reflects how a model trained on the past will be used."
+     },
+     {
+      "text": "The model needs the complaint result as a live input.",
+      "why": "That result is generally unknown when the transfer is being scored."
+     },
+     {
+      "text": "The training feature uses information from after the transfer.",
+      "why": "An account that was new at payment time may look established later. Reconstruct its age at the transfer timestamp.",
+      "best": true
+     },
+     {
+      "text": "The test should run before the complaint window closes.",
+      "why": "Finalising results early would miss late complaints and distort the evaluation."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-5.9-est-1",
+    "prompt": "How much time can the model use if you want to keep the stated safety margin?",
+    "given": [
+     "The initial decision budget is 100 ms. All steps run in sequence.",
+     "Signal reads take 28 ms, network takes 22 ms and rules take 8 ms.",
+     "Keep 12 ms unused as a margin."
+    ],
+    "unit": "ms",
+    "answer": 30,
+    "tolerance": 0.05,
+    "working": [
+     "Other steps take 28 + 22 + 8 = 58 ms.",
+     "The model gets 100 - 58 - 12 = 30 ms."
+    ]
+   },
+   {
+    "id": "adv-5.9-est-2",
+    "prompt": "What percentage of held transfers were actually fraudulent?",
+    "given": [
+     "Reviewers confirmed 60 frauds across all transfers.",
+     "The system held 150 transfers, including 45 of those frauds."
+    ],
+    "unit": "%",
+    "answer": 30,
+    "tolerance": 0.05,
+    "working": [
+     "Precision uses all 150 holds as the denominator.",
+     "45 ÷ 150 × 100 = 30%. The other 105 holds were genuine transfers."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Wire up a wallet fraud check",
+   "intro": "Match each job to the step that handles it. Keep the initial decision separate from the customer's response.",
+   "given": "A customer uses a new phone to send ₹18,000 to a new receiver. The trusted old phone is reachable.",
+   "rows": [
+    [
+     "activity",
+     "risk"
+    ],
+    [
+     "normal",
+     "slow"
+    ],
+    [
+     "confirm",
+     "record"
+    ]
+   ],
+   "rowLabels": [
+    "Assess risk",
+    "Choose an action",
+    "Confirm and record"
+   ],
+   "slots": {
+    "activity": {
+     "role": "Count transfers in the last 15 minutes",
+     "answer": "stream"
+    },
+    "risk": {
+     "role": "Turn the available signals into a number from 0 to 100",
+     "answer": "model"
+    },
+    "normal": {
+     "role": "Map a returned score to allow, ask or hold",
+     "answer": "policy"
+    },
+    "slow": {
+     "role": "Decide from amount and receiver familiarity if scoring times out",
+     "answer": "fallback"
+    },
+    "confirm": {
+     "role": "Reach the sender through a previously trusted device",
+     "answer": "oldphone"
+    },
+    "record": {
+     "role": "Preserve the score, version, rules and signals for review",
+     "answer": "log"
+    }
+   },
+   "chips": [
+    {
+     "id": "fallback",
+     "label": "Fallback rules",
+     "does": "handling a missing score with predefined checks"
+    },
+    {
+     "id": "log",
+     "label": "Decision log",
+     "does": "saving what the system knew and used"
+    },
+    {
+     "id": "oldphone",
+     "label": "Old phone prompt",
+     "does": "asking the sender on a familiar device"
+    },
+    {
+     "id": "model",
+     "label": "Risk model",
+     "does": "scoring a transfer from its signals"
+    },
+    {
+     "id": "shadow",
+     "label": "Shadow model",
+     "does": "testing a candidate without changing live decisions"
+    },
+    {
+     "id": "complaint",
+     "label": "Confirmed complaint",
+     "does": "labelling a past payment as fraud"
+    },
+    {
+     "id": "policy",
+     "label": "Score thresholds",
+     "does": "choosing an action from a score band"
+    },
+    {
+     "id": "stream",
+     "label": "Stream counter",
+     "does": "tracking recent payment activity as events arrive"
+    }
+   ],
+   "done": "The model scores, code chooses the action, and fallback rules cover a timeout. Confirmation happens after the initial decision."
+  },
+  "canvas": {
+   "title": "Draw the live fraud check",
+   "brief": "A wallet needs to accept a transfer request, read stored payment signals, get a risk score and choose an action in code. It must also save the decision with the signals used. Use one database for signals and decision records.",
+   "parts": [
+    "client",
+    "server",
+    "database",
+    "model",
+    "cdn",
+    "replica"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "app",
+      "part": "client",
+      "x": 0.15,
+      "y": 0.5
+     },
+     {
+      "id": "decision",
+      "part": "server",
+      "x": 0.47,
+      "y": 0.5
+     },
+     {
+      "id": "signals",
+      "part": "database",
+      "x": 0.82,
+      "y": 0.28
+     },
+     {
+      "id": "score",
+      "part": "model",
+      "x": 0.82,
+      "y": 0.72
+     }
+    ],
+    "edges": [
+     [
+      "app",
+      "decision"
+     ],
+     [
+      "decision",
+      "signals"
+     ],
+     [
+      "decision",
+      "score"
+     ]
+    ]
+   },
+   "why": {
+    "server>model": "The server asks for a score with a timeout so it can still run fallback rules.",
+    "server>database": "The server reads payment-time signals and writes the decision record to the same database.",
+    "client>server": "The wallet sends the transfer request for an initial decision."
+   },
+   "done": "The server owns the action. It can return allow, ask or hold even when scoring times out."
+  },
+  "design": {
+   "title": "Design fraud checks for seller payouts",
+   "brief": "A marketplace lets sellers withdraw earnings to a bank account. Design the initial check, explain how a genuine seller can proceed and show how you would evaluate a replacement model.",
+   "constraints": [
+    "Return allow, ask or hold within 100 ms. A seller's reply can come later.",
+    "Network and signal reads take 52 ms together. Decision rules need 8 ms.",
+    "Reviewers can investigate 80 of 350 suspicious payouts per hour.",
+    "Confirmed complaints can arrive up to 2 months after a payout."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Define fraud and collect signals",
+     "points": [
+      "Count a confirmed complaint within the window or evidence from an investigation as fraud.",
+      "Use device familiarity, receiver account age, recent payout count and amount relative to the seller's usual payout.",
+      "Compute recent counts the same way in training and live scoring, using information available at payout time."
+     ]
+    },
+    {
+     "heading": "Budget the live decision",
+     "points": [
+      "A 30 ms model timeout gives 52 + 30 + 8 = 90 ms, leaving 10 ms for other delays.",
+      "On timeout, allow small familiar payouts and ask again for large payouts to new accounts. Test these rules on past cases."
+     ]
+    },
+    {
+     "heading": "Use review capacity carefully",
+     "points": [
+      "Let code allow low scores, ask on middle scores and hold high scores. Tune cutoffs against missed fraud, genuine holds and the 80-case review limit.",
+      "Ask on the trusted old phone. If it is unavailable, hold for full bank identity verification.",
+      "Explain the safety hold and next step to the seller. Keep detailed signals for reviewers."
+     ]
+    },
+    {
+     "heading": "Compare models fairly",
+     "points": [
+      "Save the score, rules, model version and payment-time signals. Run the candidate in shadow mode.",
+      "Train on older payouts after their complaint window closes. Test on later payouts and wait for their labels too.",
+      "Investigate a sample of holds and cases where models disagree. Compare fraud caught at equal genuine holds and check stop rates by age and region."
+     ]
+    }
+   ],
+   "checklist": [
+    "I defined what counts as fraud and when labels are ready.",
+    "I showed a time budget that leaves room for fallback rules.",
+    "I explained how sellers confirm safely after the initial decision.",
+    "I tied hold thresholds to review capacity and both kinds of mistakes.",
+    "I compared the candidate using mature labels and reviewed holds."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"What if the real seller asks for the payout because a scammer is telling them to?\"",
+    "answer": [
+     "The real seller may confirm on the trusted phone and enter a valid PIN.",
+     "Warn them clearly about anyone directing the payout over a call. Briefly hold large payouts in this situation."
+    ],
+    "say": "\"Confirmation tells me who is acting, but the seller may still be getting tricked.\""
+   },
+   {
+    "q": "\"What if a new fraud pattern appears while complaints are still coming in?\"",
+    "answer": [
+     "The latest fully labelled training data may predate the pattern.",
+     "Add a targeted rule for the pattern and measure how many genuine transfers it affects."
+    ],
+    "say": "\"I'd cover the new pattern with a rule while waiting for reliable labels.\""
+   },
+   {
+    "q": "\"What if the shadow model catches more fraud but holds twice as many genuine payouts?\"",
+    "answer": [
+     "Adjust the thresholds and compare fraud caught at the same number of genuine holds.",
+     "Ask reviewers to investigate disagreements and check whether one region or age group sees more holds.",
+     "Keep the current system in control until the comparison has reliable outcomes."
+    ],
+    "say": "\"I'd compare both models at the same level of disruption to genuine sellers.\""
+   }
+  ],
+  "interview": [
+   "I'd first agree on what counts as fraud, then score each transfer using signals available at that moment, including device familiarity, receiver account age, recent transfers and how unusual the amount is for the sender.",
+   "Within 100 ms, code would allow, ask or hold based on the score, with a model timeout that leaves time for risk-based fallback rules and a separate confirmation step on the trusted phone.",
+   "I'd choose thresholds with the business by weighing missed fraud against genuine holds and review capacity, then report recall and precision because high accuracy can hide a system that misses every fraud.",
+   "I'd log each decision, wait for complaints to settle, investigate held cases and test on later transfers before comparing a shadow model at the same number of genuine holds."
+  ],
+  "cheatsheet": {
+   "title": "Fraud checks in 100 ms",
+   "points": [
+    "The model scores. Code chooses allow, ask or hold.",
+    "Budget for network, signals and rules before setting the model timeout.",
+    "Ask on a trusted phone. Human responses come after the initial decision.",
+    "Recall = fraud caught ÷ actual fraud. Precision = fraud caught ÷ total stops.",
+    "Wait for delayed labels, investigate holds and split training and testing by time.",
+    "Compare fraud caught at equal genuine holds. Check outcomes by age and region."
+   ]
+  }
+ },
+ "hi": {
+  "pre": [
+   {
+    "id": "adv-5.9-pre-1",
+    "scenario": "Ek wallet naye receiver ko ₹25,000 se zyada ka transfer rokta hai. Ek customer ko naye landlord ko ₹26,000 bhejne hain. Ek chor ek aur naye receiver ko ₹24,500 bhejne ki koshish karta hai.",
+    "prompt": "In transfers mein farak samajhne ke liye kaunsa change kaam aayega?",
+    "choices": [
+     {
+      "text": "Transfer limit ghata kar ₹20,000 karo.",
+      "why": "Dono transfers ruk jaayenge, genuine wala bhi."
+     },
+     {
+      "text": "Phone aur recent transfer activity check karo.",
+      "why": "Anjaan phone aur jaldi jaldi hue transfers se amount ke alawa bhi clues milte hain.",
+      "best": true
+     },
+     {
+      "text": "Transfer limit badha kar ₹30,000 karo.",
+      "why": "Dono transfers nikal jaayenge, chori wala bhi."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.9-pre-2",
+    "scenario": "Ek ticket app ek ghante mein 600 bookings ko suspicious batata hai. Team 100 check kar sakti hai. Kaafi flagged customers genuine hain.",
+    "prompt": "App bekaar ka wait kaise kam kar sakta hai?",
+    "choices": [
+     {
+      "text": "Jin bookings par pakka faisla na ho, un customers se confirm karwao.",
+      "why": "Confirmation se genuine customers reviewer ka wait kiye bina aage badh sakte hain.",
+      "best": true
+     },
+     {
+      "text": "Har flagged booking manual review ke liye bhejo.",
+      "why": "Ek ghante ke baad bhi team ke paas 500 unchecked bookings bachengi."
+     },
+     {
+      "text": "Flagged bookings ko aane ke order mein approve karo.",
+      "why": "Aane ke order se pata nahi chalta ki kaunsi bookings risky hain."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-5.9-post-1",
+    "scenario": "Interviewer tumhe wallet ka decision dene ke liye 100 ms deta hai. Network aur signal reads mein 55 ms lagte hain. Rules ko 10 ms chahiye. Model kabhi 60 ms leta hai.",
+    "prompt": "Model slow ho, toh kis plan mein 100 ms ke andar risk dekh kar decision lene ka waqt bachega?",
+    "choices": [
+     {
+      "text": "Model ka 45 ms wait karo, phir rules lagao.",
+      "why": "Rules chalne par total 110 ms ho jaata hai."
+     },
+     {
+      "text": "30 ms wait karo, phir har pending transfer approve karo.",
+      "why": "Yeh budget mein hai, par available signals dekhe bina risky transfers bhi nikal jaayenge."
+     },
+     {
+      "text": "30 ms wait karo, phir risk ke hisaab se rules lagao.",
+      "why": "Fallback ke saath total 95 ms hota hai. Rules chhote, pehchaane transfers aur bade, anjaan transfers mein farak kar sakte hain.",
+      "best": true
+     },
+     {
+      "text": "40 ms wait karo, phir fallback rules chalao.",
+      "why": "Koi extra delay na ho tab bhi rules 105 ms par khatam honge."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.9-post-2",
+    "scenario": "Interviewer tumhe 50,000 bookings dikhata hai jinmein 100 confirmed fraud hain. Classifier har booking approve karta hai aur 99.8% accuracy dikhata hai.",
+    "prompt": "Tum kaunsa conclusion defend kar sakte ho?",
+    "choices": [
+     {
+      "text": "Recall zero hai kyunki har fraud nikal gaya.",
+      "why": "Isne 100 mein se 0 fraud pakde. Genuine bookings bahut zyada hain, isliye accuracy high hai.",
+      "best": true
+     },
+     {
+      "text": "Precision 100% hai kyunki koi genuine booking nahi ruki.",
+      "why": "Koi booking ruki hi nahi, isliye stops mein fraud ka fraction undefined hai."
+     },
+     {
+      "text": "Recall 99.8% hai kyunki zyadaatar approvals genuine the.",
+      "why": "Recall ka denominator 100 actual fraud hain."
+     },
+     {
+      "text": "Iska fraud detection rate bookings ka 0.2% hai.",
+      "why": "0.2% batata hai ki fraud kitna common tha. Classifier ne ek bhi fraud nahi pakda."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.9-post-3",
+    "scenario": "On-call shift ke dauraan tumhe naye receiver ko ₹32,000 ka transfer dikhta hai. Score ke hisaab se confirmation chahiye. Request naye phone se aayi hai aur purana phone available nahi hai.",
+    "prompt": "App ko ab kya karna chahiye?",
+    "choices": [
+     {
+      "text": "Naye phone par dobara PIN dalwao.",
+      "why": "Naya phone chor ke control mein ho sakta hai. Wahin dobara poochne se yeh risk bana rahega."
+     },
+     {
+      "text": "Scam warning dikha kar transfer jaane do.",
+      "why": "Warning jhaanse mein aaye customer ki madad kar sakti hai, par isse phone chalane wale ki pehchaan pakki nahi hoti."
+     },
+     {
+      "text": "Receiver amount confirm kare toh transfer jaane do.",
+      "why": "Receiver yeh pakka nahi kar sakta ki account owner ne transfer ki permission di hai."
+     },
+     {
+      "text": "Bank ki poori identity check tak transfer roko.",
+      "why": "Trusted phone available nahi hai, isliye transfer chhodne se pehle bank ko sender ki pehchaan pakki karni hogi.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-5.9-post-4",
+    "scenario": "Tumhari training query sent payments ko confirmed complaints se join karti hai. Do complaints wali payment do baar aati hai. Complaints aane mein do mahine lag sakte hain aur query recent payments bhi leti hai.",
+    "prompt": "Kaunsa edit dono problems theek karega?",
+    "choices": [
+     {
+      "text": "Recent payments rakho aur join ke baad distinct payment IDs gino.",
+      "why": "Duplicates hatane ke baad bhi recent payments ki complaint history adhoori rahegi."
+     },
+     {
+      "text": "Complaint window poori hone do aur EXISTS use karo.",
+      "why": "Window se complaints aane ka waqt milta hai. Kai matches hon tab bhi EXISTS har payment ke liye ek haan ya na deta hai.",
+      "best": true
+     },
+     {
+      "text": "Purani payments lo aur har confirmed complaint ki ek row rakho.",
+      "why": "Do confirmed complaints hon toh wahi payment ab bhi do baar aayegi."
+     },
+     {
+      "text": "Recent payments par EXISTS lagao aur bina complaint wali payments genuine maano.",
+      "why": "EXISTS duplicate matches theek karta hai, par complaint baad mein bhi aa sakti hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.9-post-5",
+    "scenario": "Ek design purane transfers par train karta hai aur complaints ka waqt poora hone par baad ke transfers par test karta hai. Har transfer ke liye receiver ki account age training ke waqt ki hai. Production payment ke waqt ki age leta hai.",
+    "prompt": "Review mein tum kis flaw ko highlight karoge?",
+    "choices": [
+     {
+      "text": "Test mein purane aur naye transfers ka random mix chahiye.",
+      "why": "Baad ka test period dikhata hai ki purane data par trained model kaise use hoga."
+     },
+     {
+      "text": "Model ko complaint ka result live input mein chahiye.",
+      "why": "Transfer score karte waqt woh result aam taur par pata nahi hota."
+     },
+     {
+      "text": "Training feature transfer ke baad ki information use karta hai.",
+      "why": "Payment ke waqt naya account baad mein purana lag sakta hai. Transfer ke timestamp par uski age nikalo.",
+      "best": true
+     },
+     {
+      "text": "Test complaint window poori hone se pehle chalna chahiye.",
+      "why": "Result jaldi final karne se late complaints chhootengi aur evaluation galat hoga."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-5.9-est-1",
+    "prompt": "Diya hua safety margin bachana hai toh model kitna waqt le sakta hai?",
+    "given": [
+     "Shuru ke decision ka budget 100 ms hai. Saare steps ek ke baad ek chalte hain.",
+     "Signal reads mein 28 ms, network mein 22 ms aur rules mein 8 ms lagte hain.",
+     "Margin ke liye 12 ms bacha kar rakho."
+    ],
+    "unit": "ms",
+    "answer": 30,
+    "tolerance": 0.05,
+    "working": [
+     "Baaki steps mein 28 + 22 + 8 = 58 ms lagte hain.",
+     "Model ko 100 - 58 - 12 = 30 ms milte hain."
+    ]
+   },
+   {
+    "id": "adv-5.9-est-2",
+    "prompt": "Roke gaye transfers mein se kitne percent sach mein fraud the?",
+    "given": [
+     "Reviewers ne saare transfers mein kul 60 fraud confirm kiye.",
+     "System ne 150 transfers roke, jinmein se 45 fraud the."
+    ],
+    "unit": "%",
+    "answer": 30,
+    "tolerance": 0.05,
+    "working": [
+     "Precision ka denominator saare 150 holds hain.",
+     "45 ÷ 150 × 100 = 30%. Baaki 105 holds genuine transfers the."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Wallet ka fraud check jodo",
+   "intro": "Har kaam ko uske step se match karo. Shuru ka decision aur customer ka jawab alag rakho.",
+   "given": "Customer naye phone se naye receiver ko ₹18,000 bhej raha hai. Trusted purana phone available hai.",
+   "rows": [
+    [
+     "activity",
+     "risk"
+    ],
+    [
+     "normal",
+     "slow"
+    ],
+    [
+     "confirm",
+     "record"
+    ]
+   ],
+   "rowLabels": [
+    "Risk samjho",
+    "Action chuno",
+    "Confirm aur record karo"
+   ],
+   "slots": {
+    "activity": {
+     "role": "Pichhle 15 minute ke transfers gino",
+     "answer": "stream"
+    },
+    "risk": {
+     "role": "Available signals se 0 se 100 ke beech ek number nikalo",
+     "answer": "model"
+    },
+    "normal": {
+     "role": "Mile hue score se allow, ask ya hold chuno",
+     "answer": "policy"
+    },
+    "slow": {
+     "role": "Scoring timeout ho toh amount aur receiver ki pehchaan se decision lo",
+     "answer": "fallback"
+    },
+    "confirm": {
+     "role": "Pehle se trusted device par sender se poochho",
+     "answer": "oldphone"
+    },
+    "record": {
+     "role": "Review ke liye score, version, rules aur signals sambhalo",
+     "answer": "log"
+    }
+   },
+   "chips": [
+    {
+     "id": "fallback",
+     "label": "Fallback rules",
+     "does": "score na mile toh pehle se tay checks lagane ke liye"
+    },
+    {
+     "id": "log",
+     "label": "Decision log",
+     "does": "decision ke waqt ki information save karne ke liye"
+    },
+    {
+     "id": "oldphone",
+     "label": "Purane phone ka prompt",
+     "does": "pehchaane device par sender se poochhne ke liye"
+    },
+    {
+     "id": "model",
+     "label": "Risk model",
+     "does": "signals se transfer ka score nikalne ke liye"
+    },
+    {
+     "id": "shadow",
+     "label": "Shadow model",
+     "does": "live decision badle bina candidate test karne ke liye"
+    },
+    {
+     "id": "complaint",
+     "label": "Confirmed complaint",
+     "does": "purani payment ko fraud label karne ke liye"
+    },
+    {
+     "id": "policy",
+     "label": "Score thresholds",
+     "does": "score range se action chunne ke liye"
+    },
+    {
+     "id": "stream",
+     "label": "Stream counter",
+     "does": "events aate hi recent payments ginne ke liye"
+    }
+   ],
+   "done": "Model score deta hai, code action chunta hai aur timeout par fallback rules chalte hain. Confirmation shuru ke decision ke baad hota hai."
+  },
+  "canvas": {
+   "title": "Live fraud check draw karo",
+   "brief": "Wallet ko transfer request leni hai, stored payment signals padhne hain, risk score lena hai aur code mein action chunna hai. Decision ke saath use hue signals bhi save karne hain. Signals aur decision records ke liye ek database use karo.",
+   "parts": [
+    "client",
+    "server",
+    "database",
+    "model",
+    "cdn",
+    "replica"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "app",
+      "part": "client",
+      "x": 0.15,
+      "y": 0.5
+     },
+     {
+      "id": "decision",
+      "part": "server",
+      "x": 0.47,
+      "y": 0.5
+     },
+     {
+      "id": "signals",
+      "part": "database",
+      "x": 0.82,
+      "y": 0.28
+     },
+     {
+      "id": "score",
+      "part": "model",
+      "x": 0.82,
+      "y": 0.72
+     }
+    ],
+    "edges": [
+     [
+      "app",
+      "decision"
+     ],
+     [
+      "decision",
+      "signals"
+     ],
+     [
+      "decision",
+      "score"
+     ]
+    ]
+   },
+   "why": {
+    "server>model": "Server timeout ke saath score maangta hai taaki fallback rules chalane ka waqt bache.",
+    "server>database": "Server payment ke waqt ke signals padhta hai aur usi database mein decision record likhta hai.",
+    "client>server": "Wallet shuru ka decision lene ke liye transfer request bhejta hai."
+   },
+   "done": "Action server chunta hai. Scoring timeout ho tab bhi woh allow, ask ya hold de sakta hai."
+  },
+  "design": {
+   "title": "Seller payouts ke liye fraud checks design karo",
+   "brief": "Ek marketplace sellers ko apni earnings bank account mein nikalne deta hai. Shuru ka check design karo, batao genuine seller kaise aage badhega aur replacement model kaise evaluate karoge.",
+   "constraints": [
+    "100 ms mein allow, ask ya hold do. Seller ka jawab baad mein aa sakta hai.",
+    "Network aur signal reads milkar 52 ms lete hain. Decision rules ko 8 ms chahiye.",
+    "Reviewers har ghante 350 suspicious payouts mein se 80 ki jaanch kar sakte hain.",
+    "Payout ke 2 mahine baad tak confirmed complaints aa sakti hain."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Fraud tay karo aur signals lo",
+     "points": [
+      "Window ke andar confirmed complaint ya jaanch mein mile saboot ko fraud maano.",
+      "Device pehchaana hai ya nahi, receiver account ki age, recent payout count aur seller ke usual payout ke muqaable amount dekho.",
+      "Training aur live scoring mein recent count ek hi tareeke se nikalo. Payout ke waqt ki information use karo."
+     ]
+    },
+    {
+     "heading": "Live decision ka time baanto",
+     "points": [
+      "30 ms ke model timeout se 52 + 30 + 8 = 90 ms lagte hain. Baaki delays ke liye 10 ms bachte hain.",
+      "Timeout par chhote, pehchaane payouts jaane do aur naye account ko bade payout par dobara poochho. Purane cases par ye rules test karo."
+     ]
+    },
+    {
+     "heading": "Review capacity soch kar use karo",
+     "points": [
+      "Code low score par allow kare, middle par poochhe aur high par roke. Cutoffs tay karte waqt chhoote fraud, genuine holds aur 80 cases ki review limit dekho.",
+      "Trusted purane phone par poochho. Woh available na ho toh bank ki poori identity check tak roko.",
+      "Seller ko safety ke liye hold ki wajah aur agla step batao. Detailed signals reviewers ke liye rakho."
+     ]
+    },
+    {
+     "heading": "Models ko fair tareeke se compare karo",
+     "points": [
+      "Score, rules, model version aur payment ke waqt ke signals save karo. Candidate ko shadow mode mein chalao.",
+      "Purane payouts ki complaint window poori hone par train karo. Baad ke payouts par test karo aur unke labels ka bhi wait karo.",
+      "Kuch holds ki, aur jin cases mein dono models ki raay alag ho unki jaanch karo. Barabar genuine holds par pakde gaye fraud compare karo aur age aur region ke hisaab se stop rates dekho."
+     ]
+    }
+   ],
+   "checklist": [
+    "Maine bataya ki fraud kise maanenge aur labels kab ready honge.",
+    "Maine aisa time budget dikhaya jisme fallback rules ka waqt bachta hai.",
+    "Maine bataya ki shuru ke decision ke baad sellers safely kaise confirm karenge.",
+    "Maine hold thresholds ko review capacity aur dono tarah ki galtiyon se joda.",
+    "Maine poore ho chuke labels aur investigate kiye gaye holds se candidate compare kiya."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"Agar asli seller scammer ke kehne par khud payout maang raha ho toh?\"",
+    "answer": [
+     "Asli seller trusted phone par confirm karke valid PIN daal sakta hai.",
+     "Saaf warning do ki koi call par payout toh nahi karwa raha. Aise case mein bade payouts kuch der roko."
+    ],
+    "say": "\"Confirmation se pata chalta hai ki action kaun le raha hai, par seller phir bhi jhaanse mein ho sakta hai.\""
+   },
+   {
+    "q": "\"Agar complaints abhi aa rahi hon aur fraud ka naya pattern dikhe toh?\"",
+    "answer": [
+     "Sabse naya fully labelled training data bhi is pattern se purana ho sakta hai.",
+     "Pattern ke liye ek specific rule jodo aur dekho kitne genuine transfers par asar padta hai."
+    ],
+    "say": "\"Reliable labels ka wait karte waqt main naye pattern ke liye ek rule lagaunga.\""
+   },
+   {
+    "q": "\"Agar shadow model zyada fraud pakde par dugne genuine payouts roke toh?\"",
+    "answer": [
+     "Thresholds adjust karo aur barabar genuine holds par pakde gaye fraud compare karo.",
+     "Jin cases mein dono models ki raay alag ho, unhe reviewers se check karwao aur dekho kisi region ya age group mein zyada holds toh nahi hain.",
+     "Reliable results milne tak current system ko hi decision lene do."
+    ],
+    "say": "\"Main dono models ko tab compare karunga jab genuine sellers ko barabar pareshani ho.\""
+   }
+  ],
+  "interview": [
+   "Main pehle tay karunga ki fraud kise maanenge, phir transfer ke waqt available signals se score nikalunga, jaise device ki pehchaan, receiver account ki age, recent transfers aur sender ke liye amount kitna unusual hai.",
+   "100 ms ke andar code score se allow, ask ya hold chunega, model ka timeout aisa hoga ki risk ke hisaab se fallback rules chal sakein aur trusted phone par confirmation alag se hoga.",
+   "Main business ke saath chhoote fraud, genuine holds aur review capacity dekh kar thresholds chununga, phir recall aur precision bataunga kyunki high accuracy ke peeche saare fraud chhoot sakte hain.",
+   "Main har decision log karunga, complaints ka waqt poora hone dunga, held cases ki jaanch karwaunga aur baad ke transfers par test karke barabar genuine holds par shadow model compare karunga."
+  ],
+  "cheatsheet": {
+   "title": "100 ms mein fraud checks",
+   "points": [
+    "Model score deta hai. Code allow, ask ya hold chunta hai.",
+    "Model timeout tay karne se pehle network, signals aur rules ka waqt rakho.",
+    "Trusted phone par poochho. Insaan ka jawab shuru ke decision ke baad aata hai.",
+    "Recall = pakde gaye fraud ÷ kul actual fraud. Precision = pakde gaye fraud ÷ kul stops.",
+    "Late labels ka wait karo, holds ki jaanch karo aur training aur testing ko time se baanto.",
+    "Barabar genuine holds par pakde gaye fraud compare karo. Age aur region ke hisaab se results dekho."
+   ]
+  }
+ }
+}

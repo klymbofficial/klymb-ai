@@ -1,0 +1,928 @@
+{
+ "en": {
+  "pre": [
+   {
+    "id": "adv-4.15-pre-1",
+    "scenario": "A ticket booking app is slow. Its dashboard shows that booking time jumped from 150 ms to 1,200 ms. You need to find out why.",
+    "prompt": "Where would you look first?",
+    "choices": [
+     {
+      "text": "Booking logs from the slow period",
+      "why": "A log line may tell you which step failed or took too long.",
+      "best": true
+     },
+     {
+      "text": "Booking time averaged over a month",
+      "why": "A long average can hide the slowdown and gives little detail about its cause."
+     },
+     {
+      "text": "Total bookings since the app launched",
+      "why": "The total tells you how much the app has been used. It does not explain this slowdown."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.15-pre-2",
+    "scenario": "A video app writes every log line directly to storage. During a popular match, logs arrive four times faster than storage can write them.",
+    "prompt": "What would help the app keep serving viewers during a short burst?",
+    "choices": [
+     {
+      "text": "Make each request wait for its log write",
+      "why": "Slow storage would make viewers wait too."
+     },
+     {
+      "text": "Give incoming logs a place to wait",
+      "why": "With enough space, logs can wait while the app continues serving viewers.",
+      "best": true
+     },
+     {
+      "text": "Refresh the log search page more often",
+      "why": "Refreshing the page does not increase storage write speed or hold incoming logs."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-4.15-post-1",
+    "scenario": "An interviewer gives you two workloads. API servers run continuously and are reachable. Image resizing jobs finish in 3 seconds. A collector visits every 15 seconds.",
+    "prompt": "How would you collect metrics and notice an API server that stops answering?",
+    "choices": [
+     {
+      "text": "Pull both workloads on the same 15-second schedule",
+      "why": "A resizing job can start and finish between two visits."
+     },
+     {
+      "text": "Push API metrics and pull each resizing job",
+      "why": "The collector can miss short jobs. You also lose the direct signal from a failed API pull."
+     },
+     {
+      "text": "Pull API metrics and push before jobs finish",
+      "why": "A failed pull flags an unreachable API server. A short job can send its numbers before it exits.",
+      "best": true
+     },
+     {
+      "text": "Pull API metrics and collect job metrics after exit",
+      "why": "Once the job exits, it is no longer there to answer the collector."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.15-post-2",
+    "scenario": "An interviewer asks for fleet p99 latency. Across 20,000 requests, the combined cumulative counts are 19,600 within 80 ms, 19,850 within 250 ms and 20,000 within 900 ms. Every server uses the same limits.",
+    "prompt": "What can you report from these counts?",
+    "choices": [
+     {
+      "text": "The p99 falls at or below 80 ms",
+      "why": "The 80 ms limit covers 98% of requests. You need at least 19,800 requests for 99%."
+     },
+     {
+      "text": "The p99 is above 80 ms through 250 ms",
+      "why": "The 19,800th request falls in this range when sorted by latency. The counts give an upper bound of 250 ms.",
+      "best": true
+     },
+     {
+      "text": "The p99 is exactly equal to 250 ms",
+      "why": "The counts do not reveal individual latencies inside that range."
+     },
+     {
+      "text": "The p99 falls above 250 ms through 900 ms",
+      "why": "The 250 ms limit already covers more than 99% of requests."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.15-post-3",
+    "scenario": "You are on call for a courier app. Metric storage memory jumped after a release. The delivery_time metric has 8 zones, 3 vehicle types and a new parcel_id label with millions of values. Support needs to investigate individual parcels.",
+    "prompt": "Which change keeps the useful breakdown and reduces memory pressure?",
+    "choices": [
+     {
+      "text": "Remove zone and keep parcel IDs on the metric",
+      "why": "Millions of parcel IDs can still create millions of series. You also lose the zone breakdown."
+     },
+     {
+      "text": "Keep all labels and refresh the dashboard less often",
+      "why": "Fewer refreshes leave the number of stored series unchanged."
+     },
+     {
+      "text": "Keep all labels and collect metrics at longer intervals",
+      "why": "This reduces samples per series. The large number of distinct label combinations remains a risk."
+     },
+     {
+      "text": "Move parcel IDs to logs and retain both categories",
+      "why": "Zone and vehicle type give up to 24 series for this metric. Logs can carry the parcel ID for investigation.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-4.15-post-4",
+    "scenario": "A ride app alerts when the booking failure rate stays above 8% for 4 minutes. All booking servers stop reporting booking_total. The rate query returns no data and the phone stays silent.",
+    "prompt": "Which extra rule covers this incident directly?",
+    "choices": [
+     {
+      "text": "Alert if absent(booking_total) holds for 1 minute",
+      "why": "This checks whether the entire metric is missing even when no failure rate can be calculated.",
+      "best": true
+     },
+     {
+      "text": "Alert if the failure rate exceeds 2% for 1 minute",
+      "why": "A lower threshold still needs a failure rate to compare."
+     },
+     {
+      "text": "Alert if the booking count equals zero for 1 minute",
+      "why": "A missing series supplies no value to compare with zero."
+     },
+     {
+      "text": "Alert if the failed booking count rises for 1 minute",
+      "why": "Silent servers may supply no failure counts either."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.15-post-5",
+    "scenario": "In a design review, a team shows a test alert sent every minute through the real alert path. A checker calls the team after 3 missed alerts. The checker and alert sender run on the same network as the app.",
+    "prompt": "Which flaw could leave the team unaware of a network outage?",
+    "choices": [
+     {
+      "text": "The test alert uses the same path as real alerts",
+      "why": "Sharing the path helps the test catch failures in real alert delivery."
+     },
+     {
+      "text": "The checker waits for several missed alerts before calling",
+      "why": "Waiting delays detection briefly. It does not explain why the checker might be unable to call at all."
+     },
+     {
+      "text": "The checker depends on the network it watches",
+      "why": "One outage can disable both reporting and the call for help. Put the checker outside that network with an independent way to call.",
+      "best": true
+     },
+     {
+      "text": "The checker receives test alerts during normal app traffic",
+      "why": "Regular tests establish that the alert path is working even when users see no errors."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-4.15-est-1",
+    "prompt": "How much stream capacity does a map app need to hold logs during a storage outage, including copies?",
+    "given": [
+     "2,000 servers each produce 40 lines per second at 250 bytes per line.",
+     "Storage stops for 30 minutes. The stream starts empty and keeps every line.",
+     "Keep 2 copies in total. Ignore overhead. Use 1 GB = 1,000,000,000 bytes."
+    ],
+    "unit": "GB",
+    "answer": 72,
+    "tolerance": 0.05,
+    "working": [
+     "Each server produces 40 × 250 = 10,000 bytes per second.",
+     "Together they produce 2,000 × 10,000 = 20,000,000 bytes per second.",
+     "30 × 60 = 1,800 seconds. One copy needs 20,000,000 × 1,800 = 36,000,000,000 bytes, or 36 GB.",
+     "Two copies need 36 × 2 = 72 GB."
+    ]
+   },
+   {
+    "id": "adv-4.15-est-2",
+    "prompt": "Once the log store recovers, how many minutes will it take to clear the backlog?",
+    "given": [
+     "The backlog contains 36,000 MB of logs, counting each line once.",
+     "New logs arrive at 20 MB/s. Storage writes 50 MB/s continuously.",
+     "Both rates use the same units and exclude copies. There are 60 seconds in a minute."
+    ],
+    "unit": "min",
+    "answer": 20,
+    "tolerance": 0.05,
+    "working": [
+     "The backlog shrinks by 50 − 20 = 30 MB/s.",
+     "36,000 ÷ 30 = 1,200 seconds.",
+     "1,200 ÷ 60 = 20 minutes."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Keep a food delivery app running through a log burst",
+   "intro": "Place each action where it belongs. Follow the logs from the app server through overload and recovery.",
+   "given": "A restaurant sync bug floods servers with debug lines. The log store pauses, the stream starts filling up, and order errors still matter.",
+   "rows": [
+    [
+     "host",
+     "wait"
+    ],
+    [
+     "first",
+     "next",
+     "protect"
+    ],
+    [
+     "drain"
+    ]
+   ],
+   "rowLabels": [
+    "On the way to storage",
+    "When space runs low",
+    "After storage returns"
+   ],
+   "slots": {
+    "host": {
+     "role": "Read local files without taking too many app resources",
+     "answer": "agent"
+    },
+    "wait": {
+     "role": "Hold incoming lines while the store is unavailable",
+     "answer": "stream"
+    },
+    "first": {
+     "role": "Remove the least useful detail first",
+     "answer": "debug"
+    },
+    "next": {
+     "role": "Keep a small fraction of routine request lines",
+     "answer": "sample"
+    },
+    "protect": {
+     "role": "Leave room for failures even during the burst",
+     "answer": "reserve"
+    },
+    "drain": {
+     "role": "Shrink the backlog while fresh lines keep arriving",
+     "answer": "faster"
+    }
+   },
+   "chips": [
+    {
+     "id": "agent",
+     "label": "Rate-limited agent",
+     "does": "reading and forwarding logs within a server-side limit"
+    },
+    {
+     "id": "equal",
+     "label": "Match arrival rate",
+     "does": "keeping an existing backlog the same size"
+    },
+    {
+     "id": "debug",
+     "label": "Drop debug lines",
+     "does": "discarding low-priority diagnostic detail"
+    },
+    {
+     "id": "reserve",
+     "label": "Reserved error space",
+     "does": "protecting capacity for error lines"
+    },
+    {
+     "id": "stream",
+     "label": "Buffered log stream",
+     "does": "holding logs until storage can accept them"
+    },
+    {
+     "id": "faster",
+     "label": "Exceed arrival rate",
+     "does": "writing fresh logs and clearing waiting lines"
+    },
+    {
+     "id": "detail",
+     "label": "Enable verbose logging",
+     "does": "collecting more detail during investigation"
+    },
+    {
+     "id": "sample",
+     "label": "Keep 1 in 50",
+     "does": "sampling normal request logs"
+    }
+   ],
+   "done": "The app has a limit on log forwarding, the stream absorbs a burst, and recovery clears the backlog. Count discarded lines so the team knows how much evidence is missing."
+  },
+  "canvas": {
+   "title": "Draw two paths for a music streaming app",
+   "brief": "Show a long-running app server, a worker that asks for playback metrics, a store for those numbers, a waiting place for logs and a separate log store. The server has a local log agent. Playback graphs should stay available during a log storage outage. Use a database node for each store.",
+   "parts": [
+    "server",
+    "worker",
+    "database",
+    "queue",
+    "cache",
+    "lb"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "app",
+      "part": "server",
+      "x": 0.18,
+      "y": 0.5
+     },
+     {
+      "id": "collector",
+      "part": "worker",
+      "x": 0.5,
+      "y": 0.24
+     },
+     {
+      "id": "metrics",
+      "part": "database",
+      "x": 0.82,
+      "y": 0.24
+     },
+     {
+      "id": "buffer",
+      "part": "queue",
+      "x": 0.5,
+      "y": 0.76
+     },
+     {
+      "id": "logs",
+      "part": "database",
+      "x": 0.82,
+      "y": 0.76
+     }
+    ],
+    "edges": [
+     [
+      "collector",
+      "app"
+     ],
+     [
+      "collector",
+      "metrics"
+     ],
+     [
+      "app",
+      "buffer"
+     ],
+     [
+      "buffer",
+      "logs"
+     ]
+    ]
+   },
+   "why": {
+    "queue>database": "Buffered lines flow into log storage as it accepts them. Extra write capacity clears waiting lines after recovery.",
+    "server>queue": "The local agent sends lines to the stream within its limit.",
+    "worker>database": "The collector writes playback metrics to their own store so graphs do not depend on log writes.",
+    "worker>server": "The collector asks the app for numbers. A missed response is useful evidence."
+   },
+   "done": "The queue represents the log stream. A slow log store can build a backlog without putting the metrics collector behind it."
+  },
+  "design": {
+   "title": "Design monitoring for a train ticket search service",
+   "brief": "Passengers report failed searches during a holiday rush. Sketch how you would keep graphs useful, preserve clues and reach the on-call team even when part of monitoring fails.",
+   "constraints": [
+    "1,500 reachable servers expose 120 metric samples each every 15 seconds. Route update jobs last 4 seconds.",
+    "Peak logs arrive at 80 MB/s. The log store can stop for 25 minutes. Keep 2 copies in total and use 1 GB = 1,000 MB.",
+    "Search latency needs a breakdown by 12 regions and 4 app versions. Each search also has a unique ID.",
+    "Page for failures above 6% sustained for 4 minutes with at least 200 searches per measurement window. Alert if the search_total metric stays missing for 1 minute."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Collect numbers without missing short jobs",
+     "points": [
+      "Pull from reachable servers every 15 seconds. The average rate is 1,500 × 120 ÷ 15 = 12,000 samples per second.",
+      "Split servers across collectors and transfer a failed collector's list to another collector.",
+      "Have each 4-second job push its metrics before it exits."
+     ]
+    },
+    {
+     "heading": "Size the log stream and plan for overload",
+     "points": [
+      "Keep metric collection and storage separate from logs. Give each server's log agent a forwarding limit.",
+      "25 minutes is 1,500 seconds. At peak, 80 × 1,500 = 120,000 MB, or 120 GB per copy. Two copies need 240 GB before overhead.",
+      "If space runs low, drop debug lines first, sample normal searches, reserve room for errors and count dropped lines.",
+      "If peak traffic continues after recovery, write faster than 80 MB/s to clear the backlog, measuring both rates before copies."
+     ]
+    },
+    {
+     "heading": "Keep graphs useful for investigation",
+     "points": [
+      "Region and version give up to 12 × 4 = 48 combinations per metric before other labels. Put unique search IDs in logs and exclude passwords and card numbers.",
+      "For fleet p99, add cumulative request counts at matching latency limits. Find the first limit covering at least 99% of requests.",
+      "Keep recent samples in detail. For older intervals, retain both average and maximum. Keep recent logs searchable and move older logs to cheaper storage."
+     ]
+    },
+    {
+     "heading": "Make the alert reach someone",
+     "points": [
+      "Divide total failed searches by total searches in the same window. Apply the 200-search minimum and the sustained 6% rule. Group related pages and include the team and first check.",
+      "Use a separate absent(search_total) rule with a 1-minute hold. Use up == 0 for a failed pull from an individual target.",
+      "Send a test alert every minute through the real path. An external checker with independent connectivity calls after 3 minutes of silence."
+     ]
+    }
+   ],
+   "checklist": [
+    "I explained how long-running servers and short jobs report metrics.",
+    "I sized both log copies and explained how the backlog clears.",
+    "I chose which lines to drop and how to measure the loss.",
+    "I bounded the label combinations and explained fleet p99.",
+    "I covered customer failures, missing metrics and a broken alert path."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"What if the devices are delivery vans that lose connectivity for up to 40 minutes on a normal route?\"",
+    "answer": [
+     "Have each van save timestamped readings locally and push them when the network returns.",
+     "Set the silence threshold beyond the normal gap. Describe the alert as missing data until someone checks the cause."
+    ],
+    "say": "\"I'd preserve the original reading times and tell the team when a van has been silent longer than expected.\""
+   },
+   {
+    "q": "\"What if one failed request out of three wakes the team at low traffic?\"",
+    "answer": [
+     "One failure gives about 33% here. Require a minimum request count before using the percentage rule.",
+     "Check that a partial failure persists. Keep a separate rule for missing metrics so a silent service is still visible."
+    ],
+    "say": "\"I'd check the request count alongside the failure rate and handle missing data separately.\""
+   },
+   {
+    "q": "\"What if finance wants to rebuild refund totals from the error logs?\"",
+    "answer": [
+     "Use the ledger for the refund amounts. Logs can be dropped during overload, and successful refunds may have no error line.",
+     "Use logs to investigate failures and show the dropped-line count when explaining gaps."
+    ],
+    "say": "\"I'd get the totals from the ledger and use logs to investigate individual refund failures.\""
+   }
+  ],
+  "interview": [
+   "I'd start with what customers experience, such as failed searches and slow responses, then estimate the metric samples and log bytes arriving each second so I can size two separate paths and keep graphs available during a log burst.",
+   "I'd split reachable servers across collectors, have short jobs push before exit, keep unique request IDs in logs, and estimate fleet p99 by combining request counts at shared latency limits across servers.",
+   "For logs, I'd limit each agent, size the stream for peak traffic times the expected outage and the number of copies, and plan enough write capacity to catch up while new logs arrive, with debug lines dropped first if space runs low.",
+   "I'd group sustained customer failures into one actionable page, check for missing data separately, and send a regular test alert through the real delivery path to an external checker that can call the team independently if those tests stop arriving."
+  ],
+  "cheatsheet": {
+   "title": "Monitoring that survives a log burst",
+   "points": [
+    "Metrics show what changed. Logs can explain why. Separate their paths and stores.",
+    "Pull reachable servers. Push before short jobs exit. Reassign targets when a collector fails.",
+    "Buffer bytes = peak bytes/s × outage seconds × total copies. Recovery writes must outpace arrivals to drain the backlog.",
+    "Drop debug first, sample routine lines, reserve error space and count losses. Keep money records in a ledger.",
+    "Limit label combinations. Keep IDs in logs. Add matching latency-limit counts for fleet p99 instead of averaging server p99s.",
+    "Page on customer impact with enough traffic. Check missing data separately and test alert delivery from end to end."
+   ]
+  }
+ },
+ "hi": {
+  "pre": [
+   {
+    "id": "adv-4.15-pre-1",
+    "scenario": "Ticket booking app slow hai. Dashboard par booking time 150 ms se badhkar 1,200 ms ho gaya hai. Tumhe wajah pata karni hai.",
+    "prompt": "Tum sabse pehle kahan dekhoge?",
+    "choices": [
+     {
+      "text": "Slow period ke booking logs",
+      "why": "Log line se pata chal sakta hai ki kaunsa step fail hua ya zyada time le gaya.",
+      "best": true
+     },
+     {
+      "text": "Ek month ka average booking time",
+      "why": "Lambe period ka average slowdown chhupa sakta hai aur wajah ki detail bhi kam milti hai."
+     },
+     {
+      "text": "App launch se ab tak ki total bookings",
+      "why": "Total se pata chalta hai ki app kitna use hua hai. Is slowdown ki wajah pata nahi chalti."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.15-pre-2",
+    "scenario": "Video app har log line seedha storage mein likhta hai. Ek popular match ke waqt logs storage ki write speed se chaar guna tez aa rahe hain.",
+    "prompt": "Chhote burst ke dauraan viewers ko video dikhate rehne mein kya help karega?",
+    "choices": [
+     {
+      "text": "Har request ko log write tak wait karao",
+      "why": "Storage slow hua toh viewers ko bhi wait karna padega."
+     },
+     {
+      "text": "Incoming logs ko wait karne ki jagah do",
+      "why": "Kaafi jagah ho toh logs wait kar sakte hain aur app viewers ko video dikhata reh sakta hai.",
+      "best": true
+     },
+     {
+      "text": "Log search page ko zyada baar refresh karo",
+      "why": "Page refresh karne se storage ki write speed nahi badhti aur incoming logs ko jagah bhi nahi milti."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-4.15-post-1",
+    "scenario": "Interviewer tumhe do workloads deta hai. API servers lagataar chalte hain aur reachable hain. Image resizing jobs 3 seconds mein khatam ho jaati hain. Collector har 15 seconds mein aata hai.",
+    "prompt": "Tum metrics kaise collect karoge aur jawab dena band karne wale API server ka pata kaise lagaoge?",
+    "choices": [
+     {
+      "text": "Dono workloads ko har 15 seconds mein pull karo",
+      "why": "Resizing job do visits ke beech shuru hokar khatam ho sakti hai."
+     },
+     {
+      "text": "API metrics push karo aur resizing jobs pull karo",
+      "why": "Collector chhoti jobs miss kar sakta hai. API pull fail hone ka seedha signal bhi nahi milega."
+     },
+     {
+      "text": "API metrics pull karo aur jobs khatam hone se pehle push karo",
+      "why": "Pull fail hone se unreachable API server ka pata chalta hai. Chhoti job exit se pehle apne numbers bhej sakti hai.",
+      "best": true
+     },
+     {
+      "text": "API metrics pull karo aur job exit ke baad metrics lo",
+      "why": "Job exit kar gayi toh collector ko jawab dene ke liye woh maujood nahi hogi."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.15-post-2",
+    "scenario": "Interviewer poore fleet ki p99 latency poochta hai. 20,000 requests mein se 19,600 requests 80 ms ke andar, 19,850 requests 250 ms ke andar aur 20,000 requests 900 ms ke andar poori hui. Har server ki limits same hain.",
+    "prompt": "In counts se tum kya bata sakte ho?",
+    "choices": [
+     {
+      "text": "p99 ki value 80 ms ya usse kam hai",
+      "why": "80 ms ki limit mein 98% requests aati hain. 99% ke liye kam se kam 19,800 requests chahiye."
+     },
+     {
+      "text": "p99 ki value 80 ms se zyada aur 250 ms tak hai",
+      "why": "Latency ke hisaab se sort karo toh 19,800vi request is range mein aati hai. Counts se 250 ms ki upper limit milti hai.",
+      "best": true
+     },
+     {
+      "text": "p99 ki value bilkul 250 ms ke barabar hai",
+      "why": "Counts se us range ke andar ki individual latencies pata nahi chalti hain."
+     },
+     {
+      "text": "p99 ki value 250 ms se zyada aur 900 ms tak hai",
+      "why": "250 ms ki limit mein hi 99% se zyada requests aa chuki hain."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.15-post-3",
+    "scenario": "Tum courier app ke liye on call ho. Release ke baad metric storage ki memory badh gayi. Delivery_time metric mein 8 zones, 3 vehicle types aur naya parcel_id label hai jiski values millions mein hain. Support ko individual parcels investigate karne hain.",
+    "prompt": "Kaunse change se useful breakdown bhi rahega aur memory ka load bhi ghatega?",
+    "choices": [
+     {
+      "text": "Zone hatao aur parcel IDs metric par rakho",
+      "why": "Millions of parcel IDs ab bhi millions of series bana sakti hain. Zone ka breakdown bhi chala jayega."
+     },
+     {
+      "text": "Saare labels rakho aur dashboard kam baar refresh karo",
+      "why": "Refresh kam karne se stored series ki ginti nahi badalti."
+     },
+     {
+      "text": "Saare labels rakho aur metrics lambe gap par collect karo",
+      "why": "Isse har series ke samples kam honge. Alag label combinations ki badi ginti ka risk rahega."
+     },
+     {
+      "text": "Parcel IDs logs mein rakho, metric par dono categories",
+      "why": "Zone aur vehicle type se is metric ki 24 tak series banengi. Investigation ke liye parcel ID logs mein mil sakti hai.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-4.15-post-4",
+    "scenario": "Ride app mein booking failure rate 4 minutes tak 8% se upar rahe toh alert aata hai. Saare booking servers booking_total bhejna band kar dete hain. Rate query ko data nahi milta aur phone nahi bajta.",
+    "prompt": "Kaunsa extra rule seedha is incident ko pakdega?",
+    "choices": [
+     {
+      "text": "absent(booking_total) 1 minute tak true rahe toh alert bhejo",
+      "why": "Failure rate calculate na ho paaye tab bhi yeh check karta hai ki poora metric gayab hai ya nahi.",
+      "best": true
+     },
+     {
+      "text": "Failure rate 1 minute tak 2% se upar rahe toh alert bhejo",
+      "why": "Kam threshold se compare karne ke liye bhi failure rate chahiye."
+     },
+     {
+      "text": "Booking count 1 minute tak zero rahe toh alert bhejo",
+      "why": "Series gayab ho toh zero se compare karne ke liye koi value nahi milti."
+     },
+     {
+      "text": "Failed booking count 1 minute tak badhe toh alert bhejo",
+      "why": "Chup servers se failure counts bhi nahi mil sakte hain."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.15-post-5",
+    "scenario": "Design review mein team dikhati hai ki har minute real alert path se test alert jaata hai. 3 alerts miss hone par checker team ko call karta hai. Checker aur alert sender app ke network par hi chalte hain.",
+    "prompt": "Kaunsi kami ki wajah se team ko network outage ka pata nahi chalega?",
+    "choices": [
+     {
+      "text": "Test alert real alerts ke same path se jaata hai",
+      "why": "Same path use karne se test real alert delivery ke failures pakad sakta hai."
+     },
+     {
+      "text": "Checker call se pehle kai alerts miss hone ka wait karta hai",
+      "why": "Wait karne se detection mein thoda time lagta hai. Isse yeh nahi samajh aata ki checker call hi kyun nahi kar payega."
+     },
+     {
+      "text": "Checker usi network par depend karta hai jise woh dekhta hai",
+      "why": "Ek outage reporting aur help ke liye call dono rok sakta hai. Checker ko us network se bahar rakho aur call ka independent raasta do.",
+      "best": true
+     },
+     {
+      "text": "Checker ko normal app traffic ke waqt test alerts milte hain",
+      "why": "Regular tests se pata chalta hai ki users ko errors na dikhne par bhi alert path kaam kar raha hai."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-4.15-est-1",
+    "prompt": "Storage outage mein map app ke logs aur unki copies rakhne ke liye stream ko kitni capacity chahiye?",
+    "given": [
+     "2,000 servers mein se har server 40 lines per second banata hai. Har line 250 bytes ki hai.",
+     "Storage 30 minutes ke liye rukta hai. Stream shuru mein khaali hai aur har line rakhti hai.",
+     "Total 2 copies rakho. Overhead ignore karo. 1 GB = 1,000,000,000 bytes lo."
+    ],
+    "unit": "GB",
+    "answer": 72,
+    "tolerance": 0.05,
+    "working": [
+     "Har server 40 × 250 = 10,000 bytes per second banata hai.",
+     "Sab milkar 2,000 × 10,000 = 20,000,000 bytes per second banate hain.",
+     "30 × 60 = 1,800 seconds. Ek copy ko 20,000,000 × 1,800 = 36,000,000,000 bytes, yaani 36 GB chahiye.",
+     "Do copies ko 36 × 2 = 72 GB chahiye."
+    ]
+   },
+   {
+    "id": "adv-4.15-est-2",
+    "prompt": "Log store recover hone ke baad backlog clear karne mein kitne minutes lagenge?",
+    "given": [
+     "Backlog mein 36,000 MB logs hain. Har line ek baar gini gayi hai.",
+     "Naye logs 20 MB/s par aate hain. Storage lagataar 50 MB/s par likhta hai.",
+     "Dono rates ki units same hain aur copies count nahi ki gayi hain. Ek minute mein 60 seconds hain."
+    ],
+    "unit": "min",
+    "answer": 20,
+    "tolerance": 0.05,
+    "working": [
+     "Backlog 50 − 20 = 30 MB/s se ghatta hai.",
+     "36,000 ÷ 30 = 1,200 seconds lagenge.",
+     "1,200 ÷ 60 = 20 minutes lagenge."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Log burst ke beech food delivery app ko chalu rakho",
+   "intro": "Har action ko sahi jagah rakho. App server se overload aur recovery tak logs ka flow banao.",
+   "given": "Restaurant sync bug ki wajah se servers par debug lines ki baadh aa gayi hai. Log store ruk gaya hai, stream bhar rahi hai aur order errors ab bhi zaroori hain.",
+   "rows": [
+    [
+     "host",
+     "wait"
+    ],
+    [
+     "first",
+     "next",
+     "protect"
+    ],
+    [
+     "drain"
+    ]
+   ],
+   "rowLabels": [
+    "Storage tak ka raasta",
+    "Jab jagah kam padne lage",
+    "Storage wapas aane par"
+   ],
+   "slots": {
+    "host": {
+     "role": "App ke resources par zyada load daale bina local files padho",
+     "answer": "agent"
+    },
+    "wait": {
+     "role": "Store band ho toh incoming lines ko sambhalo",
+     "answer": "stream"
+    },
+    "first": {
+     "role": "Sabse pehle sabse kam kaam ki detail hatao",
+     "answer": "debug"
+    },
+    "next": {
+     "role": "Routine request lines ka chhota hissa rakho",
+     "answer": "sample"
+    },
+    "protect": {
+     "role": "Burst mein bhi failures ke liye jagah bachao",
+     "answer": "reserve"
+    },
+    "drain": {
+     "role": "Nayi lines aate hue bhi purana backlog ghatao",
+     "answer": "faster"
+    }
+   },
+   "chips": [
+    {
+     "id": "agent",
+     "label": "Rate-limited agent",
+     "does": "server ki limit mein logs padhna aur bhejna"
+    },
+    {
+     "id": "equal",
+     "label": "Arrival rate match karo",
+     "does": "maujooda backlog ka size same rakhna"
+    },
+    {
+     "id": "debug",
+     "label": "Debug lines hatao",
+     "does": "kam priority wali diagnostic detail hatana"
+    },
+    {
+     "id": "reserve",
+     "label": "Errors ki reserved jagah",
+     "does": "error lines ke liye capacity bachana"
+    },
+    {
+     "id": "stream",
+     "label": "Buffered log stream",
+     "does": "storage ready hone tak logs sambhalna"
+    },
+    {
+     "id": "faster",
+     "label": "Arrival rate se tez likho",
+     "does": "naye logs likhna aur purani lines nikaalna"
+    },
+    {
+     "id": "detail",
+     "label": "Verbose logging chalao",
+     "does": "investigation ke liye zyada detail lena"
+    },
+    {
+     "id": "sample",
+     "label": "50 mein 1 rakho",
+     "does": "normal request logs ka sample rakhna"
+    }
+   ],
+   "done": "App par logs bhejne ki limit hai, stream burst sambhalti hai aur recovery mein backlog ghatta hai. Chhodi hui lines gino taaki team ko pata rahe kitni detail gayab hai."
+  },
+  "canvas": {
+   "title": "Music streaming app ke do raaste banao",
+   "brief": "Ek long-running app server, playback metrics maangne wala worker, numbers ka store, logs ke wait karne ki jagah aur alag log store dikhao. Server par local log agent hai. Log storage band ho tab bhi playback graphs chalte rehne chahiye. Har store ke liye ek database node use karo.",
+   "parts": [
+    "server",
+    "worker",
+    "database",
+    "queue",
+    "cache",
+    "lb"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "app",
+      "part": "server",
+      "x": 0.18,
+      "y": 0.5
+     },
+     {
+      "id": "collector",
+      "part": "worker",
+      "x": 0.5,
+      "y": 0.24
+     },
+     {
+      "id": "metrics",
+      "part": "database",
+      "x": 0.82,
+      "y": 0.24
+     },
+     {
+      "id": "buffer",
+      "part": "queue",
+      "x": 0.5,
+      "y": 0.76
+     },
+     {
+      "id": "logs",
+      "part": "database",
+      "x": 0.82,
+      "y": 0.76
+     }
+    ],
+    "edges": [
+     [
+      "collector",
+      "app"
+     ],
+     [
+      "collector",
+      "metrics"
+     ],
+     [
+      "app",
+      "buffer"
+     ],
+     [
+      "buffer",
+      "logs"
+     ]
+    ]
+   },
+   "why": {
+    "queue>database": "Store jaise-jaise logs le paata hai, buffered lines usmein jaati hain. Recovery ke baad extra write capacity se waiting lines clear hoti hain.",
+    "server>queue": "Local agent apni limit mein lines stream ko bhejta hai.",
+    "worker>database": "Collector playback metrics ko alag store mein likhta hai taaki graphs log writes par depend na karein.",
+    "worker>server": "Collector app se numbers maangta hai. Jawab na milna bhi kaam ka signal hai."
+   },
+   "done": "Queue log stream ko dikhati hai. Log store slow ho toh backlog ban sakta hai, lekin metrics collector ko uske peeche wait nahi karna padta."
+  },
+  "design": {
+   "title": "Train ticket search service ki monitoring design karo",
+   "brief": "Holiday rush mein passengers bata rahe hain ki searches fail ho rahi hain. Design banao ki graphs kaise kaam karte rahenge, investigation ke clues kaise bachenge aur monitoring ka ek hissa fail ho toh on-call team tak khabar kaise pahunchegi.",
+   "constraints": [
+    "1,500 reachable servers mein se har server har 15 seconds mein 120 metric samples deta hai. Route update jobs 4 seconds chalti hain.",
+    "Peak par logs 80 MB/s se aate hain. Log store 25 minutes ruk sakta hai. Total 2 copies rakho aur 1 GB = 1,000 MB lo.",
+    "Search latency ka breakdown 12 regions aur 4 app versions ke hisaab se chahiye. Har search ki unique ID bhi hai.",
+    "Har measurement window mein kam se kam 200 searches hon aur failure rate 4 minutes tak 6% se upar rahe toh page bhejo. search_total metric 1 minute tak gayab rahe, toh alert bhejo."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Chhoti jobs miss kiye bina numbers lo",
+     "points": [
+      "Reachable servers se har 15 seconds mein pull karo. Average rate 1,500 × 120 ÷ 15 = 12,000 samples per second hai.",
+      "Servers ko collectors mein baanto. Collector fail ho toh uski list doosre collector ko do.",
+      "Har 4-second job exit se pehle apne metrics push kare."
+     ]
+    },
+    {
+     "heading": "Log stream ka size aur overload ka plan banao",
+     "points": [
+      "Metrics ka collection aur storage logs se alag rakho. Har server ke log agent ki forwarding limit rakho.",
+      "25 minutes mein 1,500 seconds hain. Peak par 80 × 1,500 = 120,000 MB, yaani har copy ke liye 120 GB. Overhead se pehle do copies ko 240 GB chahiye.",
+      "Jagah kam ho toh pehle debug lines chhodo, normal searches ka sample rakho, errors ke liye jagah bachao aur chhodi hui lines gino.",
+      "Recovery ke baad peak traffic chalta rahe toh backlog clear karne ke liye 80 MB/s se tez likho. Dono rates copies se pehle ke lo."
+     ]
+    },
+    {
+     "heading": "Investigation ke liye graphs kaam ke rakho",
+     "points": [
+      "Doosre labels se pehle region aur version se har metric ke 12 × 4 = 48 tak combinations bante hain. Unique search IDs logs mein rakho aur passwords aur card numbers hatao.",
+      "Fleet p99 ke liye same latency limits par cumulative request counts jodo. Pehli aisi limit dhoondo jismein kam se kam 99% requests aa jaayen.",
+      "Recent samples detail mein rakho. Purane intervals ke liye average aur maximum dono bachao. Recent logs ko search ke liye ready rakho aur purane logs saste storage mein bhejo."
+     ]
+    },
+    {
+     "heading": "Alert team tak pahunchao",
+     "points": [
+      "Same window mein total failed searches ko total searches se divide karo. Minimum 200 searches aur 4 minutes tak 6% se upar wali condition lagao. Related pages group karo aur team aur pehla check likho.",
+      "absent(search_total) ka alag rule 1-minute hold ke saath rakho. Ek target se pull fail ho toh up == 0 use karo.",
+      "Har minute real path se test alert bhejo. Independent connectivity wala external checker 3 minutes ki khamoshi ke baad call kare."
+     ]
+    }
+   ],
+   "checklist": [
+    "Maine samjhaya ki long-running servers aur chhoti jobs metrics kaise bhejte hain.",
+    "Maine dono log copies ka size nikala aur backlog clear karne ka tareeka bataya.",
+    "Maine tay kiya ki kaunsi lines chhodni hain aur loss kaise ginna hai.",
+    "Maine label combinations ki limit nikali aur fleet p99 samjhaya.",
+    "Maine customer failures, missing metrics aur alert path fail hone ke cases cover kiye."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"Agar devices delivery vans hain aur normal route par 40 minutes tak network jaata hai toh kya karoge?\"",
+    "answer": [
+     "Har van readings ko timestamp ke saath locally save kare aur network aane par push kare.",
+     "Silence threshold normal gap se zyada rakho. Wajah check hone tak alert mein likho ki data nahi aa raha."
+    ],
+    "say": "\"Main readings ka original time bachaunga aur van expected gap se zyada chup rahe toh team ko bataunga.\""
+   },
+   {
+    "q": "\"Agar low traffic mein teen mein se ek request fail hote hi team ko call aa jaaye toh kya karoge?\"",
+    "answer": [
+     "Yahan ek failure se rate lagbhag 33% banta hai. Percentage rule lagane se pehle minimum request count rakho.",
+     "Check karo ki partial failure kuch time tak bana rahe. Missing metrics ka alag rule rakho taaki chup service ka bhi pata chale."
+    ],
+    "say": "\"Main failure rate ke saath request count check karunga aur missing data ko alag handle karunga.\""
+   },
+   {
+    "q": "\"Agar finance team error logs se refund totals dobara nikaalna chahe toh kya karoge?\"",
+    "answer": [
+     "Refund amounts ke liye ledger use karo. Overload mein logs chhoot sakte hain aur successful refund ki error line shayad ho hi nahi.",
+     "Failures investigate karne ke liye logs use karo aur gaps samjhate waqt dropped lines ka count dikhao."
+    ],
+    "say": "\"Main totals ledger se lunga aur individual refund failures investigate karne ke liye logs dekhunga.\""
+   }
+  ],
+  "interview": [
+   "Main pehle dekhunga ki customers ko kya dikkat ho rahi hai, jaise failed searches aur slow responses, phir har second aane wale metric samples aur log bytes ka estimate lagaunga taaki dono ke alag raaste size kar sakun aur log burst mein bhi graphs chalte rahein.",
+   "Main reachable servers ko collectors mein baantunga, chhoti jobs se exit se pehle metrics push karaunga, unique request IDs logs mein rakhunga aur same latency limits par servers ke request counts jodkar fleet p99 ka estimate lagaunga.",
+   "Logs ke liye main har agent ki limit rakhunga, peak traffic, expected outage ki duration aur copies ki ginti se stream size nikaalunga, aur itni write capacity rakhunga ki naye logs ke saath backlog bhi clear ho, aur jagah kam pade toh pehle debug lines chhodunga.",
+   "Main lagataar ho rahe customer failures ko group karke ek page bhejunga jismein pehla step likha ho, missing data alag check karunga aur real delivery path se regular test alert external checker ko bhejunga jo tests aana band hone par khud team ko call kar sake."
+  ],
+  "cheatsheet": {
+   "title": "Log burst mein bhi chalne wali monitoring",
+   "points": [
+    "Metrics batate hain kya badla. Logs se wajah mil sakti hai. Dono ke raaste aur stores alag rakho.",
+    "Reachable servers se pull karo. Chhoti jobs exit se pehle push karein. Collector fail ho toh targets doosre ko do.",
+    "Buffer bytes = peak bytes/s × outage seconds × total copies. Backlog ghatane ke liye recovery mein writes arrivals se tez honi chahiye.",
+    "Pehle debug chhodo, routine lines ka sample lo, errors ki jagah bachao aur loss gino. Paiso ka hisaab ledger mein rakho.",
+    "Label combinations limited rakho. IDs logs mein rakho. Fleet p99 ke liye same latency limits ke counts jodo, server p99 ka average mat lo.",
+    "Kaafi traffic ho toh customer impact par page bhejo. Missing data alag check karo aur poora alert delivery path test karo."
+   ]
+  }
+ }
+}

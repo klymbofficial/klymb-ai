@@ -1,0 +1,946 @@
+{
+ "en": {
+  "pre": [
+   {
+    "id": "adv-5.8-pre-1",
+    "scenario": "A food app has 80,000 dishes. A careful model takes 1 ms per dish, one at a time. The page must load in 150 ms.",
+    "prompt": "Which approach gives the model a realistic chance of finishing?",
+    "choices": [
+     {
+      "text": "Score every dish and keep the top ten.",
+      "why": "Scoring alone takes 80,000 ms. Keeping ten results at the end saves no scoring time."
+     },
+     {
+      "text": "Quickly shortlist 80 dishes and score those.",
+      "why": "Scoring takes 80 ms, leaving 70 ms for shortlisting and other work.",
+      "best": true
+     },
+     {
+      "text": "Score every dish and show five results.",
+      "why": "A smaller page still requires all 80,000 scores under this plan."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.8-pre-2",
+    "scenario": "A reading app shows a new user twelve cricket articles. The user opens four. No other topic appeared.",
+    "prompt": "What can you reasonably conclude?",
+    "choices": [
+     {
+      "text": "Cricket is the user's favourite topic.",
+      "why": "The user had no chance to choose a different topic."
+     },
+     {
+      "text": "The user dislikes the other topics.",
+      "why": "There is no evidence about the topics the user did not see."
+     },
+     {
+      "text": "Some cricket articles attracted the user.",
+      "why": "The opens show interest in those articles. Other preferences are still unknown.",
+      "best": true
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-5.8-post-1",
+    "scenario": "An interviewer gives you 400 past purchases. Just 240 appeared in the original shortlists. The ranker puts most of those 240 near the top.",
+    "prompt": "Where would you investigate first to recover the missing purchases?",
+    "choices": [
+     {
+      "text": "Tune the ranker's purchase score.",
+      "why": "The ranker cannot score the 160 missing items."
+     },
+     {
+      "text": "Review candidate sources and recall.",
+      "why": "Recall is 240 divided by 400, or 60%. The missing items must enter the shortlist before ranking can help.",
+      "best": true
+     },
+     {
+      "text": "Increase the final page length.",
+      "why": "More display slots cannot recover items missing from the shortlist."
+     },
+     {
+      "text": "Measure the ranker's nDCG again.",
+      "why": "nDCG helps evaluate ordering. The evidence already identifies a gap before ranking."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.8-post-2",
+    "scenario": "An interviewer asks about a randomised test. The new model gets 15% more clicks, 76 orders per 1,000 users versus 78, and more returns. Half the planned users have participated. The gaps in orders and returns are still small enough to be chance, and no stop limit has been crossed.",
+    "prompt": "Orders are the main measure and returns must stay under control. What do you recommend?",
+    "choices": [
+     {
+      "text": "Launch now and monitor returns after rollout.",
+      "why": "The click gain does not establish an improvement in orders or returns."
+     },
+     {
+      "text": "End the test and discard the new model.",
+      "why": "The small order difference could be chance. The planned sample is incomplete."
+     },
+     {
+      "text": "Switch the main measure to clicks and launch.",
+      "why": "Changing the measure after seeing results loses sight of the agreed business goal."
+     },
+     {
+      "text": "Hold the launch and finish the planned test.",
+      "why": "Complete the planned sample and judge orders and returns against the agreed criteria. Keep the old model if the benefit remains unclear.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-5.8-post-3",
+    "scenario": "On call, you see ranking timeouts on a grocery app. A popular-items list is ready, but some items have sold out since it was built.",
+    "prompt": "How should the app serve these requests?",
+    "choices": [
+     {
+      "text": "Apply live checks to the popular list.",
+      "why": "The fallback avoids waiting for ranking. Current stock and other final rules still apply.",
+      "best": true
+     },
+     {
+      "text": "Serve the saved popular list unchanged.",
+      "why": "The saved list can include items that users cannot order now."
+     },
+     {
+      "text": "Retry ranking before showing any items.",
+      "why": "Another slow call risks delaying the page when a usable fallback exists."
+     },
+     {
+      "text": "Use stock recorded with the popular list.",
+      "why": "That stock snapshot predates the sellouts in the alert."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.8-post-4",
+    "scenario": "A book app adds 600 new titles with covers and descriptions. They have no purchases yet. Your purchase-based recommendations miss them.",
+    "prompt": "How can you find relevant readers for these titles now?",
+    "choices": [
+     {
+      "text": "Match readers using shared purchases of these titles.",
+      "why": "These titles have no purchase history to connect readers yet."
+     },
+     {
+      "text": "Rank the titles by their recent purchase counts.",
+      "why": "Every new title has the same zero count, so this gives no useful distinction."
+     },
+     {
+      "text": "Find similar books using covers and descriptions.",
+      "why": "Content gives a similarity signal before purchases exist. Readers interested in nearby books can see these titles.",
+      "best": true
+     },
+     {
+      "text": "Show the same new titles to every reader.",
+      "why": "That gives exposure but ignores the available evidence about which books are similar."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.8-post-5",
+    "scenario": "In a design review, training rows use LEFT JOIN latest_features f ON f.user_id = s.user_id. A user had 3 visits when an item appeared and 11 when training ran. The saved training row says 11.",
+    "prompt": "Which change fixes the flaw while retaining users with no history?",
+    "choices": [
+     {
+      "text": "Inner join the latest record at or before display.",
+      "why": "The time is appropriate, but an inner join drops users with no matching record."
+     },
+     {
+      "text": "Left join the latest record at or before display.",
+      "why": "This selects 3 visits and preserves rows without history. Later visits were unknown at display time.",
+      "best": true
+     },
+     {
+      "text": "Left join the earliest record after the display.",
+      "why": "Even the first later record can contain information unavailable when the item appeared."
+     },
+     {
+      "text": "Left join the latest record before training starts.",
+      "why": "Training starts later than the display, so the row can still include future visits."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-5.8-est-1",
+    "prompt": "How many dishes can the careful ranker score within the page budget?",
+    "given": [
+     "The page has 180 ms in total.",
+     "Shortlisting takes 35 ms, features take 25 ms and final rules take 20 ms.",
+     "Reserve 20 ms for delays. Each dish takes 0.25 ms to score, one at a time. All steps run in sequence."
+    ],
+    "unit": "dishes",
+    "answer": 320,
+    "tolerance": 0.05,
+    "working": [
+     "Other work and reserve use 35 + 25 + 20 + 20 = 100 ms.",
+     "Ranking gets 180 - 100 = 80 ms.",
+     "80 divided by 0.25 gives 320 dishes."
+    ]
+   },
+   {
+    "id": "adv-5.8-est-2",
+    "prompt": "What is candidate recall as a percentage?",
+    "given": [
+     "In the evaluation sample, 250 users each bought one item later.",
+     "For 45 users, the purchased item was missing from their shortlist."
+    ],
+    "unit": "%",
+    "answer": 82,
+    "tolerance": 0.05,
+    "working": [
+     "The shortlists contained 250 - 45 = 205 purchased items.",
+     "Recall is 205 divided by 250, multiplied by 100 = 82%."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Build a personalised stationery shelf",
+   "intro": "Match each job to the step that handles it. The page needs 12 useful items.",
+   "given": "A shopper opens the app after viewing sketchbooks. Several candidate sources suggest the same pencils.",
+   "rows": [
+    [
+     "near",
+     "overlap"
+    ],
+    [
+     "fresh",
+     "score"
+    ],
+    [
+     "stock",
+     "mix"
+    ]
+   ],
+   "rowLabels": [
+    "Find candidates",
+    "Choose the order",
+    "Prepare the shelf"
+   ],
+   "slots": {
+    "near": {
+     "role": "Find products close to the shopper's current list of numbers (vector)",
+     "answer": "index"
+    },
+    "overlap": {
+     "role": "Keep one copy per product and refill gaps",
+     "answer": "dedup"
+    },
+    "fresh": {
+     "role": "Bring recent taps into the scoring inputs within seconds",
+     "answer": "stream"
+    },
+    "score": {
+     "role": "Estimate click and purchase chances for each candidate",
+     "answer": "ranker"
+    },
+    "stock": {
+     "role": "Remove products that have just sold out",
+     "answer": "inventory"
+    },
+    "mix": {
+     "role": "Prevent all 12 places going to pencils",
+     "answer": "diversity"
+    }
+   },
+   "chips": [
+    {
+     "id": "recall",
+     "label": "Recall measurement",
+     "does": "checking how many later purchases made the shortlist"
+    },
+    {
+     "id": "stream",
+     "label": "Click stream",
+     "does": "delivering recent interaction events quickly"
+    },
+    {
+     "id": "position",
+     "label": "Position experiment",
+     "does": "measuring how placement affects clicks"
+    },
+    {
+     "id": "diversity",
+     "label": "Category mix rule",
+     "does": "keeping several kinds of products on the shelf"
+    },
+    {
+     "id": "dedup",
+     "label": "Deduplicate and refill",
+     "does": "replacing repeated products with the next distinct candidates"
+    },
+    {
+     "id": "ranker",
+     "label": "Ranking model",
+     "does": "scoring shortlisted products using several features"
+    },
+    {
+     "id": "index",
+     "label": "Fast similarity index",
+     "does": "finding nearby product vectors quickly"
+    },
+    {
+     "id": "inventory",
+     "label": "Live stock check",
+     "does": "checking current availability before display"
+    }
+   ],
+   "done": "The shelf now uses recent interest, avoids duplicates and checks availability before display."
+  },
+  "canvas": {
+   "title": "Draw a book recommendation request",
+   "brief": "A reader opens a personalised shelf. The app must find nearby books using prepared vectors, get recent reader features, score candidates and verify live stock before returning the shelf. Use a source store for features and a database for stock.",
+   "parts": [
+    "client",
+    "server",
+    "retrieval",
+    "source",
+    "model",
+    "database",
+    "cdn",
+    "lb"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "reader",
+      "part": "client",
+      "x": 0.12,
+      "y": 0.5
+     },
+     {
+      "id": "app",
+      "part": "server",
+      "x": 0.4,
+      "y": 0.5
+     },
+     {
+      "id": "nearby",
+      "part": "retrieval",
+      "x": 0.75,
+      "y": 0.15
+     },
+     {
+      "id": "features",
+      "part": "source",
+      "x": 0.75,
+      "y": 0.38
+     },
+     {
+      "id": "scoring",
+      "part": "model",
+      "x": 0.75,
+      "y": 0.61
+     },
+     {
+      "id": "stock",
+      "part": "database",
+      "x": 0.75,
+      "y": 0.84
+     }
+    ],
+    "edges": [
+     [
+      "reader",
+      "app"
+     ],
+     [
+      "app",
+      "nearby"
+     ],
+     [
+      "app",
+      "features"
+     ],
+     [
+      "app",
+      "scoring"
+     ],
+     [
+      "app",
+      "stock"
+     ]
+    ]
+   },
+   "why": {
+    "server>database": "The app checks which ranked books are available now.",
+    "server>model": "The app sends candidates and features for scoring.",
+    "server>source": "The app reads fresh features such as recent taps.",
+    "server>retrieval": "The app asks for nearby candidates from the vector index.",
+    "client>server": "The reader requests a personalised shelf."
+   },
+   "done": "The app coordinates retrieval, scoring and live checks. The reader receives the filtered shelf in the response."
+  },
+  "design": {
+   "title": "Design a personalised craft supplies page",
+   "brief": "A craft marketplace wants useful recommendations for regular shoppers and first-time visitors. Sketch the request flow, show your time budget and explain how you would judge a new model.",
+   "constraints": [
+    "Choose 16 items from 30 lakh listings within 160 ms.",
+    "Shortlisting and features together take 55 ms. Final rules take 25 ms. Reserve 20 ms for delays.",
+    "The ranker scores one item at a time in 0.15 ms.",
+    "Pass 48 ranked items to final checks. Keep 1 of the 16 display slots for exploration."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Set the shortlist size",
+     "points": [
+      "Ranking gets 160 - 55 - 25 - 20 = 60 ms. At 0.15 ms each, it can score at most 400 items.",
+      "Combine similar listings, purchases by similar shoppers, local favourites and new listings. Remove duplicates and refill up to 400.",
+      "Prepare product vectors in advance. Compute the shopper vector on request and search the index."
+     ]
+    },
+    {
+     "heading": "Handle missing history",
+     "points": [
+      "Start new shoppers with local favourites and ask about two or three interests.",
+      "Use early taps to update features within seconds. Match new supplies through photos and descriptions."
+     ]
+    },
+    {
+     "heading": "Rank and apply rules",
+     "points": [
+      "Use recent views, ratings and time to estimate clicks and purchases. Send the top 48 to final checks.",
+      "Check current stock, avoid unsuitable repeat purchases and mix categories. Use one eligible fresh suggestion for exploration.",
+      "Fill gaps from a popular list. If ranking times out, use that list for the page with the same checks."
+     ]
+    },
+    {
+     "heading": "Check whether it improves",
+     "points": [
+      "Log actual views, positions, clicks and purchases. Keep visible but unchosen items in the data.",
+      "Use features known at display time for training. Measure shortlist recall and ranking nDCG on past data.",
+      "Compare random user groups using orders and returns. Decide the sample size and success criteria before starting."
+     ]
+    }
+   ],
+   "checklist": [
+    "I showed why 400 candidates fit the ranking budget.",
+    "I handled both new shoppers and new listings.",
+    "I explained how 48 ranked items become a shelf of 16.",
+    "I applied live checks to fallback items too.",
+    "I separated shortlist quality, ordering quality and live business results."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"What if recall stays the same but purchased items move from rank 14 to rank 3?\"",
+    "answer": [
+     "The shortlist still contains the same share of later purchases.",
+     "With other results unchanged, nDCG improves because relevant items appear higher."
+    ],
+    "say": "\"I'd report better ordering and then check whether users place more orders in a live test.\""
+   },
+   {
+    "q": "\"What if the first tile gets twice as many clicks as the fourth?\"",
+    "answer": [
+     "Placement itself can attract clicks, so the counts mix relevance with position bias.",
+     "For some users, randomly vary the same item's position and record actual views and clicks."
+    ],
+    "say": "\"I'd move the same item between positions for a random group to measure the effect of placement.\""
+   },
+   {
+    "q": "\"What if the same model works in testing but gives strange results live?\"",
+    "answer": [
+     "Compare feature values for the same user and timestamp across training and live requests.",
+     "Check that both use the same formula and time window through a shared feature store.",
+     "Rebuild historical inputs using the latest values known at display time. Retaining history costs storage."
+    ],
+    "say": "\"I'd replay a few live requests and compare each feature with what training would have supplied at that moment.\""
+   }
+  ],
+  "interview": [
+   "I'd start with the page size and time budget, subtract the time for shortlisting, features, final checks and delays, then divide the remaining time by the cost of scoring one item to set a candidate limit.",
+   "I'd combine nearby product vectors, purchases by similar users, local favourites and new items, remove duplicates, and check how many later purchases made the shortlist, since ranking cannot rescue a missing candidate.",
+   "I'd rank using fresh features and both click and purchase chances, pass extra items through live stock and diversity checks, and apply those checks to a popular fallback if ranking runs late.",
+   "I'd log what users actually saw, leave room for exploration, train with features known at display time, measure ordering with nDCG and use a randomised test to check orders and returns before rolling out a change."
+  ],
+  "cheatsheet": {
+   "title": "Recommendation system quick review",
+   "points": [
+    "For sequential scoring, divide ranking time by time per item and round down.",
+    "Generate candidates from several sources, remove duplicates and refill gaps.",
+    "Recall measures shortlist coverage. nDCG rewards relevant items near the top.",
+    "Use shared feature formulas and historical values known at display time.",
+    "Check live availability and variety on ranked results and fallbacks.",
+    "Log actual exposure, explore new items and judge launches by orders and returns."
+   ]
+  }
+ },
+ "hi": {
+  "pre": [
+   {
+    "id": "adv-5.8-pre-1",
+    "scenario": "Ek food app mein 80,000 dishes hain. Model ek baar mein ek dish check karta hai aur har dish par 1 ms lagta hai. Page 150 ms mein load hona chahiye.",
+    "prompt": "Kis approach se model ke paas time par kaam khatam karne ka chance hai?",
+    "choices": [
+     {
+      "text": "Har dish ko score karo aur top ten rakho.",
+      "why": "Scoring mein hi 80,000 ms lagenge. End mein 10 results rakhne se scoring ka time nahi bachega."
+     },
+     {
+      "text": "Jaldi se 80 dishes chhaanto aur unhe score karo.",
+      "why": "Scoring mein 80 ms lagenge aur shortlisting aur baaki kaam ke liye 70 ms bachenge.",
+      "best": true
+     },
+     {
+      "text": "Har dish ko score karo aur 5 results dikhao.",
+      "why": "Is plan mein chhote page ke liye bhi 80,000 scores nikaalne padenge."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.8-pre-2",
+    "scenario": "Ek reading app naye user ko cricket ke 12 articles dikhati hai. User 4 articles kholta hai. Koi aur topic dikha hi nahi.",
+    "prompt": "Tum isse kya samajh sakte ho?",
+    "choices": [
+     {
+      "text": "Cricket user ka favourite topic hai.",
+      "why": "User ko doosra topic chunne ka mauka hi nahi mila."
+     },
+     {
+      "text": "User ko doosre topics pasand nahi hain.",
+      "why": "Jo topics user ne dekhe hi nahi, unke baare mein evidence nahi hai."
+     },
+     {
+      "text": "Cricket ke kuch articles mein interest dikha.",
+      "why": "Articles kholne se unmein interest dikhta hai. Baaki pasand abhi pata nahi hai.",
+      "best": true
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-5.8-post-1",
+    "scenario": "Interviewer tumhe 400 purani purchases deta hai. Original shortlists mein unmein se 240 the. Ranker un 240 mein se zyaadatar ko upar rakhta hai.",
+    "prompt": "Jo purchases chhoot gayi hain, unke liye pehle kahan jaanch karoge?",
+    "choices": [
+     {
+      "text": "Ranker ka purchase score tune karunga.",
+      "why": "Ranker un 160 items ko score nahi kar sakta jo list mein aaye hi nahi."
+     },
+     {
+      "text": "Candidate sources aur recall check karunga.",
+      "why": "Recall 240 divided by 400, yaani 60% hai. Ranking tabhi madad karegi jab chhoote hue items shortlist mein aayenge.",
+      "best": true
+     },
+     {
+      "text": "Final page ki length badhaunga.",
+      "why": "Zyaada display slots se shortlist mein chhoote items wapas nahi aayenge."
+     },
+     {
+      "text": "Ranker ka nDCG dobara naapunga.",
+      "why": "nDCG se ordering check hoti hai. Yahan ranking se pehle hi gap dikh raha hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.8-post-2",
+    "scenario": "Interviewer ek randomised test ke baare mein poochta hai. Naye model par clicks 15% zyaada hain, har 1,000 users par 78 ki jagah 76 orders hain aur returns bhi zyaada hain. Planned users mein se aadhe test mein aaye hain. Orders aur returns ka farak abhi itna chhota hai ki sanyog bhi ho sakta hai, aur koi stop limit paar nahi hui.",
+    "prompt": "Orders main measure hain aur returns control mein rehne chahiye. Tum kya suggest karoge?",
+    "choices": [
+     {
+      "text": "Abhi launch karo aur rollout ke baad returns dekho.",
+      "why": "Clicks badhne se orders ya returns mein sudhaar saabit nahi hota."
+     },
+     {
+      "text": "Test rok do aur naya model hata do.",
+      "why": "Orders ka chhota farak ittefaq ho sakta hai. Planned sample abhi poora nahi hua."
+     },
+     {
+      "text": "Clicks ko main measure bana kar launch kar do.",
+      "why": "Results dekh kar measure badalne se pehle tay kiya business goal peeche reh jaata hai."
+     },
+     {
+      "text": "Launch roko aur planned test poora karo.",
+      "why": "Planned sample poora karo aur tay kiye criteria se orders aur returns check karo. Faayda saaf na ho toh purana model rakho.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-5.8-post-3",
+    "scenario": "On call tumhe grocery app mein ranking timeouts dikhte hain. Popular items ki list ready hai, lekin list banne ke baad kuch items ka stock khatam ho gaya hai.",
+    "prompt": "App ko ye requests kaise handle karni chahiye?",
+    "choices": [
+     {
+      "text": "Popular list par live checks lagao.",
+      "why": "Fallback se ranking ka wait bach jaata hai. Current stock aur baaki final rules phir bhi check karne hain.",
+      "best": true
+     },
+     {
+      "text": "Saved popular list jaisi hai waisi dikhao.",
+      "why": "Saved list mein aise items ho sakte hain jo users ab order nahi kar sakte."
+     },
+     {
+      "text": "Items dikhane se pehle ranking retry karo.",
+      "why": "Fallback ready hai, phir bhi ek aur slow call se page late ho sakta hai."
+     },
+     {
+      "text": "Popular list ke saath saved stock use karo.",
+      "why": "Woh stock snapshot items ka stock khatam hone se pehle ka hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.8-post-4",
+    "scenario": "Ek book app mein 600 naye titles aaye hain. Covers aur descriptions hain, lekin abhi purchases nahi hain. Purchase-based recommendations mein ye titles nahi aa rahe.",
+    "prompt": "Abhi in titles ke liye relevant readers kaise dhoondhoge?",
+    "choices": [
+     {
+      "text": "In titles ki common purchases se readers match karo.",
+      "why": "In titles ki purchase history abhi hai hi nahi jisse readers ko jod sakein."
+     },
+     {
+      "text": "Titles ko recent purchase counts se rank karo.",
+      "why": "Har naye title ka count zero hai, toh isse unmein farak nahi pata chalega."
+     },
+     {
+      "text": "Covers aur descriptions se similar books dhoondho.",
+      "why": "Purchases se pehle bhi content se similarity pata chalti hai. Similar books mein interest rakhne waale readers ko ye titles dikha sakte ho.",
+      "best": true
+     },
+     {
+      "text": "Har reader ko wahi naye titles dikhao.",
+      "why": "Isse titles dikh toh jaayenge, lekin books ki similarity ka available signal use nahi hoga."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.8-post-5",
+    "scenario": "Design review mein training rows ke liye LEFT JOIN latest_features f ON f.user_id = s.user_id use hua hai. Item dikhte waqt user ki 3 visits thi aur training ke waqt 11. Saved training row mein 11 hai.",
+    "prompt": "Kaunsa change galti theek karega aur bina history waale users ko bhi rakhega?",
+    "choices": [
+     {
+      "text": "Display tak ke latest record par inner join lagao.",
+      "why": "Time sahi hai, lekin inner join bina matching record waale users ko hata dega."
+     },
+     {
+      "text": "Display tak ke latest record par left join lagao.",
+      "why": "Isse 3 visits milengi aur bina history waali rows bhi rahengi. Baad ki visits display ke waqt pata nahi thi.",
+      "best": true
+     },
+     {
+      "text": "Display ke baad ke pehle record par left join lagao.",
+      "why": "Baad ke pehle record mein bhi aisi information ho sakti hai jo item dikhte waqt pata nahi thi."
+     },
+     {
+      "text": "Training se pehle ke latest record par left join lagao.",
+      "why": "Training display ke baad shuru hoti hai, toh row mein baad ki visits phir bhi aa sakti hain."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-5.8-est-1",
+    "prompt": "Page ke time budget mein ranker kitni dishes score kar sakta hai?",
+    "given": [
+     "Page ke liye total 180 ms hain.",
+     "Shortlisting mein 35 ms, features mein 25 ms aur final rules mein 20 ms lagte hain.",
+     "Delay ke liye 20 ms bachao. Ek baar mein ek dish score hoti hai aur 0.25 ms lagte hain. Saare steps ek ke baad ek chalte hain."
+    ],
+    "unit": "dishes",
+    "answer": 320,
+    "tolerance": 0.05,
+    "working": [
+     "Baaki kaam aur reserve ke liye 35 + 25 + 20 + 20 = 100 ms chahiye.",
+     "Ranking ke liye 180 - 100 = 80 ms bache.",
+     "80 ko 0.25 se divide karo toh 320 dishes milti hain."
+    ]
+   },
+   {
+    "id": "adv-5.8-est-2",
+    "prompt": "Candidate recall kitne percent hai?",
+    "given": [
+     "Evaluation sample mein 250 users ne baad mein ek-ek item khareeda.",
+     "45 users ki shortlist mein woh item nahi tha jo unhone khareeda."
+    ],
+    "unit": "%",
+    "answer": 82,
+    "tolerance": 0.05,
+    "working": [
+     "Shortlists mein 250 - 45 = 205 khareede hue items the.",
+     "Recall ke liye 205 ko 250 se divide karke 100 se multiply karo, yaani 82%."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Personalised stationery shelf banao",
+   "intro": "Har kaam ko uske step se match karo. Page par 12 kaam ke items chahiye.",
+   "given": "Shopper sketchbooks dekhne ke baad app kholta hai. Kai candidate sources wahi pencils suggest karte hain.",
+   "rows": [
+    [
+     "near",
+     "overlap"
+    ],
+    [
+     "fresh",
+     "score"
+    ],
+    [
+     "stock",
+     "mix"
+    ]
+   ],
+   "rowLabels": [
+    "Candidates dhoondho",
+    "Order tay karo",
+    "Shelf taiyaar karo"
+   ],
+   "slots": {
+    "near": {
+     "role": "Shopper ki current numbers ki list (vector) ke paas waale products dhoondho",
+     "answer": "index"
+    },
+    "overlap": {
+     "role": "Har product ki ek copy rakho aur khaali jagah bharo",
+     "answer": "dedup"
+    },
+    "fresh": {
+     "role": "Recent taps ko seconds mein scoring inputs tak pahunchao",
+     "answer": "stream"
+    },
+    "score": {
+     "role": "Har candidate ke click aur purchase ke chances nikaalo",
+     "answer": "ranker"
+    },
+    "stock": {
+     "role": "Abhi stock se baahar hue products hatao",
+     "answer": "inventory"
+    },
+    "mix": {
+     "role": "Saari 12 jagah pencils ko milne se roko",
+     "answer": "diversity"
+    }
+   },
+   "chips": [
+    {
+     "id": "recall",
+     "label": "Recall measurement",
+     "does": "baad ki kitni purchases shortlist mein thi, ye check karna"
+    },
+    {
+     "id": "stream",
+     "label": "Click stream",
+     "does": "recent interaction events jaldi pahunchana"
+    },
+    {
+     "id": "position",
+     "label": "Position experiment",
+     "does": "position ka clicks par asar naapna"
+    },
+    {
+     "id": "diversity",
+     "label": "Category mix rule",
+     "does": "shelf par alag tarah ke products rakhna"
+    },
+    {
+     "id": "dedup",
+     "label": "Duplicates ki jagah bharo",
+     "does": "repeat products ki jagah agle alag candidates rakhna"
+    },
+    {
+     "id": "ranker",
+     "label": "Ranking model",
+     "does": "kai features se shortlisted products ko score karna"
+    },
+    {
+     "id": "index",
+     "label": "Fast similarity index",
+     "does": "paas ke product vectors jaldi dhoondhna"
+    },
+    {
+     "id": "inventory",
+     "label": "Live stock check",
+     "does": "dikhane se pehle current availability check karna"
+    }
+   ],
+   "done": "Ab shelf recent interest use karti hai, duplicates hataati hai aur dikhane se pehle availability check karti hai."
+  },
+  "canvas": {
+   "title": "Book recommendation request draw karo",
+   "brief": "Reader personalised shelf kholta hai. App ko pehle se bane vectors se similar books dhoondhni hain, recent reader features lene hain, candidates score karne hain aur shelf bhejne se pehle live stock check karna hai. Features ke liye source store aur stock ke liye database use karo.",
+   "parts": [
+    "client",
+    "server",
+    "retrieval",
+    "source",
+    "model",
+    "database",
+    "cdn",
+    "lb"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "reader",
+      "part": "client",
+      "x": 0.12,
+      "y": 0.5
+     },
+     {
+      "id": "app",
+      "part": "server",
+      "x": 0.4,
+      "y": 0.5
+     },
+     {
+      "id": "nearby",
+      "part": "retrieval",
+      "x": 0.75,
+      "y": 0.15
+     },
+     {
+      "id": "features",
+      "part": "source",
+      "x": 0.75,
+      "y": 0.38
+     },
+     {
+      "id": "scoring",
+      "part": "model",
+      "x": 0.75,
+      "y": 0.61
+     },
+     {
+      "id": "stock",
+      "part": "database",
+      "x": 0.75,
+      "y": 0.84
+     }
+    ],
+    "edges": [
+     [
+      "reader",
+      "app"
+     ],
+     [
+      "app",
+      "nearby"
+     ],
+     [
+      "app",
+      "features"
+     ],
+     [
+      "app",
+      "scoring"
+     ],
+     [
+      "app",
+      "stock"
+     ]
+    ]
+   },
+   "why": {
+    "server>database": "App check karti hai ki ranked books mein se abhi kaunsi available hain.",
+    "server>model": "App scoring ke liye candidates aur features bhejti hai.",
+    "server>source": "App recent taps jaise fresh features leti hai.",
+    "server>retrieval": "App vector index se paas waale candidates maangti hai.",
+    "client>server": "Reader personalised shelf maangta hai."
+   },
+   "done": "App retrieval, scoring aur live checks sambhaalti hai. Reader ko response mein filtered shelf milti hai."
+  },
+  "design": {
+   "title": "Personalised craft supplies page design karo",
+   "brief": "Ek craft marketplace ko regular shoppers aur pehli baar aane waalon ke liye useful recommendations chahiye. Request flow banao, time budget dikhao aur samjhao ki naya model kaise judge karoge.",
+   "constraints": [
+    "30 lakh listings mein se 16 items 160 ms mein chuno.",
+    "Shortlisting aur features milkar 55 ms lete hain. Final rules 25 ms lete hain. Delay ke liye 20 ms bachao.",
+    "Ranker ek baar mein ek item 0.15 ms mein score karta hai.",
+    "Final checks ke liye 48 ranked items bhejo. Display ke 16 slots mein se 1 exploration ke liye rakho."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Shortlist ka size tay karo",
+     "points": [
+      "Ranking ko 160 - 55 - 25 - 20 = 60 ms milte hain. Har item par 0.15 ms lage toh maximum 400 items score honge.",
+      "Similar listings, milte-julte shoppers ki purchases, local favourites aur nayi listings milaao. Duplicates hata kar 400 tak list bharo.",
+      "Product vectors pehle se banao. Request par shopper vector banao aur index mein search karo."
+     ]
+    },
+    {
+     "heading": "History na ho toh kya karo",
+     "points": [
+      "Naye shoppers ko local favourites dikhao aur do ya teen interests poochho.",
+      "Pehle taps se seconds mein features update karo. Naye supplies ko photos aur descriptions se match karo."
+     ]
+    },
+    {
+     "heading": "Rank karo aur rules lagao",
+     "points": [
+      "Recent views, ratings aur time se clicks aur purchases ke chances nikaalo. Top 48 ko final checks ke liye bhejo.",
+      "Current stock check karo, bekaar repeat purchases se bacho aur categories mix karo. Exploration ke liye ek eligible naya suggestion rakho.",
+      "Khaali jagah popular list se bharo. Ranking timeout ho toh wahi checks laga kar popular list se page banao."
+     ]
+    },
+    {
+     "heading": "Check karo ki sudhaar hua ya nahi",
+     "points": [
+      "Actual views, positions, clicks aur purchases log karo. Jo items dikhe par chune nahi gaye, unhe bhi data mein rakho.",
+      "Training mein display ke waqt pata features use karo. Purane data par shortlist recall aur ranking nDCG naapo.",
+      "Random user groups ke orders aur returns compare karo. Shuru karne se pehle sample size aur success criteria tay karo."
+     ]
+    }
+   ],
+   "checklist": [
+    "Maine dikhaya ki 400 candidates ranking budget mein kaise fit hote hain.",
+    "Maine naye shoppers aur nayi listings dono ko handle kiya.",
+    "Maine samjhaya ki 48 ranked items se 16 ki shelf kaise banti hai.",
+    "Maine fallback items par bhi live checks lagaye.",
+    "Maine shortlist quality, ordering quality aur live business results alag-alag check kiye."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"Agar recall wahi rahe lekin khareede hue items rank 14 se rank 3 par aa jaayein toh?\"",
+    "answer": [
+     "Shortlist mein baad ki purchases ka wahi hissa aa raha hai.",
+     "Baaki results same rahein toh nDCG badhega kyunki relevant items upar aa rahe hain."
+    ],
+    "say": "\"Main bataunga ki ordering behtar hui hai, phir live test mein dekhunga ki orders badhe ya nahi.\""
+   },
+   {
+    "q": "\"Agar pehli tile ko chauthi se double clicks milte hain toh?\"",
+    "answer": [
+     "Position se bhi clicks badh sakte hain, toh counts mein relevance aur position bias dono ka asar hai.",
+     "Kuch users ke liye usi item ki position randomly badlo aur actual views aur clicks log karo."
+    ],
+    "say": "\"Main ek random group ke liye usi item ki position badal kar placement ka asar naapunga.\""
+   },
+   {
+    "q": "\"Agar wahi model testing mein achha chale par live ajeeb results de toh?\"",
+    "answer": [
+     "Training aur live requests mein same user aur timestamp ke feature values compare karo.",
+     "Shared feature store se check karo ki dono mein formula aur time window same hain.",
+     "Display ke waqt pata latest values se historical inputs dobara banao. History rakhne mein storage lagti hai."
+    ],
+    "say": "\"Main kuch live requests replay karke har feature ko us waqt ki training value se compare karunga.\""
+   }
+  ],
+  "interview": [
+   "Main page size aur time budget se shuru karunga, shortlisting, features, final checks aur delay ka time ghataunga, phir bache time ko ek item ki scoring ke time se divide karke candidate limit tay karunga.",
+   "Main paas ke product vectors, similar users ki purchases, local favourites aur naye items milaunga, duplicates hataunga aur check karunga ki baad ki kitni purchases shortlist mein aayi, kyunki ranking chhoote hue candidate ko wapas nahi la sakti.",
+   "Main fresh features aur click aur purchase dono ke chances se ranking karunga, extra items par live stock aur diversity checks lagaunga aur ranking late ho toh popular fallback par bhi wahi checks lagaunga.",
+   "Main log karunga ki users ne sach mein kya dekha, exploration ke liye jagah rakhunga, display ke waqt pata features se training karunga, nDCG se ordering naapunga aur rollout se pehle randomised test mein orders aur returns check karunga."
+  ],
+  "cheatsheet": {
+   "title": "Recommendation system ka quick review",
+   "points": [
+    "Sequential scoring mein ranking time ko per-item time se divide karo aur neeche waala poora number lo.",
+    "Kai sources se candidates lao, duplicates hatao aur khaali jagah bharo.",
+    "Recall shortlist ki coverage naapta hai. Relevant items upar hon toh nDCG behtar hota hai.",
+    "Feature formulas shared rakho aur display ke waqt pata historical values use karo.",
+    "Ranked results aur fallback dono par live availability aur variety check karo.",
+    "Actual exposure log karo, naye items explore karo aur launch ka faisla orders aur returns se karo."
+   ]
+  }
+ }
+}

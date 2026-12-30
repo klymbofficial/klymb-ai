@@ -1,0 +1,936 @@
+{
+ "en": {
+  "pre": [
+   {
+    "id": "adv-2.3-pre-1",
+    "scenario": "A music app needs a live listener count for each concert and a monthly listening summary for each user. The summary can take a few hours.",
+    "prompt": "Which plan makes the best use of computing resources?",
+    "choices": [
+     {
+      "text": "Update live counts continuously and build summaries in batches.",
+      "why": "Concert teams need fresh counts. The summaries can wait for a scheduled run.",
+      "best": true
+     },
+     {
+      "text": "Update both concert counts and summaries every few hours.",
+      "why": "The concert team would see an outdated count while the show is running."
+     },
+     {
+      "text": "Rebuild both concert counts and summaries after every play.",
+      "why": "Rebuilding historical summaries after each play adds work without meeting any extra need."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.3-pre-2",
+    "scenario": "A travel app runs a report across 80 million bookings. New bookings slow down whenever the report starts. Both use the same database machine.",
+    "prompt": "Which change most directly protects new bookings?",
+    "choices": [
+     {
+      "text": "Run the report more often on the booking database.",
+      "why": "More scans can increase competition for disk and memory."
+     },
+     {
+      "text": "Run the report on a separate copy of bookings.",
+      "why": "The large scan can use separate resources while the booking database handles small requests.",
+      "best": true
+     },
+     {
+      "text": "Split the report into parallel scans on that machine.",
+      "why": "The scans still compete with booking requests on the same machine."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-2.3-post-1",
+    "scenario": "An interviewer asks you to design analytics for a learning app. Tutors need the number of new quiz submissions in the past 5 minutes, refreshed every 30 seconds.",
+    "prompt": "Which window setup meets both requirements?",
+    "choices": [
+     {
+      "text": "Use 5-minute tumbling windows with a result at each close.",
+      "why": "The count covers 5 minutes but refreshes too slowly."
+     },
+     {
+      "text": "Use 30-second tumbling windows and show the latest count.",
+      "why": "Each result covers just 30 seconds of submissions."
+     },
+     {
+      "text": "Use 5-minute sliding windows that advance every 30 seconds.",
+      "why": "Each refresh covers the preceding 5 minutes. Successive windows overlap.",
+      "best": true
+     },
+     {
+      "text": "Use 30-second sliding windows that advance every 5 minutes.",
+      "why": "This reverses the requested window size and refresh interval, leaving gaps."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.3-post-2",
+    "scenario": "An interviewer asks how to copy an active ticket database into a data lake. Sales continue throughout the initial copy. The database provides a snapshot and its matching log position.",
+    "prompt": "How would you avoid a gap between the copy and incoming changes?",
+    "choices": [
+     {
+      "text": "Load the snapshot and read changes after its saved log position.",
+      "why": "The matching position connects the snapshot to subsequent changes. Downstream jobs can remove duplicates.",
+      "best": true
+     },
+     {
+      "text": "Finish loading the snapshot and start reading at the latest log position.",
+      "why": "Sales made while the snapshot was loading could fall into the gap."
+     },
+     {
+      "text": "Copy the current rows and start tracking changes after the next sale.",
+      "why": "There is no matching boundary between copied rows and captured sales."
+     },
+     {
+      "text": "Load the snapshot and ask the app to write future sales twice.",
+      "why": "This leaves the copy interval uncovered. One of the two app writes could also fail."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.3-post-3",
+    "scenario": "You are on call. A Postgres CDC reader has stopped. Retained logs have grown to 72 GB against an 80 GB limit. The required log is still available.",
+    "prompt": "What should you do first to protect the copy and the database?",
+    "choices": [
+     {
+      "text": "Delete older retained logs and restart from the latest available change.",
+      "why": "Deleting unread changes can leave a gap that requires a fresh snapshot."
+     },
+     {
+      "text": "Remove the retention limit and investigate after disk usage stabilises.",
+      "why": "A stopped reader can keep causing log growth until the disk fills."
+     },
+     {
+      "text": "Restart the reporting workers and check whether their counts catch up.",
+      "why": "Reporting workers cannot receive the changes stuck behind the stopped reader."
+     },
+     {
+      "text": "Restore the reader and track its lag and retained log size.",
+      "why": "The reader can resume from its saved position while the log exists. Watch both numbers as it catches up.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-2.3-post-4",
+    "scenario": "A metro entry is recorded at 14:06:48 and reaches your stream job at 14:08:40. The 14:06 to 14:07 window already shows 620 entries. Allowed lateness is 2 minutes. The watermark is 14:08:30. The entry ID is new.",
+    "prompt": "Which update should your job publish?",
+    "choices": [
+     {
+      "text": "Increase the 14:08 window count because the job read it then.",
+      "why": "That uses processing time and moves the entry into the wrong minute."
+     },
+     {
+      "text": "Replace the 14:06 window count with 621 while it remains open.",
+      "why": "Event time places it in 14:06. The watermark has not passed 14:09, the window end plus allowed lateness.",
+      "best": true
+     },
+     {
+      "text": "Keep the count at 620 because the first result was published.",
+      "why": "An early result can still change while the window accepts late events."
+     },
+     {
+      "text": "Save it for batch because the watermark passed the window end.",
+      "why": "The window also has 2 minutes of allowed lateness after its end."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.3-post-5",
+    "scenario": "In a design review, a team proposes a monthly parcel report. Workers run UPDATE totals SET count = count + subtotal. The batch job can crash after saving some subtotals and then restart from the beginning.",
+    "prompt": "Which review comment identifies the flaw and fixes it?",
+    "choices": [
+     {
+      "text": "Workers may read slowly. Split the input into smaller files before retrying.",
+      "why": "Smaller files still let a retry add a saved subtotal again."
+     },
+     {
+      "text": "Workers may overlap. Route each parcel region to one worker for updates.",
+      "why": "Even one worker can add its own subtotal twice after a crash."
+     },
+     {
+      "text": "Retries may double counts. Build fresh totals and swap tables on success.",
+      "why": "Recompute each subtotal once in the completed result. Replacing the old result makes reruns safe for the same input.",
+      "best": true
+     },
+     {
+      "text": "Retries may double counts. Restart the whole run against the existing totals.",
+      "why": "The existing totals contain earlier writes. Adding the same input again repeats those contributions."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-2.3-est-1",
+    "prompt": "What total does the final worker publish for this user?",
+    "given": [
+     "Four workers process separate sets of completed rides.",
+     "For the same user, their counts are 18, 27, 14 and 21. Each partial count is included once."
+    ],
+    "unit": "rides",
+    "answer": 80,
+    "tolerance": 0.05,
+    "working": [
+     "The final worker receives 4 partial counts for this user.",
+     "18 + 27 = 45 and 14 + 21 = 35.",
+     "45 + 35 = 80 rides."
+    ]
+   },
+   {
+    "id": "adv-2.3-est-2",
+    "prompt": "How many hours remain before retained logs reach the configured limit?",
+    "given": [
+     "The CDC reader is stopped. It has retained 36 GB of logs.",
+     "The limit is 60 GB. Logs grow steadily by 4 GB per hour, with no removal before the limit."
+    ],
+    "unit": "hours",
+    "answer": 6,
+    "tolerance": 0.05,
+    "working": [
+     "Remaining capacity is 60 - 36 = 24 GB.",
+     "24 GB divided by 4 GB per hour gives 6 hours."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Recover a live check-in counter",
+   "intro": "Match each job to the step that keeps an event venue's gate counts accurate across a crash.",
+   "given": "The stream carries check-ins and ticket edits. A check-in can arrive twice. Each gate needs a separate count for each fixed 2-minute interval.",
+   "rows": [
+    [
+     "select",
+     "group",
+     "repeat"
+    ],
+    [
+     "save",
+     "resume",
+     "publish"
+    ]
+   ],
+   "rowLabels": [
+    "Count arrivals",
+    "Handle a restart"
+   ],
+   "slots": {
+    "select": {
+     "role": "Exclude ticket edits from the count",
+     "answer": "filter"
+    },
+    "group": {
+     "role": "Assign each arrival to one fixed interval by when it happened",
+     "answer": "tumbling"
+    },
+    "repeat": {
+     "role": "Recognise a repeated check-in within its interval",
+     "answer": "ids"
+    },
+    "save": {
+     "role": "Save counts, seen IDs and stream position together",
+     "answer": "checkpoint"
+    },
+    "resume": {
+     "role": "Continue reading from the recovered position",
+     "answer": "resume"
+    },
+    "publish": {
+     "role": "Refresh a displayed total without adding it again",
+     "answer": "replace"
+    }
+   },
+   "chips": [
+    {
+     "id": "checkpoint",
+     "label": "Consistent checkpoint",
+     "does": "saving processing state and reading progress together"
+    },
+    {
+     "id": "ids",
+     "label": "Check-in ID lookup",
+     "does": "checking whether this arrival was counted already"
+    },
+    {
+     "id": "tumbling",
+     "label": "Event-time tumbling windows",
+     "does": "grouping arrivals into consecutive non-overlapping time intervals"
+    },
+    {
+     "id": "replace",
+     "label": "Replace displayed count",
+     "does": "writing the full current value over the previous result"
+    },
+    {
+     "id": "increment",
+     "label": "Add published total",
+     "does": "increasing a stored number by the whole incoming total"
+    },
+    {
+     "id": "resume",
+     "label": "Resume stream reading",
+     "does": "reading onward from the restored stream position"
+    },
+    {
+     "id": "sliding",
+     "label": "Overlapping sliding windows",
+     "does": "refreshing a rolling count across overlapping intervals"
+    },
+    {
+     "id": "filter",
+     "label": "Check-in event filter",
+     "does": "keeping events that represent an arrival"
+    }
+   ],
+   "done": "Each check-in counts once in its gate's window while its ID is retained. Recovery restores matching state and progress, and publishing replaces the displayed value."
+  },
+  "canvas": {
+   "title": "Draw a monitoring pipeline",
+   "brief": "A collector asks app servers for metrics and log lines (draw this arrow from the collector to the servers). It sends those records into a shared event stream. From the stream, records go to one job for minute-level alerts and to another job that writes raw history to object storage. Use workers for the collector and both jobs, and a queue for the event stream.",
+   "parts": [
+    "server",
+    "worker",
+    "queue",
+    "objects",
+    "cache",
+    "lb"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "apps",
+      "part": "server",
+      "x": 0.12,
+      "y": 0.2
+     },
+     {
+      "id": "collector",
+      "part": "worker",
+      "x": 0.12,
+      "y": 0.53
+     },
+     {
+      "id": "stream",
+      "part": "queue",
+      "x": 0.4,
+      "y": 0.53
+     },
+     {
+      "id": "alerts",
+      "part": "worker",
+      "x": 0.67,
+      "y": 0.24
+     },
+     {
+      "id": "archive",
+      "part": "worker",
+      "x": 0.67,
+      "y": 0.7
+     },
+     {
+      "id": "history",
+      "part": "objects",
+      "x": 0.67,
+      "y": 0.9
+     }
+    ],
+    "edges": [
+     [
+      "collector",
+      "apps"
+     ],
+     [
+      "collector",
+      "stream"
+     ],
+     [
+      "stream",
+      "alerts"
+     ],
+     [
+      "stream",
+      "archive"
+     ],
+     [
+      "archive",
+      "history"
+     ]
+    ]
+   },
+   "why": {
+    "worker>objects": "The archive job saves raw history for later analysis.",
+    "queue>worker": "The stream delivers records for minute-level graphs and alerts.",
+    "worker>queue": "The collector sends records into a stream shared by both jobs.",
+    "worker>server": "The collector asks servers for their measurements and gathers log lines."
+   },
+   "done": "The alert job can keep processing fresh records while the archive job stores history separately."
+  },
+  "design": {
+   "title": "Design analytics for a bike rental service",
+   "brief": "Station teams need to see where rides are starting. Riders also want a monthly trip summary. Sketch both paths and explain how you would handle retries and delayed events.",
+   "constraints": [
+    "The live database holds 90 million ride records. Large scans slow down ride starts.",
+    "Show each station's ride starts for fixed 2-minute intervals, with a first result as each interval ends.",
+    "Allow 4 minutes of lateness beyond each window end, measured using the watermark.",
+    "Monthly summaries can take 5 hours. A ride-start event may arrive twice."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Separate reporting from ride starts",
+     "points": [
+      "Use the live database for small ride reads and writes. Move large analytical scans to a separate copy.",
+      "Save a consistent snapshot in the lake with its matching log position. Use CDC to stream changes after that position.",
+      "Keep raw changes for rebuilding reports. Remove duplicates when preparing clean tables."
+     ]
+    },
+    {
+     "heading": "Build the station display",
+     "points": [
+      "Filter for ride starts. Group by station and 2-minute tumbling windows using event time.",
+      "Configure an early result at interval end. Replace it when an eligible late ride arrives.",
+      "Close the window once the watermark passes its end by 4 minutes. Keep later arrivals in the lake for batch reports."
+     ]
+    },
+    {
+     "heading": "Build monthly summaries",
+     "points": [
+      "Split cleaned ride files across workers. Each worker counts rides per rider in its share.",
+      "Send each rider's partial counts to the same final worker for addition.",
+      "Write a complete new result table in the warehouse and swap it in after success."
+     ]
+    },
+    {
+     "heading": "Recover and monitor",
+     "points": [
+      "Deduplicate starts by ride ID within each window. Checkpoint counts, seen IDs and stream position together.",
+      "Restore the checkpoint after a crash and overwrite displayed totals on publication.",
+      "Alert on CDC lag and log growth before the retention limit. Compare counts for matching intervals and investigate very late rides."
+     ]
+    }
+   ],
+   "checklist": [
+    "I explained why each result needs its chosen processing speed.",
+    "I connected the snapshot to CDC without skipping changes.",
+    "I specified the window, event clock and late-event policy.",
+    "I made batch reruns and stream recovery safe against double counting.",
+    "I included CDC alerts and a check for differences between the two paths."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"What if the station team wants the past 2 minutes refreshed every 15 seconds?\"",
+    "answer": [
+     "Use a 2-minute sliding window with a 15-second advance.",
+     "A ride can belong to several overlapping windows. Count its ID once within each applicable window."
+    ],
+    "say": "\"I would keep the 2-minute range and slide it forward every 15 seconds.\""
+   },
+   {
+    "q": "\"What if the stream job crashes after updating the display but before saving its next checkpoint?\"",
+    "answer": [
+     "Restore counts, seen IDs and stream position from the last completed checkpoint.",
+     "Replay from that position and deduplicate by ride ID within each retained window.",
+     "Replace each displayed window total with the recomputed value. Adding it again could double count."
+    ],
+    "say": "\"A replay can happen, so I restore matching state and overwrite the window total when I publish.\""
+   },
+   {
+    "q": "\"What if the CDC reader returns after Postgres has removed the log it needs?\"",
+    "answer": [
+     "The saved position no longer covers a continuous history. Starting at the latest position could skip changes.",
+     "Take a fresh full snapshot with its matching log position and resume CDC from that boundary.",
+     "Keep a retention limit and alert on lag and retained size before reaching it."
+    ],
+    "say": "\"I would rebuild the copy from a fresh snapshot and set earlier alerts for CDC lag and log growth.\""
+   }
+  ],
+  "interview": [
+   "I would first ask how fresh each answer needs to be, because station teams need recent ride starts while riders can wait a few hours for monthly totals.",
+   "To protect live ride starts, I would take a consistent snapshot, capture later changes from the matching database log position using CDC, and keep raw events in a lake so reports can be rebuilt.",
+   "For monthly summaries, workers would count rides in parallel, combine partial counts by rider, and publish a fresh warehouse table after the full run succeeds so a retry does not add old totals again.",
+   "For the live display, I would count unique ride starts in event-time windows, publish an early result, accept corrections until the watermark moves more than 4 minutes past the window end, and checkpoint counts, IDs and stream position together for recovery."
+  ],
+  "cheatsheet": {
+   "title": "Batch and stream processing decisions",
+   "points": [
+    "Ask how long the answer can wait. Use batch for work that can wait and streaming for fresh results.",
+    "Keep large OLAP scans off the live OLTP machine. Link the initial snapshot to CDC using its log position.",
+    "Keep raw events in the lake and clean reporting tables in the warehouse.",
+    "Combine partial counts by key. Publish completed batch results by replacement so reruns are idempotent.",
+    "Use event time. Tumbling windows do not overlap. Sliding windows overlap when the advance is shorter than the window.",
+    "Use watermarks and allowed lateness for closure. Checkpoint counts, seen IDs and position together. Monitor CDC lag and log size."
+   ]
+  }
+ },
+ "hi": {
+  "pre": [
+   {
+    "id": "adv-2.3-pre-1",
+    "scenario": "Ek music app ko har concert ka live listener count aur har user ki monthly listening summary chahiye. Summary banne mein kuch ghante lag sakte hain.",
+    "prompt": "Kaunsa plan computing resources ka sabse achha use karega?",
+    "choices": [
+     {
+      "text": "Live counts lagataar update karo aur summaries batches mein banao.",
+      "why": "Concert team ko fresh counts chahiye. Summaries scheduled run tak ruk sakti hain.",
+      "best": true
+     },
+     {
+      "text": "Concert counts aur summaries dono har kuch ghanton mein update karo.",
+      "why": "Show ke dauraan concert team ko purana count dikhega."
+     },
+     {
+      "text": "Har play ke baad concert counts aur summaries dono dobara banao.",
+      "why": "Har play par purani summaries dobara banane se kaam badhega, jabki itni freshness ki zaroorat nahi hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.3-pre-2",
+    "scenario": "Ek travel app 8 crore bookings par report chalati hai. Report shuru hote hi nayi bookings slow ho jaati hain. Dono ek hi database machine use karte hain.",
+    "prompt": "Kaunsa change nayi bookings ko sabse seedhe tareeke se bachayega?",
+    "choices": [
+     {
+      "text": "Booking database par report aur zyada baar chalao.",
+      "why": "Zyada scans se disk aur memory ke liye competition badh sakta hai."
+     },
+     {
+      "text": "Bookings ki alag copy par report chalao.",
+      "why": "Bada scan alag resources use karega aur booking database chhoti requests sambhalega.",
+      "best": true
+     },
+     {
+      "text": "Usi machine par report ko parallel scans mein baanto.",
+      "why": "Scans ab bhi usi machine par booking requests ke saath resources share karenge."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-2.3-post-1",
+    "scenario": "Interviewer tumse learning app ke analytics design karne ko kehta hai. Tutors ko pichhle 5 minutes ke naye quiz submissions ka count har 30 seconds mein chahiye.",
+    "prompt": "Kaunsa window setup dono requirements poori karega?",
+    "choices": [
+     {
+      "text": "5-minute tumbling windows lo aur har close par result dikhao.",
+      "why": "Count 5 minutes ka hoga, par refresh bahut der se hoga."
+     },
+     {
+      "text": "30-second tumbling windows lo aur latest count dikhao.",
+      "why": "Har result mein sirf 30 seconds ke submissions honge."
+     },
+     {
+      "text": "5-minute sliding windows lo jo har 30 seconds aage badhein.",
+      "why": "Har refresh mein pichhle 5 minutes cover honge. Lagataar windows overlap karengi.",
+      "best": true
+     },
+     {
+      "text": "30-second sliding windows lo jo har 5 minutes aage badhein.",
+      "why": "Ismein window size aur refresh interval ulte hain, isliye beech ke submissions chhoot jaayenge."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.3-post-2",
+    "scenario": "Interviewer poochta hai ki active ticket database ko data lake mein kaise copy karoge. Initial copy ke dauraan sales chalti rahengi. Database snapshot aur uski matching log position deta hai.",
+    "prompt": "Copy aur aane wale changes ke beech gap se kaise bachoge?",
+    "choices": [
+     {
+      "text": "Snapshot load karo aur uski saved log position ke baad ke changes padho.",
+      "why": "Matching position snapshot ko uske baad ke changes se jodti hai. Aage ki jobs duplicates hata sakti hain.",
+      "best": true
+     },
+     {
+      "text": "Snapshot load karke us waqt ki latest log position se padhna shuru karo.",
+      "why": "Snapshot load hote waqt hui sales beech mein chhoot sakti hain."
+     },
+     {
+      "text": "Current rows copy karo aur agli sale ke baad changes track karna shuru karo.",
+      "why": "Copied rows aur captured sales ke beech matching boundary nahi hai."
+     },
+     {
+      "text": "Snapshot load karo aur app se aage ki sales do jagah likhwao.",
+      "why": "Copy ke dauraan ka gap reh jaata hai. App ki do writes mein se ek fail bhi ho sakti hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.3-post-3",
+    "scenario": "Tum on call ho. Postgres ka CDC reader ruk gaya hai. Retained logs 80 GB ki limit mein se 72 GB tak pahunch gaye hain. Zaroori log abhi available hai.",
+    "prompt": "Copy aur database ko bachane ke liye pehle kya karoge?",
+    "choices": [
+     {
+      "text": "Purane retained logs hatao aur latest available change se restart karo.",
+      "why": "Unread changes hatane se gap aa sakta hai jiske liye naya snapshot lena padega."
+     },
+     {
+      "text": "Retention limit hatao aur disk usage stable hone ke baad investigate karo.",
+      "why": "Reader ruka raha toh logs badhte reh sakte hain aur disk bhar sakti hai."
+     },
+     {
+      "text": "Reporting workers restart karo aur dekho ki unke counts catch up karte hain ya nahi.",
+      "why": "Ruke hue reader ke peeche atke changes reporting workers tak nahi pahunch sakte."
+     },
+     {
+      "text": "Reader chalu karo aur uska lag aur retained log size track karo.",
+      "why": "Log available hai toh reader saved position se chal sakta hai. Catch up ke dauraan dono numbers par nazar rakho.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-2.3-post-4",
+    "scenario": "Metro entry 14:06:48 par record hui aur stream job tak 14:08:40 par pahunchi. 14:06 se 14:07 ki window mein 620 entries dikh rahi hain. Allowed lateness 2 minutes hai. Watermark 14:08:30 hai. Entry ID nayi hai.",
+    "prompt": "Tumhari job ko kaunsa update publish karna chahiye?",
+    "choices": [
+     {
+      "text": "14:08 ki window ka count badhao kyunki job ne tab entry padhi.",
+      "why": "Yeh processing time use karta hai aur entry galat minute mein chali jaati hai."
+     },
+     {
+      "text": "14:06 ki window abhi khuli hai, isliye uska count 621 kar do.",
+      "why": "Event time ke hisaab se entry 14:06 ki hai. Watermark abhi window end aur allowed lateness mila kar bane 14:09 se aage nahi gaya.",
+      "best": true
+     },
+     {
+      "text": "Count 620 rakho kyunki pehla result publish ho chuka hai.",
+      "why": "Jab tak window late events leti hai, pehla result badal sakta hai."
+     },
+     {
+      "text": "Ise batch ke liye rakho kyunki watermark window end se aage hai.",
+      "why": "Window end ke baad bhi 2 minutes ki allowed lateness hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.3-post-5",
+    "scenario": "Design review mein team monthly parcel report propose karti hai. Workers UPDATE totals SET count = count + subtotal chalate hain. Kuch subtotals save karne ke baad batch job crash ho sakti hai aur phir shuru se dobara chal sakti hai.",
+    "prompt": "Kaunsa review comment dikkat pehchanta hai aur use theek karta hai?",
+    "choices": [
+     {
+      "text": "Workers slow padh sakte hain. Retry se pehle input ko chhoti files mein baanto.",
+      "why": "Chhoti files ke saath bhi retry saved subtotal ko dobara jod sakta hai."
+     },
+     {
+      "text": "Workers ka kaam overlap ho sakta hai. Har parcel region ke updates ek worker ko bhejo.",
+      "why": "Ek worker bhi crash ke baad apna subtotal do baar jod sakta hai."
+     },
+     {
+      "text": "Retry se counts double ho sakte hain. Fresh totals banao aur success par tables swap karo.",
+      "why": "Final result mein har subtotal ek baar jodo. Purana result replace karne se wahi input dobara chalana safe hota hai.",
+      "best": true
+     },
+     {
+      "text": "Retry se counts double ho sakte hain. Existing totals par poora run restart karo.",
+      "why": "Existing totals mein pehle ki writes hain. Wahi input dobara jodne se woh counts phir jud jaayenge."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-2.3-est-1",
+    "prompt": "Final worker is user ka kya total publish karta hai?",
+    "given": [
+     "Chaar workers completed rides ke alag sets process karte hain.",
+     "Ek hi user ke counts 18, 27, 14 aur 21 hain. Har partial count ek baar judta hai."
+    ],
+    "unit": "rides",
+    "answer": 80,
+    "tolerance": 0.05,
+    "working": [
+     "Final worker ko is user ke 4 partial counts milte hain.",
+     "18 + 27 = 45 aur 14 + 21 = 35.",
+     "45 + 35 = 80 rides."
+    ]
+   },
+   {
+    "id": "adv-2.3-est-2",
+    "prompt": "Retained logs ko configured limit tak pahunchne mein kitne ghante bache hain?",
+    "given": [
+     "CDC reader ruka hai. Uske liye 36 GB logs retain hue hain.",
+     "Limit 60 GB hai. Logs har ghante 4 GB badhte hain aur limit se pehle kuch remove nahi hota."
+    ],
+    "unit": "hours",
+    "answer": 6,
+    "tolerance": 0.05,
+    "working": [
+     "Bachi capacity 60 - 36 = 24 GB hai.",
+     "24 GB ko 4 GB per hour se divide karo toh 6 ghante milte hain."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Live check-in counter ko recover karo",
+   "intro": "Har kaam ko us step se match karo jo crash ke baad bhi venue ke gate counts sahi rakhe.",
+   "given": "Stream mein check-ins aur ticket edits aate hain. Ek check-in do baar aa sakta hai. Har gate ke liye har fixed 2-minute interval ka alag count chahiye.",
+   "rows": [
+    [
+     "select",
+     "group",
+     "repeat"
+    ],
+    [
+     "save",
+     "resume",
+     "publish"
+    ]
+   ],
+   "rowLabels": [
+    "Arrivals gino",
+    "Restart sambhalo"
+   ],
+   "slots": {
+    "select": {
+     "role": "Ticket edits ko count se bahar rakho",
+     "answer": "filter"
+    },
+    "group": {
+     "role": "Arrival jis waqt hua uske hisaab se use ek fixed interval mein rakho",
+     "answer": "tumbling"
+    },
+    "repeat": {
+     "role": "Interval mein repeat hua check-in pehchano",
+     "answer": "ids"
+    },
+    "save": {
+     "role": "Counts, seen IDs aur stream position ek saath save karo",
+     "answer": "checkpoint"
+    },
+    "resume": {
+     "role": "Recovered position se aage padhna jaari rakho",
+     "answer": "resume"
+    },
+    "publish": {
+     "role": "Dikh rahe total ko dobara jode bina update karo",
+     "answer": "replace"
+    }
+   },
+   "chips": [
+    {
+     "id": "checkpoint",
+     "label": "Consistent checkpoint",
+     "does": "processing state aur reading progress saath save karna"
+    },
+    {
+     "id": "ids",
+     "label": "Check-in ID lookup",
+     "does": "dekhna ki yeh arrival pehle gin chuke ho ya nahi"
+    },
+    {
+     "id": "tumbling",
+     "label": "Event-time tumbling windows",
+     "does": "arrivals ko lagataar bina overlap waale intervals mein baantna"
+    },
+    {
+     "id": "replace",
+     "label": "Displayed count replace karo",
+     "does": "purane result ki jagah poori current value likhna"
+    },
+    {
+     "id": "increment",
+     "label": "Published total jodo",
+     "does": "stored number mein poora incoming total jodna"
+    },
+    {
+     "id": "resume",
+     "label": "Stream reading resume karo",
+     "does": "restore hui stream position se aage padhna"
+    },
+    {
+     "id": "sliding",
+     "label": "Overlapping sliding windows",
+     "does": "overlap karte intervals ka rolling count refresh karna"
+    },
+    {
+     "id": "filter",
+     "label": "Check-in event filter",
+     "does": "arrival waale events rakhna"
+    }
+   ],
+   "done": "Jab tak ID save hai, har check-in apne gate ki window mein ek baar gina jaata hai. Recovery mein matching state aur progress lautte hain, aur publish karte waqt displayed value replace hoti hai."
+  },
+  "canvas": {
+   "title": "Monitoring pipeline banao",
+   "brief": "Collector app servers se metrics aur log lines maangta hai (yeh arrow collector se servers ki taraf banao). Woh records ek shared event stream mein bhejta hai. Stream se records ek job ko jaate hain jo har minute ke alerts banati hai, aur doosri job ko jaate hain jo raw history object storage mein likhti hai. Collector aur dono jobs ke liye workers aur event stream ke liye queue use karo.",
+   "parts": [
+    "server",
+    "worker",
+    "queue",
+    "objects",
+    "cache",
+    "lb"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "apps",
+      "part": "server",
+      "x": 0.12,
+      "y": 0.2
+     },
+     {
+      "id": "collector",
+      "part": "worker",
+      "x": 0.12,
+      "y": 0.53
+     },
+     {
+      "id": "stream",
+      "part": "queue",
+      "x": 0.4,
+      "y": 0.53
+     },
+     {
+      "id": "alerts",
+      "part": "worker",
+      "x": 0.67,
+      "y": 0.24
+     },
+     {
+      "id": "archive",
+      "part": "worker",
+      "x": 0.67,
+      "y": 0.7
+     },
+     {
+      "id": "history",
+      "part": "objects",
+      "x": 0.67,
+      "y": 0.9
+     }
+    ],
+    "edges": [
+     [
+      "collector",
+      "apps"
+     ],
+     [
+      "collector",
+      "stream"
+     ],
+     [
+      "stream",
+      "alerts"
+     ],
+     [
+      "stream",
+      "archive"
+     ],
+     [
+      "archive",
+      "history"
+     ]
+    ]
+   },
+   "why": {
+    "worker>objects": "Archive job baad ke analysis ke liye raw history save karti hai.",
+    "queue>worker": "Stream har minute ke graphs aur alerts ke liye records bhejti hai.",
+    "worker>queue": "Collector records ko dono jobs ki shared stream mein bhejta hai.",
+    "worker>server": "Collector servers se measurements maangta hai aur log lines ikatthi karta hai."
+   },
+   "done": "Alert job fresh records process karti reh sakti hai aur archive job alag se history store karti hai."
+  },
+  "design": {
+   "title": "Bike rental service ke analytics design karo",
+   "brief": "Station teams ko dekhna hai ki rides kahaan shuru ho rahi hain. Riders ko monthly trip summary bhi chahiye. Dono paths sketch karo aur batao ki retries aur delayed events kaise sambhaloge.",
+   "constraints": [
+    "Live database mein 9 crore ride records hain. Bade scans se ride starts slow hote hain.",
+    "Har station ke ride starts fixed 2-minute intervals mein dikhao. Interval khatam hote hi pehla result chahiye.",
+    "Watermark ke hisaab se har window end ke baad 4 minutes ki lateness allow karo.",
+    "Monthly summaries mein 5 ghante lag sakte hain. Ride-start event do baar aa sakta hai."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Reporting ko ride starts se alag rakho",
+     "points": [
+      "Chhoti ride reads aur writes live database par rakho. Bade analytical scans alag copy par chalao.",
+      "Lake mein consistent snapshot aur uski matching log position save karo. Us position ke baad ke changes CDC se stream karo.",
+      "Reports dobara banane ke liye raw changes rakho. Clean tables banate waqt duplicates hatao."
+     ]
+    },
+    {
+     "heading": "Station display banao",
+     "points": [
+      "Ride starts filter karo. Event time se station aur 2-minute tumbling windows ke hisaab se group karo.",
+      "Interval end par pehla result dikhane ki setting karo. Late ride accept ho toh result replace karo.",
+      "Watermark window end se 4 minutes aage nikal jaaye toh window band karo. Uske baad aayi rides batch reports ke liye lake mein rakho."
+     ]
+    },
+    {
+     "heading": "Monthly summaries banao",
+     "points": [
+      "Clean ride files workers mein baanto. Har worker apne hisse mein har rider ki rides gine.",
+      "Har rider ke partial counts jodne ke liye ek hi final worker ko bhejo.",
+      "Warehouse mein poori nayi result table likho aur success ke baad swap karo."
+     ]
+    },
+    {
+     "heading": "Recovery aur monitoring sambhalo",
+     "points": [
+      "Har window mein ride ID se duplicate starts hatao. Counts, seen IDs aur stream position saath checkpoint karo.",
+      "Crash ke baad checkpoint restore karo aur publish karte waqt displayed totals overwrite karo.",
+      "Retention limit se pehle CDC lag aur log growth par alert lagao. Matching intervals ke counts compare karo aur bahut late rides check karo."
+     ]
+    }
+   ],
+   "checklist": [
+    "Maine bataya ki har result ko uski processing speed kyun chahiye.",
+    "Maine changes chhode bina snapshot ko CDC se joda.",
+    "Maine window, event clock aur late-event policy batayi.",
+    "Maine batch reruns aur stream recovery mein double counting se bachne ka tareeka bataya.",
+    "Maine CDC alerts aur dono paths ke counts ka difference check karne ka tareeka rakha."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"Agar station team ko pichhle 2 minutes ka count har 15 seconds mein chahiye toh?\"",
+    "answer": [
+     "2-minute sliding window lo jo har 15 seconds aage badhe.",
+     "Ek ride kai overlapping windows mein aa sakti hai. Har applicable window mein uski ID ek baar gino."
+    ],
+    "say": "\"Main 2-minute range rakhunga aur use har 15 seconds aage badhaunga.\""
+   },
+   {
+    "q": "\"Agar stream job display update karne ke baad aur agla checkpoint save karne se pehle crash ho jaaye toh?\"",
+    "answer": [
+     "Pichhle complete checkpoint se counts, seen IDs aur stream position restore karo.",
+     "Us position se replay karo aur har retained window mein ride ID se duplicates hatao.",
+     "Har displayed window total ko recomputed value se replace karo. Dobara jodne se count double ho sakta hai."
+    ],
+    "say": "\"Replay ho sakta hai, isliye main matching state restore karke publish karte waqt window total overwrite karunga.\""
+   },
+   {
+    "q": "\"Agar CDC reader wapas aaye aur Postgres uska zaroori log hata chuka ho toh?\"",
+    "answer": [
+     "Saved position se ab poori history nahi milegi. Latest position se shuru karne par changes chhoot sakte hain.",
+     "Matching log position ke saath naya full snapshot lo aur us boundary se CDC resume karo.",
+     "Retention limit rakho aur us tak pahunchne se pehle lag aur retained size par alert lagao."
+    ],
+    "say": "\"Main fresh snapshot se copy dobara banaunga aur CDC lag aur log growth ke alerts pehle lagne ki setting karunga.\""
+   }
+  ],
+  "interview": [
+   "Main pehle poochunga ki har answer kitna fresh chahiye, kyunki station teams ko recent ride starts chahiye aur riders monthly totals ke liye kuch ghante ruk sakte hain.",
+   "Live ride starts ko bachane ke liye main consistent snapshot lunga, matching database log position ke baad ke changes CDC se capture karunga aur raw events lake mein rakhunga taaki reports dobara ban sakein.",
+   "Monthly summaries ke liye workers parallel mein rides ginenge, rider ke hisaab se partial counts jodenge aur poora run successful hone par fresh warehouse table publish karenge taaki retry mein purane totals dobara na judein.",
+   "Live display ke liye main event-time windows mein unique ride starts ginunga, pehla result jaldi dikhaunga, watermark window end se 4 minutes se zyada aage nikalne tak corrections lunga aur recovery ke liye counts, IDs aur stream position saath checkpoint karunga."
+  ],
+  "cheatsheet": {
+   "title": "Batch aur stream processing ke decisions",
+   "points": [
+    "Poochho answer kitni der ruk sakta hai. Jo kaam ruk sakta hai uske liye batch, fresh results ke liye streaming lo.",
+    "Bade OLAP scans live OLTP machine se alag rakho. Initial snapshot ko uski log position se CDC se jodo.",
+    "Raw events lake mein aur clean reporting tables warehouse mein rakho.",
+    "Key ke hisaab se partial counts jodo. Complete batch results replace karke publish karo taaki reruns idempotent hon.",
+    "Event time use karo. Tumbling windows overlap nahi karti. Sliding windows tab overlap karti hain jab advance window se chhota ho.",
+    "Window close karne ke liye watermark aur allowed lateness use karo. Counts, seen IDs aur position saath checkpoint karo. CDC lag aur log size monitor karo."
+   ]
+  }
+ }
+}

@@ -1,0 +1,746 @@
+{
+ "en": {
+  "pre": [
+   {
+    "id": "adv-4.14-pre-1",
+    "scenario": "Six musicians join a video rehearsal. Each phone sends a separate copy of its video to every other phone.",
+    "prompt": "How many copies does your phone upload?",
+    "choices": [
+     {
+      "text": "One copy for the room",
+      "why": "Someone would have to forward that copy to the others. Here each phone does the sending itself."
+     },
+     {
+      "text": "Five copies for five peers",
+      "why": "Your phone sends one copy to each of the other five phones.",
+      "best": true
+     },
+     {
+      "text": "Six copies for six members",
+      "why": "The six members include you. Your phone does not upload a copy to itself."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.14-pre-2",
+    "scenario": "During a remote repair call, the picture freezes and instructions start breaking up. The technician can finish by talking you through the steps.",
+    "prompt": "What should the app try first?",
+    "choices": [
+     {
+      "text": "Reduce video quality and keep audio going",
+      "why": "Smaller video leaves more bandwidth for the instructions you need.",
+      "best": true
+     },
+     {
+      "text": "Pause audio and keep the picture sharp",
+      "why": "You lose the instructions even though you can finish without a sharp picture."
+     },
+     {
+      "text": "Delay both streams until the picture clears",
+      "why": "Waiting makes live instructions arrive too late to follow comfortably."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-4.14-post-1",
+    "scenario": "An interviewer gives you a two-person language assessment. Both people consent to a server recording. The candidate's upload can carry one video stream.",
+    "prompt": "Which design meets both requirements?",
+    "choices": [
+     {
+      "text": "Use a direct call and upload a second copy from each phone",
+      "why": "The candidate cannot sustain a second upload for recording."
+     },
+     {
+      "text": "Use an SFU and forward a copy to the recorder",
+      "why": "Each phone uploads once. The SFU supplies the recorder at the cost of server traffic and possible extra delay.",
+      "best": true
+     },
+     {
+      "text": "Use a direct call and record the signalling messages on the server",
+      "why": "Signalling carries setup information. It does not contain the conversation's audio and video."
+     },
+     {
+      "text": "Use a direct call and ask STUN to save the media",
+      "why": "STUN reports an address and port. The direct media does not pass through it."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.14-post-2",
+    "scenario": "An interviewer asks about a group call on older tablets. Each tablet can decode one video, but users need to see four people together. The server has spare processing capacity.",
+    "prompt": "Which approach fits these tablets?",
+    "choices": [
+     {
+      "text": "Have an SFU forward four smaller videos per tablet",
+      "why": "Smaller pictures still require four separate video decodes."
+     },
+     {
+      "text": "Have each tablet receive four direct mesh streams",
+      "why": "Changing the route leaves the tablet with four videos to decode."
+     },
+     {
+      "text": "Have an MCU combine four views into one video",
+      "why": "The server decodes and mixes the views. Each tablet decodes one combined video.",
+      "best": true
+     },
+     {
+      "text": "Have a TURN relay deliver four videos per tablet",
+      "why": "TURN forwards media without combining the pictures."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.14-post-3",
+    "scenario": "You are on call. Users behind a firewall need TURN. Their tabs have been open for 45 minutes. TURN credentials expire after 30 minutes. Logs show 'ICE failed' and repeated '401 Unauthorized'.",
+    "prompt": "Which change addresses the likely cause?",
+    "choices": [
+     {
+      "text": "Fetch credentials at join and renew them before expiry",
+      "why": "Credentials fetched when the tab opened have expired. Renewal also covers longer calls.",
+      "best": true
+     },
+     {
+      "text": "Retry ICE more often with the credentials from page load",
+      "why": "Retrying with the same expired credentials leaves the authentication failure in place."
+     },
+     {
+      "text": "Switch TURN to TCP and reuse the existing credentials",
+      "why": "TCP can help when UDP is blocked. It cannot renew an expired password."
+     },
+     {
+      "text": "Fetch another public address from STUN before each retry",
+      "why": "Address discovery does not fix a rejected TURN login."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.14-post-4",
+    "scenario": "A courier switches from shop Wi-Fi to mobile data during a support call. The phone's address changes. Signalling still works, but media stops.",
+    "prompt": "What should the app do next?",
+    "choices": [
+     {
+      "text": "Lower video quality and keep the existing media path",
+      "why": "Smaller video helps with limited bandwidth. The old address may now be unreachable."
+     },
+     {
+      "text": "Refresh TURN credentials and retain the previous network addresses",
+      "why": "The evidence points to an address change. A new password does not update the path."
+     },
+     {
+      "text": "Reconnect signalling and keep sending media to the old address",
+      "why": "Signalling already works. Media still needs a reachable path."
+     },
+     {
+      "text": "Call restartIce() and signal a new offer and addresses",
+      "why": "ICE can test paths using the new network information and find a working route.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-4.14-post-5",
+    "scenario": "A design review covers a 24-person workshop. The SFU forwards 23 videos to each laptop. The app hides 19 of them and shows four. The team expects each laptop to download four videos.",
+    "prompt": "Where is the flaw?",
+    "choices": [
+     {
+      "text": "The sender must upload a separate copy for every visible tile",
+      "why": "The SFU can forward one incoming stream to multiple viewers."
+     },
+     {
+      "text": "The SFU must mix the four tiles before forwarding them",
+      "why": "The target allows four separate videos. Mixing would add processing work."
+     },
+     {
+      "text": "The app hides videos after the laptop has received them",
+      "why": "All 23 streams still use bandwidth. The SFU should forward the four visible videos and select speaker audio separately.",
+      "best": true
+     },
+     {
+      "text": "The app must mute hidden speakers to reduce video traffic",
+      "why": "Muting audio does not cut video traffic. Hidden speakers can remain audible."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-4.14-est-1",
+    "prompt": "How much video upload does one laptop need in this mesh call?",
+    "given": [
+     "There are 13 participants, including you.",
+     "Each laptop sends 1.5 Mbps of video to each other laptop. Ignore audio and overhead."
+    ],
+    "unit": "Mbps",
+    "answer": 18,
+    "tolerance": 0.05,
+    "working": [
+     "One laptop sends to 13 - 1 = 12 peers.",
+     "Video upload is 12 × 1.5 = 18 Mbps."
+    ]
+   },
+   {
+    "id": "adv-4.14-est-2",
+    "prompt": "How many outgoing video streams does the SFU save by skipping hidden tiles?",
+    "given": [
+     "There are 32 viewers. Each initially receives the other 31 videos.",
+     "Each viewer then receives six visible videos. Count one stream per delivered video and ignore audio."
+    ],
+    "unit": "streams",
+    "answer": 800,
+    "tolerance": 0.05,
+    "working": [
+     "Before filtering, the SFU sends 32 × 31 = 992 streams.",
+     "After filtering, it sends 32 × 6 = 192 streams.",
+     "The reduction is 992 - 192 = 800 streams."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Get a blocked call connected",
+   "intro": "Match each job to the part or action that handles it.",
+   "given": "Two laptops start a private call. The guest network blocks direct media, but allows only TCP to the relay. A plain STUN request still gets a reply.",
+   "rows": [
+    [
+     "outside",
+     "exchange",
+     "test"
+    ],
+    [
+     "relay",
+     "transport"
+    ]
+   ],
+   "rowLabels": [
+    "Find a path",
+    "Get media through"
+   ],
+   "slots": {
+    "outside": {
+     "role": "Learn the public address and port seen from outside",
+     "answer": "stun"
+    },
+    "exchange": {
+     "role": "Share supported formats and possible addresses with the peer",
+     "answer": "signal"
+    },
+    "test": {
+     "role": "Test candidate paths for connectivity",
+     "answer": "ice"
+    },
+    "relay": {
+     "role": "Forward both sides' media when the direct path fails",
+     "answer": "turn"
+    },
+    "transport": {
+     "role": "Reach the relay using the permitted transport",
+     "answer": "tcp"
+    }
+   },
+   "chips": [
+    {
+     "id": "stun",
+     "label": "STUN server",
+     "does": "reporting the address and port visible from outside"
+    },
+    {
+     "id": "udp",
+     "label": "UDP",
+     "does": "carrying WebRTC media on networks that allow it"
+    },
+    {
+     "id": "tcp",
+     "label": "TCP",
+     "does": "reaching TURN when UDP is blocked and TCP is allowed"
+    },
+    {
+     "id": "mix",
+     "label": "MCU",
+     "does": "mixing several pictures into one video"
+    },
+    {
+     "id": "signal",
+     "label": "Signalling",
+     "does": "exchanging call setup information"
+    },
+    {
+     "id": "ice",
+     "label": "ICE",
+     "does": "testing which connection path works"
+    },
+    {
+     "id": "turn",
+     "label": "TURN server",
+     "does": "relaying media around a blocked direct path"
+    }
+   ],
+   "done": "The laptops can try TURN over TCP. A lost packet can delay voice while TCP waits for it."
+  },
+  "design": {
+   "title": "Design a remote product demo",
+   "brief": "A design team runs a live product demo across two cities. Sketch the media flow and explain how people keep hearing the discussion when connections fail or weaken.",
+   "constraints": [
+    "There are 28 participants in Bengaluru and 4 in Singapore.",
+    "Each screen shows 1 large video and 5 small videos from other participants.",
+    "Three guests cannot reach their local media server directly. They can reach TURN over TCP.",
+    "If a media server fails, aim to reconnect affected users within 8 seconds."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Set up the call",
+     "points": [
+      "Exchange formats and addresses through signalling. Use STUN to learn public addresses and ICE to test routes.",
+      "Try the nearby SFU directly. Give the three blocked guests fresh TURN credentials and try TCP to the relay."
+     ]
+    },
+    {
+     "heading": "Count and select streams",
+     "points": [
+      "Mesh would require 31 outgoing copies per participant. With one video size, each participant uploads once to an SFU.",
+      "Forward six visible videos per viewer. That gives 32 × 6 = 192 viewer deliveries, excluding links between servers.",
+      "Use simulcast for large and small tiles. Stop a sender's large version when nobody needs it."
+     ]
+    },
+    {
+     "heading": "Keep speech clear across cities",
+     "points": [
+      "Place an SFU near each group. Send each needed video version across cities once and forward it locally.",
+      "Select speaker audio separately so someone off screen can still be heard.",
+      "Use packet loss reports to reduce video size, then pause video if needed. Prioritise live voice."
+     ]
+    },
+    {
+     "heading": "Recover from failure",
+     "points": [
+      "Keep room membership outside the SFU so its failure does not erase the participant list.",
+      "Use signalling to share a replacement SFU address. Have clients reconnect and measure whether they meet the 8-second target."
+     ]
+    }
+   ],
+   "checklist": [
+    "I explained how blocked guests reach the call.",
+    "I counted uploads and viewer deliveries separately.",
+    "I explained when a second video size adds upload.",
+    "I kept off-screen speakers audible as video quality drops.",
+    "I described how to reconnect and check the recovery target."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"What if all four Singapore viewers pin the same Bengaluru presenter?\"",
+    "answer": [
+     "Send one copy of the presenter's large video to the Singapore SFU.",
+     "Let that SFU forward the copy to all four viewers locally."
+    ],
+    "say": "\"One large stream crosses cities, and the Singapore SFU handles the four local deliveries.\""
+   },
+   {
+    "q": "\"What if a presenter's camera now appears in small tiles everywhere?\"",
+    "answer": [
+     "Check that no viewer still needs the large version.",
+     "Ask the sender to stop the large version and keep the small one. This reduces upload and device work."
+    ],
+    "say": "\"Once nobody needs the large picture, I'd stop it at the sender to save upload.\""
+   },
+   {
+    "q": "\"What if guests on TURN over TCP hear speech late during packet loss?\"",
+    "answer": [
+     "TCP can wait for lost packets, delaying the audio that follows.",
+     "Reduce video traffic first and pause video if needed. TCP can still introduce delay."
+    ],
+    "say": "\"I'd protect voice by cutting video first, but I can't promise delay will disappear on TCP.\""
+   }
+  ],
+  "interview": [
+   "I'd first ask how many people join, how many faces each person sees, and whether we need a server recording, because even a two-person call may benefit from an SFU if a weak phone would otherwise have to upload a second copy.",
+   "For a direct WebRTC call, I'd use signalling to exchange formats and addresses, STUN to learn the public address and port, and ICE to test paths, with TURN as a relay when direct media fails.",
+   "For 32 people, mesh means 31 uploads per person, so I'd use nearby SFUs, forward six visible videos per viewer, and send two sizes through simulcast when different viewers need them, accounting for the extra upload.",
+   "I'd keep speaker audio independent of visible tiles, reduce video as packet loss rises, and store room membership outside the SFU so signalling can direct participants to a replacement if their server fails."
+  ],
+  "cheatsheet": {
+   "title": "Video call design in six checks",
+   "points": [
+    "Signalling exchanges formats and addresses. WebRTC carries media, usually over UDP.",
+    "STUN finds the public address and port. ICE tests paths. TURN relays blocked calls.",
+    "In a full mesh of N people, each sends and receives N - 1 videos.",
+    "An SFU forwards selected streams. An MCU mixes them into one video at higher processing cost.",
+    "Skip hidden video, stop unused simulcast sizes and preserve speaker audio.",
+    "Restart ICE after an address change. On SFU failure, signal a replacement using room state kept outside the SFU."
+   ]
+  }
+ },
+ "hi": {
+  "pre": [
+   {
+    "id": "adv-4.14-pre-1",
+    "scenario": "Chhe musicians video rehearsal mein judte hain. Har phone baaki har phone ko apne video ki alag copy bhejta hai.",
+    "prompt": "Tumhara phone kitni copies upload karta hai?",
+    "choices": [
+     {
+      "text": "Room ke liye ek copy",
+      "why": "Us copy ko baaki logon tak koi aur bhejta. Yahan har phone khud sabko bhejta hai."
+     },
+     {
+      "text": "Paanch peers ke liye paanch copies",
+      "why": "Tumhara phone baaki paanch phones ko ek-ek copy bhejta hai.",
+      "best": true
+     },
+     {
+      "text": "Chhe members ke liye chhe copies",
+      "why": "Chhe members mein tum bhi ho. Tumhara phone khud ko copy upload nahi karta."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.14-pre-2",
+    "scenario": "Remote repair call mein picture freeze ho jaati hai aur instructions tootne lagti hain. Technician bolkar bhi tumse kaam poora karwa sakta hai.",
+    "prompt": "App ko pehle kya try karna chahiye?",
+    "choices": [
+     {
+      "text": "Video quality ghatao aur audio chalu rakho",
+      "why": "Chhote video se zaroori instructions ke liye zyada bandwidth bachti hai.",
+      "best": true
+     },
+     {
+      "text": "Audio roko aur picture sharp rakho",
+      "why": "Instructions sunai dena band ho jayengi, jabki sharp picture ke bina bhi kaam ho sakta hai."
+     },
+     {
+      "text": "Picture clear hone tak dono streams roko",
+      "why": "Intezaar karne se live instructions itni late aa sakti hain ki unhe follow karna mushkil ho."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-4.14-post-1",
+    "scenario": "Interviewer tumhe do logon ka language assessment design karne ko kehta hai. Dono server recording ke liye raazi hain. Candidate ka upload ek video stream sambhal sakta hai.",
+    "prompt": "Kaunsa design dono requirements poori karta hai?",
+    "choices": [
+     {
+      "text": "Direct call rakho aur har phone se doosri copy upload karao",
+      "why": "Candidate ka network recording ke liye doosra upload nahi sambhal sakta."
+     },
+     {
+      "text": "SFU lagao aur recorder ko ek copy bhejo",
+      "why": "Har phone ek baar upload karta hai. SFU recorder ko copy deta hai, jisse server traffic badhta hai aur thodi extra delay ho sakti hai.",
+      "best": true
+     },
+     {
+      "text": "Direct call rakho aur server par signalling messages record karo",
+      "why": "Signalling mein setup ki information hoti hai. Usmein baatcheet ka audio aur video nahi hota."
+     },
+     {
+      "text": "Direct call rakho aur STUN se media save karao",
+      "why": "STUN address aur port batata hai. Direct media usse hokar nahi jaata."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.14-post-2",
+    "scenario": "Interviewer purane tablets par group call ke baare mein poochta hai. Har tablet ek video decode kar sakta hai, lekin users ko chaar log ek saath dekhne hain. Server par extra processing capacity hai.",
+    "prompt": "In tablets ke liye kaunsa tareeka theek rahega?",
+    "choices": [
+     {
+      "text": "SFU se har tablet ko chaar chhote video bhejo",
+      "why": "Pictures chhoti hain, phir bhi chaar alag video decode karne padenge."
+     },
+     {
+      "text": "Har tablet par chaar direct mesh streams lo",
+      "why": "Raasta badalne ke baad bhi tablet ko chaar video decode karne padenge."
+     },
+     {
+      "text": "MCU se chaar views milakar ek video banao",
+      "why": "Server views ko decode karke milata hai. Har tablet ek combined video decode karta hai.",
+      "best": true
+     },
+     {
+      "text": "TURN relay se har tablet ko chaar video bhejo",
+      "why": "TURN media aage bhejta hai, pictures ko milata nahi hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.14-post-3",
+    "scenario": "Tum on-call ho. Firewall ke peeche users ko TURN chahiye. Unke tabs 45 minute se khule hain. TURN credentials 30 minute mein expire hote hain. Logs mein 'ICE failed' aur baar-baar '401 Unauthorized' aa raha hai.",
+    "prompt": "Kaunsa change sabse sambhav wajah ko theek karega?",
+    "choices": [
+     {
+      "text": "Join karte waqt credentials lo aur expiry se pehle renew karo",
+      "why": "Tab khulte waqt liye credentials expire ho chuke hain. Renewal se lambi calls bhi chal sakti hain.",
+      "best": true
+     },
+     {
+      "text": "Page load wale credentials se ICE zyada baar retry karo",
+      "why": "Wahi expired credentials dobara bhejne se authentication phir fail hoga."
+     },
+     {
+      "text": "TURN ko TCP par le jao aur purane credentials use karo",
+      "why": "UDP block ho toh TCP kaam aa sakta hai. Woh expired password renew nahi karta."
+     },
+     {
+      "text": "Har retry se pehle STUN se naya public address lo",
+      "why": "Address pata karne se rejected TURN login theek nahi hota."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.14-post-4",
+    "scenario": "Support call ke beech courier shop ke Wi-Fi se mobile data par jaata hai. Phone ka address badal jaata hai. Signalling chal rahi hai, lekin media ruk gaya.",
+    "prompt": "App ko ab kya karna chahiye?",
+    "choices": [
+     {
+      "text": "Video quality ghatao aur purana media path rakho",
+      "why": "Kam bandwidth mein chhota video madad karta hai. Purana address ab shayad reachable hi na ho."
+     },
+     {
+      "text": "TURN credentials refresh karo aur purane network addresses rakho",
+      "why": "Yahan address badla hai. Naya password media ka raasta update nahi karta."
+     },
+     {
+      "text": "Signalling dobara jodo aur media purane address par bhejte raho",
+      "why": "Signalling pehle se chal rahi hai. Media ko ab bhi reachable raasta chahiye."
+     },
+     {
+      "text": "restartIce() chalao aur naya offer aur addresses signal karo",
+      "why": "ICE nayi network information se raaste test karke chalne wala route dhoondh sakta hai.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-4.14-post-5",
+    "scenario": "Design review mein 24 logon ki workshop hai. SFU har laptop ko 23 video bhejta hai. App 19 chhupa kar chaar dikhata hai. Team ko lagta hai ki har laptop chaar video download karega.",
+    "prompt": "Design mein galti kahan hai?",
+    "choices": [
+     {
+      "text": "Sender ko har visible tile ke liye alag copy upload karni hogi",
+      "why": "SFU ek incoming stream ko kai viewers tak bhej sakta hai."
+     },
+     {
+      "text": "SFU ko bhejne se pehle chaar tiles milani hongi",
+      "why": "Target mein chaar alag video chal sakte hain. Mixing se processing ka kaam badhega."
+     },
+     {
+      "text": "App video laptop par pahunchne ke baad chhupata hai",
+      "why": "Saari 23 streams ab bhi bandwidth leti hain. SFU ko chaar visible video bhejne chahiye aur speakers ka audio alag chunna chahiye.",
+      "best": true
+     },
+     {
+      "text": "Video traffic ghatane ke liye app ko hidden speakers mute karne honge",
+      "why": "Audio mute karne se video traffic nahi ghatta. Hidden speakers ki awaaz sunai de sakti hai."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-4.14-est-1",
+    "prompt": "Is mesh call mein ek laptop ko kitna video upload chahiye?",
+    "given": [
+     "Tumhe milakar 13 participants hain.",
+     "Har laptop baaki har laptop ko 1.5 Mbps ka video bhejta hai. Audio aur overhead ko chhod do."
+    ],
+    "unit": "Mbps",
+    "answer": 18,
+    "tolerance": 0.05,
+    "working": [
+     "Ek laptop 13 - 1 = 12 peers ko bhejta hai.",
+     "Video upload 12 × 1.5 = 18 Mbps hai."
+    ]
+   },
+   {
+    "id": "adv-4.14-est-2",
+    "prompt": "Hidden tiles chhodne se SFU ki kitni outgoing video streams bachti hain?",
+    "given": [
+     "32 viewers hain. Shuru mein har viewer ko baaki 31 video milte hain.",
+     "Phir har viewer ko chhe visible video milte hain. Har delivered video ko ek stream gino aur audio chhod do."
+    ],
+    "unit": "streams",
+    "answer": 800,
+    "tolerance": 0.05,
+    "working": [
+     "Filtering se pehle SFU 32 × 31 = 992 streams bhejta hai.",
+     "Filtering ke baad woh 32 × 6 = 192 streams bhejta hai.",
+     "992 - 192 = 800 streams bachti hain."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Blocked call ko connect karao",
+   "intro": "Har kaam ko sahi part ya action se match karo.",
+   "given": "Do laptops private call shuru karte hain. Guest network direct media block karta hai, lekin relay tak sirf TCP chalne deta hai. Seedhi STUN request ka jawab ab bhi aata hai.",
+   "rows": [
+    [
+     "outside",
+     "exchange",
+     "test"
+    ],
+    [
+     "relay",
+     "transport"
+    ]
+   ],
+   "rowLabels": [
+    "Raasta dhoondho",
+    "Media pahunchao"
+   ],
+   "slots": {
+    "outside": {
+     "role": "Bahar se dikhne wala public address aur port pata karo",
+     "answer": "stun"
+    },
+    "exchange": {
+     "role": "Peer ko supported formats aur possible addresses batao",
+     "answer": "signal"
+    },
+    "test": {
+     "role": "Candidate paths par connectivity test karo",
+     "answer": "ice"
+    },
+    "relay": {
+     "role": "Direct path fail ho toh dono taraf ka media aage bhejo",
+     "answer": "turn"
+    },
+    "transport": {
+     "role": "Allowed transport se relay tak pahuncho",
+     "answer": "tcp"
+    }
+   },
+   "chips": [
+    {
+     "id": "stun",
+     "label": "STUN server",
+     "does": "bahar se dikhne wala address aur port batana"
+    },
+    {
+     "id": "udp",
+     "label": "UDP",
+     "does": "network allow kare toh WebRTC media le jaana"
+    },
+    {
+     "id": "tcp",
+     "label": "TCP",
+     "does": "UDP block ho aur TCP allowed ho toh TURN tak pahunchna"
+    },
+    {
+     "id": "mix",
+     "label": "MCU",
+     "does": "kai pictures milakar ek video banana"
+    },
+    {
+     "id": "signal",
+     "label": "Signalling",
+     "does": "call setup ki information exchange karna"
+    },
+    {
+     "id": "ice",
+     "label": "ICE",
+     "does": "kaunsa connection path chalega, ye test karna"
+    },
+    {
+     "id": "turn",
+     "label": "TURN server",
+     "does": "direct path block ho toh media relay karna"
+    }
+   ],
+   "done": "Laptops TURN tak TCP se jaane ki koshish kar sakte hain. Packet kho jaaye toh TCP ke intezaar ki wajah se awaaz late aa sakti hai."
+  },
+  "design": {
+   "title": "Remote product demo design karo",
+   "brief": "Ek design team do cities se live product demo karti hai. Media flow banao aur samjhao ki connection fail ya weak hone par log discussion kaise sun payenge.",
+   "constraints": [
+    "Bengaluru mein 28 aur Singapore mein 4 participants hain.",
+    "Har screen par baaki participants ke 1 bada aur 5 chhote video dikhte hain.",
+    "Teen guests apne local media server tak seedhe nahi pahunch sakte. Woh TCP se TURN tak pahunch sakte hain.",
+    "Media server fail ho toh affected users ko 8 seconds ke andar dobara jodne ka target hai."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Call setup karo",
+     "points": [
+      "Signalling se formats aur addresses exchange karo. STUN se public addresses pata karo aur ICE se routes test karo.",
+      "Paas wale SFU tak direct path try karo. Teen blocked guests ko naye TURN credentials do aur relay tak TCP try karo."
+     ]
+    },
+    {
+     "heading": "Streams gino aur chuno",
+     "points": [
+      "Mesh mein har participant ko 31 copies bhejni padti. Ek video size ho toh har participant SFU ko ek baar upload karta hai.",
+      "Har viewer ko chhe visible video bhejo. Servers ke beech ke links chhodkar 32 × 6 = 192 video viewers tak jaate hain.",
+      "Badi aur chhoti tiles ke liye simulcast use karo. Jab kisi ko bada version na chahiye toh sender se woh band karwao."
+     ]
+    },
+    {
+     "heading": "Dono cities mein awaaz saaf rakho",
+     "points": [
+      "Har group ke paas SFU rakho. Har zaroori video version doosri city mein ek baar bhejo aur wahan locally forward karo.",
+      "Speaker ka audio alag chuno taaki screen se bahar wale ki awaaz bhi aaye.",
+      "Packet loss reports dekhkar video chhota karo, phir zaroorat ho toh video roko. Live voice ko priority do."
+     ]
+    },
+    {
+     "heading": "Failure se recover karo",
+     "points": [
+      "Room membership SFU ke bahar rakho taaki SFU fail hone par participant list na mite.",
+      "Signalling se naye SFU ka address bhejo. Clients ko dobara jodo aur measure karo ki 8-second target poora hua ya nahi."
+     ]
+    }
+   ],
+   "checklist": [
+    "Maine samjhaya ki blocked guests call tak kaise pahunchenge.",
+    "Maine uploads aur viewers tak jaane wali streams alag gini hain.",
+    "Maine bataya ki doosra video size kab upload badhata hai.",
+    "Maine video quality girne par bhi off-screen speakers ka audio chalu rakha.",
+    "Maine dobara judne aur recovery target check karne ka tareeka bataya."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"Agar Singapore ke chaaron viewers Bengaluru ke ek hi presenter ko pin karein toh?\"",
+    "answer": [
+     "Presenter ke bade video ki ek copy Singapore SFU ko bhejo.",
+     "Wahan ka SFU us copy ko chaaron viewers tak locally bheje."
+    ],
+    "say": "\"Cities ke beech ek badi stream jaati hai, aur Singapore SFU chaaron local viewers ko bhejta hai.\""
+   },
+   {
+    "q": "\"Agar presenter ka camera ab sab jagah chhoti tiles mein dikhe toh?\"",
+    "answer": [
+     "Check karo ki ab kisi viewer ko bada version nahi chahiye.",
+     "Sender se bada version band karwao aur chhota chalu rakho. Isse upload aur device ka kaam ghatta hai."
+    ],
+    "say": "\"Jab kisi ko badi picture nahi chahiye, toh upload bachane ke liye main sender par hi use band karwaunga.\""
+   },
+   {
+    "q": "\"Agar packet loss ke waqt TURN over TCP wale guests ko awaaz late aaye toh?\"",
+    "answer": [
+     "TCP khoye hue packets ka intezaar kar sakta hai, jisse baad ka audio late ho sakta hai.",
+     "Pehle video traffic ghatao aur zaroorat ho toh video roko. TCP ki wajah se phir bhi delay ho sakti hai."
+    ],
+    "say": "\"Main pehle video ghata kar voice ko priority dunga, lekin TCP par delay khatam hone ki guarantee nahi de sakta.\""
+   }
+  ],
+  "interview": [
+   "Main pehle poochunga ki kitne log judenge, har kisi ko kitne chehre dikhenge aur server recording chahiye ya nahi, kyunki agar weak network wale phone ko doosri copy upload karni pade toh do logon ki call mein bhi SFU ka fayda ho sakta hai.",
+   "Direct WebRTC call mein main signalling se formats aur addresses exchange karunga, STUN se public address aur port pata karunga aur ICE se paths test karunga. Direct media fail ho toh TURN relay use karunga.",
+   "32 logon ke mesh mein har insaan ko 31 uploads karne padenge, isliye main paas ke SFUs use karunga aur har viewer ko chhe visible video bhejunga. Alag viewers ko alag sizes chahiye hon toh simulcast se do sizes bhejunga aur extra upload ka hisaab rakhunga.",
+   "Main speaker ka audio visible tiles se alag rakhunga, packet loss badhne par video ghataunga aur room membership SFU ke bahar rakhunga taaki server fail ho toh signalling participants ko naye SFU ka address de sake."
+  ],
+  "cheatsheet": {
+   "title": "Video call design ke chhe checks",
+   "points": [
+    "Signalling formats aur addresses exchange karti hai. WebRTC media le jaata hai, aam taur par UDP par.",
+    "STUN public address aur port batata hai. ICE paths test karta hai. TURN blocked calls ka media relay karta hai.",
+    "N logon ke full mesh mein har koi N - 1 video bhejta hai aur utne hi leta hai.",
+    "SFU chuni hui streams aage bhejta hai. MCU zyada processing karke unhe ek video mein milata hai.",
+    "Hidden video mat bhejo, unused simulcast sizes band karo aur speaker ka audio bachao.",
+    "Address badle toh ICE restart karo. SFU fail ho toh bahar rakhi room state ki madad se naye SFU ka address signal karo."
+   ]
+  }
+ }
+}

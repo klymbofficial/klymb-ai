@@ -1,0 +1,874 @@
+{
+ "en": {
+  "pre": [
+   {
+    "id": "adv-2.9-pre-1",
+    "scenario": "You sign in to a college portal. A classmate sends you a link to their private marksheet. The portal opens it.",
+    "prompt": "What should the portal have checked before showing the marksheet?",
+    "choices": [
+     {
+      "text": "Whether your login was still valid",
+      "why": "A valid login identifies you. It does not give you access to a classmate's marksheet."
+     },
+     {
+      "text": "Whether you could view this marksheet",
+      "why": "The portal needs to check your permission for the specific marksheet you requested.",
+      "best": true
+     },
+     {
+      "text": "Whether the link came from the portal",
+      "why": "A genuine link can reach someone who has no permission to open it."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.9-pre-2",
+    "scenario": "You lose a phone that is signed in to a payroll app. The app looks up a separate login record for each device on every request.",
+    "prompt": "Which action will stop the lost phone's next request while keeping your laptop signed in?",
+    "choices": [
+     {
+      "text": "Delete the phone's login record on the server",
+      "why": "The next lookup will fail for that phone. The laptop has its own record.",
+      "best": true
+     },
+     {
+      "text": "Clear the payroll cookies on your laptop",
+      "why": "This affects the laptop. The lost phone still has its login details."
+     },
+     {
+      "text": "Remove the phone from the displayed device list",
+      "why": "Changing what the screen shows leaves the server's login record active."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-2.9-post-1",
+    "scenario": "A courier company has 40 hubs. The hub manager role can edit parcels. The company now wants each manager to edit only the parcels of their own hub. New hubs open every month.",
+    "prompt": "Which rule would you propose?",
+    "choices": [
+     {
+      "text": "Create a new manager role for every hub and give each manager one",
+      "why": "That makes 40 copies of the same permissions, and one more for every new hub. Soon nobody can say who can do what."
+     },
+     {
+      "text": "Keep one manager role and hide other hubs' parcels in the app",
+      "why": "Hiding them on the screen does not stop a direct request to the server."
+     },
+     {
+      "text": "Keep one manager role and compare both hubs on the server",
+      "why": "The role says what a manager can do. Comparing the manager's hub with the parcel's hub says on which parcels, and new hubs need no new role. This is RBAC with one ABAC rule.",
+      "best": true
+     },
+     {
+      "text": "Remove the role and let each hub's staff approve edits by phone",
+      "why": "The server would then have no rule to check, so any signed-in user could send an edit."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.9-post-2",
+    "scenario": "Every night, a report service only reads the orders table. It uses the database's admin login. A leaked log file showed this password, so the team has already changed it.",
+    "prompt": "Which change best limits the damage if its password leaks again?",
+    "choices": [
+     {
+      "text": "Keep the admin login, but move its new password into a vault",
+      "why": "A vault makes a leak less likely. If the password still leaks, the thief gets full admin access."
+     },
+     {
+      "text": "Give it a separate login that can only read the orders table",
+      "why": "The thief could read the orders, but could not change or delete them, or open other tables. This is least privilege.",
+      "best": true
+     },
+     {
+      "text": "Give all services one shared login that can read every table",
+      "why": "One leaked password would then open every table for reading, and you could not tell which service leaked it."
+     },
+     {
+      "text": "Encrypt the orders table on disk and keep the admin login as it is",
+      "why": "Disk encryption protects a stolen disk. The database still opens the data for anyone with a valid login."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.9-post-3",
+    "scenario": "You are on call for a logistics app. Postgres row level security uses the depot ID set on a connection. Logs show that a reused connection still has depot 31 when depot 48 starts its request. The app uses an ordinary database user.",
+    "prompt": "Which change addresses the cause?",
+    "choices": [
+     {
+      "text": "Set the depot ID when each pooled connection is first created",
+      "why": "A connection can serve several depots after creation. Its initial ID can become stale."
+     },
+     {
+      "text": "Run depot queries as the table owner on pooled connections",
+      "why": "Table owners normally bypass row level security. This weakens the protection the app relies on."
+     },
+     {
+      "text": "Increase the pool size to reduce how often connections get reused",
+      "why": "Less frequent reuse still allows an old depot ID to reach a later request."
+     },
+     {
+      "text": "Start a transaction and use SET LOCAL for each request's depot",
+      "why": "Set the verified depot ID before querying. The local setting ends with the transaction, so the request's setting does not carry over.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-2.9-post-4",
+    "scenario": "During restore verification, the team sees that a deleted profile has reappeared in a learning app. They restored a backup taken before the deletion. The app is still closed to users.",
+    "prompt": "What should you do before reopening the app?",
+    "choices": [
+     {
+      "text": "Reapply recorded deletions and verify the affected copies are cleared",
+      "why": "A restore can bring deleted data back. Repeating the deletions before reopening prevents users from seeing it again.",
+      "best": true
+     },
+     {
+      "text": "Clear the profile cache and rebuild search from the restored database",
+      "why": "The restored database contains the deleted profile. Rebuilding from it can spread the profile again."
+     },
+     {
+      "text": "Expire the old backup and keep the restored database as it is",
+      "why": "Removing the backup does not remove data already copied into the live database."
+     },
+     {
+      "text": "Disable login for deleted accounts and retain their restored profiles",
+      "why": "Blocking login leaves the profile available to searches, reports or other users."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.9-post-5",
+    "scenario": "In a design review, a team proposes a signed JWT for a travel app. It contains a user ID, an organisation ID and a private database password. Services check the signature, issuer (who gave it), audience (whom it is for) and expiry.",
+    "prompt": "Which flaw should block this design?",
+    "choices": [
+     {
+      "text": "Local verification needs a session lookup for every signed token",
+      "why": "Services can verify this signed JWT locally using the required checks."
+     },
+     {
+      "text": "Including an organisation ID lets users change it without detection",
+      "why": "Changing a signed claim breaks signature verification when the service checks it properly."
+     },
+     {
+      "text": "Anyone holding the signed token can read the database password",
+      "why": "Signing does not hide the contents. Keep the database password in a secrets vault and rotate it if exposed.",
+      "best": true
+     },
+     {
+      "text": "Checking the audience prevents services from validating the token locally",
+      "why": "The audience tells a service whether the token was meant for it. This check can happen locally."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-2.9-est-1",
+    "prompt": "For how many minutes after logout could a copied access JWT still be accepted?",
+    "given": [
+     "The access JWT was issued at 09:12 with a lifetime of 18 minutes.",
+     "The user logged out at 09:19. The server disabled the refresh token.",
+     "Services check the JWT locally and accept it until expiry. The copy was made before logout."
+    ],
+    "unit": "min",
+    "answer": 11,
+    "tolerance": 0.05,
+    "working": [
+     "Expiry is 09:12 + 18 minutes = 09:30.",
+     "Time remaining at logout is 09:30 minus 09:19 = 11 minutes.",
+     "Disabling refresh prevents renewal. The existing copy can still be accepted for those 11 minutes."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Secure a shift schedule request",
+   "intro": "Match each job to the control that handles it. The app uses server sessions and shared Postgres tables.",
+   "given": "A supervisor requests schedule 762. The browser sends a random session ID. The database connection may have served another factory.",
+   "rows": [
+    [
+     "who",
+     "action"
+    ],
+    [
+     "scope",
+     "lookup",
+     "guard"
+    ],
+    [
+     "trace"
+    ]
+   ],
+   "rowLabels": [
+    "Check the caller",
+    "Read the schedule",
+    "Record access"
+   ],
+   "slots": {
+    "who": {
+     "role": "Find the user and factory behind the browser's random ID",
+     "answer": "session"
+    },
+    "action": {
+     "role": "Decide whether this user may read schedules",
+     "answer": "permission"
+    },
+    "scope": {
+     "role": "Set the verified factory for the current transaction",
+     "answer": "local"
+    },
+    "lookup": {
+     "role": "Find the requested row within the signed-in factory",
+     "answer": "query"
+    },
+    "guard": {
+     "role": "Enforce factory separation at the table if a query misses its filter",
+     "answer": "rls"
+    },
+    "trace": {
+     "role": "Keep a record of who viewed which schedule",
+     "answer": "log"
+    }
+   },
+   "chips": [
+    {
+     "id": "local",
+     "label": "SET LOCAL",
+     "does": "limiting a connection setting to one transaction"
+    },
+    {
+     "id": "query",
+     "label": "Two-ID query",
+     "does": "matching both schedule ID and factory ID"
+    },
+    {
+     "id": "rls",
+     "label": "Row level security",
+     "does": "enforcing a database policy on visible rows"
+    },
+    {
+     "id": "session",
+     "label": "Session lookup",
+     "does": "resolving a random ID to a stored login"
+    },
+    {
+     "id": "salt",
+     "label": "Random password salt",
+     "does": "making equal passwords produce different stored hashes"
+    },
+    {
+     "id": "vault",
+     "label": "Secrets vault",
+     "does": "storing system passwords and keys outside code"
+    },
+    {
+     "id": "permission",
+     "label": "Schedule read permission",
+     "does": "checking whether the user can perform this action"
+    },
+    {
+     "id": "log",
+     "label": "Access log",
+     "does": "recording which user saw which resource"
+    }
+   ],
+   "done": "The server knows who is asking, checks their permission and restricts the read to their factory. The table policy adds protection if a query filter is missed."
+  },
+  "canvas": {
+   "title": "Draw a secure document read",
+   "brief": "Design a portal for architecture firms. A browser requests a drawing. The app must identify the user from a revocable login, check drawing access and read the drawing record for the user's firm from shared tables. Show which component handles each request.",
+   "parts": [
+    "client",
+    "server",
+    "session",
+    "database",
+    "cdn",
+    "queue"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "browser",
+      "part": "client",
+      "x": 0.14,
+      "y": 0.5
+     },
+     {
+      "id": "app",
+      "part": "server",
+      "x": 0.46,
+      "y": 0.5
+     },
+     {
+      "id": "logins",
+      "part": "session",
+      "x": 0.8,
+      "y": 0.25
+     },
+     {
+      "id": "drawings",
+      "part": "database",
+      "x": 0.8,
+      "y": 0.75
+     }
+    ],
+    "edges": [
+     [
+      "browser",
+      "app"
+     ],
+     [
+      "app",
+      "logins"
+     ],
+     [
+      "app",
+      "drawings"
+     ]
+    ]
+   },
+   "why": {
+    "server>database": "After checking read permission, the app queries by drawing ID and the firm ID from the login.",
+    "server>session": "The app looks up the session on each request to identify the user and firm. A deleted session fails this check.",
+    "client>server": "The browser sends the drawing ID and its random session ID. The server handles permission checks."
+   },
+   "done": "A valid session identifies the caller. The server still checks read permission and firm ownership before returning a drawing."
+  },
+  "design": {
+   "title": "Protect a shared exam portal",
+   "brief": "Design the security checks for a portal where coaching centres store answer sheets. Explain how a reviewer opens a sheet, how a lost device is signed out and how you test that centres stay separate.",
+   "constraints": [
+    "600 centres share 1 Postgres database and the same tables.",
+    "Each account belongs to 1 centre. Of 2 roles, reviewer and coordinator, just the reviewer may read answer sheets.",
+    "A user can sign in on 3 devices. Revoking 1 device must block its next request without signing out the other 2.",
+    "Connections are reused. A request from centre 16 for centre 27's sheet must return 404."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Choose a login mechanism",
+     "points": [
+      "Create a separate server session for each device. Give the browser a long random session ID.",
+      "Look up the session on every request. Delete the lost device's record so its next lookup fails.",
+      "Use an HttpOnly, Secure cookie and add CSRF checks for requests that change data."
+     ]
+    },
+    {
+     "heading": "Authorise the sheet read",
+     "points": [
+      "Get the user and centre ID from the verified session. Check the reviewer permission on the server.",
+      "Use a shared query rule such as WHERE sheet_id = $1 AND centre_id = $2. Supply $2 from the session.",
+      "Return 404 when the sheet is outside the centre. Record who viewed each sheet."
+     ]
+    },
+    {
+     "heading": "Protect reused connections",
+     "points": [
+      "Start a transaction and set the verified centre ID with SET LOCAL before reading.",
+      "Apply a row level security policy for the centre. Run the app as an ordinary database user that does not own the table.",
+      "End the transaction before returning the connection to the pool. The local setting ends with it."
+     ]
+    },
+    {
+     "heading": "Test the failure cases",
+     "points": [
+      "Read a valid centre 27 sheet as its reviewer. Reuse the connection for a centre 16 reviewer and request the same sheet. Expect 404.",
+      "Try a coordinator account from centre 27. It must be denied even though the centre matches.",
+      "Revoke one session. Confirm that its next request fails and both other sessions still work."
+     ]
+    }
+   ],
+   "checklist": [
+    "I explained how to revoke one device's login immediately.",
+    "I checked the user's role and the sheet's centre on the server.",
+    "I took the centre ID from the verified session.",
+    "I limited the database setting to one transaction and used an ordinary app user.",
+    "I tested a cross-centre read, a denied role and a revoked session."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"What if a large centre wants its own database?\"",
+    "answer": [
+     "A separate database reduces the risk of mixing tenant data and adds cost and operational work.",
+     "A separate schema gives each centre its own tables within one database if that level of separation is acceptable.",
+     "Keep server-side permission checks in either design."
+    ],
+    "say": "\"I'd confirm how much separation the centre needs and keep the same permission checks even with a dedicated database.\""
+   },
+   {
+    "q": "\"What if we split the portal into services, and some other program in our network calls the marks service, saying it is the grading service?\"",
+    "answer": [
+     "Being inside the network proves nothing. Use mTLS, where both services check each other's certificate.",
+     "The certificate tells who is calling. The marks service must still check what that caller is allowed to do.",
+     "A service mesh such as Istio can give out these certificates and renew them."
+    ],
+    "say": "\"I would not trust a call only because it comes from inside. I'd use mTLS to know the caller, and then check its permission.\""
+   },
+   {
+    "q": "\"Say we used access JWTs with refresh tokens. What if a refresh token that was already replaced appears again?\"",
+    "answer": [
+     "Treat reuse as a sign of possible theft. Each successful refresh should issue a new refresh token.",
+     "Disable the current refresh token for that login as well, so it cannot issue more access tokens.",
+     "An existing access JWT checked locally may still work until it expires."
+    ],
+    "say": "\"I'd stop further refreshes for that login and account for the remaining lifetime of any issued access JWT.\""
+   }
+  ],
+  "interview": [
+   "I start by separating authentication from authorisation. On every request, the server identifies the caller, checks permission for the action and uses the tenant ID from the verified login to find the requested record.",
+   "For shared tables, I centralise the tenant filter, add row level security where supported and test that a request for another tenant's record returns 404 even on a reused connection.",
+   "If a lost device must lose access on its next request, I use a separate server session per device. For locally verified JWTs, I check signature, issuer, audience and expiry. I keep access tokens short-lived because they may work after logout until expiry. I rotate refresh tokens to detect reuse and disable further refreshes for that login if an old token reappears.",
+   "I store passwords with a slow hash and a separate random salt per user, limit login attempts, keep system keys in a vault, protect network traffic with TLS, encrypt disks and backups, and record who accessed each resource."
+  ],
+  "cheatsheet": {
+   "title": "Security checks for a design review",
+   "points": [
+    "Check identity, action permission and record ownership on every request. Start with roles (RBAC), and add a rule such as branch (ABAC) where a role is not enough.",
+    "Take tenant ID from the verified login. Centralise query filters and use SET LOCAL inside each transaction for pooled Postgres connections.",
+    "Delete a server session to block its next lookup. A locally verified access JWT may survive logout until expiry.",
+    "Verify JWT signature, issuer, audience and expiry. Keep secrets out of signed claims and rotate refresh tokens.",
+    "Use bcrypt or Argon2 with a random salt per user. Keep keys in a vault, and give each service its own login with only the access it needs. Use mTLS between services.",
+    "Verify identity before deletion. Track every copy, confirm cleanup, expire backups and reapply deletions after a restore."
+   ]
+  }
+ },
+ "hi": {
+  "pre": [
+   {
+    "id": "adv-2.9-pre-1",
+    "scenario": "Tum college portal mein login karte ho. Ek classmate tumhe apni private marksheet ka link bhejta hai. Portal marksheet khol deta hai.",
+    "prompt": "Marksheet dikhane se pehle portal ko kya check karna chahiye tha?",
+    "choices": [
+     {
+      "text": "Kya tumhara login abhi bhi valid tha",
+      "why": "Valid login se tumhari pehchaan hoti hai. Isse tumhe classmate ki marksheet dekhne ki permission nahi milti."
+     },
+     {
+      "text": "Kya tum ye marksheet dekh sakte the",
+      "why": "Portal ko isi marksheet ke liye tumhari permission check karni chahiye.",
+      "best": true
+     },
+     {
+      "text": "Kya link isi portal se bana tha",
+      "why": "Asli link bhi kisi aise insaan tak pahunch sakta hai jise use kholne ki permission nahi hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.9-pre-2",
+    "scenario": "Tumhara phone kho gaya hai aur usmein payroll app ka login chalu hai. App har request par us device ka alag login record check karti hai.",
+    "prompt": "Kis action se khoye hue phone ki agli request rukegi aur laptop ka login chalu rahega?",
+    "choices": [
+     {
+      "text": "Server se phone ka login record hata do",
+      "why": "Phone ka record agli request par nahi milega. Laptop ka apna alag record hai.",
+      "best": true
+     },
+     {
+      "text": "Laptop par payroll app ki cookies hata do",
+      "why": "Iska asar laptop par hoga. Khoye hue phone ke paas abhi bhi login details hain."
+     },
+     {
+      "text": "Screen par device list se phone hata do",
+      "why": "Screen par list badalne se server ka login record active hi rahega."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-2.9-post-1",
+    "scenario": "Ek courier company ke 40 hubs hain. Hub manager role parcels edit kar sakta hai. Ab company chahti hai ki har manager sirf apne hub ke parcels edit kare. Har mahine naye hubs khulte hain.",
+    "prompt": "Tum kaunsa rule lagaoge?",
+    "choices": [
+     {
+      "text": "Har hub ke liye naya manager role banao aur har manager ko ek do",
+      "why": "Isse same permissions ki 40 copies banengi, aur har naye hub par ek aur. Jaldi hi koi nahi bata paayega ki kaun kya kar sakta hai."
+     },
+     {
+      "text": "Ek hi manager role rakho aur app mein doosre hubs ke parcels chhupa do",
+      "why": "Screen par chhupane se server ko bheji gayi seedhi request nahi rukti."
+     },
+     {
+      "text": "Ek hi manager role rakho aur server par dono hubs milao",
+      "why": "Role batata hai ki manager kya kar sakta hai. Manager ka hub aur parcel ka hub milane se pata chalta hai ki kaunse parcels par, aur naye hub ke liye naya role nahi chahiye. Yeh RBAC ke saath ek ABAC rule hai.",
+      "best": true
+     },
+     {
+      "text": "Role hata do aur har hub ka staff phone par edits approve kare",
+      "why": "Tab server ke paas check karne ke liye koi rule nahi hoga, isliye koi bhi logged in user edit bhej sakega."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.9-post-2",
+    "scenario": "Ek report service har raat sirf orders ki table padhti hai. Woh database ka admin login use karti hai. Ek leak hui log file mein yeh password dikh gaya tha, isliye team use badal chuki hai.",
+    "prompt": "Password phir leak ho jaaye, toh kaunsa badlaav nuksaan sabse kam rakhega?",
+    "choices": [
+     {
+      "text": "Admin login rakho, lekin uska naya password vault mein daal do",
+      "why": "Vault se leak ka chance kam hota hai. Phir bhi password leak hua, toh chor ko poora admin access mil jaayega."
+     },
+     {
+      "text": "Use alag login do, jo sirf orders ki table padh sake",
+      "why": "Chor orders padh sakega, lekin unhe badal ya mita nahi sakega, aur doosri tables bhi nahi khol sakega. Yahi least privilege hai.",
+      "best": true
+     },
+     {
+      "text": "Sab services ko ek hi shared login do, jo har table padh sake",
+      "why": "Tab ek password leak hone par har table padhi ja sakegi, aur pata nahi chalega ki kis service se leak hua."
+     },
+     {
+      "text": "Orders ki table ko disk par encrypt karo aur admin login waisa hi rakho",
+      "why": "Disk encryption chori hui disk se bachata hai. Sahi login wale ke liye database data phir bhi khol deta hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.9-post-3",
+    "scenario": "Tum logistics app ke liye on call ho. Postgres row level security connection par set depot ID use karti hai. Logs mein dikhta hai ki depot 48 ki request shuru hote waqt reused connection par abhi bhi depot 31 set hai. App ek normal database user use karti hai.",
+    "prompt": "Kaunsa change iski wajah ko theek karega?",
+    "choices": [
+     {
+      "text": "Har pooled connection bante waqt us par depot ID set karo",
+      "why": "Banane ke baad ek connection kai depots ke kaam aa sakta hai. Shuru ki ID purani pad sakti hai."
+     },
+     {
+      "text": "Pooled connections par table owner se depot queries chalao",
+      "why": "Table owner par aam taur par row level security apply nahi hoti. Isse app ki protection kam ho jaayegi."
+     },
+     {
+      "text": "Pool ka size badhao taaki connections kam baar reuse hon",
+      "why": "Reuse kam hone par bhi purani depot ID agli request tak pahunch sakti hai."
+     },
+     {
+      "text": "Har request mein transaction shuru karke depot ke liye SET LOCAL lagao",
+      "why": "Query se pehle verified depot ID set karo. Transaction khatam hote hi local setting hat jaati hai, isliye woh agli request mein nahi jaati.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-2.9-post-4",
+    "scenario": "Restore check karte waqt team dekhti hai ki learning app mein delete hui profile phir dikh rahi hai. Unhone deletion se pehle ka backup restore kiya tha. App abhi users ke liye band hai.",
+    "prompt": "App dobara kholne se pehle tumhe kya karna chahiye?",
+    "choices": [
+     {
+      "text": "Logged deletions phir apply karo aur copies ka cleanup confirm karo",
+      "why": "Restore se delete hua data wapas aa sakta hai. App kholne se pehle deletions phir apply karne se users ko woh data dobara nahi dikhega.",
+      "best": true
+     },
+     {
+      "text": "Profile cache hatao aur restored database se search dobara banao",
+      "why": "Restored database mein delete hui profile maujood hai. Usse search banane par profile phir se phail sakti hai."
+     },
+     {
+      "text": "Purana backup expire karo aur restored database ko waise hi rehne do",
+      "why": "Backup hatane se live database mein aa chuka data nahi hatega."
+     },
+     {
+      "text": "Deleted accounts ka login band karo aur unki restored profiles rakho",
+      "why": "Login band karne par bhi profile search, reports ya doosre users ko mil sakti hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-2.9-post-5",
+    "scenario": "Design review mein team travel app ke liye signed JWT propose karti hai. Usmein user ID, organisation ID aur private database password hai. Services signature, issuer (kisne diya), audience (kiske liye diya) aur expiry check karti hain.",
+    "prompt": "Kis flaw ki wajah se ye design rokna chahiye?",
+    "choices": [
+     {
+      "text": "Local verification ke liye har signed token ka session lookup chahiye",
+      "why": "Services zaroori checks karke is signed JWT ko locally verify kar sakti hain."
+     },
+     {
+      "text": "Organisation ID rakhne se users use bina pakde jaaye badal sakte hain",
+      "why": "Signed claim badalne par service ka signature check fail hoga, agar verification sahi ho raha hai."
+     },
+     {
+      "text": "Signed token jiske paas hai woh database password padh sakta hai",
+      "why": "Signing se contents nahi chhupte. Database password secrets vault mein rakho aur leak hua ho toh badlo.",
+      "best": true
+     },
+     {
+      "text": "Audience check karne se services token ko locally verify nahi kar paayengi",
+      "why": "Audience se service ko pata chalta hai ki token uske liye bana tha ya nahi. Ye check locally ho sakta hai."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-2.9-est-1",
+    "prompt": "Logout ke baad kitne minute tak copy hua access JWT accept ho sakta hai?",
+    "given": [
+     "Access JWT 09:12 par issue hua aur uski lifetime 18 minute hai.",
+     "User ne 09:19 par logout kiya. Server ne refresh token band kar diya.",
+     "Services JWT locally check karti hain aur expiry tak accept karti hain. Copy logout se pehle bani thi."
+    ],
+    "unit": "min",
+    "answer": 11,
+    "tolerance": 0.05,
+    "working": [
+     "Expiry 09:12 + 18 minute = 09:30 hai.",
+     "Logout par bacha hua time 09:30 minus 09:19 = 11 minute hai.",
+     "Refresh band karne se renewal rukta hai. Maujooda copy phir bhi un 11 minute tak accept ho sakti hai."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Shift schedule ki request secure karo",
+   "intro": "Har kaam ko uske sahi control se match karo. App server sessions aur shared Postgres tables use karti hai.",
+   "given": "Ek supervisor schedule 762 maangta hai. Browser random session ID bhejta hai. Database connection pehle kisi doosri factory ke liye use hua ho sakta hai.",
+   "rows": [
+    [
+     "who",
+     "action"
+    ],
+    [
+     "scope",
+     "lookup",
+     "guard"
+    ],
+    [
+     "trace"
+    ]
+   ],
+   "rowLabels": [
+    "Request bhejne wale ko check karo",
+    "Schedule padho",
+    "Access record karo"
+   ],
+   "slots": {
+    "who": {
+     "role": "Browser ki random ID se user aur factory ka pata lagao",
+     "answer": "session"
+    },
+    "action": {
+     "role": "Check karo ki ye user schedules padh sakta hai ya nahi",
+     "answer": "permission"
+    },
+    "scope": {
+     "role": "Verified factory ko sirf is transaction ke liye set karo",
+     "answer": "local"
+    },
+    "lookup": {
+     "role": "Login wali factory ke andar maangi gayi row dhoondho",
+     "answer": "query"
+    },
+    "guard": {
+     "role": "Query mein filter chhoot jaaye toh table par factories ka data alag rakho",
+     "answer": "rls"
+    },
+    "trace": {
+     "role": "Record rakho ki kisne kaunsa schedule dekha",
+     "answer": "log"
+    }
+   },
+   "chips": [
+    {
+     "id": "local",
+     "label": "SET LOCAL",
+     "does": "connection ki setting ek transaction tak rakhna"
+    },
+    {
+     "id": "query",
+     "label": "Do IDs ki query",
+     "does": "schedule ID aur factory ID dono match karna"
+    },
+    {
+     "id": "rls",
+     "label": "Row level security",
+     "does": "database policy se visible rows control karna"
+    },
+    {
+     "id": "session",
+     "label": "Session lookup",
+     "does": "random ID se saved login dhoondhna"
+    },
+    {
+     "id": "salt",
+     "label": "Random password salt",
+     "does": "same passwords ke stored hashes alag banana"
+    },
+    {
+     "id": "vault",
+     "label": "Secrets vault",
+     "does": "system passwords aur keys code se bahar rakhna"
+    },
+    {
+     "id": "permission",
+     "label": "Schedule read permission",
+     "does": "user ko is action ki permission hai ya nahi dekhna"
+    },
+    {
+     "id": "log",
+     "label": "Access log",
+     "does": "kis user ne kya dekha iska record rakhna"
+    }
+   ],
+   "done": "Server ko pata hai request kisne bheji. Woh permission check karta hai aur usi factory ka data padhta hai. Query ka filter chhoot jaaye toh table policy bhi protection deti hai."
+  },
+  "canvas": {
+   "title": "Secure document read ka design banao",
+   "brief": "Architecture firms ke liye portal design karo. Browser ek drawing maangta hai. App ko aise login se user pehchaanna hai jise band kiya ja sake, drawing ki permission check karni hai aur shared tables se user ki firm ka drawing record padhna hai. Dikhao ki har request kaun handle karta hai.",
+   "parts": [
+    "client",
+    "server",
+    "session",
+    "database",
+    "cdn",
+    "queue"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "browser",
+      "part": "client",
+      "x": 0.14,
+      "y": 0.5
+     },
+     {
+      "id": "app",
+      "part": "server",
+      "x": 0.46,
+      "y": 0.5
+     },
+     {
+      "id": "logins",
+      "part": "session",
+      "x": 0.8,
+      "y": 0.25
+     },
+     {
+      "id": "drawings",
+      "part": "database",
+      "x": 0.8,
+      "y": 0.75
+     }
+    ],
+    "edges": [
+     [
+      "browser",
+      "app"
+     ],
+     [
+      "app",
+      "logins"
+     ],
+     [
+      "app",
+      "drawings"
+     ]
+    ]
+   },
+   "why": {
+    "server>database": "Read permission check karne ke baad app drawing ID aur login se mili firm ID se query karti hai.",
+    "server>session": "App har request par session se user aur firm ka pata lagati hai. Session delete hua ho toh ye check fail ho jaata hai.",
+    "client>server": "Browser drawing ID aur random session ID bhejta hai. Server permission check karta hai."
+   },
+   "done": "Valid session se user ki pehchaan hoti hai. Drawing dene se pehle server read permission aur drawing kis firm ki hai, dono check karta hai."
+  },
+  "design": {
+   "title": "Shared exam portal ko secure karo",
+   "brief": "Ek portal ke security checks design karo jahan coaching centres answer sheets rakhte hain. Samjhao ki reviewer sheet kaise kholega, khoye hue device ko kaise logout karoge aur centres ka data alag rehne ka test kaise karoge.",
+   "constraints": [
+    "600 centres ek hi Postgres database aur wahi tables share karte hain.",
+    "Har account 1 centre ka hai. 2 roles hain, reviewer aur coordinator. Answer sheets padhne ki permission sirf reviewer ko hai.",
+    "User 3 devices par login kar sakta hai. 1 device ka login band karne par uski agli request rukni chahiye aur baaki 2 ka login chalu rehna chahiye.",
+    "Connections reuse hote hain. Centre 16 se centre 27 ki sheet maangne par 404 milna chahiye."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Login ka tareeka chuno",
+     "points": [
+      "Har device ke liye alag server session banao. Browser ko lambi random session ID do.",
+      "Har request par session lookup karo. Khoye hue device ka record hata do taaki uska agla lookup fail ho.",
+      "HttpOnly, Secure cookie use karo aur data badalne wali requests par CSRF checks lagao."
+     ]
+    },
+    {
+     "heading": "Sheet padhne ki permission check karo",
+     "points": [
+      "Verified session se user aur centre ID lo. Server par reviewer ki permission check karo.",
+      "WHERE sheet_id = $1 AND centre_id = $2 jaisa common query rule rakho. $2 session se lo.",
+      "Sheet doosre centre ki ho toh 404 do. Record rakho ki kisne kaunsi sheet dekhi."
+     ]
+    },
+    {
+     "heading": "Reused connections ko secure karo",
+     "points": [
+      "Transaction shuru karo aur read se pehle verified centre ID ko SET LOCAL se lagao.",
+      "Centre ke liye row level security policy lagao. App ke liye normal database user rakho jo table ka owner na ho.",
+      "Connection pool mein lautane se pehle transaction khatam karo. Saath hi local setting bhi hat jaayegi."
+     ]
+    },
+    {
+     "heading": "Failure cases test karo",
+     "points": [
+      "Centre 27 ke reviewer se uski valid sheet kholo. Wahi connection centre 16 ke reviewer ke liye reuse karke wahi sheet maango. 404 milna chahiye.",
+      "Centre 27 ka coordinator account try karo. Centre match hone par bhi access nahi milna chahiye.",
+      "Ek session band karo. Check karo ki uski agli request fail ho aur baaki dono sessions chalte rahein."
+     ]
+    }
+   ],
+   "checklist": [
+    "Maine samjhaya ki ek device ka login turant kaise band hoga.",
+    "Maine server par user ka role aur sheet ka centre check kiya.",
+    "Maine centre ID verified session se li.",
+    "Maine database setting ek transaction tak rakhi aur app ke liye normal user use kiya.",
+    "Maine doosre centre ki sheet, bina permission wala role aur band session test kiye."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"Agar ek bada centre apna alag database maange toh?\"",
+    "answer": [
+     "Alag database se tenants ka data mix hone ka risk kam hota hai aur kharcha aur operational kaam badhta hai.",
+     "Agar itna separation kaafi ho toh alag schema se ek database ke andar har centre ko apni tables milti hain.",
+     "Dono designs mein server par permission checks rakho."
+    ],
+    "say": "\"Main pehle centre ki separation requirement samjhunga aur dedicated database mein bhi wahi permission checks rakhunga.\""
+   },
+   {
+    "q": "\"Agar hum portal ko services mein baantein, aur network ke andar koi doosra program marks service ko call karke kahe ki main grading service hoon toh?\"",
+    "answer": [
+     "Network ke andar hona koi saboot nahi hai. mTLS use karo, jismein dono services ek doosre ka certificate check karti hain.",
+     "Certificate se pata chalta hai ki kaun call kar raha hai. Us caller ko kya karne ki permission hai, yeh marks service ko phir bhi check karna hai.",
+     "Istio jaisa service mesh yeh certificates de sakta hai aur unhe renew kar sakta hai."
+    ],
+    "say": "\"Main kisi call par sirf isliye bharosa nahi karunga ki woh andar se aayi hai. mTLS se caller ko pehchaanunga, phir uski permission check karunga.\""
+   },
+   {
+    "q": "\"Maan lo hum access JWTs aur refresh tokens use karte hain. Agar replace ho chuka refresh token dobara aaye toh?\"",
+    "answer": [
+     "Reuse ko possible theft ka signal samjho. Har successful refresh par naya refresh token milna chahiye.",
+     "Us login ka current refresh token bhi band karo taaki usse aur access tokens na mil sakein.",
+     "Locally verify hone wala maujooda access JWT expiry tak chal sakta hai."
+    ],
+    "say": "\"Main us login ke aage ke refresh band karunga aur pehle se issue hue access JWT ka bacha hua time bhi dhyan mein rakhunga.\""
+   }
+  ],
+  "interview": [
+   "Main authentication aur authorisation ko alag rakhta hoon. Har request par server user ko pehchaanta hai, action ki permission check karta hai aur verified login ki tenant ID se maanga gaya record dhoondhta hai.",
+   "Shared tables ke liye main tenant filter ek jagah rakhta hoon, support ho toh row level security lagata hoon aur test karta hoon ki reused connection par bhi doosre tenant ka record maangne se 404 mile.",
+   "Agar khoye hue device ki agli request rokni hai toh main har device ka alag server session rakhta hoon. Locally verified JWTs ke liye main signature, issuer, audience aur expiry check karta hoon. Access tokens ki lifetime chhoti rakhta hoon kyunki logout ke baad bhi woh expiry tak chal sakte hain. Reuse pakadne ke liye refresh tokens rotate karta hoon aur purana token dobara aaye toh us login ke aage ke refresh band kar deta hoon.",
+   "Main passwords ke liye slow hash aur har user ka alag random salt use karta hoon, login attempts limit karta hoon, system keys vault mein rakhta hoon, network traffic ko TLS se bachata hoon, disks aur backups encrypt karta hoon aur record rakhta hoon ki kisne kya access kiya."
+  ],
+  "cheatsheet": {
+   "title": "Design review ke liye security checks",
+   "points": [
+    "Har request par identity, action ki permission aur record ki ownership check karo. Roles (RBAC) se shuru karo, aur jahan role kaafi na ho wahan branch jaisa rule (ABAC) jodo.",
+    "Tenant ID verified login se lo. Query filters ek jagah rakho aur pooled Postgres connections par har transaction mein SET LOCAL use karo.",
+    "Agla lookup rokne ke liye server session hatao. Locally verified access JWT logout ke baad bhi expiry tak chal sakta hai.",
+    "JWT ka signature, issuer, audience aur expiry check karo. Signed claims mein secrets mat rakho aur refresh tokens rotate karo.",
+    "Har user ke alag random salt ke saath bcrypt ya Argon2 use karo. Keys vault mein rakho, aur har service ko alag login do jismein sirf zaroori access ho. Services ke beech mTLS use karo.",
+    "Deletion se pehle identity verify karo. Har copy ka pata rakho, cleanup confirm karo, backups expire karo aur restore ke baad deletions phir apply karo."
+   ]
+  }
+ }
+}

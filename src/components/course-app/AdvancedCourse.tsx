@@ -1,23 +1,25 @@
+import Link from "next/link";
 import { ADVANCED_LANGUAGE, ADVANCED_MODULES, ADVANCED_SIZE, ADVANCED_TITLE } from "@/data/system-design/advanced";
 import { SD_OFFER } from "@/lib/sd-offer";
 import { Icon } from "./icons";
 import { pad } from "@/lib/course-app";
 
 /**
- * What the advanced course covers, under this course's own lessons. It isn't out
- * yet, so nothing here opens a lesson. `offer`: say who gets it free; not for a
- * seat a company assigned, which didn't come from the offer.
+ * What the advanced course covers, under this course's own lessons. Its own
+ * page decides who may open the lessons. `offer`: say who gets it free and link
+ * there; not for a seat a company assigned, which didn't come from the offer.
  */
 export function AdvancedCourse({ offer }: { offer: boolean }) {
   return (
     <section aria-labelledby="sd-advanced">
       <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
         <h3 id="sd-advanced" className="sd-h6">Next: {ADVANCED_TITLE}</h3>
-        <span className="sd-tag sd-tag-accent rounded-md font-bold">Launching soon</span>
+        <span className="sd-tag sd-tag-accent rounded-md font-bold">Out now</span>
       </div>
       <p className="m-0 mb-3 text-sm leading-[1.45] text-pretty text-sd-n-800">
         {ADVANCED_SIZE}, for after Day 21.{offer && <> <b>Free for everyone who joins System Design by {SD_OFFER.endsLabel}.</b></>} {ADVANCED_LANGUAGE} It’s separate from your daily schedule and refund.
       </p>
+      {offer && <Link href="/learn/system-design/advanced" className="sd-btn sd-btn-primary mb-3 h-12 justify-between gap-3 px-4 text-[15px] lg:w-[320px]">Open the Advanced course<Icon name="arrowR" size={18} /></Link>}
       <div className="border-t-2 border-sd-divider">
         {ADVANCED_MODULES.map((m, i) => (
           <details key={m.title} className="group border-b border-sd-divider">

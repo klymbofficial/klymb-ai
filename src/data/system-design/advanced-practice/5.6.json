@@ -1,0 +1,954 @@
+{
+ "en": {
+  "pre": [
+   {
+    "id": "adv-5.6-pre-1",
+    "scenario": "A travel assistant takes 6 seconds to start answering. Once it starts, the words appear quickly.",
+    "prompt": "Which measurement best captures the user's complaint?",
+    "choices": [
+     {
+      "text": "Time from sending to the first token",
+      "why": "This includes the silence the user experiences after sending a question.",
+      "best": true
+     },
+     {
+      "text": "Tokens per second after writing starts",
+      "why": "Writing is already fast. This misses the initial wait."
+     },
+     {
+      "text": "Average number of tokens per answer",
+      "why": "Answer length cannot tell you how long the user waited for the first word."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.6-pre-2",
+    "scenario": "A GPU runs 6 requests together. Five finish quickly. The sixth keeps writing while 12 requests wait outside.",
+    "prompt": "What would put the empty slots to use sooner?",
+    "choices": [
+     {
+      "text": "Wait for the sixth answer to finish",
+      "why": "Five slots stay idle while requests are waiting."
+     },
+     {
+      "text": "Fill finished slots with waiting requests",
+      "why": "New requests can start while the long answer continues.",
+      "best": true
+     },
+     {
+      "text": "Run the next group in smaller batches",
+      "why": "Changing the next batch leaves the current slots idle."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-5.6-post-1",
+    "scenario": "An interviewer gives you two traces. Both chats write at 24 tokens/s. One waits 2 seconds in a queue, then spends 0.4 seconds processing the prompt before its first token. The other has no queue wait and takes 0.4 seconds to start.",
+    "prompt": "Which comparison would you report for the user experience?",
+    "choices": [
+     {
+      "text": "Both start in 0.4 s and write at 24 tokens/s",
+      "why": "This drops the queue wait from the first user's experience."
+     },
+     {
+      "text": "Starts take 2 s and 0.4 s, both write at 24 tokens/s",
+      "why": "The first chat also spends 0.4 seconds processing the prompt."
+     },
+     {
+      "text": "Starts take 2.4 s and 0.4 s, both write at 24 tokens/s",
+      "why": "Time to first token includes queueing and prompt processing. Decode speed is measured separately.",
+      "best": true
+     },
+     {
+      "text": "Starts take 2.4 s and 0.4 s, the first writes slower",
+      "why": "A longer initial wait does not change the measured writing rate here."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.6-post-2",
+    "scenario": "An interviewer asks you to size a coding assistant for 360 concurrent chats. Memory fits 24 chats per GPU. In a realistic load test, 18 meet both speed targets. At 20, writing gets too slow. Keep 3 spare GPUs.",
+    "prompt": "Which plan can you defend with these results?",
+    "choices": [
+     {
+      "text": "18 GPUs, using 24 chats each plus spares",
+      "why": "Memory fit does not establish that 24 chats meet the speed targets."
+     },
+     {
+      "text": "23 GPUs, using 18 chats each plus spares",
+      "why": "360 ÷ 18 gives 20 serving GPUs. Add 3 spares.",
+      "best": true
+     },
+     {
+      "text": "21 GPUs, using 20 chats each plus spares",
+      "why": "The test already shows slow writing at 20 chats per GPU."
+     },
+     {
+      "text": "20 GPUs, using 18 chats each including spares",
+      "why": "All 20 GPUs are needed for peak traffic. None remain as spares."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.6-post-3",
+    "scenario": "On call, you see active replies pause whenever a user uploads a long product catalogue. The GPU reads the entire catalogue in one step. Memory has room.",
+    "prompt": "Which change most directly addresses these pauses on the same GPU?",
+    "choices": [
+     {
+      "text": "Lower the chat limit and read each catalogue in one go",
+      "why": "Fewer chats may be affected, but the long read can still block their next tokens."
+     },
+     {
+      "text": "Raise the batch limit and admit more chats during uploads",
+      "why": "More concurrent chats do not break up the blocking read."
+     },
+     {
+      "text": "Draft more answer tokens with a smaller model during decode",
+      "why": "Speculative decoding targets writing speed. The pause occurs while reading."
+     },
+     {
+      "text": "Read in chunks and run decode steps between chunks",
+      "why": "Chunked prefill lets active replies progress. Test chunk sizes because the upload user's first token may arrive later.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-5.6-post-4",
+    "scenario": "Your model server logs 'preempted ... not enough KV cache space'. Replies pause under load. Both the number of active chats and their token counts vary widely.",
+    "prompt": "Which change tackles both sources of memory pressure?",
+    "choices": [
+     {
+      "text": "Cap active chats and total tokens per chat",
+      "why": "Both affect KV cache use. Extra requests may queue, so track queue length.",
+      "best": true
+     },
+     {
+      "text": "Cap active chats and track GPU busy time",
+      "why": "One long chat can still consume a large share of the cache."
+     },
+     {
+      "text": "Cap prompt tokens and raise the chat limit",
+      "why": "Generated tokens also use cache, and more active chats can increase pressure."
+     },
+     {
+      "text": "Cap answer tokens and track queue length",
+      "why": "Long prompts and too many active chats can still fill the cache."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.6-post-5",
+    "scenario": "A team proposes switching a support model from 16 bits to 4 bits. Memory use falls. Overall test results stay at 270 out of 300, but Hindi results fall from 56 to 47 out of 60. The product requires at least 54 Hindi answers to pass.",
+    "prompt": "The design review recommends rollout. Which flaw should you flag?",
+    "choices": [
+     {
+      "text": "The review needs a larger batch to verify Hindi quality",
+      "why": "Batch size affects serving performance. The quality test already shows a missed target."
+     },
+     {
+      "text": "The review assumes smaller weights reduce prompt length",
+      "why": "The proposal reports lower memory use. It makes no claim about prompt length."
+     },
+     {
+      "text": "The overall score hides a failed Hindi quality target",
+      "why": "47 is below 54. Quantization saves memory here, but the Hindi result blocks rollout.",
+      "best": true
+     },
+     {
+      "text": "The review should use writing speed to score Hindi answers",
+      "why": "Fast output cannot establish whether a Hindi answer is accurate."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-5.6-est-1",
+    "prompt": "How many equal-sized chats fit on one GPU by memory alone?",
+    "given": [
+     "GPU memory is 40 GB. Use 1 GB = 1 billion bytes.",
+     "The model has 9 billion weights at 2 bytes each.",
+     "Other work takes 4 GB. Each chat needs 1.5 GB of KV cache."
+    ],
+    "unit": "chats",
+    "answer": 12,
+    "tolerance": 0.05,
+    "working": [
+     "Model memory = 9 billion × 2 bytes = 18 GB.",
+     "KV cache space = 40 − 18 − 4 = 18 GB.",
+     "18 ÷ 1.5 = 12 chats. A load test may set a lower limit."
+    ]
+   },
+   {
+    "id": "adv-5.6-est-2",
+    "prompt": "How many GPUs should be ready for the peak, including spares?",
+    "given": [
+     "Peak demand is 286 simultaneous chats.",
+     "Memory fits 16 chats per GPU. Load tests meet both speed targets at up to 13 chats per GPU.",
+     "Reserve 2 additional GPUs for failures and updates."
+    ],
+    "unit": "GPUs",
+    "answer": 24,
+    "tolerance": 0.05,
+    "working": [
+     "Use the tested capacity of 13 chats per GPU.",
+     "286 ÷ 13 = 22 serving GPUs.",
+     "22 + 2 = 24 GPUs including spares."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Set up a GPU for a shopping assistant",
+   "intro": "Match each serving decision to the job it handles.",
+   "given": "Shoppers send short questions, long catalogues and follow-up messages. A predictable sale brings a rush of chats.",
+   "rows": [
+    [
+     "length",
+     "count"
+    ],
+    [
+     "replace",
+     "read",
+     "reuse"
+    ],
+    [
+     "start"
+    ]
+   ],
+   "rowLabels": [
+    "Before admission",
+    "While serving",
+    "Before the sale"
+   ],
+   "slots": {
+    "length": {
+     "role": "Check that the prompt and planned reply fit the model's limit",
+     "answer": "context"
+    },
+    "count": {
+     "role": "Restrict how many chats run together on one GPU",
+     "answer": "seqs"
+    },
+    "replace": {
+     "role": "Admit a waiting chat as soon as a running one finishes",
+     "answer": "batch"
+    },
+    "read": {
+     "role": "Let active replies advance during a long catalogue read",
+     "answer": "chunks"
+    },
+    "reuse": {
+     "role": "Avoid rereading a returning shopper's history when queues are short",
+     "answer": "route"
+    },
+    "start": {
+     "role": "Have extra servers ready when the expected rush begins",
+     "answer": "warm"
+    }
+   },
+   "chips": [
+    {
+     "id": "seqs",
+     "label": "--max-num-seqs",
+     "does": "limiting concurrent sequences"
+    },
+    {
+     "id": "quant",
+     "label": "Weight quantization",
+     "does": "storing model weights in fewer bits"
+    },
+    {
+     "id": "warm",
+     "label": "Start GPUs early",
+     "does": "covering server startup time before a rush"
+    },
+    {
+     "id": "chunks",
+     "label": "Chunked prefill",
+     "does": "interleaving prompt chunks with decode steps"
+    },
+    {
+     "id": "context",
+     "label": "Context length check",
+     "does": "checking the combined input and output token budget"
+    },
+    {
+     "id": "draft",
+     "label": "Speculative decoding",
+     "does": "drafting tokens for a larger model to check"
+    },
+    {
+     "id": "batch",
+     "label": "Continuous batching",
+     "does": "refilling completed slots between token steps"
+    },
+    {
+     "id": "route",
+     "label": "Same-GPU routing",
+     "does": "reusing a chat's saved KV cache"
+    }
+   ],
+   "done": "The GPU can reuse chat history, keep replies moving and admit new work within tested limits."
+  },
+  "canvas": {
+   "title": "Save summaries without slowing live chat",
+   "brief": "Draw a service that accepts live chat requests and summary jobs. Live users need immediate model access. Background jobs must wait their turn. The worker should pull pending jobs from the queue when live traffic leaves capacity. Save each completed summary so work can resume after a pause without repeating finished jobs. Show the request and work paths.",
+   "parts": [
+    "client",
+    "server",
+    "queue",
+    "worker",
+    "model",
+    "database",
+    "cdn",
+    "replica"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "user",
+      "part": "client",
+      "x": 0.1,
+      "y": 0.25
+     },
+     {
+      "id": "app",
+      "part": "server",
+      "x": 0.38,
+      "y": 0.25
+     },
+     {
+      "id": "gpu",
+      "part": "model",
+      "x": 0.72,
+      "y": 0.25
+     },
+     {
+      "id": "jobs",
+      "part": "queue",
+      "x": 0.38,
+      "y": 0.7
+     },
+     {
+      "id": "runner",
+      "part": "worker",
+      "x": 0.72,
+      "y": 0.7
+     },
+     {
+      "id": "results",
+      "part": "database",
+      "x": 0.72,
+      "y": 0.9
+     }
+    ],
+    "edges": [
+     [
+      "user",
+      "app"
+     ],
+     [
+      "app",
+      "gpu"
+     ],
+     [
+      "app",
+      "jobs"
+     ],
+     [
+      "runner",
+      "jobs"
+     ],
+     [
+      "runner",
+      "gpu"
+     ],
+     [
+      "runner",
+      "results"
+     ]
+    ]
+   },
+   "why": {
+    "worker>database": "The worker saves each completed summary so finished work can be skipped on resume.",
+    "worker>model": "The worker requests summaries in batches and yields to live demand.",
+    "worker>queue": "The worker asks for pending jobs when live traffic leaves capacity.",
+    "server>queue": "The server puts background work in a waiting line.",
+    "server>model": "The server sends live questions for immediate processing.",
+    "client>server": "The client submits a live question or a summary request."
+   },
+   "done": "Live requests reach the model directly through the app. Background work can pause and resume from pending jobs."
+  },
+  "design": {
+   "title": "Serve an AI assistant during a ticket sale",
+   "brief": "Design GPU serving for a ticketing app. Explain how you will size the fleet, handle long venue guides and respond when queues grow.",
+   "constraints": [
+    "Expect 420 concurrent chats at 6 pm. A server takes 8 minutes to start.",
+    "At least 95% of chats need a first token within 1.5 seconds, then each needs at least 18 tokens/s.",
+    "Memory fits 28 regular chats per GPU. A peak load test meets both targets up to 21. Keep 2 extra GPUs.",
+    "The model supports 32,000 total tokens. Some guides use 26,000 input tokens and need room for 2,000 output tokens. The load test included this traffic mix."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Set the two speed checks",
+     "points": [
+      "Measure first-token time from submission, including queue wait. Check that p95 is at most 1.5 seconds.",
+      "Measure decode speed per chat against 18 tokens/s. Total GPU output can hide slow chats."
+     ]
+    },
+    {
+     "heading": "Size and start the fleet",
+     "points": [
+      "Use 21 tested chats per GPU. 420 ÷ 21 = 20 serving GPUs, plus 2 spares for a total of 22.",
+      "Start any additional servers by 5:52 pm so they can be ready at 6 pm. Start earlier for a buffer."
+     ]
+    },
+    {
+     "heading": "Keep long guides from stalling replies",
+     "points": [
+      "26,000 + 2,000 = 28,000 tokens, within 32,000. Check each request's combined budget and limit active chats and tokens.",
+      "Use continuous batching to refill slots. Interleave guide chunks with ongoing decode steps.",
+      "Test chunk sizes against both targets. Smaller chunks can delay the guide user's first token."
+     ]
+    },
+    {
+     "heading": "Handle an unexpected surge",
+     "points": [
+      "Watch queue length and add GPUs as waiting grows. Show users an estimated wait during startup.",
+      "Prefer the GPU holding a returning user's KV cache unless its queue makes rereading elsewhere faster."
+     ]
+    }
+   ],
+   "checklist": [
+    "I included queue wait in the first-token target.",
+    "I checked writing speed for each chat.",
+    "I used the load test to justify 22 GPUs and planned startup time.",
+    "I checked the combined token limit and explained chunk size trade-offs.",
+    "I explained how to handle a growing queue and returning chats."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"What if the GPU holding a user's chat history has a long queue?\"",
+    "answer": [
+     "Reusing the saved KV cache avoids reading the history again.",
+     "Compare that queue wait with the wait and reread time on another GPU. Switch if that gets the first token out sooner."
+    ],
+    "say": "I prefer the cached GPU while the time saved on reading outweighs the extra wait."
+   },
+   {
+    "q": "\"What if a smaller draft model guesses the next tokens poorly?\"",
+    "answer": [
+     "The larger model checks the draft tokens together. Rejected guesses waste work.",
+     "The draft model also needs memory. Test decode speed and usable chat capacity with real prompts before keeping it."
+    ],
+    "say": "I'd keep speculative decoding if the measured speed gain justifies the extra memory and wasted guesses."
+   },
+   {
+    "q": "\"What if traffic comes in short bursts and our GPUs sit idle most of the time?\"",
+    "answer": [
+     "Compare an external per-token service with running GPUs through idle periods. Include the work of logging, updates and safeguards.",
+     "Use real questions to compare cost per 1,000 answers, p95 first-token time and decode speed. Check whether data rules permit external processing."
+    ],
+    "say": "For bursty traffic I'd test an external service first if the data rules allow it, then compare both options on the same workload."
+   }
+  ],
+  "interview": [
+   "I start with peak concurrent chats and two user targets, the p95 time from sending a question to receiving the first token, including queue wait, and the tokens per second each chat gets after that.",
+   "I subtract model weights and other work from GPU memory, estimate how many chats fit in the remaining KV cache space, then load-test real prompt lengths and peak traffic to find the concurrency that meets both targets.",
+   "I use continuous batching to fill slots as chats finish, split long prompts into chunks so other replies keep moving, and test how chunk size affects the first token for someone sending a long prompt.",
+   "I divide peak chats by tested capacity, round up, add spares for failures and updates, start servers ahead of predictable peaks, and watch queue length so I can add capacity and show users a wait estimate during a surprise rush."
+  ],
+  "cheatsheet": {
+   "title": "GPU serving decisions to remember",
+   "points": [
+    "Measure p95 first-token time including queue wait, then decode tokens/s per chat.",
+    "Continuous batching refills slots as chats finish.",
+    "Chunked prefill protects active replies but may delay the long prompt's first token.",
+    "KV cache space = GPU memory − model weights − other work. Limit both chats and tokens.",
+    "Serving GPUs = peak chats ÷ tested chats per GPU, rounded up. Add spares and allow for startup.",
+    "Watch queue length. Reuse cached history when the time saved on reading outweighs the extra wait."
+   ]
+  }
+ },
+ "hi": {
+  "pre": [
+   {
+    "id": "adv-5.6-pre-1",
+    "scenario": "Ek travel assistant jawab shuru karne mein 6 seconds leta hai. Shuru hone ke baad words jaldi aate hain.",
+    "prompt": "Kaunsi measurement user ki dikkat sabse achchhe se dikhayegi?",
+    "choices": [
+     {
+      "text": "Send karne se lekar pehle token tak ka time",
+      "why": "Ismein sawaal bhejne ke baad ka poora intezaar aata hai.",
+      "best": true
+     },
+     {
+      "text": "Likhna shuru hone ke baad tokens per second",
+      "why": "Likhne ki speed pehle hi achchhi hai. Shuru ka wait ismein nahi dikhega."
+     },
+     {
+      "text": "Har jawab mein tokens ki average ginti",
+      "why": "Jawab ki length se pehle word ka wait pata nahi chalega."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.6-pre-2",
+    "scenario": "Ek GPU par 6 requests saath chalti hain. Paanch jaldi khatam ho jaati hain. Chhathi likhti rehti hai aur 12 requests baahar wait karti hain.",
+    "prompt": "Khaali slots ko jaldi kaam mein kaise laoge?",
+    "choices": [
+     {
+      "text": "Chhathe jawab ke khatam hone ka wait karo",
+      "why": "Requests wait karti rahengi aur paanch slots khaali rahenge."
+     },
+     {
+      "text": "Khaali slots mein waiting requests daalo",
+      "why": "Lamba jawab chalte hue bhi nayi requests shuru ho sakti hain.",
+      "best": true
+     },
+     {
+      "text": "Agla group chhote batches mein chalao",
+      "why": "Agla batch badalne se abhi ke slots khaali hi rahenge."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-5.6-post-1",
+    "scenario": "Interviewer tumhe do traces deta hai. Dono chats 24 tokens/s par likhti hain. Ek queue mein 2 seconds rukti hai, phir pehle token se pehle prompt process karne mein 0.4 seconds leti hai. Doosri bina queue wait ke 0.4 seconds mein shuru hoti hai.",
+    "prompt": "User experience ke liye tum kaunsa comparison report karoge?",
+    "choices": [
+     {
+      "text": "Dono 0.4 s mein shuru hoti hain aur 24 tokens/s par likhti hain",
+      "why": "Ismein pehle user ka queue wait chhoot gaya."
+     },
+     {
+      "text": "Start mein 2 s aur 0.4 s lagte hain, dono 24 tokens/s par likhti hain",
+      "why": "Pehli chat prompt process karne mein bhi 0.4 seconds leti hai."
+     },
+     {
+      "text": "Start mein 2.4 s aur 0.4 s lagte hain, dono 24 tokens/s par likhti hain",
+      "why": "Time to first token mein queue wait aur prompt processing dono aate hain. Decode speed alag naapte hain.",
+      "best": true
+     },
+     {
+      "text": "Start mein 2.4 s aur 0.4 s lagte hain, pehli chat dheere likhti hai",
+      "why": "Yahan shuru ka wait zyada hai, par measured writing speed dono ki same hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.6-post-2",
+    "scenario": "Interviewer tumse 360 concurrent chats ke liye coding assistant ka GPU count poochta hai. Memory mein 24 chats per GPU fit hoti hain. Realistic load test mein 18 chats tak dono speed targets poore hote hain. 20 par writing slow ho jaati hai. 3 spare GPUs rakho.",
+    "prompt": "In results ke basis par tum kaunsa plan defend karoge?",
+    "choices": [
+     {
+      "text": "18 GPUs, har GPU par 24 chats aur spares mila kar",
+      "why": "Memory mein fit hone se yeh prove nahi hota ki 24 chats par speed targets poore honge."
+     },
+     {
+      "text": "23 GPUs, har GPU par 18 chats aur spares mila kar",
+      "why": "360 ÷ 18 se 20 serving GPUs milte hain. 3 spares jodo.",
+      "best": true
+     },
+     {
+      "text": "21 GPUs, har GPU par 20 chats aur spares mila kar",
+      "why": "Test mein 20 chats per GPU par writing slow ho chuki hai."
+     },
+     {
+      "text": "20 GPUs, har GPU par 18 chats aur spares isi mein",
+      "why": "Peak traffic ke liye saare 20 GPUs lagenge. Spare koi nahi bachega."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.6-post-3",
+    "scenario": "On call tum dekhte ho ki lamba product catalogue upload hote hi active replies ruk jaate hain. GPU poora catalogue ek step mein padhta hai. Memory mein jagah hai.",
+    "prompt": "Isi GPU par in pauses ko seedha kaise kam karoge?",
+    "choices": [
+     {
+      "text": "Chat limit ghatao aur har catalogue ek baar mein padho",
+      "why": "Kam chats par asar padega, par lambi reading ab bhi unke agle tokens rok sakti hai."
+     },
+     {
+      "text": "Batch limit badhao aur upload ke waqt zyada chats lo",
+      "why": "Zyada concurrent chats lene se lambi reading tukdon mein nahi bategi."
+     },
+     {
+      "text": "Decode mein chhote model se zyada answer tokens draft karao",
+      "why": "Speculative decoding writing speed ke liye hai. Pause reading ke waqt aa raha hai."
+     },
+     {
+      "text": "Chunks mein padho aur beech mein decode steps chalao",
+      "why": "Chunked prefill se active replies chalte rehte hain. Chunk size test karo kyunki upload karne wale ko pehla token late mil sakta hai.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-5.6-post-4",
+    "scenario": "Tumhare model server ke log mein 'preempted ... not enough KV cache space' aata hai. Load badhne par replies rukte hain. Active chats ki ginti aur unke token counts dono kaafi badalte hain.",
+    "prompt": "Kaunsa change memory pressure ki dono wajah sambhalega?",
+    "choices": [
+     {
+      "text": "Active chats aur har chat ke total tokens limit karo",
+      "why": "Dono KV cache use par asar daalte hain. Extra requests queue mein ja sakti hain, isliye queue length dekho.",
+      "best": true
+     },
+     {
+      "text": "Active chats limit karo aur GPU busy time dekho",
+      "why": "Ek lambi chat ab bhi cache ka bada hissa le sakti hai."
+     },
+     {
+      "text": "Prompt tokens limit karo aur chat limit badhao",
+      "why": "Generated tokens bhi cache lete hain aur zyada active chats se pressure badh sakta hai."
+     },
+     {
+      "text": "Answer tokens limit karo aur queue length dekho",
+      "why": "Lambe prompts aur bahut saari active chats ab bhi cache bhar sakti hain."
+     }
+    ]
+   },
+   {
+    "id": "adv-5.6-post-5",
+    "scenario": "Team support model ko 16 bits se 4 bits par laana chahti hai. Memory use ghata hai. Overall test result 300 mein se 270 hi hai, par Hindi result 60 mein se 56 se 47 ho gaya. Product ke liye kam se kam 54 Hindi answers pass hone chahiye.",
+    "prompt": "Design review mein rollout recommend hua hai. Tum kaunsi galti pakdoge?",
+    "choices": [
+     {
+      "text": "Hindi quality check karne ke liye review ko bada batch chahiye",
+      "why": "Batch size serving performance par asar daalta hai. Quality test mein target miss ho chuka hai."
+     },
+     {
+      "text": "Review maan raha hai ki chhote weights se prompt chhota hoga",
+      "why": "Proposal mein memory use kam hua hai. Prompt length ka koi claim nahi hai."
+     },
+     {
+      "text": "Overall score mein Hindi quality target ka miss hona chhup gaya",
+      "why": "47 ka score 54 se kam hai. Quantization se memory bachi, par Hindi result ki wajah se rollout rokna chahiye.",
+      "best": true
+     },
+     {
+      "text": "Review ko writing speed se Hindi answers ka score nikaalna chahiye",
+      "why": "Fast output se pata nahi chalta ki Hindi answer sahi hai ya nahi."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-5.6-est-1",
+    "prompt": "Sirf memory ke hisaab se ek GPU par kitni same-size chats fit hongi?",
+    "given": [
+     "GPU memory 40 GB hai. 1 GB = 1 billion bytes lo.",
+     "Model mein 9 billion weights hain, har weight 2 bytes ka hai.",
+     "Doosre kaam 4 GB lete hain. Har chat ko 1.5 GB KV cache chahiye."
+    ],
+    "unit": "chats",
+    "answer": 12,
+    "tolerance": 0.05,
+    "working": [
+     "Model memory = 9 billion × 2 bytes = 18 GB.",
+     "KV cache ki jagah = 40 − 18 − 4 = 18 GB.",
+     "18 ÷ 1.5 = 12 chats. Load test se limit aur kam nikal sakti hai."
+    ]
+   },
+   {
+    "id": "adv-5.6-est-2",
+    "prompt": "Spares mila kar peak ke liye kitne GPUs ready hone chahiye?",
+    "given": [
+     "Peak par 286 chats saath chalti hain.",
+     "Memory mein 16 chats per GPU fit hoti hain. Load test mein 13 chats per GPU tak dono speed targets poore hote hain.",
+     "Failures aur updates ke liye 2 extra GPUs rakho."
+    ],
+    "unit": "GPUs",
+    "answer": 24,
+    "tolerance": 0.05,
+    "working": [
+     "13 chats per GPU ki tested capacity lo.",
+     "286 ÷ 13 = 22 serving GPUs.",
+     "22 + 2 = spares mila kar 24 GPUs."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Shopping assistant ke liye GPU set karo",
+   "intro": "Har serving decision ko uske kaam se match karo.",
+   "given": "Shoppers chhote sawaal, lambe catalogues aur follow-up messages bhejte hain. Sale ke waqt chats ki bheed pehle se expected hai.",
+   "rows": [
+    [
+     "length",
+     "count"
+    ],
+    [
+     "replace",
+     "read",
+     "reuse"
+    ],
+    [
+     "start"
+    ]
+   ],
+   "rowLabels": [
+    "Request lene se pehle",
+    "Serve karte waqt",
+    "Sale se pehle"
+   ],
+   "slots": {
+    "length": {
+     "role": "Check karo ki prompt aur planned reply milkar model ki limit mein hain",
+     "answer": "context"
+    },
+    "count": {
+     "role": "Ek GPU par saath chalne wali chats ki ginti limit karo",
+     "answer": "seqs"
+    },
+    "replace": {
+     "role": "Ek chat khatam hote hi waiting chat ko jagah do",
+     "answer": "batch"
+    },
+    "read": {
+     "role": "Lamba catalogue padhte waqt active replies ko chalte rehne do",
+     "answer": "chunks"
+    },
+    "reuse": {
+     "role": "Queues chhoti hon toh wapas aane wale shopper ki history dobara padhne se bacho",
+     "answer": "route"
+    },
+    "start": {
+     "role": "Expected rush shuru hote hi extra servers ready rakho",
+     "answer": "warm"
+    }
+   },
+   "chips": [
+    {
+     "id": "seqs",
+     "label": "--max-num-seqs",
+     "does": "concurrent sequences limit karna"
+    },
+    {
+     "id": "quant",
+     "label": "Weight quantization",
+     "does": "model weights ko kam bits mein rakhna"
+    },
+    {
+     "id": "warm",
+     "label": "GPUs pehle chalao",
+     "does": "rush se pehle server ko start hone ka time dena"
+    },
+    {
+     "id": "chunks",
+     "label": "Chunked prefill",
+     "does": "prompt chunks ke beech decode steps chalana"
+    },
+    {
+     "id": "context",
+     "label": "Context length check",
+     "does": "input aur output ka combined token budget check karna"
+    },
+    {
+     "id": "draft",
+     "label": "Speculative decoding",
+     "does": "bade model ke check ke liye tokens draft karna"
+    },
+    {
+     "id": "batch",
+     "label": "Continuous batching",
+     "does": "token steps ke beech khaali slots phir bharna"
+    },
+    {
+     "id": "route",
+     "label": "Same-GPU routing",
+     "does": "chat ka saved KV cache dobara use karna"
+    }
+   ],
+   "done": "GPU chat history reuse kar sakta hai, replies chala sakta hai aur tested limits mein naya kaam le sakta hai."
+  },
+  "canvas": {
+   "title": "Live chat slow kiye bina summaries save karo",
+   "brief": "Aisi service draw karo jo live chat requests aur summary jobs leti hai. Live users ko turant model access chahiye. Background jobs apni baari ka wait karein. Live traffic ke baad capacity bache toh worker queue se pending jobs uthaye. Har completed summary save karo taaki pause ke baad ho chuka kaam dohraaye bina baaki kaam phir shuru ho sake. Request aur work ke paths dikhao.",
+   "parts": [
+    "client",
+    "server",
+    "queue",
+    "worker",
+    "model",
+    "database",
+    "cdn",
+    "replica"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "user",
+      "part": "client",
+      "x": 0.1,
+      "y": 0.25
+     },
+     {
+      "id": "app",
+      "part": "server",
+      "x": 0.38,
+      "y": 0.25
+     },
+     {
+      "id": "gpu",
+      "part": "model",
+      "x": 0.72,
+      "y": 0.25
+     },
+     {
+      "id": "jobs",
+      "part": "queue",
+      "x": 0.38,
+      "y": 0.7
+     },
+     {
+      "id": "runner",
+      "part": "worker",
+      "x": 0.72,
+      "y": 0.7
+     },
+     {
+      "id": "results",
+      "part": "database",
+      "x": 0.72,
+      "y": 0.9
+     }
+    ],
+    "edges": [
+     [
+      "user",
+      "app"
+     ],
+     [
+      "app",
+      "gpu"
+     ],
+     [
+      "app",
+      "jobs"
+     ],
+     [
+      "runner",
+      "jobs"
+     ],
+     [
+      "runner",
+      "gpu"
+     ],
+     [
+      "runner",
+      "results"
+     ]
+    ]
+   },
+   "why": {
+    "worker>database": "Worker har completed summary save karta hai taaki resume karte waqt hua kaam skip kar sake.",
+    "worker>model": "Worker batches mein summaries maangta hai aur live demand badhne par rukta hai.",
+    "worker>queue": "Live traffic ke baad capacity bache toh worker pending jobs maangta hai.",
+    "server>queue": "Server background work ko queue mein daalta hai.",
+    "server>model": "Server live sawaal turant process karne ke liye bhejta hai.",
+    "client>server": "Client live sawaal ya summary request bhejta hai."
+   },
+   "done": "Live requests app ke through seedha model tak jaati hain. Background work ruk sakta hai aur pending jobs se phir shuru ho sakta hai."
+  },
+  "design": {
+   "title": "Ticket sale ke waqt AI assistant serve karo",
+   "brief": "Ticketing app ke liye GPU serving design karo. Batao kitne GPUs rakhoge, lambi venue guides kaise sambhaloge aur queue badhne par kya karoge.",
+   "constraints": [
+    "6 pm par 420 concurrent chats expected hain. Server start hone mein 8 minutes lagte hain.",
+    "Kam se kam 95% chats ko 1.5 seconds mein pehla token chahiye, phir har chat ko kam se kam 18 tokens/s chahiye.",
+    "Memory mein 28 regular chats per GPU fit hoti hain. Peak load test mein 21 tak dono targets poore hote hain. 2 extra GPUs rakho.",
+    "Model 32,000 total tokens support karta hai. Kuch guides 26,000 input tokens leti hain aur 2,000 output tokens ki jagah chahiye. Load test mein yeh traffic mix tha."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Dono speed checks tay karo",
+     "points": [
+      "Submission se lekar pehle token tak ka time naapo, queue wait bhi jodo. Check karo ki p95 zyada se zyada 1.5 seconds ho.",
+      "Har chat ki decode speed 18 tokens/s ke against check karo. Total GPU output mein slow chats chhup sakti hain."
+     ]
+    },
+    {
+     "heading": "GPU count aur startup plan banao",
+     "points": [
+      "21 tested chats per GPU lo. 420 ÷ 21 = 20 serving GPUs, 2 spares mila kar total 22.",
+      "Extra servers 5:52 pm tak start kar do taaki 6 pm par ready ho sakein. Buffer ke liye aur pehle start karo."
+     ]
+    },
+    {
+     "heading": "Lambi guides se replies rukne se bachao",
+     "points": [
+      "26,000 + 2,000 = 28,000 tokens, jo 32,000 ke andar hain. Har request ka combined budget check karo aur active chats aur tokens limit karo.",
+      "Slots bharne ke liye continuous batching use karo. Guide ke chunks ke beech active chats ke decode steps chalao.",
+      "Chunk sizes ko dono targets par test karo. Chhote chunks se guide wale user ka pehla token late aa sakta hai."
+     ]
+    },
+    {
+     "heading": "Achaanak rush sambhalo",
+     "points": [
+      "Queue length dekho aur wait badhne par GPUs jodo. Startup ke waqt users ko estimated wait dikhao.",
+      "Returning user ke KV cache wale GPU ko prefer karo, jab tak uski queue ki wajah se doosre GPU par dobara padhna tez na ho."
+     ]
+    }
+   ],
+   "checklist": [
+    "Maine first-token target mein queue wait joda.",
+    "Maine har chat ki writing speed check ki.",
+    "Maine load test se 22 GPUs ka count samjhaya aur startup time plan kiya.",
+    "Maine combined token limit check ki aur chunk size ka trade-off samjhaya.",
+    "Maine badhti queue aur returning chats sambhalne ka tareeka bataya."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"Agar user ki chat history wale GPU par lambi queue ho toh kya karoge?\"",
+    "answer": [
+     "Saved KV cache reuse karne se history dobara nahi padhni padti.",
+     "Us queue wait ko doosre GPU ke wait aur reread time se compare karo. Doosri jagah pehla token jaldi mile toh switch karo."
+    ],
+    "say": "Main cached GPU tab tak prefer karunga jab tak reading mein bacha time extra wait se zyada hai."
+   },
+   {
+    "q": "\"Agar chhota draft model agle tokens ka andaaza aksar galat lagaaye toh?\"",
+    "answer": [
+     "Bada model draft tokens ek saath check karta hai. Reject hue guesses ki mehnat bekaar jaati hai.",
+     "Draft model ko bhi memory chahiye. Use rakhne se pehle real prompts par decode speed aur usable chat capacity test karo."
+    ],
+    "say": "Main speculative decoding tab rakhunga jab measured speed gain extra memory aur galat guesses ki mehnat ko justify kare."
+   },
+   {
+    "q": "\"Agar traffic chhote bursts mein aaye aur hamare GPUs zyada waqt khaali rahein toh?\"",
+    "answer": [
+     "External per-token service ko idle time mein bhi GPUs chalaane se compare karo. Logging, updates aur safeguards ka kaam bhi jodo.",
+     "Real sawaalon par 1,000 answers ka cost, p95 first-token time aur decode speed compare karo. Check karo ki data rules external processing allow karte hain ya nahi."
+    ],
+    "say": "Bursty traffic mein data rules allow karein toh main pehle external service test karunga, phir same workload par dono options compare karunga."
+   }
+  ],
+  "interview": [
+   "Main peak concurrent chats aur do user targets se shuru karunga, sawaal bhejne se lekar pehle token tak ka p95 time jismein queue wait bhi hai, aur uske baad har chat ko milne wale tokens per second.",
+   "Main GPU memory se model weights aur doosre kaam ki jagah ghataunga, bachi KV cache space mein kitni chats fit hongi iska estimate lagaunga, phir real prompt lengths aur peak traffic par load test karke dono targets meet karne wali concurrency nikaalunga.",
+   "Main chats khatam hote hi slots bharne ke liye continuous batching use karunga, lambe prompts ko chunks mein baantunga taaki baaki replies chalte rahein, aur test karunga ki chunk size se lambe prompt wale user ke pehle token par kya asar padta hai.",
+   "Main peak chats ko tested capacity se divide karke result round up karunga, failures aur updates ke liye spares jodunga, expected peak se pehle servers start karunga aur queue length dekhunga taaki achaanak rush mein capacity badha sakun aur users ko estimated wait dikha sakun."
+  ],
+  "cheatsheet": {
+   "title": "GPU serving ke faisle yaad rakho",
+   "points": [
+    "Queue wait mila kar p95 first-token time naapo, phir har chat ke decode tokens/s dekho.",
+    "Continuous batching chat khatam hote hi slot phir bharti hai.",
+    "Chunked prefill active replies ko chalne deti hai, par lambe prompt ka pehla token late ho sakta hai.",
+    "KV cache space = GPU memory − model weights − doosra kaam. Chats aur tokens dono limit karo.",
+    "Serving GPUs = peak chats ÷ tested chats per GPU, round up karke. Spares jodo aur startup ka time rakho.",
+    "Queue length dekho. Jab dobara padhne se bacha time extra wait se zyada ho toh cached history reuse karo."
+   ]
+  }
+ }
+}

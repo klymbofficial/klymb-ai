@@ -162,7 +162,7 @@ function Reveal({ c, ui, read, onRead }: { c: DayCopy; ui: Ui; read: boolean; on
 }
 
 /** The day's cheatsheet, point by point. */
-export function CheatsheetBlock({ c, ui }: { c: DayCopy; ui: Ui }) {
+export function CheatsheetBlock({ c, ui }: { c: Pick<DayCopy, "cheatsheet">; ui: Ui }) {
   return (
     <div>
       <h6 className="sd-h6 mb-2">{ui.cheatsheet} · {c.cheatsheet.title}</h6>
@@ -176,7 +176,7 @@ export function CheatsheetBlock({ c, ui }: { c: DayCopy; ui: Ui }) {
 }
 
 /** "Say it in 2 minutes": the interview script. */
-export function InterviewBlock({ c, ui }: { c: DayCopy; ui: Ui }) {
+export function InterviewBlock({ c, ui }: { c: Pick<DayCopy, "interview">; ui: Ui }) {
   return (
     <div>
       <h6 className="sd-h6 mb-2">{ui.interview}</h6>

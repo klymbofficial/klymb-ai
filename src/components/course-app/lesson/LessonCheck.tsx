@@ -19,6 +19,7 @@ const UI = {
     scenario: "Scenario", back: "Previous question", skip: "Skip", next: "Next", finish: "Finish", of: (n: number, t: number) => `${n} of ${t} correct`,
     passed: "Passed", passedBody: (next: boolean) => (next ? `Next lesson unlocked. Pass mark is ${PASS}%.` : `Pass mark is ${PASS}%.`),
     failed: "Not passed yet", failedBody: `You need ${PASS}% to unlock the next lesson. Rewatch the lesson, then retake the assessment.`,
+    missBody: "Read the answers below, then try again whenever you like.",
     answers: "Answers", answer: "Answer", yours: "You picked", skipped: "Skipped",
     rewatch: "Rewatch the lesson", rewatchFirst: "Watch the video again to unlock the retake.", continue: "Continue",
     tries: (n: number) => `Attempt ${n}`, passedWith: (n: number) => `Passed with ${n}%`, see: "See answers",
@@ -30,6 +31,7 @@ const UI = {
     scenario: "Scenario", back: "Pichhla sawaal", skip: "Skip", next: "Next", finish: "Finish", of: (n: number, t: number) => `${t} mein se ${n} sahi`,
     passed: "Pass", passedBody: (next: boolean) => (next ? `Agla lesson khul gaya. Pass mark ${PASS}% hai.` : `Pass mark ${PASS}% hai.`),
     failed: "Abhi pass nahi", failedBody: `Agla lesson kholne ke liye ${PASS}% chahiye. Lesson dobara dekho, phir assessment do.`,
+    missBody: "Neeche jawab padho, phir jab chaho dobara try karo.",
     answers: "Jawab", answer: "Jawab", yours: "Tumne chuna", skipped: "Skip kiya",
     rewatch: "Lesson dobara dekho", rewatchFirst: "Retake kholne ke liye video phir se dekho.", continue: "Aage chalo",
     tries: (n: number) => `Attempt ${n}`, passedWith: (n: number) => `${n}% se pass`, see: "Jawab dekho",
@@ -38,7 +40,7 @@ const UI = {
 };
 
 /** One question at a time, no feedback until the end, so the score is honest. */
-function Questions({ questions, lang, idx, busy, error, onIdx, onDone }: { questions: Question[]; lang: Lang; idx: number; busy: boolean; error: string; onIdx: (i: number) => void; onDone: (picks: number[]) => void }) {
+export function Questions({ questions, lang, idx, busy, error, onIdx, onDone }: { questions: Question[]; lang: Lang; idx: number; busy: boolean; error: string; onIdx: (i: number) => void; onDone: (picks: number[]) => void }) {
   const ui = UI[lang];
   const [picks, setPicks] = useState<number[]>([]);
   const q = questions[idx];
@@ -129,8 +131,8 @@ export function Answers({ questions, lang, picks }: { questions: Question[]; lan
   );
 }
 
-/** The score, the verdict, and every question with its answer explained. */
-function Results({ questions, lang, picks, hasNext, children }: { questions: Question[]; lang: Lang; picks: number[]; hasNext: boolean; children: React.ReactNode }) {
+/** The score, the verdict, and every question with its answer explained. `selfPaced`: nothing is locked behind this check, so a miss says only to look again. */
+export function Results({ questions, lang, picks, hasNext, selfPaced, children }: { questions: Question[]; lang: Lang; picks: number[]; hasNext: boolean; selfPaced?: boolean; children: React.ReactNode }) {
   const ui = UI[lang];
   const pct = checkPct(questions, picks);
   const shown = useCountUp(pct);
@@ -148,13 +150,13 @@ function Results({ questions, lang, picks, hasNext, children }: { questions: Que
           <span className="pb-1.5 text-[15px] font-bold whitespace-nowrap">{ui.of(right, questions.length)}</span>
         </div>
         <div className="flex flex-col gap-1.5">
-          <div className="relative grid grid-cols-5 gap-1">
+          <div className="relative grid gap-1" style={{ gridTemplateColumns: `repeat(${questions.length}, minmax(0, 1fr))` }}>
             {dots.map((d, k) => <span key={k} className={clsx("h-1.5 rounded-full transition-colors duration-400", d)} />)}
             <span aria-hidden="true" className="absolute top-[-5px] left-[calc(60%-1px)] h-4 w-0.5 bg-sd-bg" />
           </div>
           <span className="text-xs text-sd-n-300">{ui.passMark(PASS)}</span>
         </div>
-        <p className="m-0 max-w-[520px] text-[15px] leading-[1.45] text-pretty">{ok ? ui.passedBody(hasNext) : ui.failedBody}</p>
+        <p className="m-0 max-w-[520px] text-[15px] leading-[1.45] text-pretty">{ok ? ui.passedBody(hasNext) : selfPaced ? ui.missBody : ui.failedBody}</p>
         <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2.5">{children}</div>
       </div>
 

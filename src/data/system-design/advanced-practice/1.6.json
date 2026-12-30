@@ -1,0 +1,920 @@
+{
+ "en": {
+  "pre": [
+   {
+    "id": "adv-1.6-pre-1",
+    "scenario": "A college opens 80 lab slots. One script sends 300 requests while most students send one each. The site responds quickly.",
+    "prompt": "Which change gives students a fairer chance?",
+    "choices": [
+     {
+      "text": "Add more servers to handle the rush.",
+      "why": "The site is already fast. The script can still make far more attempts than a student."
+     },
+     {
+      "text": "Limit attempts per signed-in student.",
+      "why": "Repeated requests from one account will stop getting through once it reaches its limit.",
+      "best": true
+     },
+     {
+      "text": "Process requests in order of arrival.",
+      "why": "The script can fill the front of the line before many students click."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.6-pre-2",
+    "scenario": "A photo app tells 8,000 phones to retry after 20 seconds. They all retry together and the app slows down again.",
+    "prompt": "How should each phone schedule its retry?",
+    "choices": [
+     {
+      "text": "Wait 20 seconds plus a small random delay.",
+      "why": "Each phone respects the wait and the retries spread out.",
+      "best": true
+     },
+     {
+      "text": "Wait exactly 30 seconds before trying again.",
+      "why": "A longer common wait moves the same rush to a later time."
+     },
+     {
+      "text": "Retry at a random time within 10 seconds.",
+      "why": "Every phone would retry before the requested 20 seconds have passed."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-1.6-post-1",
+    "scenario": "An interviewer asks you to cap refund submissions at 6 per account in any 60 seconds. Even one extra submission breaks the rule.",
+    "prompt": "Which approach meets the requirement?",
+    "choices": [
+     {
+      "text": "Reset an account counter at each minute boundary.",
+      "why": "Six requests on either side of the reset can put 12 through in a few seconds."
+     },
+     {
+      "text": "Weight the previous minute's count by its overlap.",
+      "why": "The estimate can miss a cluster near the end of the previous minute."
+     },
+     {
+      "text": "Track accepted timestamps in a sliding window.",
+      "why": "At each attempt, count actual acceptances still inside the last 60 seconds. Reject if six remain.",
+      "best": true
+     },
+     {
+      "text": "Refill a six-token bucket every 10 seconds by one.",
+      "why": "A full bucket admits six immediately. A refill can admit a seventh within the same 60 seconds."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.6-post-2",
+    "scenario": "An interviewer shows you a coworking app. Members share one public IP, visitors can browse before login, and each partner has an API key.",
+    "prompt": "How would you assign limits to members, visitors and partners, in that order?",
+    "choices": [
+     {
+      "text": "Shared IP, looser IP limit, partner API key.",
+      "why": "One active member could use up the allowance for everyone on that network."
+     },
+     {
+      "text": "User ID, looser IP limit, partner API key.",
+      "why": "Members get separate allowances, visitors have a usable identifier, and each partner has its own quota.",
+      "best": true
+     },
+     {
+      "text": "User ID, signed-in user ID, partner API key.",
+      "why": "Visitors have yet to log in, so the second check lacks its identifier."
+     },
+     {
+      "text": "User ID, looser IP limit, shared partner counter.",
+      "why": "One busy partner could exhaust the allowance for every other partner."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.6-post-3",
+    "scenario": "On call, you see Redis timeouts across a learning app that runs on multiple servers. Course search can tolerate extra traffic under local limits. OTP checks must stop if attempts cannot be counted reliably.",
+    "prompt": "Which fallback should you activate?",
+    "choices": [
+     {
+      "text": "Pause search and apply local limits to OTP checks.",
+      "why": "Separate servers can admit extra OTP attempts, and search goes offline unnecessarily."
+     },
+     {
+      "text": "Use separate local limits for search and OTP checks.",
+      "why": "Local counts can protect search, but they cannot enforce a shared OTP allowance across servers."
+     },
+     {
+      "text": "Pause both search and OTP checks until Redis recovers.",
+      "why": "This protects OTP checks but cuts off search even though it can run with local limits."
+     },
+     {
+      "text": "Keep local limits on search and pause OTP checks.",
+      "why": "Search fails open at the shared limiter with local protection. OTP verification fails closed.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-1.6-post-4",
+    "scenario": "During a furniture sale, payment latency triples. The payment service asks checkout to send less work. Buyers are within their personal limits and a waiting room is active.",
+    "prompt": "Which action directly responds to the payment signal?",
+    "choices": [
+     {
+      "text": "Admit fewer buyers from the waiting room.",
+      "why": "This is backpressure. Slower admission reduces the new work reaching payments.",
+      "best": true
+     },
+     {
+      "text": "Disable product recommendations on the sale page.",
+      "why": "This saves optional work but does not directly reduce the flow into payments."
+     },
+     {
+      "text": "Increase the number of active checkout servers.",
+      "why": "More checkout capacity can send work faster to an already slow payment service."
+     },
+     {
+      "text": "Send buyers a 429 for exceeding personal limits.",
+      "why": "No buyer has exceeded the stated limit. The pressure comes from their combined traffic."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.6-post-5",
+    "scenario": "A design review shows this shared Redis flow for a cap of 8 uploads per minute. Read count, check count < 8, then increment and admit. Two servers read 7 together and both admit.",
+    "prompt": "Which change fixes the flaw that admitted upload number 9?",
+    "choices": [
+     {
+      "text": "Add the current minute to each user's Redis key.",
+      "why": "A minute key separates windows. Both servers can still read 7 in the same window."
+     },
+     {
+      "text": "Expire each counter after its minute has ended.",
+      "why": "Expiry clears old counters but leaves the gap between checking and updating."
+     },
+     {
+      "text": "Check and update together in one atomic Redis script.",
+      "why": "The second request sees the first update before deciding. At 8 it must stop.",
+      "best": true
+     },
+     {
+      "text": "Split the shared counters across Redis servers by user ID.",
+      "why": "This spreads storage and traffic. Two requests for the same user can still race on one server."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-1.6-est-1",
+    "prompt": "What recent request count does the sliding window counter estimate before the next request?",
+    "given": [
+     "The rolling window is 60 seconds. The current minute is 24 seconds old.",
+     "The previous minute had 15 accepted requests. The current minute has 4.",
+     "Weight the previous count by the fraction of that minute still inside the window."
+    ],
+    "unit": "requests",
+    "answer": 13,
+    "tolerance": 0.05,
+    "working": [
+     "The window includes 60 - 24 = 36 seconds of the previous minute.",
+     "The weighted count is 15 × 36 / 60 = 9.",
+     "Add 4 to get 13. Actual timestamps could give a different count."
+    ]
+   },
+   {
+    "id": "adv-1.6-est-2",
+    "prompt": "How long will the export queue take to drain?",
+    "given": [
+     "A saved queue starts with 720 reports and has room for all of them.",
+     "A leaky bucket sends 24 reports per second at a steady rate. No new reports arrive and there are no interruptions."
+    ],
+    "unit": "s",
+    "answer": 30,
+    "tolerance": 0.05,
+    "working": [
+     "Each second removes 24 reports from the queue.",
+     "720 / 24 = 30 seconds."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Control the rush for studio rentals",
+   "intro": "Match each job to the control that handles it. Use each selected chip once.",
+   "given": "A studio app opens reservations. People browse several rooms at once, reservation attempts have a strict rolling cap, and the confirmation printer needs evenly spaced jobs.",
+   "rows": [
+    [
+     "browse",
+     "reserve",
+     "print"
+    ],
+    [
+     "crowd",
+     "extras",
+     "reject"
+    ]
+   ],
+   "rowLabels": [
+    "Control requests",
+    "Handle overload"
+   ],
+   "slots": {
+    "browse": {
+     "role": "Allow a short burst of room previews after idle time",
+     "answer": "token"
+    },
+    "reserve": {
+     "role": "Enforce the exact cap in every rolling 60 seconds",
+     "answer": "sliding"
+    },
+    "print": {
+     "role": "Queue print jobs and release them at a steady rate",
+     "answer": "leaky"
+    },
+    "crowd": {
+     "role": "Give each early arrival one random place at opening",
+     "answer": "room"
+    },
+    "extras": {
+     "role": "Switch off optional room suggestions to protect checkout",
+     "answer": "degrade"
+    },
+    "reject": {
+     "role": "Refuse excess work immediately with 503 when capacity runs out",
+     "answer": "shed"
+    }
+   },
+   "chips": [
+    {
+     "id": "counter",
+     "label": "Sliding window counter",
+     "does": "estimating recent traffic from two counts"
+    },
+    {
+     "id": "leaky",
+     "label": "Leaky bucket",
+     "does": "sending queued work at a steady pace"
+    },
+    {
+     "id": "fixed",
+     "label": "Fixed window",
+     "does": "counting requests in separate clock minutes"
+    },
+    {
+     "id": "shed",
+     "label": "Load shedding",
+     "does": "rejecting excess requests when capacity runs out"
+    },
+    {
+     "id": "room",
+     "label": "Waiting room",
+     "does": "giving users a place in line and admitting small groups"
+    },
+    {
+     "id": "token",
+     "label": "Token bucket",
+     "does": "saving up a limited allowance for short bursts"
+    },
+    {
+     "id": "degrade",
+     "label": "Graceful degradation",
+     "does": "pausing optional features to protect essential work"
+    },
+    {
+     "id": "sliding",
+     "label": "Exact sliding window",
+     "does": "counting accepted requests by their actual timestamps"
+    }
+   ],
+   "done": "Previews can burst, reservations have a strict cap, and the printer gets steady work. Under pressure, control entry, pause extras and reject work that cannot fit."
+  },
+  "canvas": {
+   "title": "Protect a limited-edition store",
+   "brief": "Shoppers submit purchase requests. Filter attack traffic at the edge with a WAF, keep the origin hidden, check a shared Redis allowance at app entry and save accepted purchases. Use the cache symbol for Redis.",
+   "parts": [
+    "client",
+    "cdn",
+    "server",
+    "cache",
+    "database",
+    "queue",
+    "replica"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "buyer",
+      "part": "client",
+      "x": 0.12,
+      "y": 0.45
+     },
+     {
+      "id": "edge",
+      "part": "cdn",
+      "x": 0.37,
+      "y": 0.45
+     },
+     {
+      "id": "app",
+      "part": "server",
+      "x": 0.62,
+      "y": 0.45
+     },
+     {
+      "id": "limits",
+      "part": "cache",
+      "x": 0.62,
+      "y": 0.15
+     },
+     {
+      "id": "orders",
+      "part": "database",
+      "x": 0.88,
+      "y": 0.45
+     }
+    ],
+    "edges": [
+     [
+      "buyer",
+      "edge"
+     ],
+     [
+      "edge",
+      "app"
+     ],
+     [
+      "app",
+      "limits"
+     ],
+     [
+      "app",
+      "orders"
+     ]
+    ]
+   },
+   "why": {
+    "server>database": "The app saves a purchase after it passes the entry checks and purchase rules.",
+    "server>cache": "The app checks and updates the shared allowance atomically before expensive work.",
+    "cdn>server": "The origin accepts traffic only from the CDN so direct requests cannot bypass the edge checks.",
+    "client>cdn": "The public entry point absorbs large floods and filters known bad requests before they reach the origin network."
+   },
+   "done": "The edge protects the network. The app checks shared limits before it spends database capacity on a purchase."
+  },
+  "design": {
+   "title": "Design admission for a pottery workshop",
+   "brief": "A craft platform opens workshop enrolment at a published time. Sketch how you would handle browsing, the opening rush, enrolment attempts and a slow payment service. Include what users see when a request is refused.",
+   "constraints": [
+    "12,000 signed-in users arrive before opening for 240 places. Each user may reserve 1 place.",
+    "Across 6 app servers, accept at most 3 enrolment attempts per user in any 60 seconds.",
+    "Browsing may burst to 8 requests per user at once. Restore 1 token every 5 seconds.",
+    "Checkout can admit 40 users per second initially. Payments may ask for a reduction to 15."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Separate browsing from enrolment",
+     "points": [
+      "At app entry, use a user ID after login and a looser IP limit before login.",
+      "Give browsing a bucket capped at 8 tokens. Spend one per request and refill one every 5 seconds.",
+      "Enforce the one-place rule separately. A request cap does not limit how many places a request can reserve."
+     ]
+    },
+    {
+     "heading": "Share the strict limit",
+     "points": [
+      "Use one Redis sorted set per user for enrolment. Store each accepted request ID with its timestamp.",
+      "In one atomic step, remove expired entries, check the count and add the new request if fewer than 3 remain. Expire idle keys.",
+      "At the cap, return 429 with Retry-After based on when the oldest counted request leaves the window. Add a small random delay on the client."
+     ]
+    },
+    {
+     "heading": "Give early arrivals a fair turn",
+     "points": [
+      "At opening, give each waiting user one random position. Append later arrivals to the line.",
+      "Start with 40 admissions per second. Issue a short-lived pass when a user's turn comes.",
+      "On every enrolment request, check the waiting room record for authenticity, ownership and validity. A turn does not guarantee a place."
+     ]
+    },
+    {
+     "heading": "Respond to pressure and failures",
+     "points": [
+      "When payments ask for less work, reduce admission to 15 users per second.",
+      "Pause optional workshop suggestions. If capacity still runs out, reject excess work promptly with 503.",
+      "If Redis fails, keep browsing under local limits and pause enrolment. Keep a ready Redis copy to shorten the interruption."
+     ]
+    }
+   ],
+   "checklist": [
+    "I separated the attempt cap from the one-place rule.",
+    "I explained how all 6 servers enforce one rolling limit atomically.",
+    "I gave each early user one position and checked each pass on every request.",
+    "I reduced admission from 40 to 15 when payments slowed.",
+    "I explained 429, 503 and the Redis outage policy."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"What if storing every accepted timestamp uses too much memory?\"",
+    "answer": [
+     "Expire old records and split users across Redis servers if one server is too small.",
+     "Where an estimate is acceptable, add the current count to the overlapping fraction of the previous count.",
+     "Keep actual timestamps for strict rolling caps because the two counts hide when requests arrived."
+    ],
+    "say": "\"I'd first ask where we can tolerate a counting error before switching to the cheaper counter.\""
+   },
+   {
+    "q": "\"What if the network fills up before Redis sees the traffic?\"",
+    "answer": [
+     "Use a CDN to absorb large floods and a WAF at the edge to filter known bad requests.",
+     "Keep the origin address hidden and accept origin traffic from the CDN alone."
+    ],
+    "say": "\"The app limiter gets a chance to work once we handle the flood upstream.\""
+   },
+   {
+    "q": "\"What if 429 responses jump just after we tighten a limit?\"",
+    "answer": [
+     "Check whether normal users are hitting the new cap as well as looking for attack traffic.",
+     "For a proposed change, count would-be rejections before enforcing it and keep an alert on 429 volume.",
+     "Check that clients wait for Retry-After and add a small random delay."
+    ],
+    "say": "\"A 429 spike is a signal to investigate both traffic and the limit we chose.\""
+   }
+  ],
+  "interview": [
+   "I'd start by asking which actions need a strict cap, which can accept a burst and what we want to protect, then put the limiter at the entry point before expensive database work, using user IDs after login, looser IP limits before login and API keys for partners.",
+   "For strict submissions I'd keep accepted request IDs and timestamps in a shared Redis sorted set, remove old entries, check the count and add an allowed request in one atomic step, while browsing would use a token bucket so users can open several previews together.",
+   "When a user hits the cap I'd return 429 with Retry-After and have the client add a small random delay, and if Redis goes down I'd keep browsing available with local limits while pausing sensitive actions such as OTP checks and scarce reservations.",
+   "For a rush of real users I'd randomise the early queue once, verify a short-lived pass on every reservation and slow admissions when payments ask for relief, while a CDN and WAF would handle large attack traffic before it can overwhelm the origin network."
+  ],
+  "cheatsheet": {
+   "title": "Rate limits and overload decisions",
+   "points": [
+    "Limit early by user ID, looser IP before login, or partner API key. Cap quantities separately.",
+    "Fixed windows can admit twice the cap across a reset. Exact sliding windows keep timestamps. Two counters give an estimate.",
+    "Token buckets allow short bursts. Leaky buckets drain a bounded queue steadily and reject overflow.",
+    "Share counts, check and update atomically, and expire stale keys. Plan Redis failure behaviour per feature.",
+    "Use 429 with Retry-After for a rate cap. Add random retry delay. Use 503 to shed excess work under overload.",
+    "Filter floods at the edge. Queue real crowds fairly, slow admission on backpressure and pause optional features first."
+   ]
+  }
+ },
+ "hi": {
+  "pre": [
+   {
+    "id": "adv-1.6-pre-1",
+    "scenario": "College mein 80 lab slots khulte hain. Ek script 300 requests bhejti hai, jabki zyaadatar students ek-ek request bhejte hain. Site ka response fast hai.",
+    "prompt": "Kis change se students ko barabar mauka milega?",
+    "choices": [
+     {
+      "text": "Bheed sambhalne ke liye aur servers lagao.",
+      "why": "Site pehle hi fast hai. Script ab bhi ek student se kaafi zyaada attempts kar sakti hai."
+     },
+     {
+      "text": "Har logged-in student ke attempts limit karo.",
+      "why": "Ek account ki limit poori hote hi uski extra requests ruk jaayengi.",
+      "best": true
+     },
+     {
+      "text": "Requests ko aane ke order mein process karo.",
+      "why": "Kai students ke click karne se pehle hi script line mein aage ki jagah le sakti hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.6-pre-2",
+    "scenario": "Ek photo app 8,000 phones ko 20 seconds baad retry karne ko kehti hai. Sab ek saath retry karte hain aur app phir slow ho jaati hai.",
+    "prompt": "Har phone ko apna retry kaise schedule karna chahiye?",
+    "choices": [
+     {
+      "text": "20 seconds ruko aur thoda random delay jodo.",
+      "why": "Har phone poora wait karta hai aur retries alag-alag waqt par hoti hain.",
+      "best": true
+     },
+     {
+      "text": "Retry karne se pehle theek 30 seconds ruko.",
+      "why": "Sabka wait ek jitna badhaane se wahi bheed thodi der baad aayegi."
+     },
+     {
+      "text": "10 seconds ke andar kisi random waqt par retry karo.",
+      "why": "Har phone bataye gaye 20 seconds poore hone se pehle retry karega."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-1.6-post-1",
+    "scenario": "Interviewer kehta hai ki kisi bhi 60 seconds mein ek account se 6 tak refund submissions accept karo. Ek extra submission se bhi rule toot jaayega.",
+    "prompt": "Kaunsa approach requirement poori karega?",
+    "choices": [
+     {
+      "text": "Har naya minute shuru hote hi account counter reset karo.",
+      "why": "Reset ke dono taraf 6-6 requests aayi toh kuch seconds mein 12 pass ho sakti hain."
+     },
+     {
+      "text": "Pichhle minute ki count ko overlap ke hisaab se weight do.",
+      "why": "Pichhle minute ke end mein requests ek saath aayi hon toh estimate kam pad sakta hai."
+     },
+     {
+      "text": "Sliding window mein accepted requests ke timestamps rakho.",
+      "why": "Har attempt par pichhle 60 seconds ki actual accepted requests gino. Agar 6 abhi bhi hain toh reject karo.",
+      "best": true
+     },
+     {
+      "text": "6-token bucket mein har 10 seconds ek token jodo.",
+      "why": "Bhari bucket turant 6 requests le leti hai. Refill se unhi 60 seconds mein saatvi bhi ja sakti hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.6-post-2",
+    "scenario": "Interviewer tumhe ek coworking app dikhata hai. Members ka public IP ek hai, visitors login se pehle browse kar sakte hain aur har partner ki API key hai.",
+    "prompt": "Members, visitors aur partners ke liye isi order mein limits kis par lagaoge?",
+    "choices": [
+     {
+      "text": "Shared IP, thodi badi IP limit, partner API key.",
+      "why": "Ek active member poore network ka quota khatam kar sakta hai."
+     },
+     {
+      "text": "User ID, thodi badi IP limit, partner API key.",
+      "why": "Members ko alag quota milta hai, visitors ke liye IP kaam aata hai aur har partner ka apna quota hota hai.",
+      "best": true
+     },
+     {
+      "text": "User ID, logged-in user ID, partner API key.",
+      "why": "Visitors ne abhi login nahi kiya hai, isliye doosre check ke liye user ID nahi milegi."
+     },
+     {
+      "text": "User ID, thodi badi IP limit, shared partner counter.",
+      "why": "Ek busy partner baaki sab partners ka quota khatam kar sakta hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.6-post-3",
+    "scenario": "On call tumhe kai servers par chal rahi learning app mein Redis timeouts dikhte hain. Local limits ke saath course search thoda extra traffic sambhal sakti hai. Attempts reliably na gin pao toh OTP checks rokne hain.",
+    "prompt": "Kaunsa fallback chalu karoge?",
+    "choices": [
+     {
+      "text": "Search roko aur OTP checks par local limits lagao.",
+      "why": "Alag servers extra OTP attempts le sakte hain aur search bhi bina zaroorat band ho jaati hai."
+     },
+     {
+      "text": "Search aur OTP checks ke liye alag local limits lagao.",
+      "why": "Local counts search ko bacha sakti hain, par sab servers par ek shared OTP quota enforce nahi kar sakti."
+     },
+     {
+      "text": "Redis theek hone tak search aur OTP checks dono roko.",
+      "why": "OTP checks safe rahenge, par local limits ke saath chal sakne wali search bhi ruk jaayegi."
+     },
+     {
+      "text": "Search par local limits rakho aur OTP checks roko.",
+      "why": "Shared limiter par search fail open hoti hai aur local limits protection deti hain. OTP verification fail closed hota hai.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-1.6-post-4",
+    "scenario": "Furniture sale mein payment latency teen guna ho jaati hai. Payment service checkout se kam kaam bhejne ko kehti hai. Buyers apni limits ke andar hain aur waiting room chalu hai.",
+    "prompt": "Kaunsa action payment ke signal par seedha amal karega?",
+    "choices": [
+     {
+      "text": "Waiting room se kam buyers ko andar bhejo.",
+      "why": "Ye backpressure hai. Kam buyers aane se payments tak kam naya kaam pahunchega.",
+      "best": true
+     },
+     {
+      "text": "Sale page par product recommendations band karo.",
+      "why": "Isse optional kaam bachega, par payments mein aane wala kaam seedhe kam nahi hoga."
+     },
+     {
+      "text": "Active checkout servers ki ginti badha do.",
+      "why": "Zyaada checkout capacity se pehle hi slow payment service ko aur tezi se kaam mil sakta hai."
+     },
+     {
+      "text": "Personal limit paar karne ke liye buyers ko 429 bhejo.",
+      "why": "Kisi buyer ne apni limit paar nahi ki. Pressure sabke traffic ko mila kar ban raha hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.6-post-5",
+    "scenario": "Design review mein 8 uploads per minute ki limit ke liye shared Redis flow dikhta hai. Count padho, count < 8 check karo, phir increment karke allow karo. Do servers ek saath 7 padhte hain aur dono allow kar dete hain.",
+    "prompt": "Kis change se woh galti theek hogi jisne nauva upload allow kar diya?",
+    "choices": [
+     {
+      "text": "Har user ki Redis key mein current minute jodo.",
+      "why": "Minute wali key windows alag karti hai. Ek hi window mein dono servers ab bhi 7 padh sakte hain."
+     },
+     {
+      "text": "Har counter ko uska minute khatam hote hi expire karo.",
+      "why": "Expiry purane counters hataati hai, par check aur update ke beech ka gap rehta hai."
+     },
+     {
+      "text": "Ek atomic Redis script mein check aur update saath karo.",
+      "why": "Doosri request ko faisle se pehle pehla update dikh jaata hai. Count 8 par use rukna hoga.",
+      "best": true
+     },
+     {
+      "text": "User ID se shared counters ko kai Redis servers mein baanto.",
+      "why": "Isse storage aur traffic bant jaate hain. Ek user ki do requests ab bhi ek server par race kar sakti hain."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-1.6-est-1",
+    "prompt": "Agli request se pehle sliding window counter recent requests ka kya estimate dega?",
+    "given": [
+     "Rolling window 60 seconds ki hai. Current minute ke 24 seconds beet chuke hain.",
+     "Pichhle minute mein 15 requests accept hui thi. Current minute mein 4 hui hain.",
+     "Pichhle minute ka jitna hissa window mein bacha hai, usi fraction se uski count multiply karo."
+    ],
+    "unit": "requests",
+    "answer": 13,
+    "tolerance": 0.05,
+    "working": [
+     "Window mein pichhle minute ke 60 - 24 = 36 seconds bache hain.",
+     "Weighted count 15 × 36 / 60 = 9 hai.",
+     "4 jodo toh 13 milta hai. Actual timestamps se count alag aa sakti hai."
+    ]
+   },
+   {
+    "id": "adv-1.6-est-2",
+    "prompt": "Export queue khaali hone mein kitna waqt lagega?",
+    "given": [
+     "Saved queue mein shuru mein 720 reports hain aur sabke liye jagah hai.",
+     "Leaky bucket ek hi speed se 24 reports per second bhejti hai. Nayi reports nahi aati aur beech mein kaam nahi rukta."
+    ],
+    "unit": "s",
+    "answer": 30,
+    "tolerance": 0.05,
+    "working": [
+     "Har second queue se 24 reports nikalti hain.",
+     "720 / 24 = 30 seconds lagenge."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Studio rentals ki bheed sambhalo",
+   "intro": "Har kaam ke liye sahi control chuno. Har chuni hui chip ek baar use karo.",
+   "given": "Studio app mein reservations khulti hain. Log kai rooms ek saath dekhte hain, reservation attempts par strict rolling limit hai aur confirmation printer ko barabar gap par jobs chahiye.",
+   "rows": [
+    [
+     "browse",
+     "reserve",
+     "print"
+    ],
+    [
+     "crowd",
+     "extras",
+     "reject"
+    ]
+   ],
+   "rowLabels": [
+    "Requests sambhalo",
+    "Overload sambhalo"
+   ],
+   "slots": {
+    "browse": {
+     "role": "Thodi der idle rehne ke baad kai room previews ek saath aane do",
+     "answer": "token"
+    },
+    "reserve": {
+     "role": "Har rolling 60 seconds mein exact limit lagao",
+     "answer": "sliding"
+    },
+    "print": {
+     "role": "Print jobs line mein rakho aur ek hi speed se bhejo",
+     "answer": "leaky"
+    },
+    "crowd": {
+     "role": "Opening par pehle se aaye har user ko ek random jagah do",
+     "answer": "room"
+    },
+    "extras": {
+     "role": "Checkout bachaane ke liye optional room suggestions band karo",
+     "answer": "degrade"
+    },
+    "reject": {
+     "role": "Capacity khatam ho toh extra kaam turant 503 ke saath reject karo",
+     "answer": "shed"
+    }
+   },
+   "chips": [
+    {
+     "id": "counter",
+     "label": "Sliding window counter",
+     "does": "do counts se recent traffic ka andaaza lagaane ke liye"
+    },
+    {
+     "id": "leaky",
+     "label": "Leaky bucket",
+     "does": "queue ka kaam ek hi speed se bhejne ke liye"
+    },
+    {
+     "id": "fixed",
+     "label": "Fixed window",
+     "does": "har clock minute mein alag count rakhne ke liye"
+    },
+    {
+     "id": "shed",
+     "label": "Load shedding",
+     "does": "capacity khatam hone par extra requests reject karne ke liye"
+    },
+    {
+     "id": "room",
+     "label": "Waiting room",
+     "does": "users ko line mein jagah dekar chhote groups mein andar bhejne ke liye"
+    },
+    {
+     "id": "token",
+     "label": "Token bucket",
+     "does": "chhote bursts ke liye limited tokens jama karne ke liye"
+    },
+    {
+     "id": "degrade",
+     "label": "Graceful degradation",
+     "does": "zaroori kaam bachaane ke liye optional features rokne ke liye"
+    },
+    {
+     "id": "sliding",
+     "label": "Exact sliding window",
+     "does": "actual timestamps se accepted requests ginne ke liye"
+    }
+   ],
+   "done": "Previews ek saath aa sakte hain, reservations par strict limit hai aur printer ko ek speed se kaam milta hai. Pressure mein entry sambhalo, extras roko aur capacity se zyaada kaam reject karo."
+  },
+  "canvas": {
+   "title": "Limited-edition store ko overload se bachao",
+   "brief": "Shoppers purchase requests bhejte hain. Edge par WAF se attack traffic filter karo, origin chhupa kar rakho, app ki entry par shared Redis quota check karo aur accepted purchases save karo. Redis ke liye cache symbol use karo.",
+   "parts": [
+    "client",
+    "cdn",
+    "server",
+    "cache",
+    "database",
+    "queue",
+    "replica"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "buyer",
+      "part": "client",
+      "x": 0.12,
+      "y": 0.45
+     },
+     {
+      "id": "edge",
+      "part": "cdn",
+      "x": 0.37,
+      "y": 0.45
+     },
+     {
+      "id": "app",
+      "part": "server",
+      "x": 0.62,
+      "y": 0.45
+     },
+     {
+      "id": "limits",
+      "part": "cache",
+      "x": 0.62,
+      "y": 0.15
+     },
+     {
+      "id": "orders",
+      "part": "database",
+      "x": 0.88,
+      "y": 0.45
+     }
+    ],
+    "edges": [
+     [
+      "buyer",
+      "edge"
+     ],
+     [
+      "edge",
+      "app"
+     ],
+     [
+      "app",
+      "limits"
+     ],
+     [
+      "app",
+      "orders"
+     ]
+    ]
+   },
+   "why": {
+    "server>database": "Entry checks aur purchase rules pass hone ke baad app purchase save karti hai.",
+    "server>cache": "App mehenga kaam karne se pehle shared quota ko atomically check aur update karti hai.",
+    "cdn>server": "Origin sirf CDN ka traffic leta hai taaki direct requests edge checks bypass na kar sakein.",
+    "client>cdn": "Public entry point badi bheed sambhalta hai aur pehchaani hui galat requests ko origin network se pehle filter karta hai."
+   },
+   "done": "Edge network ko bachaata hai. App purchase par database capacity lagaane se pehle shared limits check karti hai."
+  },
+  "design": {
+   "title": "Pottery workshop ke liye entry design karo",
+   "brief": "Ek craft platform tay waqt par workshop enrolment kholta hai. Batao ki browsing, opening ki bheed, enrolment attempts aur slow payment service kaise sambhaloge. Request reject hone par user ko kya dikhega, ye bhi batao.",
+   "constraints": [
+    "Opening se pehle 12,000 logged-in users 240 places ke liye aate hain. Har user 1 place reserve kar sakta hai.",
+    "6 app servers ko mila kar kisi bhi 60 seconds mein har user ke zyaada se zyaada 3 enrolment attempts accept karo.",
+    "Browsing mein har user ki 8 requests ek saath aa sakti hain. Har 5 seconds mein 1 token waapas jodo.",
+    "Shuru mein checkout 40 users per second le sakta hai. Payments ise ghata kar 15 karne ko keh sakti hai."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Browsing aur enrolment ko alag rakho",
+     "points": [
+      "App entry par login ke baad user ID aur login se pehle thodi badi IP limit use karo.",
+      "Browsing bucket mein zyaada se zyaada 8 tokens rakho. Har request par ek kharch karo aur har 5 seconds mein ek jodo.",
+      "Ek place ka rule alag se lagao. Request limit se ye tay nahi hota ki ek request kitni places reserve kar sakti hai."
+     ]
+    },
+    {
+     "heading": "Strict limit sab servers par share karo",
+     "points": [
+      "Enrolment ke liye Redis mein har user ka ek sorted set rakho. Har accepted request ki ID aur timestamp save karo.",
+      "Ek atomic step mein purani entries hatao, count check karo aur 3 se kam bachi hon toh nayi request jodo. Idle keys expire karo.",
+      "Limit par 429 bhejo. Retry-After us waqt ke hisaab se do jab sabse purani counted request window se niklegi. Client thoda random delay bhi jode."
+     ]
+    },
+    {
+     "heading": "Jaldi aane waalon ko barabar mauka do",
+     "points": [
+      "Opening par har waiting user ko ek random position do. Baad mein aane waalon ko line ke end mein jodo.",
+      "40 users per second se shuru karo. Baari aane par user ko thodi der ke liye valid pass do.",
+      "Har enrolment request par waiting room record se check karo ki pass asli hai, usi user ka hai aur abhi valid hai. Baari milne se place pakki nahi hoti."
+     ]
+    },
+    {
+     "heading": "Pressure aur failures sambhalo",
+     "points": [
+      "Payments kam kaam maange toh entry ghata kar 15 users per second karo.",
+      "Optional workshop suggestions roko. Phir bhi capacity khatam ho jaaye toh extra requests turant 503 ke saath reject karo.",
+      "Redis fail ho toh local limits ke saath browsing chalao aur enrolment roko. Rukaawat chhoti rakhne ke liye Redis ki ready copy rakho."
+     ]
+    }
+   ],
+   "checklist": [
+    "Maine attempts ki limit aur ek place ka rule alag rakhe.",
+    "Maine bataya ki sab 6 servers ek rolling limit atomically kaise lagaate hain.",
+    "Maine har early user ko ek position di aur har request par pass check kiya.",
+    "Maine payments slow hone par entry 40 se ghata kar 15 kar di.",
+    "Maine 429, 503 aur Redis outage ki policy samjhaayi."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"Agar har accepted request ka timestamp rakhne mein bahut memory lage toh?\"",
+    "answer": [
+     "Purane records expire karo aur ek Redis server kam pade toh users ko kai servers mein baanto.",
+     "Jahaan estimate chale, current count mein pichhli count ka overlapping fraction jodo.",
+     "Strict rolling limits ke liye actual timestamps rakho kyunki do counts se requests ka exact waqt nahi pata chalta."
+    ],
+    "say": "\"Sasta counter lagaane se pehle main poochhunga ki kahaan count mein thoda farq chal sakta hai.\""
+   },
+   {
+    "q": "\"Agar traffic Redis tak pahunchne se pehle hi network bhar jaaye toh?\"",
+    "answer": [
+     "Badi bheed sambhalne ke liye CDN aur pehchaani hui galat requests filter karne ke liye edge par WAF lagao.",
+     "Origin address chhupa kar rakho aur origin par sirf CDN ka traffic lo."
+    ],
+    "say": "\"Pehle edge par bheed sambhaalenge, tab app limiter ko kaam karne ka mauka milega.\""
+   },
+   {
+    "q": "\"Agar limit tight karte hi 429 responses achaanak badh jaayein toh?\"",
+    "answer": [
+     "Attack traffic dekhne ke saath check karo ki normal users bhi nayi limit tak pahunch rahe hain kya.",
+     "Proposed change lagaane se pehle gino ki kitni requests reject hoti. 429 ki count par alert rakho.",
+     "Check karo ki clients Retry-After jitna ruk kar thoda random delay bhi jodte hain."
+    ],
+    "say": "\"429 ka spike aaye toh main traffic aur apni chuni hui limit dono check karunga.\""
+   }
+  ],
+  "interview": [
+   "Main pehle poochhunga ki kahaan strict limit chahiye, kahaan burst chal sakta hai aur humein kya bachaana hai, phir database ke mehenge kaam se pehle entry par limiter lagaunga, login ke baad user ID, login se pehle thodi badi IP limit aur partners ke liye API key use karunga.",
+   "Strict submissions ke liye main shared Redis sorted set mein accepted request IDs aur timestamps rakhunga, ek atomic step mein purani entries hataunga, count dekhunga aur allowed request jodunga, jabki browsing ke liye token bucket rakhunga taaki users kai previews ek saath khol sakein.",
+   "User ki limit poori ho toh main Retry-After ke saath 429 bhejunga aur client thoda random delay jodega, aur Redis band ho toh local limits se browsing chalaunga lekin OTP checks aur limited places ke reservations jaise sensitive actions rokunga.",
+   "Asli users ki bheed ke liye main opening par early users ka order ek baar random karunga, har reservation par short-lived pass check karunga aur payments ke signal par entry kam karunga, jabki CDN aur WAF bade attack ka traffic origin network tak pahunchne se pehle sambhaalenge."
+  ],
+  "cheatsheet": {
+   "title": "Rate limits aur overload ke faisle",
+   "points": [
+    "Entry par user ID, login se pehle thodi badi IP limit ya partner API key use karo. Quantity alag se limit karo.",
+    "Fixed window reset ke aas-paas double requests le sakti hai. Exact sliding window timestamps rakhti hai. Do counters se estimate milta hai.",
+    "Token bucket chhote bursts leti hai. Leaky bucket limited queue se ek speed par kaam bhejti hai aur overflow reject karti hai.",
+    "Counts share karo, check aur update atomically karo aur purani keys expire karo. Har feature ke liye Redis failure ka plan rakho.",
+    "Rate limit par Retry-After ke saath 429 do. Retry mein random delay jodo. Overload mein extra kaam rokne ke liye 503 do.",
+    "Bada flood edge par filter karo. Asli users ko fair line do, backpressure par entry ghatao aur pehle optional features roko."
+   ]
+  }
+ }
+}

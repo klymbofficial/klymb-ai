@@ -116,9 +116,9 @@ export function OfferProof({ english = false, advanced }: { english?: boolean; a
 
       {advanced && (
         <section aria-labelledby="sd-advanced" className="flex flex-col gap-3.5">
-          <p className={kicker}>Free bonus · launching soon</p>
+          <p className={kicker}>Free bonus · out now</p>
           <h2 id="sd-advanced" className={`${heading} scroll-mt-20`}>Join by {SD_OFFER.endsLabel}, get {ADVANCED_TITLE} free.</h2>
-          <p className="m-0 text-sm leading-[1.45] text-pretty text-[#d9cfc2]">{ADVANCED_SIZE}, for after the 21 days. {ADVANCED_LANGUAGE} It opens in your account when it launches. It’s separate from the daily schedule and the refund.</p>
+          <p className="m-0 text-sm leading-[1.45] text-pretty text-[#d9cfc2]">{ADVANCED_SIZE}, for after the 21 days. {ADVANCED_LANGUAGE} It opens in your account as soon as you join. It’s separate from the daily schedule and the refund.</p>
           <div className="flex flex-col gap-2.5">
             {ADVANCED_MODULES.map((m) => (
               <details key={m.title} className={`${card} group`}>

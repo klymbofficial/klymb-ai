@@ -1,0 +1,942 @@
+{
+ "en": {
+  "pre": [
+   {
+    "id": "adv-4.10-pre-1",
+    "scenario": "Your crawler has 12 workers. The next 60 links in its list point to one small museum website.",
+    "prompt": "How can you protect the museum site while keeping other work moving?",
+    "choices": [
+     {
+      "text": "Give each worker five museum links to fetch.",
+      "why": "The workers could still hit the museum at the same time."
+     },
+     {
+      "text": "Space out museum requests and fetch other sites meanwhile.",
+      "why": "The museum gets a break while workers use other available sites.",
+      "best": true
+     },
+     {
+      "text": "Pause every worker after each museum request finishes.",
+      "why": "This also delays work on unrelated sites that could accept requests."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.10-pre-2",
+    "scenario": "A recipe directory links to /pasta?campaign=mail and /pasta?campaign=app. The campaign field tracks clicks and does not change the recipe.",
+    "prompt": "How can you avoid downloading this recipe twice?",
+    "choices": [
+     {
+      "text": "Remove the campaign field before comparing the links.",
+      "why": "Both links then give the same address, so one fetch can serve both.",
+      "best": true
+     },
+     {
+      "text": "Compare the complete links before scheduling each download.",
+      "why": "The campaign values differ, so the complete links look distinct."
+     },
+     {
+      "text": "Download both recipes and compare their main text.",
+      "why": "This can catch repeated content after you have paid for both downloads."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-4.10-post-1",
+    "scenario": "An interviewer asks for a fresh seat count every 30 minutes for 2,400 workshops on one portal. Each request returns one count. The portal allows one request per second.",
+    "prompt": "Which proposal meets the portal's limit and explains the gap?",
+    "choices": [
+     {
+      "text": "Use two workers to make 1,200 requests each per round.",
+      "why": "Both workers share the portal's allowance of 1,800 requests per round."
+     },
+     {
+      "text": "Make 2,400 conditional requests to reduce the response size.",
+      "why": "An unchanged response can save bytes, but each check still uses a request."
+     },
+     {
+      "text": "Check 1,800 per round and request a batch API.",
+      "why": "Thirty minutes gives 1,800 seconds. A batch API could return several counts per request and close the 600-count gap.",
+      "best": true
+     },
+     {
+      "text": "Split the portal into four queues of 600 workshops each.",
+      "why": "Splitting the queue does not increase the site's request allowance."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.10-post-2",
+    "scenario": "An interviewer traces a new archive URL. Your Bloom filter says 'maybe seen'. Missing a new archive page is unacceptable.",
+    "prompt": "What should the crawler do next?",
+    "choices": [
+     {
+      "text": "Drop the URL and record a duplicate hit.",
+      "why": "A Bloom filter can flag a new URL as possibly seen."
+     },
+     {
+      "text": "Check the URL in the exact seen table.",
+      "why": "The table can settle whether the URL is already recorded before you skip it.",
+      "best": true
+     },
+     {
+      "text": "Run the URL through the same filter again.",
+      "why": "Repeating the same check on an unchanged filter gives the same uncertainty."
+     },
+     {
+      "text": "Fetch the page and compare its text hash.",
+      "why": "A text hash checks content after downloading. The table can settle the URL question before that work."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.10-post-3",
+    "scenario": "On call, you see HTTP 429 followed by ValueError at int(retry_after). The header contains a GMT date. After restart, the crawler immediately hits the same host.",
+    "prompt": "Which patch fixes both failures?",
+    "choices": [
+     {
+      "text": "Parse seconds and dates, then sleep in the current worker.",
+      "why": "Restarting the worker loses the wait held in memory."
+     },
+     {
+      "text": "Save numeric waits and retry unrecognised headers on another worker.",
+      "why": "A valid date still triggers an early retry against the same host."
+     },
+     {
+      "text": "Increase the download timeout and save the failed URL for retry.",
+      "why": "The host already replied. A longer timeout does not preserve its requested wait."
+     },
+     {
+      "text": "Parse both formats and persist the lane's next request time.",
+      "why": "Convert seconds or a date into a next request time. A replacement worker can honour that saved time.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-4.10-post-4",
+    "scenario": "Your crawl dashboard shows 90,000 new URLs from one travel site. Each filter click adds another segment to the path. Most results repeat the same trips.",
+    "prompt": "Which change bounds the work even if every URL is distinct?",
+    "choices": [
+     {
+      "text": "Cap link depth, URL length and pages per site.",
+      "why": "These limits stop long paths and bound the total work a site can generate.",
+      "best": true
+     },
+     {
+      "text": "Expand the seen table and use a larger Bloom filter.",
+      "why": "Distinct URLs can keep passing the duplicate check as new."
+     },
+     {
+      "text": "Compare trip text hashes and hide repeated search results.",
+      "why": "Hiding copies after fetching leaves the growing chain of links open."
+     },
+     {
+      "text": "Increase the wait between requests and shorten download timeouts.",
+      "why": "The crawl slows down but can still follow an unbounded sequence of quick responses."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.10-post-5",
+    "scenario": "A design review shows this sequence. Insert a unique URL into seen, commit, then create its crawl job. On rediscovery, the crawler skips URLs in seen.",
+    "prompt": "Which flaw can permanently lose a page after a crash?",
+    "choices": [
+     {
+      "text": "The unique rule can reject two workers racing on one URL.",
+      "why": "Rejecting the duplicate is useful. The winning insert still needs a matching job."
+     },
+     {
+      "text": "The page text hash is missing when the URL first arrives.",
+      "why": "The crawler needs the page text before it can compute that hash."
+     },
+     {
+      "text": "The URL can commit before its crawl job exists.",
+      "why": "A crash in that gap leaves a seen URL with no job. Save the URL and job together so both commit or neither does.",
+      "best": true
+     },
+     {
+      "text": "The worker has to check the seen table on rediscovery.",
+      "why": "The lookup exposes the incomplete record. The separate commits created it."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-4.10-est-1",
+    "prompt": "How many active sites do you need at minimum to sustain the target crawl rate?",
+    "given": [
+     "Fetch 540,000 pages in 3,600 seconds.",
+     "Each site can sustain one page every 2 seconds. All sites have enough work and workers are available."
+    ],
+    "unit": "sites",
+    "answer": 300,
+    "tolerance": 0.05,
+    "working": [
+     "540,000 / 3,600 = 150 pages per second.",
+     "One site gives 1 / 2 = 0.5 pages per second.",
+     "150 / 0.5 = 300 active sites at full rate."
+    ]
+   },
+   {
+    "id": "adv-4.10-est-2",
+    "prompt": "How much raw page data will one complete crawl store?",
+    "given": [
+     "Store 25 lakh pages averaging 80 KB each.",
+     "Use 1 GB = 1,000,000 KB. Ignore extra copies and metadata."
+    ],
+    "unit": "GB",
+    "answer": 200,
+    "tolerance": 0.05,
+    "working": [
+     "25 lakh = 2,500,000 pages.",
+     "2,500,000 × 80 = 200,000,000 KB.",
+     "200,000,000 / 1,000,000 = 200 GB."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Route a new tender notice",
+   "intro": "Match each job to the mechanism that handles it. Every new notice matters.",
+   "given": "A district portal links to a tender with a tracking tag. The filter reports 'maybe seen', but the exact record is absent.",
+   "rows": [
+    [
+     "clean",
+     "verify",
+     "commit"
+    ],
+    [
+     "rank",
+     "owner",
+     "pace"
+    ]
+   ],
+   "rowLabels": [
+    "Admit the link",
+    "Schedule the fetch"
+   ],
+   "slots": {
+    "clean": {
+     "role": "Strip the known click tracker before comparison",
+     "answer": "normalize"
+    },
+    "verify": {
+     "role": "Resolve the uncertain membership result",
+     "answer": "table"
+    },
+    "commit": {
+     "role": "Make the new address and job survive together",
+     "answer": "atomic"
+    },
+    "rank": {
+     "role": "Put widely linked notices ahead of less popular ones",
+     "answer": "priority"
+    },
+    "owner": {
+     "role": "Send all addresses from this host to one machine",
+     "answer": "hosthash"
+    },
+    "pace": {
+     "role": "Hold the next request until the site's wait ends",
+     "answer": "clock"
+    }
+   },
+   "chips": [
+    {
+     "id": "clock",
+     "label": "Lane timer",
+     "does": "enforcing a gap between site requests"
+    },
+    {
+     "id": "normalize",
+     "label": "URL normalization",
+     "does": "removing known tracking fields"
+    },
+    {
+     "id": "atomic",
+     "label": "Atomic write",
+     "does": "committing the URL and job together"
+    },
+    {
+     "id": "hosthash",
+     "label": "Hostname hash",
+     "does": "assigning a site's lane to a machine"
+    },
+    {
+     "id": "dns",
+     "label": "DNS cache",
+     "does": "reusing a site's IP lookup"
+    },
+    {
+     "id": "sim",
+     "label": "SimHash",
+     "does": "finding similar text across downloaded pages"
+    },
+    {
+     "id": "table",
+     "label": "Exact seen table",
+     "does": "confirming whether an address is recorded"
+    },
+    {
+     "id": "priority",
+     "label": "Priority queues",
+     "does": "ordering work by estimated importance"
+    }
+   ],
+   "done": "The tender has a durable job. Its priority sets its place in line, and the site timer decides when it can run."
+  },
+  "canvas": {
+   "title": "Draw the crawler's fetch loop",
+   "brief": "A worker must pull eligible jobs, fetch public pages, reuse DNS and robots answers, store page bodies and check discovered URLs against durable records. Show how it returns new work to the frontier. Treat the source as the public website and the queue as the frontier.",
+   "parts": [
+    "worker",
+    "queue",
+    "source",
+    "cache",
+    "database",
+    "objects",
+    "lb",
+    "cdn"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "frontier",
+      "part": "queue",
+      "x": 0.15,
+      "y": 0.5
+     },
+     {
+      "id": "fetch",
+      "part": "worker",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "web",
+      "part": "source",
+      "x": 0.85,
+      "y": 0.5
+     },
+     {
+      "id": "lookup",
+      "part": "cache",
+      "x": 0.5,
+      "y": 0.15
+     },
+     {
+      "id": "seen",
+      "part": "database",
+      "x": 0.2,
+      "y": 0.85
+     },
+     {
+      "id": "pages",
+      "part": "objects",
+      "x": 0.8,
+      "y": 0.85
+     }
+    ],
+    "edges": [
+     [
+      "fetch",
+      "frontier"
+     ],
+     [
+      "fetch",
+      "lookup"
+     ],
+     [
+      "fetch",
+      "web"
+     ],
+     [
+      "fetch",
+      "seen"
+     ],
+     [
+      "fetch",
+      "pages"
+     ]
+    ]
+   },
+   "why": {
+    "worker>objects": "The worker saves the page body before marking the job complete.",
+    "worker>database": "The worker verifies uncertain URLs and records each new URL with its job in one write transaction.",
+    "worker>source": "The worker requests robots.txt when needed and fetches permitted pages at the site's pace.",
+    "worker>cache": "The worker checks for reusable DNS answers and cached robots rules.",
+    "worker>queue": "The worker pulls eligible jobs and submits newly admitted work back to the frontier."
+   },
+   "done": "The queue represents scheduling. Its durable job records share a transaction with the seen table. Finish a fetch after the page and discovered links are saved."
+  },
+  "design": {
+   "title": "Design a crawler for public bus timetables",
+   "brief": "A travel app collects route timetables from transport portals. Explain which pages you can refresh, how you avoid duplicate routes and what happens if a worker fails.",
+   "constraints": [
+    "There are 30 portals with 6,000 route pages each. One request returns one page.",
+    "Each portal permits one request every 2 seconds, with at most one in flight.",
+    "Per portal, refresh 900 busy routes every hour and the remaining 5,100 every 6 hours.",
+    "A timetable may appear on 3 portals with different headers. A worker may stop mid-fetch."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Check the refresh budget",
+     "points": [
+      "One portal permits up to 3,600 / 2 = 1,800 requests per hour.",
+      "Spread the less busy routes evenly. Each hour needs 900 + 5,100 / 6 = 1,750 page requests per portal.",
+      "That leaves 50 requests per hour per portal. Slow replies, robots checks or backoff can consume the margin, so the target is conditional."
+     ]
+    },
+    {
+     "heading": "Choose the next page",
+     "points": [
+      "Start with known route directories. Give busy routes priority and spread the rest across six hourly groups.",
+      "Hash the hostname to assign one owner per lane. Check the lane's next request time and allow one in-flight request.",
+      "Respect cached robots rules. Pause that portal on a robots server error and back off on 429."
+     ]
+    },
+    {
+     "heading": "Handle repeated addresses and text",
+     "points": [
+      "Remove known tracking fields. Verify Bloom filter positives in the seen table when missing a route matters.",
+      "Save each unique new URL and its job together. Schedule planned revisits separately from new discovery.",
+      "Extract the timetable without portal headers and compare text hashes. Use SimHash to flag close matches for checking."
+     ]
+    },
+    {
+     "heading": "Recover a stopped lane",
+     "points": [
+      "Keep frontier copies and persist the lane's next request time. Transfer ownership after the old lease expires.",
+      "Save the page in object storage and save discovered links before marking the job finished.",
+      "An unfinished fetch may run again. Use the saved wait and duplicate checks during recovery."
+     ]
+    }
+   ],
+   "checklist": [
+    "I calculated the hourly budget for one portal and its spare capacity.",
+    "I explained when the refresh target could slip.",
+    "I separated page priority from site eligibility.",
+    "I handled duplicate URLs and repeated timetable text separately.",
+    "I explained how a new worker resumes without forgetting the wait."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"What if robots.txt returns a server error while the public pages still work?\"",
+    "answer": [
+     "If no usable cached rules are available, pause page fetches for that website.",
+     "Retry robots.txt later and keep other eligible lanes moving."
+    ],
+    "say": "\"I can't infer permission from a server error, so I'll pause that site and retry its rules later.\""
+   },
+   {
+    "q": "\"What if a route page changes twice in a row, then stays unchanged?\"",
+    "answer": [
+     "For an adaptive schedule, halve the interval after each change and double it after the unchanged check.",
+     "Keep intervals within the chosen minimum and maximum. Respect the site's next allowed request time.",
+     "Ask whether the page changed since the last fetch to save response bytes when supported."
+    ],
+    "say": "\"I'd revisit changing pages sooner and extend the gap for stable pages within the refresh limits.\""
+   },
+   {
+    "q": "\"What if a public link redirects to an address inside our network?\"",
+    "answer": [
+     "Check the resolved IP for the original link and each redirect target before fetching it.",
+     "Block internal network destinations. Keep a timeout on permitted downloads."
+    ],
+    "say": "\"I'll check each destination before sending a request and stop the redirect if it points inside our network.\""
+   }
+  ],
+  "interview": [
+   "I'd start with the required pages per second, estimate bandwidth and storage from average page size, then check whether enough distinct sites can serve that rate within their limits.",
+   "I'd seed the frontier with known URLs, rank important pages first and assign each host to one worker, which checks robots rules, spaces out requests and saves any longer wait requested through Retry-After.",
+   "For each discovered link, I'd remove tracking fields, verify uncertain Bloom filter results when coverage matters and save the unique URL with its job, then compare downloaded text for copies and cap depth, URL length and pages per site.",
+   "I'd save the page and its links before marking completion, let another worker take over after lease expiry using the saved site timer, and adjust revisit intervals within bounds based on how often each page changes."
+  ],
+  "cheatsheet": {
+   "title": "Web crawler design checks",
+   "points": [
+    "Size the crawl in pages per second, bytes per second and total bytes. Check each site's capacity separately.",
+    "Frontier priority chooses what matters. A per-host lane decides when a request can start.",
+    "Respect robots rules and back off on 429. Parse Retry-After as seconds or a date and save the next request time.",
+    "Normalize URLs, verify 'maybe seen' when coverage matters and commit each unique URL with its job.",
+    "Compare text hashes for copies and SimHash for near matches. Cap depth, URL length and pages per site.",
+    "Save pages and links before completion. Recover lanes after lease expiry and keep revisit intervals within bounds."
+   ]
+  }
+ },
+ "hi": {
+  "pre": [
+   {
+    "id": "adv-4.10-pre-1",
+    "scenario": "Tumhare crawler mein 12 workers hain. List ke agle 60 links ek hi chhoti museum website ke hain.",
+    "prompt": "Museum site ko overload se bacha kar baaki kaam kaise chalaoge?",
+    "choices": [
+     {
+      "text": "Har worker ko museum ke paanch links do.",
+      "why": "Saare workers phir bhi ek saath museum site ko hit kar sakte hain."
+     },
+     {
+      "text": "Museum requests mein gap rakho aur beech mein doosri sites padho.",
+      "why": "Museum site ko break milta hai aur workers doosri available sites padh lete hain.",
+      "best": true
+     },
+     {
+      "text": "Har museum request ke baad saare workers ko roko.",
+      "why": "Isse un doosri sites ka kaam bhi rukta hai jo requests le sakti hain."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.10-pre-2",
+    "scenario": "Ek recipe directory mein /pasta?campaign=mail aur /pasta?campaign=app ke links hain. Campaign field clicks track karti hai aur recipe nahi badalti.",
+    "prompt": "Is recipe ko do baar download karne se kaise bachoge?",
+    "choices": [
+     {
+      "text": "Links compare karne se pehle campaign field hatao.",
+      "why": "Dono links ka address ek ho jaata hai, toh ek fetch kaafi hai.",
+      "best": true
+     },
+     {
+      "text": "Har download schedule karne se pehle poore links compare karo.",
+      "why": "Campaign values alag hain, isliye poore links alag dikhenge."
+     },
+     {
+      "text": "Dono recipes download karke unka main text compare karo.",
+      "why": "Isse repeat content pakad loge, lekin tab tak dono downloads ho chuke honge."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-4.10-post-1",
+    "scenario": "Interviewer ek portal ki 2,400 workshops ka seat count har 30 minute mein refresh karna chahta hai. Ek request mein ek count milta hai. Portal ek second mein ek request leta hai.",
+    "prompt": "Kaunsa proposal portal ki limit maanta hai aur kami bhi samjhata hai?",
+    "choices": [
+     {
+      "text": "Do workers se har round mein 1,200 requests per worker bhejo.",
+      "why": "Dono workers ko portal ki 1,800 requests per round ki limit share karni hogi."
+     },
+     {
+      "text": "Response size ghataane ke liye 2,400 conditional requests bhejo.",
+      "why": "Unchanged response se bytes bach sakte hain, par har check mein ek request lagti hai."
+     },
+     {
+      "text": "Har round mein 1,800 check karo aur batch API maango.",
+      "why": "30 minute mein 1,800 seconds hain. Batch API ek request mein kai counts dekar 600 counts ki kami poori kar sakti hai.",
+      "best": true
+     },
+     {
+      "text": "Portal ko 600 workshops waali chaar queues mein baant do.",
+      "why": "Queue baantne se site ki request limit nahi badhti."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.10-post-2",
+    "scenario": "Interviewer ek naye archive URL ka flow dekh raha hai. Bloom filter bolta hai 'maybe seen'. Naya archive page chhootna manzoor nahi hai.",
+    "prompt": "Crawler ko ab kya karna chahiye?",
+    "choices": [
+     {
+      "text": "URL chhod do aur duplicate hit record karo.",
+      "why": "Bloom filter naye URL ko bhi 'maybe seen' bol sakta hai."
+     },
+     {
+      "text": "Exact seen table mein URL check karo.",
+      "why": "URL chhodne se pehle table se pakka pata chalega ki woh record hua hai ya nahi.",
+      "best": true
+     },
+     {
+      "text": "URL ko usi filter mein dobara check karo.",
+      "why": "Filter badla nahi hai toh dobara check karne par bhi wahi doubt rahega."
+     },
+     {
+      "text": "Page fetch karo aur uska text hash compare karo.",
+      "why": "Text hash download ke baad content check karta hai. URL ka sawaal table pehle hi suljha sakti hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.10-post-3",
+    "scenario": "On call tumhe HTTP 429 ke baad int(retry_after) par ValueError dikhta hai. Header mein GMT date hai. Restart ke turant baad crawler usi host ko phir hit karta hai.",
+    "prompt": "Kaunsa patch dono problems theek karega?",
+    "choices": [
+     {
+      "text": "Seconds aur date dono padho, phir current worker ko sleep karao.",
+      "why": "Worker restart hua toh memory mein rakha wait kho jaayega."
+     },
+     {
+      "text": "Numeric waits save karo aur jo headers samajh na aayein, unpar doosre worker se retry karo.",
+      "why": "Valid date aane par bhi usi host ko jaldi retry bhej doge."
+     },
+     {
+      "text": "Download timeout badhao aur failed URL ko retry ke liye save karo.",
+      "why": "Host jawab de chuka hai. Lamba timeout uska bataya hua wait save nahi karta."
+     },
+     {
+      "text": "Dono formats padho aur lane ka next request time save karo.",
+      "why": "Seconds ya date se next request time nikaalo. Naya worker bhi us saved time tak ruk sakta hai.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-4.10-post-4",
+    "scenario": "Crawl dashboard par ek travel site ke 90,000 naye URLs dikh rahe hain. Har filter click path mein ek aur segment jodta hai. Zyadaatar results mein wahi trips hain.",
+    "prompt": "Har URL alag ho tab bhi kaunsa change kaam ko limit mein rakhega?",
+    "choices": [
+     {
+      "text": "Link depth, URL length aur per-site pages par cap lagao.",
+      "why": "Ye limits lambe paths rokti hain aur site ka total kaam bhi baandh deti hain.",
+      "best": true
+     },
+     {
+      "text": "Seen table badhao aur bada Bloom filter use karo.",
+      "why": "Alag URLs duplicate check mein naye nikalte rahenge."
+     },
+     {
+      "text": "Trip text hashes compare karo aur repeat results chhupa do.",
+      "why": "Fetch ke baad copies chhupaane se badhti hui link chain nahi rukti."
+     },
+     {
+      "text": "Requests ka gap badhao aur download timeout chhota karo.",
+      "why": "Crawl slow hoga, par fast responses ki endless chain phir bhi chal sakti hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.10-post-5",
+    "scenario": "Design review mein ye sequence hai. Seen mein unique URL insert karo, commit karo, phir crawl job banao. URL dobara mile toh crawler seen dekh kar use chhod deta hai.",
+    "prompt": "Crash ke baad kis flaw se page hamesha ke liye chhoot sakta hai?",
+    "choices": [
+     {
+      "text": "Unique rule ek URL par race karte do workers mein se ek ko rok sakta hai.",
+      "why": "Duplicate rokna kaam ka hai. Jo insert hua hai uske saath job bhi chahiye."
+     },
+     {
+      "text": "URL pehli baar aane par page ka text hash maujood nahi hai.",
+      "why": "Hash nikaalne ke liye pehle crawler ko page ka text chahiye."
+     },
+     {
+      "text": "Crawl job banne se pehle URL commit ho sakta hai.",
+      "why": "Beech mein crash hua toh URL seen mein hoga par job nahi hogi. Dono ko saath save karo taaki dono commit hon ya koi bhi nahi.",
+      "best": true
+     },
+     {
+      "text": "URL dobara milne par worker ko seen table check karni padti hai.",
+      "why": "Lookup se adhoora record saamne aata hai. Woh alag commits ki wajah se bana tha."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-4.10-est-1",
+    "prompt": "Target crawl rate banaaye rakhne ke liye kam se kam kitni active sites chahiye?",
+    "given": [
+     "3,600 seconds mein 5,40,000 pages fetch karne hain.",
+     "Har site se har 2 seconds mein ek page mil sakta hai. Sab sites par kaafi kaam hai aur workers available hain."
+    ],
+    "unit": "sites",
+    "answer": 300,
+    "tolerance": 0.05,
+    "working": [
+     "5,40,000 / 3,600 = 150 pages per second.",
+     "Ek site se 1 / 2 = 0.5 pages per second milte hain.",
+     "Full rate par 150 / 0.5 = 300 active sites."
+    ]
+   },
+   {
+    "id": "adv-4.10-est-2",
+    "prompt": "Ek poora crawl kitna raw page data store karega?",
+    "given": [
+     "25 lakh pages store karo. Average size 80 KB hai.",
+     "1 GB = 10,00,000 KB lo. Extra copies aur metadata ko chhod do."
+    ],
+    "unit": "GB",
+    "answer": 200,
+    "tolerance": 0.05,
+    "working": [
+     "25 lakh = 25,00,000 pages.",
+     "25,00,000 × 80 = 20,00,00,000 KB.",
+     "20,00,00,000 / 10,00,000 = 200 GB."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Naye tender notice ka flow banao",
+   "intro": "Har kaam ko uske mechanism se match karo. Har naya notice zaroori hai.",
+   "given": "District portal par tender ka link tracking tag ke saath mila hai. Filter 'maybe seen' bolta hai, par exact record nahi mila.",
+   "rows": [
+    [
+     "clean",
+     "verify",
+     "commit"
+    ],
+    [
+     "rank",
+     "owner",
+     "pace"
+    ]
+   ],
+   "rowLabels": [
+    "Link ko list mein lo",
+    "Fetch schedule karo"
+   ],
+   "slots": {
+    "clean": {
+     "role": "Compare karne se pehle click tracking waala hissa hatao",
+     "answer": "normalize"
+    },
+    "verify": {
+     "role": "Pakka karo ki URL pehle record hua tha ya nahi",
+     "answer": "table"
+    },
+    "commit": {
+     "role": "Naya address aur job ek saath save karo",
+     "answer": "atomic"
+    },
+    "rank": {
+     "role": "Jin notices par zyada jagah se links aate hain, unhe pehle rakho",
+     "answer": "priority"
+    },
+    "owner": {
+     "role": "Is host ke saare addresses ek machine ko bhejo",
+     "answer": "hosthash"
+    },
+    "pace": {
+     "role": "Site ka wait khatam hone tak agli request roko",
+     "answer": "clock"
+    }
+   },
+   "chips": [
+    {
+     "id": "clock",
+     "label": "Lane timer",
+     "does": "site requests ke beech gap rakhne ke liye"
+    },
+    {
+     "id": "normalize",
+     "label": "URL normalization",
+     "does": "pehchaane hue tracking fields hataane ke liye"
+    },
+    {
+     "id": "atomic",
+     "label": "Atomic write",
+     "does": "URL aur job saath commit karne ke liye"
+    },
+    {
+     "id": "hosthash",
+     "label": "Hostname hash",
+     "does": "site ki lane ek machine ko dene ke liye"
+    },
+    {
+     "id": "dns",
+     "label": "DNS cache",
+     "does": "site ka IP lookup dobara use karne ke liye"
+    },
+    {
+     "id": "sim",
+     "label": "SimHash",
+     "does": "downloaded pages ka milta-julta text dhoondhne ke liye"
+    },
+    {
+     "id": "table",
+     "label": "Exact seen table",
+     "does": "address record hua hai ya nahi, ye check karne ke liye"
+    },
+    {
+     "id": "priority",
+     "label": "Priority queues",
+     "does": "importance ke hisaab se kaam ka order banaane ke liye"
+    }
+   ],
+   "done": "Tender ki job save ho gayi. Priority se uski jagah tay hoti hai aur site timer se pata chalta hai ki woh kab chal sakti hai."
+  },
+  "canvas": {
+   "title": "Crawler ka fetch loop banao",
+   "brief": "Worker ko eligible jobs leni hain, public pages fetch karne hain, DNS aur robots ke answers reuse karne hain, page bodies store karni hain aur mile hue URLs ko saved records se check karna hai. Dikhao ki naya kaam frontier mein kaise lautega. Source ko public website aur queue ko frontier maano.",
+   "parts": [
+    "worker",
+    "queue",
+    "source",
+    "cache",
+    "database",
+    "objects",
+    "lb",
+    "cdn"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "frontier",
+      "part": "queue",
+      "x": 0.15,
+      "y": 0.5
+     },
+     {
+      "id": "fetch",
+      "part": "worker",
+      "x": 0.5,
+      "y": 0.5
+     },
+     {
+      "id": "web",
+      "part": "source",
+      "x": 0.85,
+      "y": 0.5
+     },
+     {
+      "id": "lookup",
+      "part": "cache",
+      "x": 0.5,
+      "y": 0.15
+     },
+     {
+      "id": "seen",
+      "part": "database",
+      "x": 0.2,
+      "y": 0.85
+     },
+     {
+      "id": "pages",
+      "part": "objects",
+      "x": 0.8,
+      "y": 0.85
+     }
+    ],
+    "edges": [
+     [
+      "fetch",
+      "frontier"
+     ],
+     [
+      "fetch",
+      "lookup"
+     ],
+     [
+      "fetch",
+      "web"
+     ],
+     [
+      "fetch",
+      "seen"
+     ],
+     [
+      "fetch",
+      "pages"
+     ]
+    ]
+   },
+   "why": {
+    "worker>objects": "Worker job complete mark karne se pehle page body save karta hai.",
+    "worker>database": "Worker doubtful URLs check karta hai aur har naya URL uski job ke saath ek transaction mein save karta hai.",
+    "worker>source": "Worker zaroorat par robots.txt maangta hai aur site ke pace par allowed pages fetch karta hai.",
+    "worker>cache": "Worker saved DNS answers aur cached robots rules check karta hai.",
+    "worker>queue": "Worker eligible jobs leta hai aur naya approved kaam frontier mein wapas daalta hai."
+   },
+   "done": "Queue scheduling dikhati hai. Uske saved job records aur seen table ek hi transaction mein update hote hain. Page aur naye links save hone ke baad fetch complete karo."
+  },
+  "design": {
+   "title": "Public bus timetables ke liye crawler design karo",
+   "brief": "Ek travel app transport portals se route timetables jama karti hai. Samjhao ki kaunse pages refresh kar sakte ho, duplicate routes kaise hataoge aur worker fail hua toh kya hoga.",
+   "constraints": [
+    "30 portals hain aur har portal par 6,000 route pages hain. Ek request mein ek page milta hai.",
+    "Har portal har 2 seconds mein ek request leta hai. Ek waqt par zyada se zyada ek request chal sakti hai.",
+    "Har portal par 900 busy routes har ghante aur baaki 5,100 routes har 6 ghante mein refresh karo.",
+    "Ek timetable 3 portals par alag headers ke saath aa sakta hai. Worker fetch ke beech ruk sakta hai."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Refresh budget check karo",
+     "points": [
+      "Ek portal par har ghante zyada se zyada 3,600 / 2 = 1,800 requests ho sakti hain.",
+      "Kam busy routes ko barabar baanto. Har ghante per portal 900 + 5,100 / 6 = 1,750 page requests chahiye.",
+      "Har portal par har ghante 50 requests bachti hain. Slow replies, robots checks ya backoff se ye margin khatam ho sakta hai, isliye target conditions par depend karta hai."
+     ]
+    },
+    {
+     "heading": "Agla page chuno",
+     "points": [
+      "Known route directories se shuru karo. Busy routes ko priority do aur baaki ko chhe hourly groups mein baanto.",
+      "Hostname hash karke har lane ka ek owner rakho. Lane ka next request time dekho aur ek waqt par ek request bhejo.",
+      "Cached robots rules maano. Robots par server error aaye toh us portal ko roko aur 429 par gap badhao."
+     ]
+    },
+    {
+     "heading": "Repeat addresses aur text sambhaalo",
+     "points": [
+      "Known tracking fields hatao. Route chhootna manzoor nahi hai toh Bloom filter ke positives seen table mein check karo.",
+      "Har unique naya URL aur uski job saath save karo. Planned revisits ko naye links ki discovery se alag schedule karo.",
+      "Portal headers hata kar timetable nikaalo aur text hashes compare karo. Close matches ko check karne ke liye SimHash se flag karo."
+     ]
+    },
+    {
+     "heading": "Ruki hui lane ko recover karo",
+     "points": [
+      "Frontier ki copies rakho aur lane ka next request time save karo. Purani lease expire hone ke baad ownership transfer karo.",
+      "Job finished mark karne se pehle page object storage mein aur naye links unke records mein save karo.",
+      "Adhoora fetch dobara chal sakta hai. Recovery mein saved wait aur duplicate checks use karo."
+     ]
+    }
+   ],
+   "checklist": [
+    "Maine ek portal ka hourly budget aur bachi hui capacity nikaali.",
+    "Maine samjhaya ki refresh target kab miss ho sakta hai.",
+    "Maine page priority aur site ki eligibility alag rakhi.",
+    "Maine duplicate URLs aur repeat timetable text ko alag handle kiya.",
+    "Maine samjhaya ki naya worker saved wait ko dhyaan mein rakh kar kaise resume karega."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"Agar robots.txt par server error aaye par public pages chal rahe hon toh kya karoge?\"",
+    "answer": [
+     "Agar usable cached rules nahi hain toh us website ke page fetches rok do.",
+     "Baad mein robots.txt retry karo aur baaki eligible lanes chalaate raho."
+    ],
+    "say": "\"Server error ko permission nahi maan sakta, isliye us site ko rok kar baad mein rules phir check karunga.\""
+   },
+   {
+    "q": "\"Agar route page lagataar do baar badle aur phir same rahe toh kya karoge?\"",
+    "answer": [
+     "Adaptive schedule mein har change ke baad interval aadha karo aur unchanged check ke baad double karo.",
+     "Interval ko tay minimum aur maximum ke beech rakho. Site ka next allowed request time bhi maano.",
+     "Site support kare toh poochho ki pichhle fetch ke baad page badla hai ya nahi. Isse response bytes bach sakte hain."
+    ],
+    "say": "\"Badalte pages par jaldi wapas aaunga aur stable pages ka gap refresh limits ke andar badhaunga.\""
+   },
+   {
+    "q": "\"Agar public link hamare network ke andar ke address par redirect kare toh kya karoge?\"",
+    "answer": [
+     "Original link aur har redirect target ko fetch karne se pehle uska resolved IP check karo.",
+     "Internal network destinations block karo. Allowed downloads par timeout rakho."
+    ],
+    "say": "\"Har request bhejne se pehle destination check karunga aur internal network par jaane waala redirect rok dunga.\""
+   }
+  ],
+  "interview": [
+   "Main pehle required pages per second nikaalunga, average page size se bandwidth aur storage estimate karunga, phir dekhunga ki itni speed ke liye kaafi alag sites apni limits ke andar available hain ya nahi.",
+   "Main known URLs se frontier shuru karunga, important pages ko priority dunga aur har host ek worker ko doonga, jo robots rules check karega, requests mein gap rakhega aur Retry-After se mila lamba wait save karega.",
+   "Har naye link se tracking fields hataunga, coverage zaroori ho toh doubtful Bloom filter results verify karunga aur unique URL ko job ke saath save karunga, phir downloaded text ki copies check karunga aur depth, URL length aur per-site pages par cap lagaunga.",
+   "Completion mark karne se pehle page aur links save karunga, lease expire hone par doosra worker saved site timer ke saath kaam sambhaalega aur page kitni baar badalta hai uske hisaab se revisit interval limits ke andar adjust karunga."
+  ],
+  "cheatsheet": {
+   "title": "Web crawler design ke checks",
+   "points": [
+    "Pages per second, bytes per second aur total bytes nikaalo. Har site ki capacity alag check karo.",
+    "Frontier priority bataati hai kya zaroori hai. Per-host lane tay karti hai request kab shuru hogi.",
+    "Robots rules maano aur 429 par gap badhao. Retry-After ko seconds ya date ki tarah padho aur next request time save karo.",
+    "URLs normalize karo, coverage zaroori ho toh 'maybe seen' verify karo aur har unique URL uski job ke saath commit karo.",
+    "Copies ke liye text hashes aur near matches ke liye SimHash compare karo. Depth, URL length aur per-site pages par cap lagao.",
+    "Completion se pehle pages aur links save karo. Lease expiry ke baad lanes recover karo aur revisit intervals limits mein rakho."
+   ]
+  }
+ }
+}

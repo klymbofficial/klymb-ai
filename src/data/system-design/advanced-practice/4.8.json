@@ -1,0 +1,846 @@
+{
+ "en": {
+  "pre": [
+   {
+    "id": "adv-4.8-pre-1",
+    "scenario": "Two students open the same project report. One fixes the title. The other adds a diagram to the old copy and saves last.",
+    "prompt": "Which save method keeps both changes here?",
+    "choices": [
+     {
+      "text": "Replace the report with the last upload.",
+      "why": "The last upload still has the old title."
+     },
+     {
+      "text": "Apply each change to the shared report.",
+      "why": "The title fix and the diagram affect different parts. Both can stay.",
+      "best": true
+     },
+     {
+      "text": "Keep the larger of the two uploads.",
+      "why": "The diagram may make the old copy larger. Size tells you nothing about the title fix."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.8-pre-2",
+    "scenario": "A shared label reads BUS. You tap delete on S. Before your edit reaches another phone, someone adds A at the start on that phone.",
+    "prompt": "Positions start at 1. Which instruction removes S from ABUS?",
+    "choices": [
+     {
+      "text": "Delete the letter at position 3.",
+      "why": "Position 3 now holds U."
+     },
+     {
+      "text": "Delete the letter at position 2.",
+      "why": "That removes B. The new A shifted S forward."
+     },
+     {
+      "text": "Delete the letter at position 4.",
+      "why": "Adding one letter before S moved it from 3 to 4.",
+      "best": true
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-4.8-post-1",
+    "scenario": "An interviewer asks you to design shared field notes. Teams edit the same paragraphs offline for long stretches. The server may discard old edit history before they reconnect.",
+    "prompt": "Which approach best supports merging those edits?",
+    "choices": [
+     {
+      "text": "Use OT and fetch missing edits from the retained log.",
+      "why": "The required versions may already be gone. This OT recovery path then needs a separate copy to protect the work."
+     },
+     {
+      "text": "Keep the last uploaded copy of each shared paragraph.",
+      "why": "Two people can edit the same paragraph. One upload can wipe out the other's work."
+     },
+     {
+      "text": "Use a CRDT library and retain character IDs.",
+      "why": "Stable IDs let edits refer to characters even after positions move. The trade-off is extra data per character.",
+      "best": true
+     },
+     {
+      "text": "Give each device a local lock on its paragraph.",
+      "why": "A local lock cannot stop another offline device from editing the same paragraph."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.8-post-2",
+    "scenario": "An interviewer shows you an OT editor. At version 18 the text is PLOT. You delete T at position 4. The server first accepts an insertion of RE at the start. Positions start at 1.",
+    "prompt": "How should the server handle your delete on REPLOT?",
+    "choices": [
+     {
+      "text": "Shift the delete to 6 using the intervening insert.",
+      "why": "The operation was based on version 18. Two characters appeared before T, so its new position is 6.",
+      "best": true
+     },
+     {
+      "text": "Shift the delete to 5 for the one new version.",
+      "why": "One edit inserted two characters. Position 5 would remove O."
+     },
+     {
+      "text": "Keep the delete at 4 because it arrived later.",
+      "why": "Arrival order does not update the old position. Position 4 now holds L."
+     },
+     {
+      "text": "Drop the delete because its base version is old.",
+      "why": "The intervening edit is available. The server can adjust the position and preserve the deletion."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.8-post-3",
+    "scenario": "On call, you see an insert with ID p82 in the saved log. The session server crashed before the phone got a reply. The phone sends p82 again to the replacement server.",
+    "prompt": "How should the replacement handle the retry?",
+    "choices": [
+     {
+      "text": "Assign the retry a new ID and append it again.",
+      "why": "A new ID makes the same insertion look like a fresh edit."
+     },
+     {
+      "text": "Skip inserts with matching text from this phone.",
+      "why": "Someone can intentionally type the same text twice. Those edits would have different IDs."
+     },
+     {
+      "text": "Apply it again if the phone missed the reply.",
+      "why": "A missing reply does not mean the write failed. The log already contains p82."
+     },
+     {
+      "text": "Recognise p82 in the log and skip reapplying it.",
+      "why": "Recovery includes the saved insert. Checking its ID prevents the retry from adding another copy.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-4.8-post-4",
+    "scenario": "Support reports that a shared menu now says 'Serves 48'. Two editors independently replaced 2 with 4 and 8. Every screen shows 48 after syncing.",
+    "prompt": "What should you do about this incident?",
+    "choices": [
+     {
+      "text": "Replay the same edits to make the screens agree.",
+      "why": "The screens already agree. Replaying the same merge does not tell you the intended quantity."
+     },
+     {
+      "text": "Show edit history so the editors can fix the quantity.",
+      "why": "Both inserts survived, but the result may mean something neither editor intended. People can review and correct it.",
+      "best": true
+     },
+     {
+      "text": "Restore the old menu and discard the later edits.",
+      "why": "Restoring 2 may undo unrelated work and still leave the wrong quantity."
+     },
+     {
+      "text": "Switch to a CRDT to infer the intended quantity.",
+      "why": "A CRDT can make copies agree after the same changes arrive. It cannot decide which serving count people meant."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.8-post-5",
+    "scenario": "In a design review, a shared script editor stores plain text. Each new Yjs client runs text.insert(0, savedText). When two clients sync, the opening paragraph appears twice.",
+    "prompt": "Which change fixes the flaw in document loading?",
+    "choices": [
+     {
+      "text": "Save CRDT state on the server; clients load it with Y.applyUpdate.",
+      "why": "Each insert creates new character IDs. Loading the same saved state preserves the original identities across clients.",
+      "best": true
+     },
+     {
+      "text": "Run the initial text insertion once per client connection.",
+      "why": "Two clients still create two independent sets of characters."
+     },
+     {
+      "text": "Wait for the WebSocket to open before inserting saved text.",
+      "why": "Changing the timing leaves each client generating fresh IDs for the same text."
+     },
+     {
+      "text": "Remove any repeated paragraphs after merging all of the client updates.",
+      "why": "Some repetitions may be intentional. This also leaves the faulty loading path in place."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-4.8-est-1",
+    "prompt": "How many operations must the editor replay when this document opens?",
+    "given": [
+     "The document starts at version 0 and has 13,780 saved operations. Each adds one version.",
+     "A snapshot is saved after every 600 operations. Load the latest completed snapshot."
+    ],
+    "unit": "ops",
+    "answer": 580,
+    "tolerance": 0.05,
+    "working": [
+     "22 × 600 = 13,200. The next snapshot would be at 13,800.",
+     "13,780 - 13,200 = 580 operations to replay."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Trace a shared caption edit",
+   "intro": "Match each job to the step that handles it. Follow one edit from typing through a server crash.",
+   "given": "A writer adds a word to a live caption. Other writers are connected, and the session server may restart.",
+   "rows": [
+    [
+     "show",
+     "send"
+    ],
+    [
+     "allow",
+     "save",
+     "share"
+    ],
+    [
+     "resume"
+    ]
+   ],
+   "rowLabels": [
+    "Writer's phone",
+    "Session server",
+    "After a crash"
+   ],
+   "slots": {
+    "show": {
+     "role": "Show the word before a server reply arrives",
+     "answer": "local"
+    },
+    "send": {
+     "role": "Carry the small edit over a live connection",
+     "answer": "socket"
+    },
+    "allow": {
+     "role": "Check whether this writer may edit",
+     "answer": "permission"
+    },
+    "save": {
+     "role": "Make the accepted edit recoverable before sharing",
+     "answer": "append"
+    },
+    "share": {
+     "role": "Pass the saved edit to connected writers",
+     "answer": "broadcast"
+    },
+    "resume": {
+     "role": "Rebuild the session from recorded edits",
+     "answer": "replay"
+    }
+   },
+   "chips": [
+    {
+     "id": "broadcast",
+     "label": "Session broadcast",
+     "does": "distributing a recorded change to the other writers"
+    },
+    {
+     "id": "replay",
+     "label": "Log replay",
+     "does": "restoring saved edits on a replacement server"
+    },
+    {
+     "id": "socket",
+     "label": "WebSocket",
+     "does": "sending the phone's operation to the server"
+    },
+    {
+     "id": "permission",
+     "label": "Write permission check",
+     "does": "checking the writer's access before accepting an edit"
+    },
+    {
+     "id": "append",
+     "label": "Log append",
+     "does": "saving an accepted operation before others see it"
+    },
+    {
+     "id": "cursor",
+     "label": "Cursor memory",
+     "does": "tracking where people are typing temporarily"
+    },
+    {
+     "id": "local",
+     "label": "Local update",
+     "does": "displaying a change immediately on the writer's screen"
+    }
+   ],
+   "done": "The writer sees the word immediately. Others receive it after it is saved, so a replacement server can recover it."
+  },
+  "canvas": {
+   "title": "Route edits for a shared transcript",
+   "brief": "Writers use phones. Route writers of the same transcript to one session server. It must order edits and save them in a database log before sharing them. Draw the incoming edit path through storage.",
+   "parts": [
+    "client",
+    "lb",
+    "server",
+    "database",
+    "cache",
+    "cdn"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "phone",
+      "part": "client",
+      "x": 0.1,
+      "y": 0.5
+     },
+     {
+      "id": "router",
+      "part": "lb",
+      "x": 0.36,
+      "y": 0.5
+     },
+     {
+      "id": "editor",
+      "part": "server",
+      "x": 0.63,
+      "y": 0.5
+     },
+     {
+      "id": "log",
+      "part": "database",
+      "x": 0.9,
+      "y": 0.5
+     }
+    ],
+    "edges": [
+     [
+      "phone",
+      "router"
+     ],
+     [
+      "router",
+      "editor"
+     ],
+     [
+      "editor",
+      "log"
+     ]
+    ]
+   },
+   "why": {
+    "server>database": "The server checks write access and records the operation before broadcasting it.",
+    "lb>server": "Routing by transcript keeps its writers together for one edit order.",
+    "client>lb": "The phone connects with the transcript ID so the router can select its session."
+   },
+   "done": "One server orders this transcript's edits. The saved log lets another server resume after a crash."
+  },
+  "design": {
+   "title": "Design a shared live commentary editor",
+   "brief": "A sports app lets writers edit the same commentary line while fans read it live. Describe the edit path, recovery and reconnect behaviour. Explain your merge choice.",
+   "constraints": [
+    "8 writers usually stay online and can type at the same position.",
+    "15,000 fans have read access.",
+    "One phone reconnects with 6 pending edits based on version 120. The server is at 137.",
+    "Save a snapshot every 400 operations. The session server can crash after saving an edit."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Choose how to merge",
+     "points": [
+      "Use an OT library for mostly online writers. Show each edit locally and send its ID, base version and operation over WebSocket.",
+      "Order operations on one session server per commentary document. Transform positions against intervening edits and break same-position ties by server order."
+     ]
+    },
+    {
+     "heading": "Save and distribute",
+     "points": [
+      "Check write permission and operation IDs. Save each new accepted edit in the log before broadcasting.",
+      "Use separate servers to send updates to fans. Keep cursor positions in memory."
+     ]
+    },
+    {
+     "heading": "Reconnect the phone",
+     "points": [
+      "Fetch versions 121 through 137, covering 17 operations. Transform incoming edits against the 6 pending edits and adjust the pending edits against the incoming ones.",
+      "Apply the incoming edits locally and send the adjusted pending edits in order. If the required log is gone, preserve the writer's work in a separate copy."
+     ]
+    },
+    {
+     "heading": "Recover after a crash",
+     "points": [
+      "Load the latest snapshot and its version, then replay later operations. With snapshots complete on schedule, at most 399 operations remain.",
+      "Have the log reject writes using the old server's token. Use saved operation IDs to avoid repeating an edit on retry."
+     ]
+    }
+   ],
+   "checklist": [
+    "I explained how two inserts at the same position get an order.",
+    "I checked access and saved edits before sharing them.",
+    "I handled the 17 incoming and 6 pending edits in both directions.",
+    "I covered retries, stale server writes and snapshot recovery.",
+    "I separated fan traffic from the writers' session."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"What if two offline users insert after the same character in a CRDT?\"",
+    "answer": [
+     "Give each new character a unique ID using the editor ID and an increasing counter. Record which character it follows.",
+     "Use the same ID-based ordering rule on every device. Once each has the same changes, the copies agree."
+    ],
+    "say": "\"Both inserts can stay because every device resolves the tie using the same IDs and rule.\""
+   },
+   {
+    "q": "\"What if a writer presses Undo after someone else edits the line?\"",
+    "answer": [
+     "Find the writer's own operation and send its inverse as a new edit.",
+     "Account for intervening changes so the undo targets the writer's work. Restoring the whole old line could erase someone else's edit."
+    ],
+    "say": "\"I'd undo the writer's operation while preserving the other writer's change.\""
+   },
+   {
+    "q": "\"What if the app changes from shared text to a seating chart with movable, coloured tables?\"",
+    "answer": [
+     "Give each table an ID and store position and colour separately. A move and a colour change can both survive.",
+     "If two people move the same table and moving it back is easy, keep the last move received by the server. The earlier position is lost."
+    ],
+    "say": "\"I'd update each table by ID and use server arrival order for competing moves.\""
+   }
+  ],
+  "interview": [
+   "I'd first ask how long writers work offline and whether they edit the same text or independent items, because separate rows may be enough when losing an earlier change to one item is acceptable.",
+   "For mostly online text editing, I'd use an OT library, show each edit immediately, send a small versioned operation over WebSocket and let one session server order edits while clients also account for pending local changes.",
+   "I'd check write access, save each new operation before broadcasting, recognise retries by ID and recover from a versioned snapshot plus later log entries, keeping a separate copy if an offline writer needs history that's gone.",
+   "For long offline stretches, I'd use a CRDT library and persist its full state, accept the extra storage for character IDs and deletion marks, and show history so writers can fix a merged sentence that everyone sees but nobody meant."
+  ],
+  "cheatsheet": {
+   "title": "Collaborative editing essentials",
+   "points": [
+    "Show edits locally. Send small operations with unique IDs.",
+    "OT uses base versions, position adjustments and a fixed tie rule.",
+    "CRDTs use stable character IDs here. Save full state and watch storage growth.",
+    "Check access, log the edit, then broadcast. Deduplicate retries by ID.",
+    "Open from a versioned snapshot and replay later edits.",
+    "Matching screens can still show a mistake. Keep history visible."
+   ]
+  }
+ },
+ "hi": {
+  "pre": [
+   {
+    "id": "adv-4.8-pre-1",
+    "scenario": "Do students ek hi project report kholte hain. Ek title theek karta hai. Doosra purani copy mein diagram jodta hai aur baad mein save karta hai.",
+    "prompt": "Yahan kis tarah save karne se dono changes bachenge?",
+    "choices": [
+     {
+      "text": "Last upload se poori report badal do.",
+      "why": "Last upload mein abhi bhi purana title hai."
+     },
+     {
+      "text": "Shared report par dono changes alag se lagao.",
+      "why": "Title aur diagram alag jagah par hain. Dono changes reh sakte hain.",
+      "best": true
+     },
+     {
+      "text": "Dono uploads mein se badi file rakho.",
+      "why": "Diagram se purani copy badi ho sakti hai. Size se title fix ka pata nahi chalta."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.8-pre-2",
+    "scenario": "Shared label par BUS likha hai. Tum S delete karte ho. Tumhara edit doosre phone tak pahunchne se pehle koi us phone par shuru mein A jod deta hai.",
+    "prompt": "Positions 1 se shuru hoti hain. Kaunsi instruction ABUS se S hatayegi?",
+    "choices": [
+     {
+      "text": "Position 3 ka letter hatao.",
+      "why": "Ab position 3 par U hai."
+     },
+     {
+      "text": "Position 2 ka letter hatao.",
+      "why": "Isse B hatega. Naye A se S aage khisak gaya."
+     },
+     {
+      "text": "Position 4 ka letter hatao.",
+      "why": "S se pehle ek letter judne se woh 3 se 4 par aa gaya.",
+      "best": true
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-4.8-post-1",
+    "scenario": "Interviewer tumse shared field notes design karne ko kehta hai. Teams lambe waqt tak offline rehkar wahi paragraphs edit karti hain. Reconnect se pehle server purani edit history hata sakta hai.",
+    "prompt": "Un edits ko merge karne ke liye kaunsa approach sabse achha rahega?",
+    "choices": [
+     {
+      "text": "OT lagao aur bache hue log se missing edits lo.",
+      "why": "Zaroori versions mit chuke ho sakte hain. Tab is OT recovery mein kaam bachane ke liye alag copy chahiye."
+     },
+     {
+      "text": "Har shared paragraph ki last upload hui copy rakho.",
+      "why": "Do log ek hi paragraph badal sakte hain. Ek upload doosre ka kaam mita sakta hai."
+     },
+     {
+      "text": "CRDT library lagao aur character IDs rakho.",
+      "why": "Position badalne par bhi stable IDs se edits sahi character ko pehchaan sakte hain. Har character ke saath extra data rakhna padega.",
+      "best": true
+     },
+     {
+      "text": "Har device ko apne paragraph par local lock do.",
+      "why": "Local lock doosre offline device ko wahi paragraph edit karne se nahi rok sakta."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.8-post-2",
+    "scenario": "Interviewer tumhe OT editor dikhata hai. Version 18 par text PLOT hai. Tum position 4 ka T hatate ho. Server pehle shuru mein RE jodne wala edit leta hai. Positions 1 se shuru hoti hain.",
+    "prompt": "REPLOT par server tumhara delete kaise lagaye?",
+    "choices": [
+     {
+      "text": "Beech ke insert ke hisaab se delete ko 6 par le jao.",
+      "why": "Operation version 18 par bana tha. T se pehle do characters jude, toh ab uski position 6 hai.",
+      "best": true
+     },
+     {
+      "text": "Ek naya version aaya hai, toh delete ko 5 par le jao.",
+      "why": "Ek edit se do characters jude. Position 5 par O hat jaayega."
+     },
+     {
+      "text": "Delete baad mein aaya hai, toh use 4 par hi rakho.",
+      "why": "Arrival order se purani position khud update nahi hoti. Ab 4 par L hai."
+     },
+     {
+      "text": "Base version purana hai, toh delete ko chhod do.",
+      "why": "Beech ka edit available hai. Server position theek karke deletion bacha sakta hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.8-post-3",
+    "scenario": "On call tumhe saved log mein ID p82 wala insert dikhta hai. Phone ko reply milne se pehle session server crash ho gaya. Phone naye server ko p82 phir bhejta hai.",
+    "prompt": "Naya server retry kaise handle kare?",
+    "choices": [
+     {
+      "text": "Retry ko nayi ID do aur log mein phir jodo.",
+      "why": "Nayi ID se wahi insert ek naya edit lagega."
+     },
+     {
+      "text": "Is phone se same text wale inserts chhod do.",
+      "why": "Koi jaan kar same text do baar likh sakta hai. Un edits ki IDs alag hongi."
+     },
+     {
+      "text": "Phone ko reply nahi mila toh edit phir lagao.",
+      "why": "Reply na milne ka matlab write fail hona nahi hai. Log mein p82 pehle se hai."
+     },
+     {
+      "text": "Log mein p82 pehchaano aur dobara mat lagao.",
+      "why": "Recovery mein saved insert aa jaata hai. ID check karne se retry par doosri copy nahi judti.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-4.8-post-4",
+    "scenario": "Support batata hai ki shared menu par ab 'Serves 48' likha hai. Do editors ne alag se 2 ko 4 aur 8 se badla tha. Sync ke baad har screen par 48 hai.",
+    "prompt": "Is incident mein tum kya karoge?",
+    "choices": [
+     {
+      "text": "Screens match karane ke liye wahi edits replay karo.",
+      "why": "Screens pehle se match karti hain. Wahi merge replay karne se asli quantity pata nahi chalegi."
+     },
+     {
+      "text": "Edit history dikhao taaki editors quantity theek kar sakein.",
+      "why": "Dono inserts bach gaye, par ho sakta hai kisi ka bhi matlab 48 na ho. Editors dekhkar ise theek kar sakte hain.",
+      "best": true
+     },
+     {
+      "text": "Purana menu restore karo aur baad ke edits hata do.",
+      "why": "2 restore karne se doosra kaam bhi mit sakta hai aur quantity phir bhi galat ho sakti hai."
+     },
+     {
+      "text": "Asli quantity pata lagane ke liye CRDT par shift karo.",
+      "why": "Same changes milne par CRDT copies ko match kara sakta hai. Woh nahi bata sakta ki log kitni servings chahte the."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.8-post-5",
+    "scenario": "Design review mein ek shared script editor plain text save karta hai. Har naya Yjs client text.insert(0, savedText) chalata hai. Do clients sync hote hi pehla paragraph do baar dikhta hai.",
+    "prompt": "Document load karne ki dikkat kis change se theek hogi?",
+    "choices": [
+     {
+      "text": "Server par CRDT state save karo aur har client par Y.applyUpdate se use load karo.",
+      "why": "Har insert nayi character IDs banata hai. Wahi saved state load karne se sab clients par original IDs wahi rehti hain.",
+      "best": true
+     },
+     {
+      "text": "Har client connection par initial text insert ek baar chalao.",
+      "why": "Do clients phir bhi characters ke do alag sets banayenge."
+     },
+     {
+      "text": "Saved text insert karne se pehle WebSocket khulne ka wait karo.",
+      "why": "Timing badalne par bhi har client same text ke liye nayi IDs banayega."
+     },
+     {
+      "text": "Client updates merge karne ke baad repeated paragraphs hatao.",
+      "why": "Kuch paragraphs jaan kar repeat kiye ho sakte hain. Load karne ki dikkat bhi reh jaayegi."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-4.8-est-1",
+    "prompt": "Document khulne par editor ko kitne operations replay karne padenge?",
+    "given": [
+     "Document version 0 se shuru hua aur 13,780 operations save hue. Har operation se version 1 badhta hai.",
+     "Har 600 operations ke baad snapshot save hota hai. Sabse naya complete snapshot load karo."
+    ],
+    "unit": "ops",
+    "answer": 580,
+    "tolerance": 0.05,
+    "working": [
+     "22 × 600 = 13,200. Agla snapshot 13,800 par banega.",
+     "13,780 - 13,200 = 580 operations replay karne hain."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Shared caption ka edit trace karo",
+   "intro": "Har kaam ko uske step se match karo. Typing se server crash tak ek edit ka raasta dekho.",
+   "given": "Ek writer live caption mein shabd jodta hai. Doosre writers connected hain aur session server restart ho sakta hai.",
+   "rows": [
+    [
+     "show",
+     "send"
+    ],
+    [
+     "allow",
+     "save",
+     "share"
+    ],
+    [
+     "resume"
+    ]
+   ],
+   "rowLabels": [
+    "Writer ka phone",
+    "Session server",
+    "Crash ke baad"
+   ],
+   "slots": {
+    "show": {
+     "role": "Server ka reply aane se pehle shabd dikhao",
+     "answer": "local"
+    },
+    "send": {
+     "role": "Live connection se chhota edit bhejo",
+     "answer": "socket"
+    },
+    "allow": {
+     "role": "Dekho ki writer ko edit karne ki ijazat hai ya nahi",
+     "answer": "permission"
+    },
+    "save": {
+     "role": "Share karne se pehle edit ko recovery ke liye bachao",
+     "answer": "append"
+    },
+    "share": {
+     "role": "Saved edit connected writers tak pahunchao",
+     "answer": "broadcast"
+    },
+    "resume": {
+     "role": "Record hue edits se session dobara banao",
+     "answer": "replay"
+    }
+   },
+   "chips": [
+    {
+     "id": "broadcast",
+     "label": "Session broadcast",
+     "does": "record hua change baaki writers tak pahunchana"
+    },
+    {
+     "id": "replay",
+     "label": "Log replay",
+     "does": "naye server par saved edits restore karna"
+    },
+    {
+     "id": "socket",
+     "label": "WebSocket",
+     "does": "phone ka operation server ko bhejna"
+    },
+    {
+     "id": "permission",
+     "label": "Write permission check",
+     "does": "edit lene se pehle writer ka access check karna"
+    },
+    {
+     "id": "append",
+     "label": "Log append",
+     "does": "doosron ko dikhane se pehle operation save karna"
+    },
+    {
+     "id": "cursor",
+     "label": "Cursor memory",
+     "does": "thodi der ke liye typing ki jagah track karna"
+    },
+    {
+     "id": "local",
+     "label": "Local update",
+     "does": "writer ki screen par change turant dikhana"
+    }
+   ],
+   "done": "Writer ko shabd turant dikhta hai. Baaki logon ko save hone ke baad milta hai, isliye naya server ise recover kar sakta hai."
+  },
+  "canvas": {
+   "title": "Shared transcript ke edits route karo",
+   "brief": "Writers phone use karte hain. Ek transcript ke writers ko ek hi session server par bhejo. Use edits ka order tay karke share karne se pehle database log mein save karna hai. Aane wale edit ka storage tak ka raasta banao.",
+   "parts": [
+    "client",
+    "lb",
+    "server",
+    "database",
+    "cache",
+    "cdn"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "phone",
+      "part": "client",
+      "x": 0.1,
+      "y": 0.5
+     },
+     {
+      "id": "router",
+      "part": "lb",
+      "x": 0.36,
+      "y": 0.5
+     },
+     {
+      "id": "editor",
+      "part": "server",
+      "x": 0.63,
+      "y": 0.5
+     },
+     {
+      "id": "log",
+      "part": "database",
+      "x": 0.9,
+      "y": 0.5
+     }
+    ],
+    "edges": [
+     [
+      "phone",
+      "router"
+     ],
+     [
+      "router",
+      "editor"
+     ],
+     [
+      "editor",
+      "log"
+     ]
+    ]
+   },
+   "why": {
+    "server>database": "Server write access check karta hai aur broadcast se pehle operation record karta hai.",
+    "lb>server": "Transcript ke hisaab se routing karne par writers ek jagah rehte hain aur edits ka ek order banta hai.",
+    "client>lb": "Phone transcript ID ke saath connect karta hai taaki router uska session chun sake."
+   },
+   "done": "Ek server is transcript ke edits ka order tay karta hai. Crash ke baad doosra server saved log se kaam jaari rakh sakta hai."
+  },
+  "design": {
+   "title": "Shared live commentary editor design karo",
+   "brief": "Sports app mein writers ek hi commentary line edit karte hain aur fans use live padhte hain. Edit ka raasta, recovery aur reconnect ka behaviour batao. Apna merge approach samjhao.",
+   "constraints": [
+    "8 writers zyada waqt online rehte hain aur ek hi position par type kar sakte hain.",
+    "15,000 fans ke paas read access hai.",
+    "Ek phone version 120 par bane 6 pending edits ke saath reconnect karta hai. Server 137 par hai.",
+    "Har 400 operations par snapshot save karo. Edit save hone ke baad session server crash ho sakta hai."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Merge ka tareeka chuno",
+     "points": [
+      "Writers zyada waqt online hain, isliye OT library use karo. Edit locally dikhao aur ID, base version aur operation WebSocket se bhejo.",
+      "Har commentary document ke operations ka order ek session server par tay karo. Beech ke edits ke hisaab se positions badlo aur same position par server order use karo."
+     ]
+    },
+    {
+     "heading": "Save karo aur pahunchao",
+     "points": [
+      "Write permission aur operation IDs check karo. Har naya accepted edit broadcast se pehle log mein save karo.",
+      "Fans ko updates bhejne ke liye alag servers rakho. Cursor positions memory mein rakho."
+     ]
+    },
+    {
+     "heading": "Phone reconnect karo",
+     "points": [
+      "121 se 137 tak ke versions lo, yaani 17 operations. Incoming edits ko 6 pending edits ke hisaab se aur pending edits ko incoming edits ke hisaab se adjust karo.",
+      "Incoming edits locally lagao aur adjusted pending edits order mein bhejo. Zaroori log mit gaya ho toh writer ka kaam alag copy mein bachao."
+     ]
+    },
+    {
+     "heading": "Crash ke baad recover karo",
+     "points": [
+      "Latest snapshot aur uska version load karo, phir baad ke operations replay karo. Snapshots time par complete hon toh zyada se zyada 399 operations bachenge.",
+      "Log purane server ke token wali writes reject kare. Retry par edit repeat hone se bachane ke liye saved operation IDs use karo."
+     ]
+    }
+   ],
+   "checklist": [
+    "Maine bataya ki ek hi position ke do inserts ka order kaise tay hoga.",
+    "Maine access check kiya aur share karne se pehle edits save kiye.",
+    "Maine 17 incoming aur 6 pending edits ko dono taraf adjust kiya.",
+    "Maine retries, purane server ki writes aur snapshot recovery samjhayi.",
+    "Maine fans ka traffic writers ke session se alag rakha."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"Agar do offline users CRDT mein ek hi character ke baad insert karein toh?\"",
+    "answer": [
+     "Editor ID aur badhte counter se har naye character ko unique ID do. Record karo ki woh kis character ke baad aata hai.",
+     "Har device par IDs se order tay karne ka wahi rule lagao. Sabko same changes mil jaayein toh copies match karengi."
+    ],
+    "say": "\"Dono inserts reh sakte hain kyunki har device wahi IDs aur rule use karke order tay karta hai.\""
+   },
+   {
+    "q": "\"Agar kisi aur ke line edit karne ke baad writer Undo dabaye toh?\"",
+    "answer": [
+     "Writer ka apna operation dhoondo aur uska ulta operation naye edit ki tarah bhejo.",
+     "Beech ke changes ka dhyan rakho taaki undo writer ke apne kaam par lage. Poori purani line restore karne se kisi aur ka edit mit sakta hai."
+    ],
+    "say": "\"Main writer ka apna operation undo karunga aur doosre writer ka change bachaunga.\""
+   },
+   {
+    "q": "\"Agar app shared text ki jagah seating chart ban jaaye jismein tables hila sakte hain aur unka colour badal sakte hain toh?\"",
+    "answer": [
+     "Har table ko ID do aur position aur colour alag rakho. Move aur colour change dono bach sakte hain.",
+     "Agar do log wahi table hilaayein aur use wapas hilaana aasaan ho, toh server par baad mein aaya move rakho. Pehli position kho jaayegi."
+    ],
+    "say": "\"Main har table ko ID se update karunga aur do moves takraayein toh server par aane ka order use karunga.\""
+   }
+  ],
+  "interview": [
+   "Main pehle poochunga ki writers kitni der offline rehte hain aur kya woh same text ya alag items edit karte hain, kyunki agar ek item ka pehla change khona chalta ho toh alag rows kaafi ho sakti hain.",
+   "Zyada waqt online rehne wale text editor ke liye main OT library use karunga, edit turant dikhaunga, WebSocket se version ke saath chhota operation bhejunga aur ek session server par order tay karunga, jabki clients pending local changes ka bhi dhyan rakhenge.",
+   "Main write access check karunga, har naya operation broadcast se pehle save karunga, retries ko ID se pehchaanunga aur version wale snapshot aur baad ki log entries se recover karunga, aur agar offline writer ki zaroori history mit gayi ho toh alag copy bachaunga.",
+   "Lambe offline use ke liye main CRDT library lagaunga aur uski poori state save karunga, character IDs aur deletion marks ke liye extra storage rakhunga aur history dikhaunga taaki writers aisi merged line theek kar sakein jo sabko dikhti hai par kisi ka woh matlab nahi tha."
+  ],
+  "cheatsheet": {
+   "title": "Collaborative editing ki zaroori baatein",
+   "points": [
+    "Edits locally dikhao. Unique IDs ke saath chhote operations bhejo.",
+    "OT mein base versions, position adjustments aur tie ke liye fixed rule use hota hai.",
+    "Yahan CRDT stable character IDs use karta hai. Poori state save karo aur storage growth dekho.",
+    "Access check karo, edit log mein save karo, phir broadcast karo. ID se duplicate retries ko dobara mat lagao.",
+    "Version wale snapshot se kholo aur baad ke edits replay karo.",
+    "Matching screens par bhi galti ho sakti hai. History dikhate raho."
+   ]
+  }
+ }
+}

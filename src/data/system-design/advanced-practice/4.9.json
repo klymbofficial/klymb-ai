@@ -1,0 +1,932 @@
+{
+ "en": {
+  "pre": [
+   {
+    "id": "adv-4.9-pre-1",
+    "scenario": "A ticket app confirms a seat hold. A timer in the app server will release the seat after 8 minutes. The server restarts after 3 minutes.",
+    "prompt": "What would help the app recover the pending release?",
+    "choices": [
+     {
+      "text": "Save the seat ID and release time in the database.",
+      "why": "The app can find the pending release after a restart.",
+      "best": true
+     },
+     {
+      "text": "Keep a second timer in the same server process.",
+      "why": "Both timers disappear when that process restarts."
+     },
+     {
+      "text": "Give the server more memory for pending timers.",
+      "why": "Extra memory holds more timers but still loses them on restart."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.9-pre-2",
+    "scenario": "A worker sends a booking confirmation email. It crashes before recording success. Another worker sees the job as unfinished.",
+    "prompt": "What could happen if the second worker sends the email again?",
+    "choices": [
+     {
+      "text": "The first email gets recalled when the worker crashes.",
+      "why": "A crash cannot undo an email the provider has already sent."
+     },
+     {
+      "text": "The customer could receive two confirmations for one booking.",
+      "why": "The first send succeeded even though the job still looks unfinished.",
+      "best": true
+     },
+     {
+      "text": "The unfinished status tells the provider to reject the retry.",
+      "why": "The app's job status does not tell the provider that two requests belong together."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-4.9-post-1",
+    "scenario": "An interviewer asks about a scheduler that was offline from 14:00 to 16:00. A gate alert was useful until 14:30. An export due at 15:00 is still needed.",
+    "prompt": "Which recovery policy would you propose?",
+    "choices": [
+     {
+      "text": "Run both jobs in the order of their scheduled times.",
+      "why": "The gate alert has lost its value. Ordering the jobs cannot fix that."
+     },
+     {
+      "text": "Skip both jobs because their scheduled times have passed.",
+      "why": "The export still has value and would be lost."
+     },
+     {
+      "text": "Skip the expired alert and run the pending export.",
+      "why": "Each job needs a rule for how late it remains useful.",
+      "best": true
+     },
+     {
+      "text": "Reschedule both jobs for the next available time slot.",
+      "why": "A new run time does not make an expired alert useful again."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.9-post-2",
+    "scenario": "An interviewer asks how to retry one customer's recurring invoice email after a crash. That recurring invoice has its own rule ID. The provider remembers request IDs for 6 hours. All retries finish within 2 hours.",
+    "prompt": "Which request ID should you send to the provider?",
+    "choices": [
+     {
+      "text": "Invoice rule ID plus the actual send time",
+      "why": "The send time changes on retry, so the provider sees a new request."
+     },
+     {
+      "text": "Invoice rule ID plus the scheduled date and time",
+      "why": "This identifies one occurrence across retries. The provider remembers it through the retry window.",
+      "best": true
+     },
+     {
+      "text": "Invoice rule ID plus the current lease number",
+      "why": "A new worker can get a higher lease number for the same email."
+     },
+     {
+      "text": "Invoice rule ID plus the customer's account ID",
+      "why": "Two scheduled emails for the same rule and account would share an ID. The provider could suppress a valid email within 6 hours."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.9-post-3",
+    "scenario": "On call, you see 12 workers waiting on the first 50 due rows. Thousands more are ready. The query ends with LIMIT 50 FOR UPDATE.",
+    "prompt": "Which change lets workers claim different batches safely?",
+    "choices": [
+     {
+      "text": "Raise the batch size and commit before recording the lease.",
+      "why": "Workers still wait on the first rows. Committing early also releases locks before ownership is saved."
+     },
+     {
+      "text": "Remove row locks and let each worker save its name later.",
+      "why": "Several workers could select the same rows before any of them records a claim."
+     },
+     {
+      "text": "Add SKIP LOCKED and record leases in a second transaction.",
+      "why": "Between transactions the rows are unlocked and still look available."
+     },
+     {
+      "text": "Add SKIP LOCKED and save leases in that transaction.",
+      "why": "Workers can pass locked rows. Each claim is saved before its row lock is released.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-4.9-post-4",
+    "scenario": "A video export worker pauses with lease 18. Its lease expires. Another worker claims lease 19. The first worker wakes up and submits done for lease 18.",
+    "prompt": "How should the database handle this update?",
+    "choices": [
+     {
+      "text": "Reject it because the stored lease number is 19.",
+      "why": "The completion must match the current lease number. The old worker no longer owns the job.",
+      "best": true
+     },
+     {
+      "text": "Accept it because the submitted job ID still matches.",
+      "why": "Both workers have the same job ID. It cannot distinguish their claims."
+     },
+     {
+      "text": "Accept it because this completion request arrived first.",
+      "why": "Arrival order does not give the first worker its lease back."
+     },
+     {
+      "text": "Extend lease 18 because its worker is active again.",
+      "why": "An extension requires current ownership. Lease 19 has already been granted."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.9-post-5",
+    "scenario": "In a design review, a team queues event alerts 4 minutes early. Workers wait until the scheduled time, then send from the queue. Users can cancel while alerts wait.",
+    "prompt": "Which change fixes the cancellation flaw?",
+    "choices": [
+     {
+      "text": "Check cancellation when adding each alert to the queue.",
+      "why": "A user can cancel after that check while the alert waits."
+     },
+     {
+      "text": "Reduce the time alerts spend waiting in the queue.",
+      "why": "A shorter wait still leaves room for cancellation after enqueueing."
+     },
+     {
+      "text": "Set sending if uncancelled in one update before dispatch.",
+      "why": "Send when the update succeeds. A cancellation already recorded in the database blocks the transition.",
+      "best": true
+     },
+     {
+      "text": "Check cancellation after sending and then update the job.",
+      "why": "Once the provider sends the alert, a later check cannot recall it."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-4.9-est-1",
+    "prompt": "How many workers are needed at minimum to submit the full batch in 40 seconds?",
+    "given": [
+     "There are 1,50,000 event alerts.",
+     "Each worker submits 80 alerts per second at a steady rate.",
+     "The provider accepts 5,000 per second. Ignore retries and startup time."
+    ],
+    "unit": "workers",
+    "answer": 47,
+    "tolerance": 0.05,
+    "working": [
+     "1,50,000 ÷ 40 = 3,750 alerts per second.",
+     "3,750 is below the provider limit of 5,000.",
+     "3,750 ÷ 80 = 46.875. Round up to 47 workers."
+    ]
+   },
+   {
+    "id": "adv-4.9-est-2",
+    "prompt": "How soon can the provider accept the entire batch at best?",
+    "given": [
+     "There are 3,60,000 membership emails ready to send.",
+     "90 workers can each submit 75 emails per second.",
+     "The provider accepts 4,500 per second. Assume steady rates and no retries."
+    ],
+    "unit": "s",
+    "answer": 80,
+    "tolerance": 0.05,
+    "working": [
+     "90 × 75 = 6,750 submissions per second from workers.",
+     "The lower rate is 4,500 per second, set by the provider.",
+     "3,60,000 ÷ 4,500 = 80 seconds."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Schedule a class link",
+   "intro": "Match each job in the flow to the mechanism that handles it.",
+   "given": "A tutoring app accepts a request to email a class link at 18:30. Workers can crash and the email provider can recognise repeated IDs.",
+   "rows": [
+    [
+     "save",
+     "find"
+    ],
+    [
+     "pass",
+     "own"
+    ],
+    [
+     "send",
+     "finish"
+    ]
+   ],
+   "rowLabels": [
+    "Save and find",
+    "Claim work",
+    "Send and finish"
+   ],
+   "slots": {
+    "save": {
+     "role": "Keep the action, time and state across restarts",
+     "answer": "row"
+    },
+    "find": {
+     "role": "Locate ready jobs by run time without scanning the table",
+     "answer": "index"
+    },
+    "pass": {
+     "role": "Move past rows another transaction has locked",
+     "answer": "skip"
+    },
+    "own": {
+     "role": "Give one worker temporary ownership of an available job",
+     "answer": "lease"
+    },
+    "send": {
+     "role": "Let the provider recognise retries of this class email",
+     "answer": "key"
+    },
+    "finish": {
+     "role": "Block completion from a worker whose claim was replaced",
+     "answer": "match"
+    }
+   },
+   "chips": [
+    {
+     "id": "backoff",
+     "label": "Retry backoff",
+     "does": "increasing the wait between failed attempts"
+    },
+    {
+     "id": "skip",
+     "label": "SKIP LOCKED",
+     "does": "bypassing rows held by other transactions"
+    },
+    {
+     "id": "row",
+     "label": "Database job row",
+     "does": "storing the scheduled work before confirmation"
+    },
+    {
+     "id": "match",
+     "label": "Lease number check",
+     "does": "checking current ownership before saving done"
+    },
+    {
+     "id": "key",
+     "label": "Stable occurrence ID",
+     "does": "identifying the same scheduled email across attempts"
+    },
+    {
+     "id": "index",
+     "label": "State and time index",
+     "does": "finding due rows efficiently by state and time"
+    },
+    {
+     "id": "archive",
+     "label": "Finished job archive",
+     "does": "moving completed rows out of the active table"
+    },
+    {
+     "id": "lease",
+     "label": "Conditional lease claim",
+     "does": "granting temporary ownership if the job is available"
+    }
+   ],
+   "done": "The job survives a restart. A replacement worker can retry with the same occurrence ID, and an old claim cannot overwrite completion."
+  },
+  "canvas": {
+   "title": "Draw a scheduler for timed exports",
+   "brief": "A customer schedules an export in an app. The app must save the request, find due work again after a restart and queue it for processing. Workers must pick up jobs, claim them and record completion. Use one app server for scheduling and request handling.",
+   "parts": [
+    "client",
+    "server",
+    "database",
+    "queue",
+    "worker",
+    "cache",
+    "lb"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "user",
+      "part": "client",
+      "x": 0.12,
+      "y": 0.25
+     },
+     {
+      "id": "app",
+      "part": "server",
+      "x": 0.45,
+      "y": 0.25
+     },
+     {
+      "id": "jobs",
+      "part": "database",
+      "x": 0.45,
+      "y": 0.75
+     },
+     {
+      "id": "ready",
+      "part": "queue",
+      "x": 0.82,
+      "y": 0.25
+     },
+     {
+      "id": "runner",
+      "part": "worker",
+      "x": 0.82,
+      "y": 0.75
+     }
+    ],
+    "edges": [
+     [
+      "user",
+      "app"
+     ],
+     [
+      "app",
+      "jobs"
+     ],
+     [
+      "app",
+      "ready"
+     ],
+     [
+      "runner",
+      "ready"
+     ],
+     [
+      "runner",
+      "jobs"
+     ]
+    ]
+   },
+   "why": {
+    "worker>database": "Workers claim leases and save completion against the current lease number.",
+    "worker>queue": "Workers ask the queue for work.",
+    "server>queue": "The scheduler queues jobs and can put missing work back.",
+    "server>database": "The server saves jobs before confirming and scans for unfinished due work.",
+    "client>server": "The customer submits the export request and run time."
+   },
+   "done": "The database keeps the schedule. If a queue entry disappears, the scheduler can rediscover unfinished work."
+  },
+  "design": {
+   "title": "Design a live workshop alert scheduler",
+   "brief": "A learning app sends join links when workshops open. Explain how you would handle a burst, cancellations, worker crashes and a scheduler outage.",
+   "constraints": [
+    "2,40,000 links are due at 19:00. Aim to submit them within 60 seconds.",
+    "Each worker handles 100 sends per second. The provider accepts 5,000 per second.",
+    "Jobs may enter the queue 3 minutes early. Users can cancel until sending begins.",
+    "Links expire 15 minutes after opening. The provider remembers duplicate IDs for 1 hour."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Save and recover the schedule",
+     "points": [
+      "Save the action, run time, expiry and state before confirming. Index state and run time.",
+      "Prepare the queue from 18:57. Periodically find unfinished due jobs using database time and requeue missing work."
+     ]
+    },
+    {
+     "heading": "Size the burst",
+     "points": [
+      "2,40,000 ÷ 60 = 4,000 sends per second. At 100 each, 40 workers are the ideal minimum without retries or overhead.",
+      "The provider can handle that rate. Keep total submissions within 5,000 per second. If the app also sends less urgent jobs, give them separate workers and a separate queue."
+     ]
+    },
+    {
+     "heading": "Claim and send safely",
+     "points": [
+      "Wait until database time reaches 19:00. Claim an available unfinished job with a numbered lease.",
+      "Just before sending, check current ownership, expiry and cancellation while switching to sending in one conditional update. Proceed if it succeeds.",
+      "Use the registration ID and scheduled date and time as the provider key. Save done against the current lease number."
+     ]
+    },
+    {
+     "heading": "Handle failures and late work",
+     "points": [
+      "Reclaim expired leases. Retry failed sends with increasing waits, the same key and the same provider while the link is useful.",
+      "Stop sending at 19:15. Set expired or repeatedly failed jobs aside for review and alert the team when jobs are over 2 minutes late."
+     ]
+    }
+   ],
+   "checklist": [
+    "I explained how a lost queue entry is recovered.",
+    "I checked worker capacity against the provider limit.",
+    "I prevented early sends and checked cancellation before dispatch.",
+    "I separated lease ownership from provider duplicate detection.",
+    "I explained when retries stop and which jobs need review."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"What if an export takes 4 minutes but its lease lasts 45 seconds?\"",
+    "answer": [
+     "Renew before expiry while the database confirms current ownership.",
+     "If another worker has claimed the job, reject completion from the old lease number."
+    ],
+    "say": "\"I'll renew the lease while I own it and check its number again when saving done.\""
+   },
+   {
+    "q": "\"What if the email provider cannot recognise repeat IDs or report send status?\"",
+    "answer": [
+     "A crash after sending leaves the outcome uncertain. A retry could send a duplicate.",
+     "Decide whether a missed email or a duplicate is worse for this job. State that trade-off explicitly."
+    ],
+    "say": "\"If missing the link is worse, I'll retry and explain that the recipient may get two copies.\""
+   },
+   {
+    "q": "\"What if a recurring alert must follow 08:00 local time in London?\"",
+    "answer": [
+     "Save the timezone with the rule so local clock changes affect the scheduled instant.",
+     "Create the next occurrence in the same transaction that prepares the current one. Enforce uniqueness by rule and local date for this once-per-date alert.",
+     "Cancel future occurrences when the user disables the rule."
+    ],
+    "say": "\"I'll keep 08:00 and the London timezone in the rule, then create a distinct job for each scheduled date.\""
+   }
+  ],
+  "interview": [
+   "I'd first ask how many jobs arrive together, how late each type can still be useful and whether a missed action is worse than a duplicate, because those answers decide how much capacity I need and what to do after an outage.",
+   "I'd save each job before confirming it, index state and run time, and use the database clock to find unfinished work that is due, so a restart or a lost queue entry doesn't erase the schedule.",
+   "Workers would skip locked rows and claim batches in the same transaction with numbered leases, renew long jobs while they still own them, check cancellation before sending and save completion against the current lease number.",
+   "A crash after an external send can cause another attempt, so I'd reuse one occurrence ID with a provider that remembers it through all retries, cap submissions at its rate, and explain why I can't promise exactly one execution."
+  ],
+  "cheatsheet": {
+   "title": "Distributed scheduler review",
+   "points": [
+    "Save the action, run time and state before confirming.",
+    "Index state and run time. Find due work with run_at <= now() using database time.",
+    "Use SKIP LOCKED and save the lease in the same transaction.",
+    "Renew while you own the lease. Check its number before saving done.",
+    "Reuse one ID and provider per occurrence. Duplicate protection depends on how long the provider remembers IDs.",
+    "Check provider capacity, cancellation and expiry. Track lateness and review repeated failures."
+   ]
+  }
+ },
+ "hi": {
+  "pre": [
+   {
+    "id": "adv-4.9-pre-1",
+    "scenario": "Ticket app ne seat hold confirm kar diya. App server ka timer 8 minute baad seat release karega. Server 3 minute baad restart ho gaya.",
+    "prompt": "Pending release ko recover karne mein app ki kya madad karega?",
+    "choices": [
+     {
+      "text": "Seat ID aur release time database mein save karo.",
+      "why": "Restart ke baad app pending release dhoondh sakta hai.",
+      "best": true
+     },
+     {
+      "text": "Usi server process mein ek aur timer rakho.",
+      "why": "Process restart hote hi dono timers mit jaayenge."
+     },
+     {
+      "text": "Pending timers ke liye server ki memory badha do.",
+      "why": "Extra memory mein zyada timers aayenge, par restart par woh bhi mit jaayenge."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.9-pre-2",
+    "scenario": "Worker ne booking confirmation email bheja. Success save karne se pehle woh crash ho gaya. Doosre worker ko job adhura dikh raha hai.",
+    "prompt": "Agar doosra worker email phir bheje toh kya ho sakta hai?",
+    "choices": [
+     {
+      "text": "Worker crash hote hi pehla email wapas aa jaata hai.",
+      "why": "Provider jo email bhej chuka hai, worker ka crash use wapas nahi le sakta."
+     },
+     {
+      "text": "Customer ko ek booking ke do confirmation mil sakte hain.",
+      "why": "Pehla email chala gaya tha, bhale hi job ab bhi adhura dikh raha hai.",
+      "best": true
+     },
+     {
+      "text": "Adhura status dekhkar provider retry reject kar deta hai.",
+      "why": "App ke job status se provider ko pata nahi chalta ki dono requests ek hi kaam ki hain."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-4.9-post-1",
+    "scenario": "Interviewer poochta hai ki scheduler 14:00 se 16:00 tak band tha. Gate alert 14:30 tak kaam ka tha. 15:00 wala export ab bhi chahiye.",
+    "prompt": "Tum kaunsi recovery policy suggest karoge?",
+    "choices": [
+     {
+      "text": "Dono jobs ko unke scheduled time ke order mein chalao.",
+      "why": "Gate alert ab kaam ka nahi hai. Jobs ko order mein chalaane se yeh nahi sudhrega."
+     },
+     {
+      "text": "Dono jobs chhod do kyunki unka scheduled time nikal gaya.",
+      "why": "Export ab bhi chahiye aur woh chhoot jaayega."
+     },
+     {
+      "text": "Expired alert chhod do aur pending export chalao.",
+      "why": "Har job ke liye rule chahiye ki woh kitni der tak kaam ka hai.",
+      "best": true
+     },
+     {
+      "text": "Dono jobs ko agle available time slot mein daal do.",
+      "why": "Naya run time dene se expired alert phir kaam ka nahi banega."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.9-post-2",
+    "scenario": "Interviewer poochta hai ki crash ke baad ek customer ke recurring invoice email ka retry kaise karoge. Us recurring invoice ki apni rule ID hai. Provider request IDs 6 ghante yaad rakhta hai. Saare retries 2 ghante mein ho jaate hain.",
+    "prompt": "Provider ko kaunsi request ID bhejoge?",
+    "choices": [
+     {
+      "text": "Invoice rule ID aur actual send time",
+      "why": "Retry par send time badalta hai, isliye provider ko nayi request dikhegi."
+     },
+     {
+      "text": "Invoice rule ID aur scheduled date aur time",
+      "why": "Ek occurrence ke har retry par yahi ID rahegi. Provider poore retry window tak ise yaad rakhega.",
+      "best": true
+     },
+     {
+      "text": "Invoice rule ID aur current lease number",
+      "why": "Usi email ke liye naye worker ko bada lease number mil sakta hai."
+     },
+     {
+      "text": "Invoice rule ID aur customer ki account ID",
+      "why": "Ek hi rule aur account ke do scheduled emails ki ID ek hogi. Provider 6 ghante ke andar valid email bhi rok sakta hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.9-post-3",
+    "scenario": "On call tum dekhte ho ki 12 workers pehli 50 due rows par wait kar rahe hain. Hazaaron aur rows ready hain. Query ke end mein LIMIT 50 FOR UPDATE hai.",
+    "prompt": "Kaunsa change workers ko alag batches safely claim karne dega?",
+    "choices": [
+     {
+      "text": "Batch size badhao aur lease likhne se pehle commit karo.",
+      "why": "Workers pehli rows par phir bhi wait karenge. Jaldi commit karne se ownership save hone se pehle locks khul jaayenge."
+     },
+     {
+      "text": "Row locks hatao aur har worker ko baad mein naam save karne do.",
+      "why": "Claim save hone se pehle kai workers wahi rows chun sakte hain."
+     },
+     {
+      "text": "SKIP LOCKED lagao aur leases doosre transaction mein likho.",
+      "why": "Dono transactions ke beech rows unlocked hongi aur available dikhengi."
+     },
+     {
+      "text": "SKIP LOCKED lagao aur usi transaction mein leases likho.",
+      "why": "Workers locked rows chhodkar aage ja sakte hain. Row lock khulne se pehle claim save ho jaata hai.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-4.9-post-4",
+    "scenario": "Video export worker lease 18 ke saath ruk gaya. Lease expire ho gayi. Doosre worker ne lease 19 le li. Pehla worker jaagkar lease 18 ke liye done bhejta hai.",
+    "prompt": "Database ko yeh update kaise handle karna chahiye?",
+    "choices": [
+     {
+      "text": "Ise reject karo kyunki stored lease number 19 hai.",
+      "why": "Completion ka lease number current lease se match hona chahiye. Purane worker ke paas ab job ka haq nahi hai.",
+      "best": true
+     },
+     {
+      "text": "Ise accept karo kyunki bheji gayi job ID ab bhi match karti hai.",
+      "why": "Dono workers ke paas wahi job ID hai. Isse unke claims ka farq nahi pata chalega."
+     },
+     {
+      "text": "Ise accept karo kyunki yeh completion request pehle aayi hai.",
+      "why": "Request pehle aane se us worker ko lease wapas nahi milti."
+     },
+     {
+      "text": "Lease 18 badha do kyunki uska worker phir active hai.",
+      "why": "Lease badhane ke liye current ownership chahiye. Lease 19 pehle hi di ja chuki hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-4.9-post-5",
+    "scenario": "Design review mein team event alerts 4 minute pehle queue mein daalti hai. Workers scheduled time tak rukte hain, phir queue se alert bhejte hain. Is beech users cancel kar sakte hain.",
+    "prompt": "Cancellation ki kami kaunsa change theek karega?",
+    "choices": [
+     {
+      "text": "Har alert ko queue mein daalte waqt cancellation check karo.",
+      "why": "Us check ke baad bhi user queue mein wait kar raha alert cancel kar sakta hai."
+     },
+     {
+      "text": "Alerts ka queue mein wait karne ka time kam karo.",
+      "why": "Kam wait mein bhi queue mein daalne ke baad cancellation ho sakta hai."
+     },
+     {
+      "text": "Agar cancel nahi hua ho, toh bhejne se pehle ek hi update mein sending set karo.",
+      "why": "Update successful ho tab bhejo. Database mein pehle se saved cancellation state badalne se rok dega.",
+      "best": true
+     },
+     {
+      "text": "Bhejne ke baad cancellation check karo aur phir job update karo.",
+      "why": "Provider alert bhej de toh baad ka check use wapas nahi la sakta."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-4.9-est-1",
+    "prompt": "Poora batch 40 second mein submit karne ke liye kam se kam kitne workers chahiye?",
+    "given": [
+     "1,50,000 event alerts hain.",
+     "Har worker lagataar 80 alerts per second submit karta hai.",
+     "Provider 5,000 per second accept karta hai. Retries aur startup time ko ignore karo."
+    ],
+    "unit": "workers",
+    "answer": 47,
+    "tolerance": 0.05,
+    "working": [
+     "1,50,000 ÷ 40 = 3,750 alerts per second.",
+     "3,750 provider ki 5,000 ki limit se kam hai.",
+     "3,750 ÷ 80 = 46.875. Upar round karke 47 workers chahiye."
+    ]
+   },
+   {
+    "id": "adv-4.9-est-2",
+    "prompt": "Sabse achhi situation mein provider poora batch kitni jaldi accept kar sakta hai?",
+    "given": [
+     "3,60,000 membership emails bhejne ke liye ready hain.",
+     "90 workers mein se har ek 75 emails per second submit kar sakta hai.",
+     "Provider 4,500 per second accept karta hai. Rates steady hain aur retries nahi hain."
+    ],
+    "unit": "s",
+    "answer": 80,
+    "tolerance": 0.05,
+    "working": [
+     "Workers se 90 × 75 = 6,750 submissions per second.",
+     "Kam rate 4,500 per second hai, jo provider ki limit hai.",
+     "3,60,000 ÷ 4,500 = 80 second."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Class ka link schedule karo",
+   "intro": "Flow ke har kaam ko uske sahi mechanism se match karo.",
+   "given": "Tutoring app ko 18:30 par class link email karne ki request mili hai. Workers crash ho sakte hain aur email provider repeat IDs pehchaan sakta hai.",
+   "rows": [
+    [
+     "save",
+     "find"
+    ],
+    [
+     "pass",
+     "own"
+    ],
+    [
+     "send",
+     "finish"
+    ]
+   ],
+   "rowLabels": [
+    "Save karo aur dhoondho",
+    "Kaam claim karo",
+    "Bhejo aur poora karo"
+   ],
+   "slots": {
+    "save": {
+     "role": "Restart ke baad bhi action, time aur state bachao",
+     "answer": "row"
+    },
+    "find": {
+     "role": "Table scan kiye bina run time se ready jobs dhoondho",
+     "answer": "index"
+    },
+    "pass": {
+     "role": "Doosre transaction ki locked rows chhodkar aage badho",
+     "answer": "skip"
+    },
+    "own": {
+     "role": "Available job ka haq ek worker ko kuch waqt ke liye do",
+     "answer": "lease"
+    },
+    "send": {
+     "role": "Provider ko isi class email ke retries pehchaanne do",
+     "answer": "key"
+    },
+    "finish": {
+     "role": "Jis worker ka claim badal chuka hai uska completion roko",
+     "answer": "match"
+    }
+   },
+   "chips": [
+    {
+     "id": "backoff",
+     "label": "Retry backoff",
+     "does": "failed attempts ke beech wait badhana"
+    },
+    {
+     "id": "skip",
+     "label": "SKIP LOCKED",
+     "does": "doosre transactions ki locked rows chhodna"
+    },
+    {
+     "id": "row",
+     "label": "Database job row",
+     "does": "confirmation se pehle scheduled kaam save karna"
+    },
+    {
+     "id": "match",
+     "label": "Lease number check",
+     "does": "done save karne se pehle current ownership check karna"
+    },
+    {
+     "id": "key",
+     "label": "Stable occurrence ID",
+     "does": "har attempt mein usi scheduled email ko pehchaanna"
+    },
+    {
+     "id": "index",
+     "label": "State aur time index",
+     "does": "state aur time se due rows jaldi dhoondhna"
+    },
+    {
+     "id": "archive",
+     "label": "Finished job archive",
+     "does": "completed rows ko active table se hataana"
+    },
+    {
+     "id": "lease",
+     "label": "Conditional lease claim",
+     "does": "job available ho toh kuch waqt ke liye ownership dena"
+    }
+   ],
+   "done": "Restart ke baad bhi job bacha rahega. Naya worker usi occurrence ID se retry kar sakta hai aur purana claim completion overwrite nahi kar sakta."
+  },
+  "canvas": {
+   "title": "Timed exports ka scheduler banao",
+   "brief": "Customer app mein export schedule karta hai. App ko request save karni hai, restart ke baad due kaam phir dhoondhna hai aur processing ke liye queue mein daalna hai. Workers jobs uthayenge, claim karenge aur completion save karenge. Scheduling aur requests ke liye ek app server use karo.",
+   "parts": [
+    "client",
+    "server",
+    "database",
+    "queue",
+    "worker",
+    "cache",
+    "lb"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "user",
+      "part": "client",
+      "x": 0.12,
+      "y": 0.25
+     },
+     {
+      "id": "app",
+      "part": "server",
+      "x": 0.45,
+      "y": 0.25
+     },
+     {
+      "id": "jobs",
+      "part": "database",
+      "x": 0.45,
+      "y": 0.75
+     },
+     {
+      "id": "ready",
+      "part": "queue",
+      "x": 0.82,
+      "y": 0.25
+     },
+     {
+      "id": "runner",
+      "part": "worker",
+      "x": 0.82,
+      "y": 0.75
+     }
+    ],
+    "edges": [
+     [
+      "user",
+      "app"
+     ],
+     [
+      "app",
+      "jobs"
+     ],
+     [
+      "app",
+      "ready"
+     ],
+     [
+      "runner",
+      "ready"
+     ],
+     [
+      "runner",
+      "jobs"
+     ]
+    ]
+   },
+   "why": {
+    "worker>database": "Workers lease claim karte hain aur current lease number check karke completion save karte hain.",
+    "worker>queue": "Workers queue se kaam maangte hain.",
+    "server>queue": "Scheduler jobs queue mein daalta hai aur chhoota kaam phir daal sakta hai.",
+    "server>database": "Server confirmation se pehle jobs save karta hai aur adhura due kaam dhoondhta hai.",
+    "client>server": "Customer export request aur run time bhejta hai."
+   },
+   "done": "Schedule database mein rehta hai. Queue entry kho jaaye toh scheduler adhura kaam phir dhoondh sakta hai."
+  },
+  "design": {
+   "title": "Live workshop alert scheduler design karo",
+   "brief": "Learning app workshop shuru hote hi join links bhejta hai. Samjhao ki tum burst, cancellations, worker crashes aur scheduler outage kaise handle karoge.",
+   "constraints": [
+    "19:00 par 2,40,000 links due hain. Unhe 60 second mein submit karne ka target hai.",
+    "Har worker 100 sends per second karta hai. Provider 5,000 per second accept karta hai.",
+    "Jobs 3 minute pehle queue mein aa sakte hain. Sending shuru hone tak users cancel kar sakte hain.",
+    "Workshop khulne ke 15 minute baad links expire hote hain. Provider duplicate IDs 1 ghante tak yaad rakhta hai."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Schedule save aur recover karo",
+     "points": [
+      "Confirmation se pehle action, run time, expiry aur state save karo. State aur run time par index banao.",
+      "18:57 se queue taiyaar karo. Database time se beech-beech mein adhure due jobs dhoondho aur chhoote kaam phir queue mein daalo."
+     ]
+    },
+    {
+     "heading": "Burst ke liye capacity nikalo",
+     "points": [
+      "2,40,000 ÷ 60 = 4,000 sends per second. Har worker 100 kare toh retries aur overhead ke bina kam se kam 40 workers chahiye.",
+      "Provider itna rate sambhaal sakta hai. Total submissions 5,000 per second ke andar rakho. App kam urgent jobs bhi bhejti ho, toh unke liye alag workers aur queue rakho."
+     ]
+    },
+    {
+     "heading": "Safely claim karke bhejo",
+     "points": [
+      "Database ki ghadi par 19:00 hone tak ruko. Available adhura job numbered lease se claim karo.",
+      "Bhejne se pehle ek conditional update mein current ownership, expiry aur cancellation check karke state sending karo. Update successful ho toh aage badho.",
+      "Registration ID aur scheduled date aur time ko provider key banao. Current lease number check karke done save karo."
+     ]
+    },
+    {
+     "heading": "Failures aur late kaam sambhaalo",
+     "points": [
+      "Expired leases waale jobs dobara claim karo. Link useful ho tab tak badhte wait ke saath usi key aur provider se retry karo.",
+      "19:15 par bhejna band karo. Expired ya baar-baar fail hue jobs review ke liye alag rakho aur jobs 2 minute se zyada late hon toh team ko alert karo."
+     ]
+    }
+   ],
+   "checklist": [
+    "Maine samjhaya ki khoi hui queue entry kaise recover hogi.",
+    "Maine worker capacity ko provider limit se mila kar dekha.",
+    "Maine early sends roke aur bhejne se pehle cancellation check kiya.",
+    "Maine lease ownership aur provider ke duplicate detection ka farq samjhaya.",
+    "Maine bataya ki retries kab rukenge aur kin jobs ko review chahiye."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"Agar export mein 4 minute lagte hain par lease 45 second ki hai toh kya karoge?\"",
+    "answer": [
+     "Expiry se pehle lease renew karo, sirf tab jab database current ownership confirm kare.",
+     "Agar doosra worker job claim kar chuka hai toh purane lease number se completion reject karo."
+    ],
+    "say": "\"Jab tak lease mere paas hai main use renew karunga aur done save karte waqt uska number phir check karunga.\""
+   },
+   {
+    "q": "\"Agar email provider repeat IDs nahi pehchaanta aur send status bhi nahi bata sakta toh kya karoge?\"",
+    "answer": [
+     "Bhejne ke baad crash ho toh result ka pata nahi chalega. Retry se duplicate ja sakta hai.",
+     "Is job ke liye tay karo ki email chhootna zyada bura hai ya duplicate jaana. Yeh trade-off saaf batao."
+    ],
+    "say": "\"Agar link chhootna zyada bura hai toh main retry karunga aur bataunga ki recipient ko do copies mil sakti hain.\""
+   },
+   {
+    "q": "\"Agar recurring alert London ke local time ke hisaab se 08:00 par jaana ho toh kya karoge?\"",
+    "answer": [
+     "Rule ke saath timezone save karo taaki local ghadi badalne par scheduled instant bhi badle.",
+     "Current occurrence taiyaar karne waale transaction mein hi agla occurrence banao. Har local date par ek alert ke liye rule aur local date ka pair unique rakho.",
+     "User rule band kare toh future occurrences bhi cancel karo."
+    ],
+    "say": "\"Main rule mein 08:00 aur London timezone rakhunga, phir har scheduled date ke liye alag job banaunga.\""
+   }
+  ],
+  "interview": [
+   "Main pehle poochunga ki kitne jobs ek saath aate hain, har type ka job kitni der tak useful hai aur action chhootna zyada bura hai ya duplicate hona, kyunki in jawaabon se capacity aur outage ke baad ka plan tay hoga.",
+   "Main confirmation se pehle har job save karunga, state aur run time par index banaunga aur database ki ghadi se adhura due kaam dhoondhunga, taaki restart ya queue entry khone se schedule na mite.",
+   "Workers locked rows chhodkar usi transaction mein numbered leases ke saath batches claim karenge, ownership rehne tak lambe jobs ki lease renew karenge, bhejne se pehle cancellation check karenge aur current lease number se completion save karenge.",
+   "External send ke baad crash se ek aur attempt ho sakta hai, isliye main ek hi occurrence ID aise provider ke saath reuse karunga jo saare retries tak use yaad rakhe, submissions uski limit mein rakhunga aur samjhaunga ki exactly ek execution ka waada kyun nahi kar sakta."
+  ],
+  "cheatsheet": {
+   "title": "Distributed scheduler ka review",
+   "points": [
+    "Confirmation se pehle action, run time aur state save karo.",
+    "State aur run time par index banao. Database time se run_at <= now() waala kaam dhoondho.",
+    "SKIP LOCKED use karo aur usi transaction mein lease save karo.",
+    "Ownership rehte lease renew karo. Done save karne se pehle uska number check karo.",
+    "Har occurrence ke liye wahi ID aur provider rakho. Duplicate protection is par depend karta hai ki provider IDs kitni der yaad rakhta hai.",
+    "Provider capacity, cancellation aur expiry check karo. Lateness track karo aur baar-baar hue failures review karo."
+   ]
+  }
+ }
+}

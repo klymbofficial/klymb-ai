@@ -23,7 +23,7 @@ export default async function JoinPage({ searchParams }: Search) {
   const from = joinFrom(await searchParams);
   // Gone by itself when the offer ends, so the page never shows a price that no longer holds.
   const offer = sdOfferOpen()
-    ? { price: SD_OFFER.price, full: SD_OFFER.full, ends: SD_OFFER.endsLabel, bonus: `Enroll by then and get the ${ADVANCED_TITLE} course free (launching soon).` }
+    ? { price: SD_OFFER.price, full: SD_OFFER.full, ends: SD_OFFER.endsLabel, bonus: `Enroll by then and get the ${ADVANCED_TITLE} course free.` }
     : null;
   return <JoinPanel offer={offer} course="system-design" headline="The interview round everyone fears." accent="Made simple." topics={topics} from={from} />;
 }

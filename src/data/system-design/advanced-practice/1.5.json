@@ -1,0 +1,880 @@
+{
+ "en": {
+  "pre": [
+   {
+    "id": "adv-1.5-pre-1",
+    "scenario": "A bike rental app can hold a bike for 8 minutes. Releasing a hold is instant. Reversing a charge takes 48 hours.",
+    "prompt": "Which flow avoids a charge when no bike is available?",
+    "choices": [
+     {
+      "text": "Charge the rider, then hold a bike.",
+      "why": "The rider may have to wait 48 hours for a refund if the hold fails."
+     },
+     {
+      "text": "Hold a bike, then charge the rider.",
+      "why": "If the hold fails, the app can stop before asking for payment.",
+      "best": true
+     },
+     {
+      "text": "Start the charge and hold together.",
+      "why": "The charge can succeed even if the hold fails."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.5-pre-2",
+    "scenario": "A print shop sends a payment request. The connection drops before the reply arrives. The shop saved the payment ID.",
+    "prompt": "What should the app do first?",
+    "choices": [
+     {
+      "text": "Ask the customer to pay again.",
+      "why": "The first charge may have gone through. A new payment could charge the customer twice."
+     },
+     {
+      "text": "Mark the print job as paid.",
+      "why": "A lost connection gives no proof that the charge succeeded."
+     },
+     {
+      "text": "Check the saved payment ID's status.",
+      "why": "The reply may have been lost after the charge. Checking the original request helps resolve that uncertainty.",
+      "best": true
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-1.5-post-1",
+    "scenario": "An interviewer describes a campus lab app. The available kit count and the kit issue record live in one database. Both changes must succeed together.",
+    "prompt": "Which design meets the requirement with the least coordination?",
+    "choices": [
+     {
+      "text": "Update both records in one local transaction.",
+      "why": "One database can commit both changes together or roll both back.",
+      "best": true
+     },
+     {
+      "text": "Commit the count, then insert the issue record.",
+      "why": "A crash between commits can leave a missing kit with no issue record."
+     },
+     {
+      "text": "Run a saga and restore the count on failure.",
+      "why": "Other requests can see the lower count before compensation finishes."
+     },
+     {
+      "text": "Add a two-phase coordinator for the two writes.",
+      "why": "A coordinator adds work and a possible wait when one local transaction already covers both writes."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.5-post-2",
+    "scenario": "An interviewer asks about a two-phase commit across two internal services. Both saved their prepared state and voted yes. The coordinator stopped before either received a decision.",
+    "prompt": "What should a prepared service do now?",
+    "choices": [
+     {
+      "text": "Commit locally because both services voted yes.",
+      "why": "The votes do not establish whether the coordinator saved a commit decision."
+     },
+     {
+      "text": "Cancel locally when the request timer expires.",
+      "why": "The coordinator may already have recorded a commit. A local cancellation could conflict with it."
+     },
+     {
+      "text": "Release the locks and keep the prepared record.",
+      "why": "Another request could change the data the service promised to commit."
+     },
+     {
+      "text": "Keep the locks and await the recovered decision.",
+      "why": "The coordinator or its replacement must check the saved record. If it finds no decision, it can direct both services to cancel.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-1.5-post-3",
+    "scenario": "On call, you see 'Payment P84 succeeded at minute 9'. The kayak hold expired at minute 6. The rental desk may have assigned the kayak to someone else.",
+    "prompt": "How should the app try to fulfil this booking?",
+    "choices": [
+     {
+      "text": "Confirm the booking against the original expired hold.",
+      "why": "The original hold no longer protects this customer's claim to the kayak."
+     },
+     {
+      "text": "Try a fresh hold and refund if it fails.",
+      "why": "A fresh hold can secure the kayak again. If none is available, start a refund and track it to completion.",
+      "best": true
+     },
+     {
+      "text": "Check availability, then confirm in a separate write.",
+      "why": "Someone else could take the kayak between the check and the write."
+     },
+     {
+      "text": "Cancel the booking and close the expired hold.",
+      "why": "Closing the hold leaves the successful charge unresolved."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.5-post-4",
+    "scenario": "An outbox worker pauses with token 31. A new leader writes with token 32. The old worker resumes and its guarded update returns 'UPDATE 0'.",
+    "prompt": "What should the old worker do next?",
+    "choices": [
+     {
+      "text": "Pause writes and check whether it still leads.",
+      "why": "Zero rows changed. The database has seen a newer token, so the old worker must check its leadership before doing more work.",
+      "best": true
+     },
+     {
+      "text": "Retry the write without the token condition.",
+      "why": "That bypasses the check protecting the new leader's update."
+     },
+     {
+      "text": "Copy token 32 and retry the pending update.",
+      "why": "The lock system granted that token to the new leader. Copying it does not grant leadership."
+     },
+     {
+      "text": "Treat zero changed rows as a successful send.",
+      "why": "The update count says nothing about whether the receiver accepted the message."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.5-post-5",
+    "scenario": "A design saves a repair ticket and its dispatch message in one transaction. A worker sends the message, waits for acknowledgement, then marks it sent. The team says the dispatch desk can assign a technician on every delivery.",
+    "prompt": "Which flaw could cause two assignments for one ticket?",
+    "choices": [
+     {
+      "text": "The desk waits for a committed ticket before assigning work.",
+      "why": "Waiting for a committed ticket prevents work on a ticket that failed to save."
+     },
+     {
+      "text": "The ticket and message share the same database transaction.",
+      "why": "That keeps the ticket and the intent to send together. It does not cause duplicate assignments."
+     },
+     {
+      "text": "The desk omits a duplicate check on the ticket ID.",
+      "why": "A crash after acknowledgement but before marking sent can trigger a resend. The desk must assign once per ticket ID.",
+      "best": true
+     },
+     {
+      "text": "The worker reads the outbox table instead of the database log.",
+      "why": "Reading the log can help at high volume. It does not close the gap between acknowledgement and marking sent."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-1.5-est-1",
+    "prompt": "How many unsent messages will be in the outbox when the worker resumes?",
+    "given": [
+     "The outbox starts with 75 unsent messages.",
+     "For 4 minutes, 35 confirmed bookings per minute each add one message.",
+     "No messages are sent or removed during the pause."
+    ],
+    "unit": "messages",
+    "answer": 215,
+    "tolerance": 0.05,
+    "working": [
+     "New messages = 35 × 4 = 140.",
+     "Unsent total = 75 + 140 = 215."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Recover a studio booking",
+   "intro": "Match each job to one action. Follow the branch where the charge succeeded but the booking still cannot be created.",
+   "given": "A studio room is held. The app is about to request payment. Later, both the payment reply and the first booking reply go missing.",
+   "rows": [
+    [
+     "before",
+     "silent"
+    ],
+    [
+     "lookup",
+     "retry"
+    ],
+    [
+     "block",
+     "undo"
+    ]
+   ],
+   "rowLabels": [
+    "Resolve the charge",
+    "Locate the booking",
+    "Close the failed booking"
+   ],
+   "slots": {
+    "before": {
+     "role": "Keep a reference through a crash before sending",
+     "answer": "save"
+    },
+    "silent": {
+     "role": "Find out whether money moved after the timeout",
+     "answer": "status"
+    },
+    "lookup": {
+     "role": "Find out whether the first create request worked",
+     "answer": "read"
+    },
+    "retry": {
+     "role": "Try creation again after confirming the record is absent",
+     "answer": "create"
+    },
+    "block": {
+     "role": "Prevent a late create after the retry also fails",
+     "answer": "cancel"
+    },
+    "undo": {
+     "role": "Reverse the charge once cancellation is confirmed",
+     "answer": "refund"
+    }
+   },
+   "chips": [
+    {
+     "id": "status",
+     "label": "Query payment status",
+     "does": "checking the provider's result for the saved ID"
+    },
+    {
+     "id": "create",
+     "label": "Retry same booking ID",
+     "does": "repeating the create request under its original reference"
+    },
+    {
+     "id": "fresh",
+     "label": "New payment ID",
+     "does": "starting a separate payment attempt"
+    },
+    {
+     "id": "refund",
+     "label": "Start tracked refund",
+     "does": "returning the money and checking completion"
+    },
+    {
+     "id": "cancel",
+     "label": "Atomically cancel booking ID",
+     "does": "blocking delayed creation under that ID if no booking exists"
+    },
+    {
+     "id": "read",
+     "label": "Read booking status",
+     "does": "checking whether the booking already exists"
+    },
+    {
+     "id": "save",
+     "label": "Save payment ID",
+     "does": "remembering which charge to look up after recovery"
+    }
+   ],
+   "done": "A timeout leaves the result unknown. Check first, block late creation before refunding, and release the room once cancellation is confirmed."
+  },
+  "canvas": {
+   "title": "Get confirmed repairs to dispatch",
+   "brief": "A repair app accepts a ticket from a customer. Save the confirmed ticket and the intent to dispatch together. A background process must find unsent work, notify the dispatch service and record acknowledgement. The desk must handle repeat deliveries safely. Use one app server for intake and another for dispatch.",
+   "parts": [
+    "client",
+    "server",
+    "database",
+    "worker",
+    "cache",
+    "replica"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "customer",
+      "part": "client",
+      "x": 0.12,
+      "y": 0.25
+     },
+     {
+      "id": "intake",
+      "part": "server",
+      "x": 0.46,
+      "y": 0.25
+     },
+     {
+      "id": "store",
+      "part": "database",
+      "x": 0.8,
+      "y": 0.25
+     },
+     {
+      "id": "sender",
+      "part": "worker",
+      "x": 0.8,
+      "y": 0.7
+     },
+     {
+      "id": "dispatch",
+      "part": "server",
+      "x": 0.46,
+      "y": 0.7
+     }
+    ],
+    "edges": [
+     [
+      "customer",
+      "intake"
+     ],
+     [
+      "intake",
+      "store"
+     ],
+     [
+      "sender",
+      "store"
+     ],
+     [
+      "sender",
+      "dispatch"
+     ]
+    ]
+   },
+   "why": {
+    "worker>server": "The worker sends the ticket ID. Dispatch checks that ID before assigning a technician and acknowledges receipt.",
+    "worker>database": "The worker reads unsent rows and marks a row sent after acknowledgement.",
+    "server>database": "The intake service writes the ticket and outbox row in one local transaction.",
+    "client>server": "The customer submits a repair request."
+   },
+   "done": "The ticket and outbox row commit together. A resend can still happen, so dispatch handles each ticket ID once."
+  },
+  "design": {
+   "title": "Design a camera rental checkout",
+   "brief": "A customer rents a camera and books a pickup slot. Sketch the normal flow and explain how you recover if payment or rental creation goes silent. Include the handoff to the pickup desk.",
+   "constraints": [
+    "Inventory, pickup slots and rentals use 3 separate databases. The payment provider cannot join two-phase commit.",
+    "A camera hold lasts 12 minutes. A pickup slot can be cancelled instantly.",
+    "A refund can take 36 hours. The provider prevents duplicate charges for the same payment ID.",
+    "The pickup desk must prepare 1 kit per confirmed rental, even if it receives 2 copies of a message."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Choose the flow",
+     "points": [
+      "Use a saga orchestrator. Save each step's result so a restart can resume the rental.",
+      "Hold the camera, then book pickup. Release the camera if no slot is available.",
+      "Save the payment ID before charging. On confirmed payment failure, cancel pickup and release the camera."
+     ]
+    },
+    {
+     "heading": "Handle a missing payment reply",
+     "points": [
+      "Show pending and query the saved ID. A retry with that ID is safe under the provider's stated guarantee.",
+      "After success, atomically check that this rental's hold is active and mark the camera allocated.",
+      "If the hold expired, try to reserve again. If that fails, cancel pickup and start a tracked refund."
+     ]
+    },
+    {
+     "heading": "Resolve a silent rental service",
+     "points": [
+      "Look up the rental ID. Continue an existing rental. If the service is unreachable, keep it pending and check again.",
+      "If absent, retry creation with the same ID. If it still fails, atomically mark that ID cancelled if still absent, blocking delayed creation.",
+      "After confirmed cancellation, return the camera to inventory, cancel pickup and refund. Make each compensation safe to repeat."
+     ]
+    },
+    {
+     "heading": "Notify the desk and monitor recovery",
+     "points": [
+      "Commit the confirmed rental and outbox message together. A worker marks it sent after the desk acknowledges it.",
+      "The desk prepares a kit once per confirmed rental ID. Pending rentals wait.",
+      "Alert on rising counts of long-pending rentals, unsent messages and unfinished refunds. Compare local records with the provider's list to find mismatches."
+     ]
+    }
+   ],
+   "checklist": [
+    "I explained why a saga fits these services.",
+    "I put both reversible reservations before the charge.",
+    "I handled an unknown payment and an expired hold.",
+    "I blocked late rental creation before starting a refund for failed creation.",
+    "I covered duplicate messages, recovery alerts and reconciliation."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"What if the provider cannot promise that a retry with the same ID avoids a second charge?\"",
+    "answer": [
+     "Keep the payment pending and query the original ID.",
+     "Avoid resending an unresolved charge. Compare the provider's records with local payments to find mismatches."
+    ],
+    "say": "\"I would keep checking the original payment because a second request could charge the customer twice.\""
+   },
+   {
+    "q": "\"What if the refund request fails after the rental is cancelled?\"",
+    "answer": [
+     "Keep the refund unfinished and retry it idempotently.",
+     "Check for completion and alert support if it takes too long."
+    ],
+    "say": "\"I would track the refund separately so a cancelled rental cannot hide money we still owe.\""
+   },
+   {
+    "q": "\"What if the old sender wakes up after another worker gets the lease?\"",
+    "answer": [
+     "Grant the new lease and a higher fencing token in one step.",
+     "Have the database check the token and write atomically. Once it has recorded the higher token, reject older ones.",
+     "Keep the desk's duplicate check because it does not enforce fencing tokens."
+    ],
+    "say": "\"Fencing protects writes at the database that checks the token, and the desk still needs to recognise a repeated rental ID.\""
+   }
+  ],
+  "interview": [
+   "I would first check where the data lives. If one database can commit every change together, I would use a local transaction, but for separate rental services and an external payment provider I would use a saga and save each step's result.",
+   "I would reserve the camera and pickup slot before charging, save the payment ID before sending the request, and show pending if the reply goes missing while I check that ID with the provider.",
+   "If payment succeeds but rental creation times out, I would look up the rental, continue it if it exists, retry with the same ID if it is absent, and wait if the service is unavailable. Before refunding a failed creation, I would make sure the rental service has blocked late creation and confirmed cancellation.",
+   "I would save the confirmed rental and its outbox message in one transaction, make the desk handle repeated IDs safely, and monitor long-pending rentals, unsent messages and incomplete refunds while reconciling payments with the provider."
+  ],
+  "cheatsheet": {
+   "title": "Transactions across services",
+   "points": [
+    "One database can commit related writes in one local transaction.",
+    "Two-phase commit needs support from every participant. Prepared services can block while waiting for a decision.",
+    "In a saga, save progress, plan compensation and put hard-to-reverse steps late.",
+    "A timeout means unknown. Check the saved ID and retry a charge only with a duplicate-charge guarantee.",
+    "Commit the business record and outbox row together. Receivers must handle repeat deliveries safely.",
+    "Check fencing tokens atomically with writes. Monitor pending work and reconcile payments."
+   ]
+  }
+ },
+ "hi": {
+  "pre": [
+   {
+    "id": "adv-1.5-pre-1",
+    "scenario": "Bike rental app ek bike 8 minute ke liye hold kar sakti hai. Hold turant hat jaata hai. Charge reverse hone mein 48 ghante lagte hain.",
+    "prompt": "Kaunse flow mein bike na milne par paise nahi katenge?",
+    "choices": [
+     {
+      "text": "Pehle paise lo, phir bike hold karo.",
+      "why": "Hold fail hua toh rider ko refund ke liye 48 ghante rukna pad sakta hai."
+     },
+     {
+      "text": "Pehle bike hold karo, phir paise lo.",
+      "why": "Hold fail hua toh app payment maangne se pehle hi ruk sakti hai.",
+      "best": true
+     },
+     {
+      "text": "Payment aur bike hold saath shuru karo.",
+      "why": "Hold fail hone par bhi paise kat sakte hain."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.5-pre-2",
+    "scenario": "Print shop ne payment request bheji. Reply aane se pehle connection toot gaya. Shop ne payment ID save ki thi.",
+    "prompt": "App ko pehle kya karna chahiye?",
+    "choices": [
+     {
+      "text": "Customer se dobara payment maango.",
+      "why": "Pehli payment ho chuki ho sakti hai. Nayi payment se do baar paise kat sakte hain."
+     },
+     {
+      "text": "Print job ko paid mark karo.",
+      "why": "Connection tootne se payment success ka proof nahi milta."
+     },
+     {
+      "text": "Saved payment ID ka status check karo.",
+      "why": "Paise katne ke baad reply kho sakta hai. Original request ka status check karke pata lag sakta hai ki kya hua.",
+      "best": true
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-1.5-post-1",
+    "scenario": "Interviewer ek campus lab app ka case deta hai. Available kits ka count aur kit issue karne ka record ek hi database mein hain. Dono changes saath hone chahiye.",
+    "prompt": "Sabse kam coordination mein kaunsa design requirement poori karega?",
+    "choices": [
+     {
+      "text": "Dono records ek local transaction mein update karo.",
+      "why": "Ek database dono changes saath commit kar sakta hai ya dono rollback kar sakta hai.",
+      "best": true
+     },
+     {
+      "text": "Count commit karo, phir issue record insert karo.",
+      "why": "Dono commits ke beech crash hua toh kit kam ho jaayegi par issue record nahi banega."
+     },
+     {
+      "text": "Saga chalao aur failure par count wapas badhao.",
+      "why": "Compensation poora hone se pehle doosri requests ko kam count dikh sakta hai."
+     },
+     {
+      "text": "Dono writes ke liye two-phase coordinator lagao.",
+      "why": "Ek local transaction dono writes sambhaal sakta hai. Coordinator se extra kaam aur wait badh sakta hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.5-post-2",
+    "scenario": "Interviewer do internal services ke two-phase commit ka case poochta hai. Dono ne prepared state save karke haan bol diya. Faisla milne se pehle coordinator band ho gaya.",
+    "prompt": "Ab prepared service ko kya karna chahiye?",
+    "choices": [
+     {
+      "text": "Dono ne haan bola hai, isliye local commit karo.",
+      "why": "Votes se pata nahi chalta ki coordinator ne commit ka faisla save kiya tha ya nahi."
+     },
+     {
+      "text": "Request ka timer khatam ho toh local cancel karo.",
+      "why": "Coordinator commit save kar chuka ho sakta hai. Local cancellation us faisle se takra sakta hai."
+     },
+     {
+      "text": "Locks hata do aur prepared record rakh lo.",
+      "why": "Doosri request woh data badal sakti hai jise service ne commit karne ka vaada kiya tha."
+     },
+     {
+      "text": "Locks rakho aur recovery ke baad faisle ka wait karo.",
+      "why": "Coordinator ya uska replacement saved record check karega. Faisla na mile toh woh dono services ko cancel karne ko keh sakta hai.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-1.5-post-3",
+    "scenario": "On call tumhe log dikhta hai 'Payment P84 minute 9 par successful'. Kayak ka hold minute 6 par expire ho gaya tha. Rental desk kayak kisi aur ko de chuka ho sakta hai.",
+    "prompt": "App is booking ko poora karne ki koshish kaise kare?",
+    "choices": [
+     {
+      "text": "Purane expired hold par hi booking confirm karo.",
+      "why": "Purana hold ab is customer ke liye kayak reserve nahi rakhta."
+     },
+     {
+      "text": "Naya hold try karo, fail ho toh refund karo.",
+      "why": "Naye hold se kayak phir reserve ho sakti hai. Na mile toh refund shuru karo aur poora hone tak track karo.",
+      "best": true
+     },
+     {
+      "text": "Availability dekho, phir alag write mein confirm karo.",
+      "why": "Check aur write ke beech koi aur kayak le sakta hai."
+     },
+     {
+      "text": "Booking cancel karo aur expired hold close karo.",
+      "why": "Hold close karne ke baad bhi customer ke paise kate rahenge."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.5-post-4",
+    "scenario": "Token 31 wala outbox worker atak gaya. Naye leader ne token 32 se write kiya. Purana worker phir chala aur uske guarded update ka result 'UPDATE 0' aaya.",
+    "prompt": "Purane worker ko ab kya karna chahiye?",
+    "choices": [
+     {
+      "text": "Writes roko aur leadership dobara check karo.",
+      "why": "Koi row nahi badli. Database bada token dekh chuka hai, isliye aage kaam karne se pehle worker ko leadership check karni chahiye.",
+      "best": true
+     },
+     {
+      "text": "Token ki condition hata kar write dobara try karo.",
+      "why": "Isse naye leader ke update ko bachane wala check hat jaayega."
+     },
+     {
+      "text": "Token 32 copy karke pending update phir try karo.",
+      "why": "Lock system ne woh token naye leader ko diya hai. Copy karne se leadership nahi milti."
+     },
+     {
+      "text": "Zero rows badli hain toh send successful maan lo.",
+      "why": "Update count se pata nahi chalta ki receiver ne message accept kiya ya nahi."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.5-post-5",
+    "scenario": "Design mein repair ticket aur dispatch message ek transaction mein save hote hain. Worker message bhejta hai, acknowledgement leta hai, phir sent mark karta hai. Team kehti hai ki dispatch desk har delivery par technician assign kar sakta hai.",
+    "prompt": "Kaunsi kami se ek ticket par do technicians assign ho sakte hain?",
+    "choices": [
+     {
+      "text": "Desk kaam assign karne se pehle committed ticket ka wait karta hai.",
+      "why": "Committed ticket ka wait karne se aise ticket par kaam nahi hota jo save hi nahi hua."
+     },
+     {
+      "text": "Ticket aur message ek hi database transaction mein save hote hain.",
+      "why": "Isse ticket aur message bhejne ka record saath save hote hain. Is wajah se duplicate assignment nahi hota."
+     },
+     {
+      "text": "Desk ticket ID se duplicate check nahi karta.",
+      "why": "Acknowledgement ke baad aur sent mark karne se pehle crash hua toh message phir aa sakta hai. Desk ko har ticket ID par ek baar assign karna chahiye.",
+      "best": true
+     },
+     {
+      "text": "Worker database log ki jagah outbox table padhta hai.",
+      "why": "Zyada volume par log padhna kaam aa sakta hai. Acknowledgement aur sent mark karne ke beech ka gap phir bhi rahega."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-1.5-est-1",
+    "prompt": "Worker phir chalega tab outbox mein kitne unsent messages honge?",
+    "given": [
+     "Shuru mein outbox mein 75 unsent messages hain.",
+     "4 minute tak har minute 35 bookings confirm hoti hain. Har booking ek message jodti hai.",
+     "Pause ke dauraan koi message send ya remove nahi hota."
+    ],
+    "unit": "messages",
+    "answer": 215,
+    "tolerance": 0.05,
+    "working": [
+     "Naye messages = 35 × 4 = 140.",
+     "Total unsent = 75 + 140 = 215."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Studio booking recover karo",
+   "intro": "Har kaam ke liye ek action chuno. Us case ko follow karo jahan paise kat gaye par booking ab bhi nahi ban rahi.",
+   "given": "Studio room hold par hai. App payment request bhejne wali hai. Baad mein payment ka reply aur booking ka pehla reply, dono kho jaate hain.",
+   "rows": [
+    [
+     "before",
+     "silent"
+    ],
+    [
+     "lookup",
+     "retry"
+    ],
+    [
+     "block",
+     "undo"
+    ]
+   ],
+   "rowLabels": [
+    "Payment ka pata lagao",
+    "Booking ka pata lagao",
+    "Failed booking close karo"
+   ],
+   "slots": {
+    "before": {
+     "role": "Bhejne se pehle reference sambhaal kar rakho taaki crash mein na khoye",
+     "answer": "save"
+    },
+    "silent": {
+     "role": "Timeout ke baad pata lagao ki paise kate ya nahi",
+     "answer": "status"
+    },
+    "lookup": {
+     "role": "Pata lagao ki pehli create request se booking bani ya nahi",
+     "answer": "read"
+    },
+    "retry": {
+     "role": "Record nahi mila, yeh confirm hone ke baad phir banane ki koshish karo",
+     "answer": "create"
+    },
+    "block": {
+     "role": "Retry bhi fail ho toh late request ko booking banane se roko",
+     "answer": "cancel"
+    },
+    "undo": {
+     "role": "Cancellation confirm hone par kate hue paise wapas karo",
+     "answer": "refund"
+    }
+   },
+   "chips": [
+    {
+     "id": "status",
+     "label": "Payment status poochho",
+     "does": "saved ID ka result provider se poochhna"
+    },
+    {
+     "id": "create",
+     "label": "Wahi ID retry karo",
+     "does": "original ID se create request phir bhejna"
+    },
+    {
+     "id": "fresh",
+     "label": "Nayi payment ID",
+     "does": "alag payment attempt shuru karna"
+    },
+    {
+     "id": "refund",
+     "label": "Refund shuru karke track karo",
+     "does": "paise lautana aur completion check karna"
+    },
+    {
+     "id": "cancel",
+     "label": "ID atomically cancel karo",
+     "does": "booking na bani ho toh us ID par late creation rokna"
+    },
+    {
+     "id": "read",
+     "label": "Booking status dekho",
+     "does": "dekhna ki booking pehle se bani hai kya"
+    },
+    {
+     "id": "save",
+     "label": "Payment ID save karo",
+     "does": "recovery ke baad payment pehchanna"
+    }
+   ],
+   "done": "Timeout ke baad result unknown hai. Pehle check karo, refund se pehle late creation roko aur cancellation confirm hone par room chhod do."
+  },
+  "canvas": {
+   "title": "Confirmed repairs dispatch tak pahunchao",
+   "brief": "Repair app customer se ticket leti hai. Confirmed ticket aur dispatch karne ka record saath save karo. Background process ko unsent kaam dhoondhna hai, dispatch service ko batana hai aur acknowledgement record karna hai. Desk ko repeat deliveries safely sambhaalni hain. Intake aur dispatch ke liye alag app servers use karo.",
+   "parts": [
+    "client",
+    "server",
+    "database",
+    "worker",
+    "cache",
+    "replica"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "customer",
+      "part": "client",
+      "x": 0.12,
+      "y": 0.25
+     },
+     {
+      "id": "intake",
+      "part": "server",
+      "x": 0.46,
+      "y": 0.25
+     },
+     {
+      "id": "store",
+      "part": "database",
+      "x": 0.8,
+      "y": 0.25
+     },
+     {
+      "id": "sender",
+      "part": "worker",
+      "x": 0.8,
+      "y": 0.7
+     },
+     {
+      "id": "dispatch",
+      "part": "server",
+      "x": 0.46,
+      "y": 0.7
+     }
+    ],
+    "edges": [
+     [
+      "customer",
+      "intake"
+     ],
+     [
+      "intake",
+      "store"
+     ],
+     [
+      "sender",
+      "store"
+     ],
+     [
+      "sender",
+      "dispatch"
+     ]
+    ]
+   },
+   "why": {
+    "worker>server": "Worker ticket ID bhejta hai. Dispatch technician assign karne se pehle ID check karta hai aur receipt acknowledge karta hai.",
+    "worker>database": "Worker unsent rows padhta hai aur acknowledgement milne par row ko sent mark karta hai.",
+    "server>database": "Intake service ticket aur outbox row ek local transaction mein likhti hai.",
+    "client>server": "Customer repair request bhejta hai."
+   },
+   "done": "Ticket aur outbox row saath commit hote hain. Message phir aa sakta hai, isliye dispatch har ticket ID par ek baar kaam karta hai."
+  },
+  "design": {
+   "title": "Camera rental checkout design karo",
+   "brief": "Customer camera rent karta hai aur pickup slot book karta hai. Normal flow banao aur samjhao ki payment ya rental creation ka reply na aaye toh recovery kaise karoge. Pickup desk tak ka flow bhi dikhao.",
+   "constraints": [
+    "Inventory, pickup slots aur rentals ke 3 alag databases hain. Payment provider two-phase commit mein hissa nahi le sakta.",
+    "Camera hold 12 minute ka hai. Pickup slot turant cancel ho sakta hai.",
+    "Refund mein 36 ghante lag sakte hain. Provider same payment ID par dobara paise nahi kaatta.",
+    "Pickup desk ko har confirmed rental ke liye 1 kit taiyaar karni hai, chahe message ki 2 copies aayein."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Flow chuno",
+     "points": [
+      "Saga orchestrator use karo. Har step ka result save karo taaki restart ke baad rental wahin se aage badhe.",
+      "Camera hold karo, phir pickup book karo. Slot na mile toh camera chhod do.",
+      "Charge se pehle payment ID save karo. Payment failure confirm ho toh pickup cancel karo aur camera chhod do."
+     ]
+    },
+    {
+     "heading": "Payment ka reply na aaye toh sambhaalo",
+     "points": [
+      "Pending dikhao aur saved ID ka status poochho. Provider ki guarantee ke hisaab se usi ID se retry safe hai.",
+      "Success ke baad ek atomic step mein check karo ki isi rental ka hold active hai aur camera allocated mark karo.",
+      "Hold expire ho toh phir reserve karne ki koshish karo. Na mile toh pickup cancel karo aur refund shuru karke track karo."
+     ]
+    },
+    {
+     "heading": "Rental service ka reply na aaye toh result pata karo",
+     "points": [
+      "Rental ID lookup karo. Rental bana hai toh aage badhao. Service tak na pahunch pao toh pending rakho aur phir check karo.",
+      "Rental na bana ho toh same ID se creation retry karo. Phir bhi fail ho toh ek atomic step mein dekho ki rental ab bhi nahi bana aur ID cancelled mark karo taaki late creation ruk jaaye.",
+      "Cancellation confirm hone par camera inventory mein wapas daalo, pickup cancel karo aur refund karo. Har compensation ko repeat karna safe banao."
+     ]
+    },
+    {
+     "heading": "Desk ko batao aur recovery monitor karo",
+     "points": [
+      "Confirmed rental aur outbox message saath commit karo. Desk ke acknowledgement ke baad worker sent mark kare.",
+      "Desk har confirmed rental ID par ek baar kit taiyaar kare. Pending rentals ko wait karna hoga.",
+      "Lambe waqt se pending rentals, unsent messages aur adhoore refunds ki ginti badhe toh alert bhejo. Mismatch dhoondhne ke liye local records provider ki list se milao."
+     ]
+    }
+   ],
+   "checklist": [
+    "Maine samjhaya ki in services ke liye saga kyun sahi hai.",
+    "Maine dono reservations payment se pehle rakhe kyunki unhe cancel karna aasaan hai.",
+    "Maine unknown payment aur expired hold dono sambhaale.",
+    "Maine creation fail hone par refund se pehle late rental creation roka.",
+    "Maine duplicate messages, recovery alerts aur reconciliation cover kiye."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"Agar provider guarantee na de ki same ID se retry par dobara paise nahi katenge toh?\"",
+    "answer": [
+     "Payment pending rakho aur original ID ka status poochho.",
+     "Jab tak result clear na ho, charge request phir mat bhejo. Mismatch ke liye provider ke records local payments se milao."
+    ],
+    "say": "\"Main original payment check karta rahunga kyunki doosri request se customer ke paise do baar kat sakte hain.\""
+   },
+   {
+    "q": "\"Rental cancel hone ke baad refund request fail ho jaaye toh?\"",
+    "answer": [
+     "Refund ko unfinished rakho aur idempotent tareeke se retry karo.",
+     "Completion check karo aur zyada der lage toh support ko alert bhejo."
+    ],
+    "say": "\"Main refund alag track karunga taaki rental cancel dikhne par bhi bache hue refund ka pata rahe.\""
+   },
+   {
+    "q": "\"Agar doosre worker ko lease milne ke baad purana sender phir chal pade toh?\"",
+    "answer": [
+     "Nayi lease aur bada fencing token ek hi step mein do.",
+     "Database se token check aur write ek hi atomic step mein karwao. Bada token save ho jaaye toh purane tokens reject karo.",
+     "Desk ka duplicate check rakho kyunki woh fencing tokens check nahi karta."
+    ],
+    "say": "\"Fencing us database ki writes bachati hai jo token check karta hai, aur desk ko phir bhi repeat rental ID pehchaanni hogi.\""
+   }
+  ],
+  "interview": [
+   "Main pehle dekhunga ki data kahan hai. Agar ek database saare changes saath commit kar sakta hai toh local transaction use karunga, lekin alag rental services aur external payment provider ke liye saga use karke har step ka result save karunga.",
+   "Main payment se pehle camera aur pickup slot reserve karunga, request bhejne se pehle payment ID save karunga aur reply na aaye toh pending dikha kar provider se us ID ka status poochhunga.",
+   "Agar payment ho jaaye par rental creation timeout ho toh main rental check karunga, bana ho toh aage badhaunga, na bana ho toh same ID se retry karunga aur service unavailable ho toh wait karunga. Creation fail hone par refund se pehle pakka karunga ki rental service ne late creation rok kar cancellation confirm kar diya hai.",
+   "Main confirmed rental aur uska outbox message ek transaction mein save karunga, desk par repeat IDs safely handle karunga aur provider se payments milate hue lambe waqt se pending rentals, unsent messages aur adhoore refunds monitor karunga."
+  ],
+  "cheatsheet": {
+   "title": "Services ke beech transactions",
+   "points": [
+    "Ek database related writes ko ek local transaction mein commit kar sakta hai.",
+    "Two-phase commit ke liye har participant ka support chahiye. Faisle ka wait karte hue prepared services ruk sakti hain.",
+    "Saga mein progress save karo, compensation plan karo aur mushkil se reverse hone wale steps baad mein rakho.",
+    "Timeout ka matlab result unknown hai. Saved ID check karo aur duplicate charge se bachne ki guarantee ho tabhi payment retry karo.",
+    "Business record aur outbox row saath commit karo. Receiver ko repeat deliveries safely sambhaalni hongi.",
+    "Write ke saath fencing token atomically check karo. Pending kaam monitor karo aur payments reconcile karo."
+   ]
+  }
+ }
+}

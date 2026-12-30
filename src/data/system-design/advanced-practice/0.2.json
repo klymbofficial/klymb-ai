@@ -1,0 +1,884 @@
+{
+ "en": {
+  "pre": [
+   {
+    "id": "adv-0.2-pre-1",
+    "scenario": "Four engineers run a college portal. They release it together without delays. Traffic doubles across the whole portal during admissions.",
+    "prompt": "Which change would you try first?",
+    "choices": [
+     {
+      "text": "Run more copies of the existing portal.",
+      "why": "More copies can share the extra traffic while the team keeps one release.",
+      "best": true
+     },
+     {
+      "text": "Give each portal page its own service.",
+      "why": "The team would have more releases to manage even though the load grew everywhere."
+     },
+     {
+      "text": "Move the admissions form into a service.",
+      "why": "That tackles one part while the rest of the portal also needs capacity."
+     }
+    ]
+   },
+   {
+    "id": "adv-0.2-pre-2",
+    "scenario": "A fitness app saves a workout and then waits for a badge image to be drawn. If drawing fails, the app shows 'Save failed'. The badge can appear later.",
+    "prompt": "How should the app report a successful save?",
+    "choices": [
+     {
+      "text": "Wait longer for the badge before confirming.",
+      "why": "A drawing failure can still hide a successful save."
+     },
+     {
+      "text": "Confirm the save and draw the badge later.",
+      "why": "The saved workout is valid even if the badge takes longer.",
+      "best": true
+     },
+     {
+      "text": "Draw the badge before saving the workout.",
+      "why": "Now a drawing failure could prevent the workout from being saved at all."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-0.2-post-1",
+    "scenario": "An interviewer asks you to design a library app for five engineers. A loan and its stock update must commit together. Traffic rises evenly, and releases are smooth.",
+    "prompt": "Which starting design fits these facts best?",
+    "choices": [
+     {
+      "text": "Use separate loan and stock services with separate databases.",
+      "why": "The two writes lose the simplicity of one local transaction. There is no clear need for independent releases yet."
+     },
+     {
+      "text": "Use one modular app with a shared database transaction.",
+      "why": "Both changes can commit together. More app copies behind a load balancer can share the traffic.",
+      "best": true
+     },
+     {
+      "text": "Split the screens, loan rules and storage into services.",
+      "why": "A loan feature could require changes across three releases and add network calls."
+     },
+     {
+      "text": "Use one app with separate databases for loans and stock.",
+      "why": "One release does not give two separate databases a simple shared local transaction."
+     }
+    ]
+   },
+   {
+    "id": "adv-0.2-post-2",
+    "scenario": "An interviewer says a marketplace has separate teams for screens, rules and storage. Every change to a seller's return window requires all three teams to release together.",
+    "prompt": "Which change best addresses the release bottleneck?",
+    "choices": [
+     {
+      "text": "Give the rules team more copies of its service.",
+      "why": "Extra capacity cannot remove the need for coordinated changes."
+     },
+     {
+      "text": "Move return tables into a separate storage service.",
+      "why": "The screen and rule changes still cross team boundaries."
+     },
+     {
+      "text": "Have one team own returns from screen to storage.",
+      "why": "The return rules and data belong together. One team can release most return changes independently.",
+      "best": true
+     },
+     {
+      "text": "Coordinate the three services through a shared release plan.",
+      "why": "The services still move together. This keeps the distributed monolith in place."
+     }
+    ]
+   },
+   {
+    "id": "adv-0.2-post-3",
+    "scenario": "A merge check blocks imports of the Membership module's database code. A reviewer spots raw SQL in Events that reads membership.fees. Both modules use the same database login.",
+    "prompt": "Which fix closes the gap while keeping one app?",
+    "choices": [
+     {
+      "text": "Call the public function and block direct access to the fees table.",
+      "why": "The function gives Events an approved route. Separate permissions can block direct SQL even when the import check passes.",
+      "best": true
+     },
+     {
+      "text": "Extend the import check and keep the shared database login.",
+      "why": "Raw SQL can run without importing Membership's database code."
+     },
+     {
+      "text": "Move the SQL into an Events helper and require review.",
+      "why": "The helper still reads another module's table directly."
+     },
+     {
+      "text": "Give Events read access and block writes to Membership tables.",
+      "why": "A direct read still depends on the table layout. Removing a column could break Events."
+     }
+    ]
+   },
+   {
+    "id": "adv-0.2-post-4",
+    "scenario": "On call, you see 'Certificate renderer timeout' on failed course completions. The completion record is already saved. Learners can download the certificate later.",
+    "prompt": "Which change removes this cause of completion errors?",
+    "choices": [
+     {
+      "text": "Increase the renderer timeout before returning completion status.",
+      "why": "A longer wait still lets a missing response cause an error."
+     },
+     {
+      "text": "Add renderer copies while keeping rendering on the request path.",
+      "why": "Extra copies may help with load, but completion still depends on a renderer response."
+     },
+     {
+      "text": "Render the certificate before writing the course completion record.",
+      "why": "A timeout could now prevent the completion record from being saved."
+     },
+     {
+      "text": "Confirm the saved completion and render the certificate later.",
+      "why": "The learner's success response no longer waits for optional work.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-0.2-post-5",
+    "scenario": "A design proposes moving 15% of parcel tracking traffic to a new service. The router picks a side randomly for each request. Both sides accept updates, and changes take time to copy across.",
+    "prompt": "Which flaw should you flag first?",
+    "choices": [
+     {
+      "text": "The first batch is too small to test a tracking update.",
+      "why": "The percentage alone tells us little about test coverage. The routing rule creates a concrete risk."
+     },
+     {
+      "text": "One parcel's updates can land on different sides before copying finishes.",
+      "why": "A later read could miss a recent update. Hash the parcel ID to keep its requests together at a fixed rollout percentage.",
+      "best": true
+     },
+     {
+      "text": "Keeping the old tracking table current makes rollback more difficult.",
+      "why": "A current old table helps rollback once writes pause and the team verifies that changes have arrived."
+     },
+     {
+      "text": "The router needs separate services for tracking reads and tracking writes.",
+      "why": "Splitting by operation does not keep one parcel's requests on the same side."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-0.2-est-1",
+    "prompt": "How many submissions would you expect to fail?",
+    "given": [
+     "A portal receives 10,000 submissions. Each needs responses from two services.",
+     "Each call succeeds 99% of the time. Failures are independent and there are no retries."
+    ],
+    "unit": "submissions",
+    "answer": 199,
+    "tolerance": 0.05,
+    "working": [
+     "Both calls succeed with probability 0.99 × 0.99 = 0.9801.",
+     "Failure probability is 1 − 0.9801 = 0.0199.",
+     "Expected failures are 10,000 × 0.0199 = 199."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Move a wishlist without losing edits",
+   "intro": "Match each migration job to a step. Read each row from left to right.",
+   "given": "A shop is moving wishlists out of its main app. Start with 10% of wishlist IDs and keep a way back.",
+   "rows": [
+    [
+     "history",
+     "edits"
+    ],
+    [
+     "catchup",
+     "route"
+    ],
+    [
+     "backup",
+     "verify"
+    ]
+   ],
+   "rowLabels": [
+    "Prepare the new store",
+    "Switch the first group",
+    "Prepare for rollback"
+   ],
+   "slots": {
+    "history": {
+     "role": "Bring over lists that already exist",
+     "answer": "copy"
+    },
+    "edits": {
+     "role": "Carry across edits made during the move",
+     "answer": "forward"
+    },
+    "catchup": {
+     "role": "Stop fresh edits briefly so the last ones can arrive",
+     "answer": "pause"
+    },
+    "route": {
+     "role": "Keep each selected list's requests together",
+     "answer": "hash"
+    },
+    "backup": {
+     "role": "Keep the old store current after switching",
+     "answer": "reverse"
+    },
+    "verify": {
+     "role": "Confirm no edits are missing before routing back",
+     "answer": "check"
+    }
+   },
+   "chips": [
+    {
+     "id": "check",
+     "label": "Rollback catch-up check",
+     "does": "pausing new service writes and verifying the old store has caught up"
+    },
+    {
+     "id": "copy",
+     "label": "Initial data copy",
+     "does": "copying existing wishlist records to the new store"
+    },
+    {
+     "id": "random",
+     "label": "Random request split",
+     "does": "choosing a side afresh for every request"
+    },
+    {
+     "id": "hash",
+     "label": "Wishlist ID hash",
+     "does": "routing by wishlist ID at a fixed rollout percentage"
+    },
+    {
+     "id": "pause",
+     "label": "Old-app write pause",
+     "does": "holding old-app writes for the selected group until the new store catches up"
+    },
+    {
+     "id": "forward",
+     "label": "Old-to-new updates",
+     "does": "sending ongoing old-app edits to the new store"
+    },
+    {
+     "id": "reverse",
+     "label": "New-to-old updates",
+     "does": "sending new service edits back to the old table"
+    }
+   ],
+   "done": "Switch a group once its data is current. Before reversing the switch, pause writes and verify the old store is current too."
+  },
+  "canvas": {
+   "title": "Scale a modular monolith",
+   "brief": "Draw a campus app that accepts student requests, spreads them across two identical app copies and saves enrolment and seat changes in one shared database transaction. Both copies run the same release.",
+   "parts": [
+    "client",
+    "lb",
+    "server",
+    "database",
+    "queue",
+    "replica"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "student",
+      "part": "client",
+      "x": 0.1,
+      "y": 0.5
+     },
+     {
+      "id": "balance",
+      "part": "lb",
+      "x": 0.36,
+      "y": 0.5
+     },
+     {
+      "id": "first",
+      "part": "server",
+      "x": 0.63,
+      "y": 0.3
+     },
+     {
+      "id": "second",
+      "part": "server",
+      "x": 0.63,
+      "y": 0.7
+     },
+     {
+      "id": "store",
+      "part": "database",
+      "x": 0.9,
+      "y": 0.5
+     }
+    ],
+    "edges": [
+     [
+      "student",
+      "balance"
+     ],
+     [
+      "balance",
+      "first"
+     ],
+     [
+      "balance",
+      "second"
+     ],
+     [
+      "first",
+      "store"
+     ],
+     [
+      "second",
+      "store"
+     ]
+    ]
+   },
+   "why": {
+    "server>database": "The first copy can save both changes in one transaction.",
+    "lb>server": "The first copy handles a share of incoming requests.",
+    "client>lb": "Students use one entry point for enrolment requests."
+   },
+   "done": "Two running copies can still be one application with one release."
+  },
+  "design": {
+   "title": "Split a sports club app safely",
+   "brief": "Propose a starting architecture for a club app and a plan for extracting its first service as usage grows. Explain how you would switch traffic and recover from a bad rollout.",
+   "constraints": [
+    "Eight engineers currently make one release together without delays.",
+    "Each class booking needs two writes in one transaction, a reservation and a seat count update.",
+    "Workout history later needs eight times as many app servers as booking. One team can own history end to end.",
+    "Start the history rollout with 12% of member IDs. Members keep editing workouts during the migration."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Keep booking simple",
+     "points": [
+      "Start with one modular app. Keep reservations and seat updates in one database transaction.",
+      "Use public module functions, required import checks and separate database permissions to protect boundaries.",
+      "Add app copies behind a load balancer if traffic rises across the app."
+     ]
+    },
+    {
+     "heading": "Choose the first service",
+     "points": [
+      "Extract workout history when its capacity needs diverge. Its team can own releases, monitoring and alerts.",
+      "Keep history outside the booking success path. A history outage should not block a reservation.",
+      "Let history own its data. Other parts can ask its API instead of reading its tables."
+     ]
+    },
+    {
+     "heading": "Move members in groups",
+     "points": [
+      "Copy existing history and forward edits made during the copy.",
+      "Pause old history writes for the selected 12% and verify their final edits have arrived.",
+      "Route by member ID hash. Monitor errors and repeat the process for larger groups if it works."
+     ]
+    },
+    {
+     "heading": "Keep a way back",
+     "points": [
+      "Temporarily send edits from the new service back to the old history table.",
+      "For rollback, pause affected writes, verify the old table has caught up and route the group back.",
+      "Remove old history code once the full move is stable and the rollback path is no longer needed."
+     ]
+    }
+   ],
+   "checklist": [
+    "I kept both booking writes in one transaction.",
+    "I explained why history needs independent scaling and who owns it.",
+    "I protected module and service data boundaries.",
+    "I kept each member's requests together during rollout.",
+    "I checked for missing edits before switching in either direction."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"What if traffic triples but every module grows equally?\"",
+    "answer": [
+     "Run more copies of the monolith behind a load balancer.",
+     "Check whether releases or failures create a separate reason to split."
+    ],
+    "say": "\"I can scale the whole app while keeping one release because the load is growing evenly.\""
+   },
+   {
+    "q": "\"What if the reporting service needs a column from the billing database?\"",
+    "answer": [
+     "Ask Billing for the value through its API, or use a billing event if a later update is acceptable.",
+     "Avoid a direct join. Billing may change its table layout independently."
+    ],
+    "say": "\"I'd ask Billing to expose the value so its team can change the table without breaking reports.\""
+   },
+   {
+    "q": "\"What if the new service starts failing while the old table is behind?\"",
+    "answer": [
+     "Pause affected writes and check which changes are missing from the old table.",
+     "Wait for the changes to arrive and verify them before routing back."
+    ],
+    "say": "\"I'd hold writes for that group until I can verify that switching back will preserve its latest edits.\""
+   }
+  ],
+  "interview": [
+   "For a small team building a sports club app, I'd start with a modular monolith so we can release together and save a reservation and its seat update in one transaction.",
+   "I'd use public functions and database permissions to keep modules separate, then add app copies behind a load balancer if traffic grows evenly.",
+   "I'd consider a split when teams block each other's releases, one feature needs much more capacity or its failures bring down the app, provided a team can own the service.",
+   "I'd move one low-risk business function at a time, give it ownership of its data and explain the extra network failures, debugging work and cross-database coordination that come with the split."
+  ],
+  "cheatsheet": {
+   "title": "When to keep one app and when to split",
+   "points": [
+    "One release can run on many app servers.",
+    "Protect modules with public functions, merge checks and database permissions.",
+    "Split for blocked releases, uneven load or failure isolation when a team can own the service.",
+    "Group related business rules together. Each service owns its data.",
+    "Every required network call adds a failure opportunity. Move optional work off the request path.",
+    "Migrate by stable ID groups. Pause writes and verify data before cutover or rollback."
+   ]
+  }
+ },
+ "hi": {
+  "pre": [
+   {
+    "id": "adv-0.2-pre-1",
+    "scenario": "Chaar engineers ek college portal chalate hain. Sab milkar bina delay ke release karte hain. Admissions ke waqt poore portal ka traffic double ho jaata hai.",
+    "prompt": "Tum pehle kaunsa change try karoge?",
+    "choices": [
+     {
+      "text": "Maujooda portal ki aur copies chalao.",
+      "why": "Zyada copies extra traffic baant sakti hain aur team ek hi release rakh sakti hai.",
+      "best": true
+     },
+     {
+      "text": "Har portal page ki alag service banao.",
+      "why": "Load har jagah badha hai, phir bhi team ko zyada releases sambhalni padengi."
+     },
+     {
+      "text": "Admissions form ko alag service mein le jao.",
+      "why": "Isse ek hisse ka load sambhalega, jabki baaki portal ko bhi capacity chahiye."
+     }
+    ]
+   },
+   {
+    "id": "adv-0.2-pre-2",
+    "scenario": "Ek fitness app workout save karke badge image banne ka wait karti hai. Image na bane toh app 'Save failed' dikhati hai. Badge baad mein bhi dikh sakta hai.",
+    "prompt": "Workout save hone ki khabar app kaise de?",
+    "choices": [
+     {
+      "text": "Confirm karne se pehle badge ka aur wait kare.",
+      "why": "Image banne mein failure hua toh save hone ki khabar phir bhi nahi milegi."
+     },
+     {
+      "text": "Save confirm kare aur badge baad mein banaye.",
+      "why": "Badge banne mein der lage tab bhi saved workout sahi hai.",
+      "best": true
+     },
+     {
+      "text": "Workout save karne se pehle badge banaye.",
+      "why": "Ab image banne mein failure hua toh workout save hi nahi ho paayega."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-0.2-post-1",
+    "scenario": "Interviewer tumse paanch engineers ke liye library app design karne ko kehta hai. Loan aur stock update ek saath commit hone chahiye. Traffic sab jagah barabar badhta hai aur releases smoothly hoti hain.",
+    "prompt": "In facts ke hisaab se kaunsa starting design best hai?",
+    "choices": [
+     {
+      "text": "Loan aur stock ki alag services aur alag databases rakho.",
+      "why": "Dono writes ek simple local transaction mein nahi ho paayengi. Abhi alag releases ki clear zaroorat bhi nahi hai."
+     },
+     {
+      "text": "Ek modular app rakho aur ek database transaction use karo.",
+      "why": "Dono changes saath commit ho sakte hain. Load balancer ke peeche app ki aur copies traffic baant sakti hain.",
+      "best": true
+     },
+     {
+      "text": "Screens, loan rules aur storage ki alag services banao.",
+      "why": "Loan feature ke liye teen releases mein changes karne pad sakte hain aur extra network calls jud sakti hain."
+     },
+     {
+      "text": "Ek app rakho aur loan aur stock ke databases alag karo.",
+      "why": "Ek release hone se do alag databases ko simple shared local transaction nahi milta."
+     }
+    ]
+   },
+   {
+    "id": "adv-0.2-post-2",
+    "scenario": "Interviewer batata hai ki marketplace mein screens, rules aur storage ki alag teams hain. Seller ka return window badalne ke liye teeno teams ko saath release karna padta hai.",
+    "prompt": "Release ki rukawat door karne ke liye kaunsa change best hai?",
+    "choices": [
+     {
+      "text": "Rules team ko uski service ki aur copies do.",
+      "why": "Extra capacity se saath changes karne ki zaroorat khatam nahi hogi."
+     },
+     {
+      "text": "Return tables ko alag storage service mein le jao.",
+      "why": "Screen aur rules ke changes ke liye ab bhi alag teams chahiye."
+     },
+     {
+      "text": "Screen se storage tak returns ek team ko do.",
+      "why": "Returns ke rules aur data ek saath hone chahiye. Ek team zyadaatar return changes khud release kar sakti hai.",
+      "best": true
+     },
+     {
+      "text": "Teeno services ke liye ek shared release plan banao.",
+      "why": "Services ab bhi saath release hongi. Distributed monolith ki dikkat bani rahegi."
+     }
+    ]
+   },
+   {
+    "id": "adv-0.2-post-3",
+    "scenario": "Merge check Membership module ke database code ka import rokta hai. Reviewer ko Events mein raw SQL milti hai jo membership.fees padhti hai. Dono modules ek hi database login use karte hain.",
+    "prompt": "Ek app rakhte hue tum yeh gap kaise band karoge?",
+    "choices": [
+     {
+      "text": "Public function bulao aur fees table ka direct access roko.",
+      "why": "Function se Events ko sahi raasta milta hai. Import check pass hone par bhi alag permissions direct SQL rok sakti hain.",
+      "best": true
+     },
+     {
+      "text": "Import check ko badhao aur shared database login rehne do.",
+      "why": "Raw SQL Membership ka database code import kiye bina chal sakti hai."
+     },
+     {
+      "text": "SQL ko Events ke helper mein daalo aur review zaroori karo.",
+      "why": "Helper ab bhi doosre module ki table seedha padhta hai."
+     },
+     {
+      "text": "Events ko read access do aur Membership tables par writes roko.",
+      "why": "Direct read ab bhi table ke structure par depend karti hai. Column hatane se Events toot sakta hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-0.2-post-4",
+    "scenario": "On call tumhe failed course completions mein 'Certificate renderer timeout' dikhta hai. Completion record pehle hi save ho chuka hai. Learners certificate baad mein download kar sakte hain.",
+    "prompt": "Kaunsa change completion errors ki is wajah ko hata dega?",
+    "choices": [
+     {
+      "text": "Completion status dene se pehle renderer ka timeout badhao.",
+      "why": "Zyada wait ke baad bhi response na aaye toh error aa sakta hai."
+     },
+     {
+      "text": "Renderer ki copies badhao aur rendering request path par rakho.",
+      "why": "Extra copies load mein help kar sakti hain, par completion ab bhi renderer ke response par depend karega."
+     },
+     {
+      "text": "Course completion record likhne se pehle certificate render karo.",
+      "why": "Ab timeout ki wajah se completion record save hone se ruk sakta hai."
+     },
+     {
+      "text": "Saved completion confirm karo aur certificate baad mein render karo.",
+      "why": "Learner ko success response dene ke liye optional kaam ka wait nahi karna padta.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-0.2-post-5",
+    "scenario": "Ek design mein parcel tracking ka 15% traffic nayi service ko bhejna hai. Router har request ke liye randomly side chunta hai. Dono taraf updates aate hain aur changes copy hone mein waqt lagta hai.",
+    "prompt": "Tum pehle kaunsi kami bataoge?",
+    "choices": [
+     {
+      "text": "Pehla batch tracking update test karne ke liye bahut chhota hai.",
+      "why": "Sirf percentage se test coverage ka pata nahi chalta. Routing rule mein ek clear risk hai."
+     },
+     {
+      "text": "Copy poori hone se pehle ek parcel ke updates alag sides par ja sakte hain.",
+      "why": "Agli read mein naya update chhoot sakta hai. Rollout percentage fixed ho toh parcel ID ka hash uski requests ek taraf rakhta hai.",
+      "best": true
+     },
+     {
+      "text": "Purani tracking table updated rakhne se rollback zyada mushkil ho jaata hai.",
+      "why": "Writes rok kar changes pahunchne ki jaanch karne ke baad updated purani table rollback mein help karti hai."
+     },
+     {
+      "text": "Router ko tracking reads aur tracking writes ke liye alag services chahiye.",
+      "why": "Operation ke hisaab se split karne se ek parcel ki requests ek taraf nahi rehti."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-0.2-est-1",
+    "prompt": "Kitne submissions fail hone ki ummeed hai?",
+    "given": [
+     "Portal par 10,000 submissions aate hain. Har submission ko do services ke responses chahiye.",
+     "Har call 99% baar successful hoti hai. Failures independent hain aur retries nahi hain."
+    ],
+    "unit": "submissions",
+    "answer": 199,
+    "tolerance": 0.05,
+    "working": [
+     "Dono calls successful hone ki probability 0.99 × 0.99 = 0.9801 hai.",
+     "Failure ki probability 1 − 0.9801 = 0.0199 hai.",
+     "Expected failures 10,000 × 0.0199 = 199 hain."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Edits bachate hue wishlist shift karo",
+   "intro": "Migration ke har kaam ko sahi step se match karo. Har row left se right padho.",
+   "given": "Ek shop apni main app se wishlists alag kar rahi hai. 10% wishlist IDs se shuru karo aur wapas jaane ka raasta rakho.",
+   "rows": [
+    [
+     "history",
+     "edits"
+    ],
+    [
+     "catchup",
+     "route"
+    ],
+    [
+     "backup",
+     "verify"
+    ]
+   ],
+   "rowLabels": [
+    "Naya store taiyaar karo",
+    "Pehla group shift karo",
+    "Rollback ki taiyaari karo"
+   ],
+   "slots": {
+    "history": {
+     "role": "Pehle se bani lists nayi jagah lao",
+     "answer": "copy"
+    },
+    "edits": {
+     "role": "Move ke dauraan hue edits bhi pahunchao",
+     "answer": "forward"
+    },
+    "catchup": {
+     "role": "Aakhri edits pahunchne tak naye edits thodi der roko",
+     "answer": "pause"
+    },
+    "route": {
+     "role": "Har selected list ki requests ek taraf rakho",
+     "answer": "hash"
+    },
+    "backup": {
+     "role": "Switch ke baad purana store updated rakho",
+     "answer": "reverse"
+    },
+    "verify": {
+     "role": "Wapas bhejne se pehle dekho koi edit chhoota toh nahi",
+     "answer": "check"
+    }
+   },
+   "chips": [
+    {
+     "id": "check",
+     "label": "Rollback catch-up check",
+     "does": "nayi service ki writes rok kar verify karna ki purana store up to date ho gaya hai"
+    },
+    {
+     "id": "copy",
+     "label": "Pehli data copy",
+     "does": "maujooda wishlist records naye store mein copy karna"
+    },
+    {
+     "id": "random",
+     "label": "Random request split",
+     "does": "har request ki side dobara chunna"
+    },
+    {
+     "id": "hash",
+     "label": "Wishlist ID hash",
+     "does": "fixed rollout percentage par wishlist ID se route karna"
+    },
+    {
+     "id": "pause",
+     "label": "Purani app write pause",
+     "does": "naya store updated hone tak selected group ki purani app wali writes rokna"
+    },
+    {
+     "id": "forward",
+     "label": "Purane se naye updates",
+     "does": "purani app ke naye edits naye store mein bhejna"
+    },
+    {
+     "id": "reverse",
+     "label": "Naye se purane updates",
+     "does": "nayi service ke edits purani table mein bhejna"
+    }
+   ],
+   "done": "Group ka data updated ho jaaye tab switch karo. Wapas jaane se pehle writes roko aur purane store ka data bhi verify karo."
+  },
+  "canvas": {
+   "title": "Modular monolith ko scale karo",
+   "brief": "Campus app draw karo jo student requests le, unhe app ki do identical copies mein baante aur enrolment aur seat changes ko ek shared database transaction mein save kare. Dono copies par same release chalti hai.",
+   "parts": [
+    "client",
+    "lb",
+    "server",
+    "database",
+    "queue",
+    "replica"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "student",
+      "part": "client",
+      "x": 0.1,
+      "y": 0.5
+     },
+     {
+      "id": "balance",
+      "part": "lb",
+      "x": 0.36,
+      "y": 0.5
+     },
+     {
+      "id": "first",
+      "part": "server",
+      "x": 0.63,
+      "y": 0.3
+     },
+     {
+      "id": "second",
+      "part": "server",
+      "x": 0.63,
+      "y": 0.7
+     },
+     {
+      "id": "store",
+      "part": "database",
+      "x": 0.9,
+      "y": 0.5
+     }
+    ],
+    "edges": [
+     [
+      "student",
+      "balance"
+     ],
+     [
+      "balance",
+      "first"
+     ],
+     [
+      "balance",
+      "second"
+     ],
+     [
+      "first",
+      "store"
+     ],
+     [
+      "second",
+      "store"
+     ]
+    ]
+   },
+   "why": {
+    "server>database": "Pehli copy dono changes ek transaction mein save kar sakti hai.",
+    "lb>server": "Pehli copy aane wali kuch requests sambhalti hai.",
+    "client>lb": "Students enrolment requests ke liye ek entry point use karte hain."
+   },
+   "done": "Do copies chalne par bhi app ek aur release ek hi ho sakti hai."
+  },
+  "design": {
+   "title": "Sports club app ko safely split karo",
+   "brief": "Club app ka starting architecture aur usage badhne par pehli service nikaalne ka plan batao. Samjhao ki traffic kaise switch karoge aur rollout kharaab hua toh wapas kaise jaoge.",
+   "constraints": [
+    "Aath engineers abhi bina delay ke ek saath ek release karte hain.",
+    "Har class booking mein ek transaction ke andar do writes chahiye, reservation aur seat count update.",
+    "Aage chal kar workout history ko booking ke mukaable aath guna app servers chahiye. Ek team history ki poori zimmedari le sakti hai.",
+    "History rollout 12% member IDs se shuru karo. Migration ke dauraan members workouts edit karte rahenge."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Booking simple rakho",
+     "points": [
+      "Ek modular app se shuru karo. Reservation aur seat update ek database transaction mein rakho.",
+      "Boundaries ke liye public module functions, mandatory import checks aur alag database permissions use karo.",
+      "Poori app ka traffic badhe toh load balancer ke peeche app ki copies badhao."
+     ]
+    },
+    {
+     "heading": "Pehli service chuno",
+     "points": [
+      "Jab workout history ki capacity ki zaroorat alag badhe, use nikaalo. Uski team releases, monitoring aur alerts sambhal sakti hai.",
+      "Booking success ke liye history ka response zaroori mat rakho. History band ho toh bhi reservation ho sake.",
+      "History apna data khud sambhale. Doosre hisse uski tables seedha padhne ke bajay API se poochhein."
+     ]
+    },
+    {
+     "heading": "Members ko groups mein shift karo",
+     "points": [
+      "Purani history copy karo aur copy ke dauraan hue edits bhi bhejo.",
+      "Selected 12% ki purani history writes roko aur verify karo ki aakhri edits pahunch gaye hain.",
+      "Member ID ke hash se route karo. Errors monitor karo aur sab theek ho toh bade groups ke liye process repeat karo."
+     ]
+    },
+    {
+     "heading": "Wapas jaane ka raasta rakho",
+     "points": [
+      "Kuch waqt tak nayi service ke edits purani history table mein bhi bhejo.",
+      "Rollback ke liye affected writes roko, purani table updated hai ya nahi check karo aur group ko wapas route karo.",
+      "Poora move stable ho jaaye aur rollback ka raasta zaroori na rahe toh purana history code hatao."
+     ]
+    }
+   ],
+   "checklist": [
+    "Maine booking ki dono writes ek transaction mein rakhi.",
+    "Maine bataya ki history ko alag scale kyun karna hai aur zimmedari kiski hai.",
+    "Maine module aur service ki data boundaries protect ki.",
+    "Maine rollout mein har member ki requests ek taraf rakhi.",
+    "Maine dono taraf switch karne se pehle missing edits check kiye."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"Agar traffic teen guna ho jaaye par har module ka load barabar badhe toh?\"",
+    "answer": [
+     "Load balancer ke peeche monolith ki aur copies chalao.",
+     "Dekho ki releases ya failures ki wajah se split karne ki koi aur zaroorat hai kya."
+    ],
+    "say": "\"Load barabar badh raha hai, isliye main ek release rakhte hue poori app scale kar sakta hoon.\""
+   },
+   {
+    "q": "\"Agar reporting service ko billing database ka ek column chahiye toh?\"",
+    "answer": [
+     "Billing ki API se value maango, ya update baad mein chale toh billing event use karo.",
+     "Direct join se bacho. Billing apni table ka structure independently badal sakti hai."
+    ],
+    "say": "\"Main Billing se value expose karne ko kahunga taaki team table badal sake aur reports na tootein.\""
+   },
+   {
+    "q": "\"Agar nayi service fail hone lage aur purani table abhi peeche ho toh?\"",
+    "answer": [
+     "Affected writes roko aur dekho purani table mein kaunse changes missing hain.",
+     "Changes pahunchne ka wait karo aur wapas route karne se pehle verify karo."
+    ],
+    "say": "\"Main us group ki writes tab tak rokunga jab tak verify na ho jaaye ki wapas switch karne par latest edits bachenge.\""
+   }
+  ],
+  "interview": [
+   "Sports club app banane wali chhoti team ke liye main modular monolith se shuru karunga taaki hum saath release kar sakein aur reservation aur seat update ek transaction mein save kar sakein.",
+   "Modules alag rakhne ke liye main public functions aur database permissions use karunga, aur traffic barabar badha toh load balancer ke peeche app ki copies badhaunga.",
+   "Jab teams ek doosre ki releases rokein, ek feature ko bahut zyada capacity chahiye ho ya uske failure se app band ho, tab main split sochunga, agar ek team service ki zimmedari le sake.",
+   "Main ek baar mein ek kam risk wala business function shift karunga, uska data usi ke paas rakhunga aur split se badhne wale network failures, debugging aur databases ke beech coordination ka effort samjhaunga."
+  ],
+  "cheatsheet": {
+   "title": "Kab ek app rakhein aur kab split karein",
+   "points": [
+    "Ek release kai app servers par chal sakti hai.",
+    "Public functions, merge checks aur database permissions se modules ki boundaries bachao.",
+    "Team zimmedari le sake toh blocked releases, uneven load ya failures ko alag rakhne ke liye split karo.",
+    "Related business rules saath rakho. Har service apna data khud sambhale.",
+    "Har zaroori network call failure ka ek aur chance laati hai. Optional kaam request path se hatao.",
+    "Stable ID groups se migrate karo. Cutover ya rollback se pehle writes roko aur data verify karo."
+   ]
+  }
+ }
+}

@@ -1,0 +1,924 @@
+{
+ "en": {
+  "pre": [
+   {
+    "id": "adv-1.3-pre-1",
+    "scenario": "A concert app shows the same queue length to thousands of people. The cached number disappears. The database takes 300 ms to return it.",
+    "prompt": "Why might the database suddenly slow down?",
+    "choices": [
+     {
+      "text": "Many requests ask for the number before it returns.",
+      "why": "Each request sees the same empty cache and can start another database read.",
+      "best": true
+     },
+     {
+      "text": "The cache sends each viewer a separate expiry alert.",
+      "why": "Expiry removes the cached number. The load comes from requests trying to fetch it again."
+     },
+     {
+      "text": "The database deletes the number when the cache expires.",
+      "why": "The database still holds the number. Many readers can ask for that same record."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.3-pre-2",
+    "scenario": "A travel app has room for one more cached page. Thousands of people keep opening the station map. An old announcement has had one reader in six months.",
+    "prompt": "Which use of that space would save the most repeated database reads?",
+    "choices": [
+     {
+      "text": "Keep the announcement because it changes less often.",
+      "why": "A stable page saves few reads if hardly anyone opens it."
+     },
+     {
+      "text": "Keep the map because people repeatedly open it.",
+      "why": "Many requests can reuse the same cached map.",
+      "best": true
+     },
+     {
+      "text": "Keep whichever page was added to the app first.",
+      "why": "The date a page was added tells you little about how often people read it."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-1.3-post-1",
+    "scenario": "An interviewer shows you 24 app servers reading one festival attendance count. Each server has a local lock. When the shared cache misses, the database still gets 24 identical reads.",
+    "prompt": "How would you bring that burst down to about one read?",
+    "choices": [
+     {
+      "text": "Extend the count's TTL and keep the existing local locks.",
+      "why": "Expiry happens less often, but each server can still start its own refill."
+     },
+     {
+      "text": "Add random time to the shared count's TTL on each refill.",
+      "why": "All servers still see the same key expire together. Jitter spreads expiries across different keys."
+     },
+     {
+      "text": "Take a shared lock and recheck the cache before fetching.",
+      "why": "Servers compete for the same lock. A later winner can skip the read if another request has refilled the cache.",
+      "best": true
+     },
+     {
+      "text": "Let each server fetch once and share the result locally.",
+      "why": "That is what the local locks already achieve. There can still be one read per server."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.3-post-2",
+    "scenario": "An interviewer asks about archived museum descriptions. Editors add thousands of entries, but visitors open very few. Editors can also revise a description that someone has already read.",
+    "prompt": "Which write plan saves cache space and handles edits?",
+    "choices": [
+     {
+      "text": "Write to the database and remove any cached copy.",
+      "why": "Write-around lets a later read fill the cache. Removing the old copy keeps it from serving the previous text.",
+      "best": true
+     },
+     {
+      "text": "Write each entry to the database and cache together.",
+      "why": "This fills scarce cache space with descriptions that visitors may never open."
+     },
+     {
+      "text": "Write to the database and retain cached copies until expiry.",
+      "why": "A visitor can still get the old description after an edit."
+     },
+     {
+      "text": "Write each entry to cache and save it to the database later.",
+      "why": "Write-back uses space for unread entries and risks losing pending edits if the cache fails."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.3-post-3",
+    "scenario": "On call, you see a hit-rate dip and a database spike every 40 minutes. A bulk import fills 18,000 route keys together with a 40-minute TTL. Traffic is spread across routes. Up to 3 extra minutes of cached data is acceptable.",
+    "prompt": "Which change targets the timing of these spikes?",
+    "choices": [
+     {
+      "text": "Set a common TTL of 43 minutes for the whole import.",
+      "why": "The spike shifts by three minutes because the keys still expire together."
+     },
+     {
+      "text": "Pick one random TTL for each new batch of routes.",
+      "why": "Every key within this large batch would still expire at the same instant."
+     },
+     {
+      "text": "Switch eviction from LRU to LFU for the route cache.",
+      "why": "Eviction chooses what leaves when space runs out. These keys are reaching their TTL together."
+     },
+     {
+      "text": "Add 0 to 3 random minutes separately to each key's TTL.",
+      "why": "Per-key jitter spreads the refill demand across a wider interval within the allowed freshness range.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-1.3-post-4",
+    "scenario": "A full cache must evict one of two pages. In the counting window, page A got 600 reads, last read 12 minutes ago. Page B got 4 reads, last read 20 seconds ago.",
+    "prompt": "Which eviction result should your test expect?",
+    "choices": [
+     {
+      "text": "LRU removes B and LFU removes A.",
+      "why": "B was used more recently, and A was used more frequently. This reverses both rules."
+     },
+     {
+      "text": "LRU removes A and LFU removes B.",
+      "why": "A has gone longer without a read. B has the smaller read count.",
+      "best": true
+     },
+     {
+      "text": "LRU removes A and LFU removes A.",
+      "why": "A's older last read matters to LRU. LFU compares counts, so it keeps A."
+     },
+     {
+      "text": "LRU removes B and LFU removes B.",
+      "why": "B's low count makes it the LFU victim. Its recent read protects it under LRU here."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.3-post-5",
+    "scenario": "A design review shows this rule for a live auction display. The cache atomically rejects lower update numbers, but stores the number inside the expiring value. Update 84 expires. A delayed refill brings update 83.",
+    "prompt": "Which change fixes the flaw that lets 83 back in?",
+    "choices": [
+     {
+      "text": "Give the cached value a longer TTL after each update.",
+      "why": "A late refill can still arrive after the longer TTL expires."
+     },
+     {
+      "text": "Check the incoming number against the current auction amount.",
+      "why": "The amount does not tell you the update order. A later correction can lower the amount."
+     },
+     {
+      "text": "Keep the last number separately and retain the atomic check.",
+      "why": "After the value expires, the cache can still compare 83 with 84 and reject the older write atomically.",
+      "best": true
+     },
+     {
+      "text": "Use a shared refill lock and discard the number on expiry.",
+      "why": "A lock limits concurrent refills. Even one lock holder can bring back an older value."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-1.3-est-1",
+    "prompt": "How many database reads start before the first refill completes?",
+    "given": [
+     "One bus location key gets a steady 36,000 requests per second.",
+     "The key is missing for exactly 125 ms. Each request in that interval starts a database read."
+    ],
+    "unit": "reads",
+    "answer": 4500,
+    "tolerance": 0.05,
+    "working": [
+     "125 ms = 125 / 1,000 = 0.125 seconds.",
+     "36,000 × 0.125 = 4,500 database reads."
+    ]
+   },
+   {
+    "id": "adv-1.3-est-2",
+    "prompt": "What is the average read rate at Redis for the bus location?",
+    "given": [
+     "48 busy app servers each keep a local copy for 2 seconds.",
+     "A local lock limits each server to exactly one Redis read every 2 seconds. Ignore other traffic."
+    ],
+    "unit": "reads/s",
+    "answer": 24,
+    "tolerance": 0.05,
+    "working": [
+     "48 servers × 1 read = 48 reads in 2 seconds.",
+     "48 / 2 = 24 reads per second on average. Reads can still bunch together."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Refill a busy platform display",
+   "intro": "Match each job to the action that handles it. A slightly old platform crowd count is acceptable.",
+   "given": "The shared crowd count expires. Requests arrive on several servers, and a copy of the previous count is still available.",
+   "rows": [
+    [
+     "claim",
+     "check"
+    ],
+    [
+     "fetch",
+     "others"
+    ],
+    [
+     "fill",
+     "release"
+    ]
+   ],
+   "rowLabels": [
+    "Choose a reader",
+    "Serve the crowd",
+    "Finish the refill"
+   ],
+   "slots": {
+    "claim": {
+     "role": "Let one request across all servers win, with automatic recovery if it fails",
+     "answer": "lock"
+    },
+    "check": {
+     "role": "Find out whether another request already filled the gap",
+     "answer": "recheck"
+    },
+    "fetch": {
+     "role": "Get the current count if the winner still finds a miss",
+     "answer": "read"
+    },
+    "others": {
+     "role": "Answer requests that lost without making them wait",
+     "answer": "stale"
+    },
+    "fill": {
+     "role": "Make the fetched count available to all servers",
+     "answer": "store"
+    },
+    "release": {
+     "role": "End ownership without disturbing a newer winner",
+     "answer": "unlock"
+    }
+   },
+   "chips": [
+    {
+     "id": "store",
+     "label": "Shared cache write",
+     "does": "saving the fetched value where every server can read it"
+    },
+    {
+     "id": "local",
+     "label": "Local lock",
+     "does": "coordinating requests inside one server"
+    },
+    {
+     "id": "lock",
+     "label": "SET NX with expiry",
+     "does": "claiming a shared lock with a request token and a time limit"
+    },
+    {
+     "id": "stale",
+     "label": "Previous count",
+     "does": "serving a retained copy while the fresh count loads"
+    },
+    {
+     "id": "jitter",
+     "label": "TTL jitter",
+     "does": "spreading expiry times across many keys"
+    },
+    {
+     "id": "read",
+     "label": "Database read",
+     "does": "fetching the count from the original record"
+    },
+    {
+     "id": "recheck",
+     "label": "Second cache lookup",
+     "does": "checking for a refill after winning the lock"
+    },
+    {
+     "id": "unlock",
+     "label": "Token-checked release",
+     "does": "releasing the lock if the request still owns it"
+    }
+   ],
+   "done": "The winner reads the database if the second lookup misses. Other requests use the retained count. A failed winner's lock expires."
+  },
+  "canvas": {
+   "title": "Keep a ferry tracker live",
+   "brief": "Passengers request a ferry location. The app should serve a shared cached location and handle a miss from the original record. A background job should fetch fresh locations and refresh the shared copy before expiry.",
+   "parts": [
+    "client",
+    "server",
+    "cache",
+    "database",
+    "worker",
+    "queue",
+    "cdn"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "phone",
+      "part": "client",
+      "x": 0.12,
+      "y": 0.5
+     },
+     {
+      "id": "app",
+      "part": "server",
+      "x": 0.38,
+      "y": 0.5
+     },
+     {
+      "id": "shared",
+      "part": "cache",
+      "x": 0.65,
+      "y": 0.25
+     },
+     {
+      "id": "records",
+      "part": "database",
+      "x": 0.65,
+      "y": 0.75
+     },
+     {
+      "id": "refresh",
+      "part": "worker",
+      "x": 0.9,
+      "y": 0.5
+     }
+    ],
+    "edges": [
+     [
+      "phone",
+      "app"
+     ],
+     [
+      "app",
+      "shared"
+     ],
+     [
+      "app",
+      "records"
+     ],
+     [
+      "refresh",
+      "records"
+     ],
+     [
+      "refresh",
+      "shared"
+     ]
+    ]
+   },
+   "why": {
+    "worker>cache": "The worker refreshes the copy. Readers keep getting hits if each refresh finishes before expiry.",
+    "worker>database": "The worker reads the latest recorded location before expiry.",
+    "server>database": "The shared lock winner fetches the location if the cache still misses on recheck.",
+    "server>cache": "The app checks the shared copy and writes back a refill after a miss.",
+    "client>server": "The passenger asks the app for the ferry's location."
+   },
+   "done": "Early refresh keeps the key available while the worker keeps up. The app still has a protected miss path if a refresh runs late."
+  },
+  "design": {
+   "title": "Design the cache for a metro arrivals app",
+   "brief": "Commuters keep checking the next train at a busy station. The app receives arrival changes directly. It also serves station guides and lets riders pay from a wallet. Explain your read, write and failure paths.",
+   "constraints": [
+    "One arrival key gets 80,000 reads per second across 40 busy app servers.",
+    "A database read takes 150 ms. Use a 2-second shared TTL. An extra 1 second of local staleness is acceptable.",
+    "6,000 guides load together. Their TTL can range from 30 to 35 minutes. A few guides get repeated reads and most get 1 read each.",
+    "Two wallet purchases can arrive together. A rider has enough balance for 1 purchase."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Size the miss burst",
+     "points": [
+      "At a steady rate, an unprotected miss can start 80,000 × 0.15 = 12,000 reads before the first result returns.",
+      "Keep a 1-second local copy and a local lock per server. With one refresh per server per second, Redis sees about 40 reads per second for this key."
+     ]
+    },
+    {
+     "heading": "Protect the refill",
+     "points": [
+      "On a shared miss, try a shared lock with a token and expiry. The winner checks again, then fetches and caches the arrival if still missing.",
+      "Serve a briefly retained arrival to other readers, or let them wait briefly if none exists. Release the lock only if you still own it.",
+      "If Redis fails, cap database reads for this key at one per server per second and show the previous arrival between reads. Limit other traffic separately."
+     ]
+    },
+    {
+     "heading": "Handle changes and limited space",
+     "points": [
+      "Write each arrival to the database, then immediately to the shared cache. Keep the 2-second TTL in case the cache write fails.",
+      "Give corrections higher update numbers too. Keep the last number beyond expiry and atomically reject older writes, including late refills.",
+      "Give each guide a 30-minute TTL plus 0 to 5 minutes of independent jitter. Remove old copies on edits. Use LFU to favour repeatedly read guides."
+     ]
+    },
+    {
+     "heading": "Protect purchases and test the design",
+     "points": [
+      "Check the balance and deduct funds in one atomic database step. Two purchases cannot both spend the same available balance this way.",
+      "Track hit rate, database requests and evictions. In a test system, delete the hot key under load and count database reads during refill."
+     ]
+    }
+   ],
+   "checklist": [
+    "I estimated the burst and the local cache's effect on Redis.",
+    "I explained what the lock winner and other readers do.",
+    "I handled late updates, failed cache writes and a Redis outage.",
+    "I chose guide expiry and eviction rules from the traffic pattern.",
+    "I kept wallet deductions atomic and described a refill test."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"What if the lock expires while the first request is still fetching?\"",
+    "answer": [
+     "A second request can take the lock and start another read if the cache is still empty. One read is no longer guaranteed.",
+     "The first request must release the lock only if its token still matches. Use the atomic update-number check to reject an older result."
+    ],
+    "say": "\"Expiry lets another request recover the refill, so I check ownership before release and update order before storing the result.\""
+   },
+   {
+    "q": "\"What if the team calls our database-first update true write-through?\"",
+    "answer": [
+     "Here the app writes to the database and then updates the cache itself. The second write can fail after the first succeeds.",
+     "In true write-through, the app writes to the cache. The cache writes to the database before replying."
+    ],
+    "say": "\"I'd call our flow write-through-like because the app is responsible for both writes.\""
+   },
+   {
+    "q": "\"What if we use write-back for both page-view counts and wallet deductions?\"",
+    "answer": [
+     "A cache failure before the database write can lose pending changes. Write-back can suit view counts if losing some is acceptable.",
+     "For the wallet, check and deduct against the original balance in one atomic database step."
+    ],
+    "say": "\"I'd use write-back for views if some loss is acceptable and keep the wallet decision in the database.\""
+   }
+  ],
+  "interview": [
+   "For a busy arrival board, I'd first estimate how many requests can hit the database during one refill, then use a short local cache and a local lock on each server to reduce reads of the same Redis key.",
+   "On a shared miss, one request takes an expiring shared lock, checks the cache again and fetches the arrival if needed, while other readers get a retained copy or wait briefly.",
+   "I'd write arrival changes to the database and then the cache, keep a short TTL for failed cache writes, and atomically compare update numbers against a number retained beyond expiry so a delayed refill cannot undo a newer update the cache has seen.",
+   "For station guides I'd spread expiries with jitter and use LFU if one-time reads crowd out popular guides, then test the hot key under load and watch hit rate, database requests and evictions."
+  ],
+  "cheatsheet": {
+   "title": "Cache decisions under load",
+   "points": [
+    "Unprotected miss burst ≈ requests per second × refill time in seconds.",
+    "One hot key needs coordinated refills. Many keys expiring together need per-key jitter.",
+    "Use a shared lock across servers. Recheck after winning, set expiry and verify ownership before release.",
+    "Local copies cut Redis reads but can add staleness. Early refresh works if it finishes before expiry.",
+    "Update or invalidate on change. Retain the last update number and compare and write atomically.",
+    "LRU uses last access. LFU uses read counts. Watch hit rate, database requests and evictions together."
+   ]
+  }
+ },
+ "hi": {
+  "pre": [
+   {
+    "id": "adv-1.3-pre-1",
+    "scenario": "Concert app hazaaron logon ko wahi queue length dikhata hai. Cached number hat jaata hai. Database ko woh number laane mein 300 ms lagte hain.",
+    "prompt": "Database achanak slow kyun ho sakta hai?",
+    "choices": [
+     {
+      "text": "Number lautne se pehle kaafi requests use maangti hain.",
+      "why": "Har request ko wahi cache khaali milta hai aur woh ek aur database read shuru kar sakti hai.",
+      "best": true
+     },
+     {
+      "text": "Cache har viewer ko alag expiry alert bhejta hai.",
+      "why": "Expiry se cached number hat jaata hai. Load tab aata hai jab requests use dobara laane ki koshish karti hain."
+     },
+     {
+      "text": "Cache expire hote hi database bhi number hata deta hai.",
+      "why": "Number abhi bhi database mein hai. Kaafi readers ek hi record maang sakte hain."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.3-pre-2",
+    "scenario": "Travel app ke cache mein ek aur page ki jagah hai. Hazaaron log station map baar baar kholte hain. Purani announcement ko chhe mahine mein ek reader mila hai.",
+    "prompt": "Us jagah ka kaunsa use sabse zyada repeat database reads bachaayega?",
+    "choices": [
+     {
+      "text": "Announcement rakho kyunki woh kam baar badalti hai.",
+      "why": "Page kam badalta ho tab bhi agar bahut kam log use kholte hain, toh bahut kam reads bachengi."
+     },
+     {
+      "text": "Map rakho kyunki log use baar baar kholte hain.",
+      "why": "Kaafi requests wahi cached map dobara use kar sakti hain.",
+      "best": true
+     },
+     {
+      "text": "Jo page app mein pehle aaya tha, use rakho.",
+      "why": "Page kab add hua tha, usse pata nahi chalta ki log use kitni baar padhte hain."
+     }
+    ]
+   }
+  ],
+  "post": [
+   {
+    "id": "adv-1.3-post-1",
+    "scenario": "Interviewer tumhe 24 app servers dikhata hai jo ek festival ka attendance count padhte hain. Har server par local lock hai. Shared cache miss par bhi database ko 24 ek jaise reads milte hain.",
+    "prompt": "Tum is burst ko ghata kar lagbhag ek read tak kaise laaoge?",
+    "choices": [
+     {
+      "text": "Count ka TTL badhao aur maujooda local locks rehne do.",
+      "why": "Expiry kam baar hogi, par har server apna refill phir bhi shuru kar sakta hai."
+     },
+     {
+      "text": "Har refill par shared count ke TTL mein random time jodo.",
+      "why": "Sab servers ko wahi key ek saath expire hoti dikhegi. Jitter alag keys ki expiry ko phailata hai."
+     },
+     {
+      "text": "Shared lock lo aur fetch se pehle cache dobara dekho.",
+      "why": "Sab servers ek hi lock ke liye try karte hain. Agar kisi aur request ne cache bhar diya hai, toh agla winner read chhod sakta hai.",
+      "best": true
+     },
+     {
+      "text": "Har server ek baar fetch kare aur result locally share kare.",
+      "why": "Local locks se abhi yahi ho raha hai. Har server se ek read ab bhi aa sakti hai."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.3-post-2",
+    "scenario": "Interviewer museum ki archived descriptions ke baare mein poochta hai. Editors hazaaron entries add karte hain, par visitors bahut kam kholte hain. Editors pehle se padhi gayi description bhi badal sakte hain.",
+    "prompt": "Kaunsa write plan cache ki jagah bachaayega aur edits bhi sambhaalega?",
+    "choices": [
+     {
+      "text": "Database mein likho aur cached copy ho toh hata do.",
+      "why": "Write-around mein agli read cache bhar sakti hai. Purani copy hataane se pichhla text serve nahi hota.",
+      "best": true
+     },
+     {
+      "text": "Har entry database aur cache dono mein saath likho.",
+      "why": "Isse cache ki kam jagah aisi descriptions se bhar jaayegi jo shayad koi na khole."
+     },
+     {
+      "text": "Database mein likho aur cached copies expiry tak rakho.",
+      "why": "Edit ke baad bhi visitor ko purani description mil sakti hai."
+     },
+     {
+      "text": "Har entry cache mein likho aur baad mein database mein daalo.",
+      "why": "Write-back unread entries ke liye cache ki jagah gherta hai aur cache fail hone par pending edits kho sakte hain."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.3-post-3",
+    "scenario": "On call tumhe har 40 minute mein hit rate girta aur database load badhta dikhta hai. Bulk import 18,000 route keys ek saath bharta hai, sabka TTL 40 minute hai. Traffic alag routes par phaila hua hai. Cached data 3 minute aur purana ho toh chalega.",
+    "prompt": "Kaunsa change in spikes ki timing ki wajah ko door karega?",
+    "choices": [
+     {
+      "text": "Poore import ke liye ek hi 43 minute ka TTL rakho.",
+      "why": "Spike teen minute aage khisakega kyunki keys phir bhi saath expire hongi."
+     },
+     {
+      "text": "Routes ke har naye batch ke liye ek random TTL chuno.",
+      "why": "Is bade batch ki har key ab bhi ek hi waqt par expire hogi."
+     },
+     {
+      "text": "Route cache ki eviction policy LRU se LFU kar do.",
+      "why": "Jagah kam hone par eviction tay karta hai kya hatega. Yahan keys ek saath apne TTL tak pahunch rahi hain."
+     },
+     {
+      "text": "Har key ke TTL mein alag se 0 se 3 random minute jodo.",
+      "why": "Har key ka alag jitter refill ki demand ko allowed freshness range ke andar alag waqt par baant deta hai.",
+      "best": true
+     }
+    ]
+   },
+   {
+    "id": "adv-1.3-post-4",
+    "scenario": "Full cache se do pages mein se ek hataana hai. Counting window mein page A ko 600 reads mili, aakhri read 12 minute pehle thi. Page B ko 4 reads mili, aakhri read 20 second pehle thi.",
+    "prompt": "Tumhare test mein kaunsa eviction result aana chahiye?",
+    "choices": [
+     {
+      "text": "LRU B ko aur LFU A ko hataayega.",
+      "why": "B zyada recently use hua aur A zyada baar. Is choice mein dono rules ulte hain."
+     },
+     {
+      "text": "LRU A ko aur LFU B ko hataayega.",
+      "why": "A ki aakhri read ko zyada waqt hua hai. B ka read count kam hai.",
+      "best": true
+     },
+     {
+      "text": "LRU A ko aur LFU bhi A ko hataayega.",
+      "why": "A ki purani last read LRU ke liye matter karti hai. LFU counts dekhta hai, isliye A ko rakhega."
+     },
+     {
+      "text": "LRU B ko aur LFU bhi B ko hataayega.",
+      "why": "B ka count kam hai, isliye LFU use hataayega. Recent read ki wajah se yahan LRU use rakhega."
+     }
+    ]
+   },
+   {
+    "id": "adv-1.3-post-5",
+    "scenario": "Design review mein live auction display ka yeh rule hai. Cache chhote update numbers ko atomically reject karta hai, par number expiring value ke andar rakhta hai. Update 84 expire hota hai. Late refill update 83 laata hai.",
+    "prompt": "Kaunsa change woh kami door karega jisse 83 wapas aa sakta hai?",
+    "choices": [
+     {
+      "text": "Har update ke baad cached value ko lamba TTL do.",
+      "why": "Late refill lambe TTL ke expire hone ke baad bhi aa sakta hai."
+     },
+     {
+      "text": "Incoming number ko current auction amount se compare karo.",
+      "why": "Amount se update order pata nahi chalta. Baad ka correction amount ghata bhi sakta hai."
+     },
+     {
+      "text": "Last number alag rakho aur atomic check jaari rakho.",
+      "why": "Value expire hone ke baad bhi cache 83 ko 84 se compare karke purani write atomically reject kar sakta hai.",
+      "best": true
+     },
+     {
+      "text": "Shared refill lock lagao aur expiry par number hata do.",
+      "why": "Lock ek saath hone waale refills ko limit karta hai. Ek lock holder bhi purani value la sakta hai."
+     }
+    ]
+   }
+  ],
+  "estimates": [
+   {
+    "id": "adv-1.3-est-1",
+    "prompt": "Pehla refill poora hone se pehle kitni database reads shuru hongi?",
+    "given": [
+     "Ek bus location key par lagataar 36,000 requests per second aati hain.",
+     "Key theek 125 ms tak missing hai. Is dauraan har request ek database read shuru karti hai."
+    ],
+    "unit": "reads",
+    "answer": 4500,
+    "tolerance": 0.05,
+    "working": [
+     "125 ms = 125 / 1,000 = 0.125 second.",
+     "36,000 × 0.125 = 4,500 database reads."
+    ]
+   },
+   {
+    "id": "adv-1.3-est-2",
+    "prompt": "Bus location ke liye Redis par average read rate kya hai?",
+    "given": [
+     "48 busy app servers mein se har ek local copy 2 second ke liye rakhta hai.",
+     "Local lock ki wajah se har server 2 second mein theek ek Redis read karta hai. Baaki traffic ko ignore karo."
+    ],
+    "unit": "reads/s",
+    "answer": 24,
+    "tolerance": 0.05,
+    "working": [
+     "48 servers × 1 read = 2 second mein 48 reads.",
+     "48 / 2 = average 24 reads per second. Reads phir bhi ek saath aa sakti hain."
+    ]
+   }
+  ],
+  "build": {
+   "title": "Busy platform display ka cache phir bharo",
+   "intro": "Har job ko uske sahi action se match karo. Platform ka thoda purana crowd count chalega.",
+   "given": "Shared crowd count expire ho gaya. Kai servers par requests aa rahi hain aur pichhle count ki copy abhi bhi hai.",
+   "rows": [
+    [
+     "claim",
+     "check"
+    ],
+    [
+     "fetch",
+     "others"
+    ],
+    [
+     "fill",
+     "release"
+    ]
+   ],
+   "rowLabels": [
+    "Reader chuno",
+    "Sabko response do",
+    "Refill poora karo"
+   ],
+   "slots": {
+    "claim": {
+     "role": "Sab servers mein se ek request ko jeetne do aur fail hone par raasta khud khulne do",
+     "answer": "lock"
+    },
+    "check": {
+     "role": "Dekho kya kisi aur request ne pehle hi data bhar diya hai",
+     "answer": "recheck"
+    },
+    "fetch": {
+     "role": "Winner ko ab bhi miss mile toh current count laao",
+     "answer": "read"
+    },
+    "others": {
+     "role": "Jo requests haari hain unhe bina wait karaaye jawab do",
+     "answer": "stale"
+    },
+    "fill": {
+     "role": "Laaya hua count sab servers ke liye available karo",
+     "answer": "store"
+    },
+    "release": {
+     "role": "Naye winner ko disturb kiye bina apni ownership chhodo",
+     "answer": "unlock"
+    }
+   },
+   "chips": [
+    {
+     "id": "store",
+     "label": "Shared cache write",
+     "does": "fetched value wahan rakhne ke liye jahan sab servers use padh sakein"
+    },
+    {
+     "id": "local",
+     "label": "Local lock",
+     "does": "ek server ke andar requests coordinate karne ke liye"
+    },
+    {
+     "id": "lock",
+     "label": "Expiry waala SET NX",
+     "does": "request token aur time limit ke saath shared lock lene ke liye"
+    },
+    {
+     "id": "stale",
+     "label": "Pichhla count",
+     "does": "naya count aane tak rakhi hui copy dikhaane ke liye"
+    },
+    {
+     "id": "jitter",
+     "label": "TTL jitter",
+     "does": "kai keys ki expiry alag waqt par rakhne ke liye"
+    },
+    {
+     "id": "read",
+     "label": "Database read",
+     "does": "asli record se count laane ke liye"
+    },
+    {
+     "id": "recheck",
+     "label": "Doosra cache lookup",
+     "does": "lock milne ke baad dekhne ke liye ki refill ho chuka hai ya nahi"
+    },
+    {
+     "id": "unlock",
+     "label": "Token dekhkar release",
+     "does": "lock abhi apna ho toh use chhodne ke liye"
+    }
+   ],
+   "done": "Doosre lookup par miss mile toh winner database padhta hai. Baaki requests pichhla count use karti hain. Winner fail ho toh uska lock expire ho jaata hai."
+  },
+  "canvas": {
+   "title": "Ferry tracker ko live rakho",
+   "brief": "Passengers ferry ki location maangte hain. App shared cached location dikhaaye aur miss par asli record se location laaye. Background job fresh location laakar expiry se pehle shared copy update kare.",
+   "parts": [
+    "client",
+    "server",
+    "cache",
+    "database",
+    "worker",
+    "queue",
+    "cdn"
+   ],
+   "model": {
+    "nodes": [
+     {
+      "id": "phone",
+      "part": "client",
+      "x": 0.12,
+      "y": 0.5
+     },
+     {
+      "id": "app",
+      "part": "server",
+      "x": 0.38,
+      "y": 0.5
+     },
+     {
+      "id": "shared",
+      "part": "cache",
+      "x": 0.65,
+      "y": 0.25
+     },
+     {
+      "id": "records",
+      "part": "database",
+      "x": 0.65,
+      "y": 0.75
+     },
+     {
+      "id": "refresh",
+      "part": "worker",
+      "x": 0.9,
+      "y": 0.5
+     }
+    ],
+    "edges": [
+     [
+      "phone",
+      "app"
+     ],
+     [
+      "app",
+      "shared"
+     ],
+     [
+      "app",
+      "records"
+     ],
+     [
+      "refresh",
+      "records"
+     ],
+     [
+      "refresh",
+      "shared"
+     ]
+    ]
+   },
+   "why": {
+    "worker>cache": "Worker copy update karta hai. Har refresh expiry se pehle poora ho toh readers ko hits milte rehte hain.",
+    "worker>database": "Worker expiry se pehle latest recorded location padhta hai.",
+    "server>database": "Dobara check karne par bhi miss mile toh shared lock ka winner location laata hai.",
+    "server>cache": "App shared copy dekhta hai aur miss ke baad refill wapas likhta hai.",
+    "client>server": "Passenger app se ferry ki location maangta hai."
+   },
+   "done": "Worker waqt par refresh karta rahe toh key available rehti hai. Refresh late ho toh bhi app lock ke saath miss sambhaal sakta hai."
+  },
+  "design": {
+   "title": "Metro arrivals app ka cache design karo",
+   "brief": "Commuters ek busy station par agli train ka time baar baar dekhte hain. Arrival changes seedhe app ko milte hain. App station guides bhi dikhaata hai aur riders wallet se pay karte hain. Apne read, write aur failure paths samjhaao.",
+   "constraints": [
+    "40 busy app servers par ek arrival key ko 80,000 reads per second milte hain.",
+    "Database read mein 150 ms lagte hain. Shared TTL 2 second rakho. Local copy ki wajah se 1 second aur purana data chalega.",
+    "6,000 guides saath load hoti hain. Unka TTL 30 se 35 minute ho sakta hai. Kuch guides baar baar padhi jaati hain aur zyaadatar ko 1 read milti hai.",
+    "Wallet se 2 purchases ek saath aa sakti hain. Rider ke paas 1 purchase ka balance hai."
+   ],
+   "walkthrough": [
+    {
+     "heading": "Miss ka burst nikaalo",
+     "points": [
+      "Steady rate par bina protection ke miss mein pehla result aane se pehle 80,000 × 0.15 = 12,000 reads shuru ho sakti hain.",
+      "Har server par 1 second ki local copy aur local lock rakho. Har server ek second mein ek refresh kare toh Redis ko is key ke liye lagbhag 40 reads per second milengi."
+     ]
+    },
+    {
+     "heading": "Refill ko protect karo",
+     "points": [
+      "Shared miss par token aur expiry ke saath shared lock try karo. Winner dobara check kare aur ab bhi miss ho toh arrival laakar cache mein rakhe.",
+      "Baaki readers ko thodi der tak sambhaal kar rakha pichhla arrival dikhaao. Copy na ho toh thoda wait karaao. Lock tabhi chhodo jab woh ab bhi tumhaara ho.",
+      "Redis fail ho toh is key ke liye har server se ek second mein zyada se zyada ek database read hone do. Beech mein pichhla arrival dikhaao. Baaki traffic ko alag limit karo."
+     ]
+    },
+    {
+     "heading": "Changes aur kam jagah sambhaalo",
+     "points": [
+      "Har arrival pehle database mein aur turant baad shared cache mein likho. Cache write fail ho sakti hai, isliye 2 second ka TTL rakho.",
+      "Corrections ko bhi bada update number do. Expiry ke baad bhi last number rakho aur late refills samet purani writes atomically reject karo.",
+      "Har guide ko 30 minute ka TTL aur alag se 0 se 5 minute ka jitter do. Edit par purani copy hataao. Baar baar padhi gayi guides ko rakhne ke liye LFU use karo."
+     ]
+    },
+    {
+     "heading": "Purchases ko safe rakho aur design test karo",
+     "points": [
+      "Balance check aur deduction database mein ek atomic step mein karo. Is tarah dono purchases wahi available balance kharch nahi kar sakti hain.",
+      "Hit rate, database requests aur evictions track karo. Test system mein load ke beech hot key hataao aur refill ke dauraan database reads gino."
+     ]
+    }
+   ],
+   "checklist": [
+    "Maine burst aur Redis par local cache ka asar nikaala.",
+    "Maine samjhaaya ki lock winner aur baaki readers kya karte hain.",
+    "Maine late updates, failed cache writes aur Redis outage sambhaale.",
+    "Maine traffic pattern dekhkar guides ki expiry aur eviction ke rules chune.",
+    "Maine wallet deductions atomic rakhe aur refill test samjhaaya."
+   ],
+   "minChars": 100
+  },
+  "followUps": [
+   {
+    "q": "\"Agar pehli request abhi data laa rahi ho aur lock expire ho jaaye toh?\"",
+    "answer": [
+     "Doosri request lock le sakti hai aur cache khaali ho toh ek aur read shuru kar sakti hai. Ab ek hi read ki guarantee nahi hai.",
+     "Pehli request lock tabhi chhode jab uska token ab bhi match kare. Purana result rokne ke liye atomic update-number check use karo."
+    ],
+    "say": "\"Expiry se doosri request refill sambhaal sakti hai, isliye release se pehle ownership aur result rakhne se pehle update order check karta hoon.\""
+   },
+   {
+    "q": "\"Agar team hamaare database-first update ko true write-through kahe toh?\"",
+    "answer": [
+     "Yahan app database mein likhta hai aur phir khud cache update karta hai. Pehli write successful hone ke baad doosri fail ho sakti hai.",
+     "True write-through mein app cache mein likhta hai. Cache jawab dene se pehle database mein likhta hai."
+    ],
+    "say": "\"Main ise write-through jaisa flow kahunga kyunki dono writes ki zimmedaari app ki hai.\""
+   },
+   {
+    "q": "\"Agar page-view counts aur wallet deductions dono ke liye write-back use karein toh?\"",
+    "answer": [
+     "Database write se pehle cache fail ho toh pending changes kho sakte hain. Kuch views khona chale toh counts ke liye write-back theek ho sakta hai.",
+     "Wallet ke liye asli balance par check aur deduction database mein ek atomic step mein karo."
+    ],
+    "say": "\"Kuch loss chale toh views ke liye write-back use karunga aur wallet ka faisla database mein rakhunga.\""
+   }
+  ],
+  "interview": [
+   "Busy arrival board ke liye pehle andaaza lagaunga ki ek refill ke dauraan kitni requests database tak pahunch sakti hain, phir har server par short local cache aur local lock se usi Redis key ki reads ghataaunga.",
+   "Shared miss par ek request expiry waala shared lock leti hai, cache dobara dekhti hai aur zaroorat ho toh arrival laati hai, jabki baaki readers ko pichhli copy milti hai ya woh thoda wait karte hain.",
+   "Arrival changes pehle database aur phir cache mein likhunga, failed cache writes ke liye chhota TTL rakhunga aur expiry ke baad bhi bache hue number se update numbers atomically compare karunga, taaki late refill cache mein aa chuka naya update palat na sake.",
+   "Station guides ki expiry jitter se phailaaunga aur agar ek baar padhi gayi guides popular guides ko baahar kar rahi hain toh LFU use karunga, phir load mein hot key test karke hit rate, database requests aur evictions dekhunga."
+  ],
+  "cheatsheet": {
+   "title": "Load ke waqt cache ke faisle",
+   "points": [
+    "Bina protection ka miss burst ≈ requests per second × refill ka time seconds mein.",
+    "Ek hot key ke refills coordinate karo. Kai keys saath expire hon toh har key par alag jitter lagao.",
+    "Servers ke beech shared lock use karo. Jeetne par cache dobara dekho, lock par expiry rakho aur release se pehle ownership check karo.",
+    "Local copies Redis reads ghataati hain par data aur purana dikh sakta hai. Early refresh expiry se pehle poora ho toh kaam karta hai.",
+    "Change par cache update karo ya purani copy hataao. Last update number rakho aur compare aur write ek atomic step mein karo.",
+    "LRU last access dekhta hai. LFU read counts dekhta hai. Hit rate, database requests aur evictions saath dekho."
+   ]
+  }
+ }
+}
