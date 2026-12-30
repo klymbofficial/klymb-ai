@@ -7,11 +7,15 @@ import { db } from "@/lib/db/client";
 const UNDEFINED_TABLE = "42P01";
 const UNIQUE_VIOLATION = "23505";
 
-export interface ContestPost { postUrl: string; projectUrl: string }
+export interface ContestPost {
+  postUrl: string;
+  /** The project their team submitted to the hackathon, for the admin to check. Empty if it submitted none. */
+  projectUrl: string;
+}
 
 export interface ContestPerson {
   name: string;
-  /** The project their team submitted, to fill the form in. Empty if it submitted none. */
+  /** The project their team submitted, kept with their post. Empty if it submitted none. */
   projectUrl: string;
   /** The post they have saved, if any. */
   saved: ContestPost | null;
@@ -51,7 +55,7 @@ export async function saveContestPost(email: string, name: string, p: ContestPos
     insert into course.hackathon_posts as p (contest_id, email, name, post_url, project_url)
     values (${POST_CONTEST.id}, ${email}, ${name}, ${p.postUrl}, ${p.projectUrl})
     on conflict (contest_id, email) do update set
-      name = excluded.name, project_url = excluded.project_url, updated_at = now(),
+      name = excluded.name, project_url = coalesce(nullif(excluded.project_url, ''), p.project_url), updated_at = now(),
       reactions = case when p.post_url = excluded.post_url then p.reactions end,
       comments = case when p.post_url = excluded.post_url then p.comments end,
       reposts = case when p.post_url = excluded.post_url then p.reposts end,

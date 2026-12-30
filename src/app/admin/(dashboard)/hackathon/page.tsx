@@ -122,7 +122,9 @@ export default async function AdminHackathonPage({ searchParams }: { searchParam
                     <td className="py-2.5 pr-4"><span className="font-semibold">{p.name}</span>{p.email && <span className="block text-xs text-muted">{p.email}</span>}</td>
                     <td className="py-2.5 pr-4">
                       <a href={p.postUrl} target="_blank" rel="noopener noreferrer" className="block underline underline-offset-2">Post</a>
-                      <a href={p.projectUrl} target="_blank" rel="noopener noreferrer" className="block underline underline-offset-2">Project</a>
+                      {p.projectUrl
+                        ? <a href={p.projectUrl} target="_blank" rel="noopener noreferrer" className="block underline underline-offset-2">Project</a>
+                        : <span className="block text-muted">No project entry</span>}
                     </td>
                     <td className="py-2.5 pr-4"><PostCountsForm key={p.postUrl} id={p.id} postUrl={p.postUrl} name={p.name} counts={p} /></td>
                   </tr>
