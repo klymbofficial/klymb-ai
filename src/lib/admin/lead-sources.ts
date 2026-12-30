@@ -4,7 +4,7 @@ import { getKlymbAdmin } from "@/lib/admin/auth";
 import { db } from "@/lib/db/client";
 import { courseName } from "@/lib/admin/people";
 import { ALL_HACKATHONS } from "@/data/hackathon";
-import { hackathonLink, notSaved, paymentLink, sourceReport, webinarLink, type OtherSignup, type SourceLead, type SourcePayment } from "@/lib/lead-sources";
+import { challengeSource, hackathonLink, notSaved, paymentLink, sourceReport, webinarLink, type OtherSignup, type SourceLead, type SourcePayment } from "@/lib/lead-sources";
 import { istToday } from "@/lib/sales";
 
 /** A registration as the database gives it: which form, and whatever that form keeps about its link. */
@@ -15,7 +15,7 @@ function signup({ form, ref, tag, label, ...r }: SignupRow): OtherSignup {
   if (form === "webinar") return { ...r, what: `Webinar · ${ref}`, link: webinarLink(tag, label) };
   if (form === "hackathon") return { ...r, what: ALL_HACKATHONS.find((h) => h.eventId === ref)?.name ?? "Hackathon", link: hackathonLink(tag, label) };
   const what = form === "course" ? courseName(ref ?? "") : form;
-  return { ...r, what, link: notSaved(what) };
+  return { ...r, what, link: form === "course" && ref ? challengeSource(ref, what, tag) : notSaved(what) };
 }
 
 export type SourcesReport = ReturnType<typeof sourceReport> & { ok: boolean; visitsKnown: boolean };
@@ -68,7 +68,7 @@ export async function getLeadSources(days: number): Promise<SourcesReport> {
       select 'h' || m.id, m.created_at, m.name, m.email, m.phone, coalesce(m.college, m.company), 'hackathon', m.event_id, m.source_link, k.label, null, null
         from course.hackathon_members m left join course.hackathon_links k on k.slug = m.source_link where m.created_at >= ${since}
       union all
-      select 'l' || l.id, l.created_at, l.name, l.email, l.phone, null, 'course', l.track, null, null, null, null
+      select 'l' || l.id, l.created_at, l.name, l.email, l.phone, null, 'course', l.track, l.source_link, null, null, null
         from course.learners l where l.created_at >= ${since}
       union all
       select 'c' || c.id, c.created_at, c.name, c.email, c.phone, coalesce(c.college, c.company), 'course', c.course, null, null, null, null

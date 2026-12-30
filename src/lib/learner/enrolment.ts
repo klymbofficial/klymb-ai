@@ -15,6 +15,8 @@ export interface EnrolInput {
   /** From the registration's course repository, so submissions are checked against it from Day 1. */
   githubUsername?: string;
   githubUrl?: string;
+  /** The tag on the link they came through, empty for a plain link. Left out where the form doesn't record it. */
+  sourceLink?: string;
 }
 
 /**
@@ -87,6 +89,7 @@ export async function enrolLearner(client: EnrolmentClient, input: EnrolInput): 
     cohort_start: input.cohortStart,
     user_id: await client.findPlatformUserId(input.email),
     ...github,
+    ...(input.sourceLink === undefined ? {} : { source_link: input.sourceLink }),
     ...(carried?.linkedin_slug ? { linkedin_slug: carried.linkedin_slug, linkedin_url: carried.linkedin_url } : {}),
   });
 
