@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { joinDetail, joinLabel, joinNext } from "../src/lib/join";
-import { DIRECT, formFills, isMetaAd, leadOrigin, linkKind, linkName, linkOfCampaign, linkUrl, SHARE_LINKS, sourceReport, type SourceLead, type SourcePayment } from "../src/lib/lead-sources";
+import { DIRECT, formFills, hackathonLink, isTestLink, notSaved, paymentLink, webinarLink, type OtherSignup, isMetaAd, leadOrigin, linkKind, linkName, linkOfCampaign, linkUrl, SHARE_LINKS, sourceReport, type SourceLead, type SourcePayment } from "../src/lib/lead-sources";
 
 const TAG = "meta-sd-dec26";
 const VIBE = "vibe-code-to-production";
@@ -99,4 +99,46 @@ test("unknown visits are shown as unknown, never as zero", () => {
   assert.equal(row(report([lead()], [], { visits: [{ tag: TAG, visitors: 621 }] }), TAG)?.visitors, 621);
   assert.equal(row(report([], [pay({ campaign: "whatsapp" })]), "whatsapp")?.visitors, null);
   assert.equal(row(report([], [pay({ campaign: "whatsapp" })]), "whatsapp")?.url, null);
+});
+
+const other = (over: Partial<OtherSignup> = {}): OtherSignup => ({
+  id: "w1", created_at: "2026-12-29T06:00:00.000Z", name: "Ravi", email: "ravi@x.test", phone: null, org: null, what: "Webinar", link: webinarLink("meta", "webinar_26dec"), ...over,
+});
+
+test("an ad known only by Meta's campaign number still reads as an ad", () => {
+  const r = report([], [pay({ track: VIBE, campaign: "meta-120257837134200583" }), pay({ email: "y@x.test", campaign: "meta-999999999999" })]);
+  assert.deepEqual(r.links.filter((l) => l.paid).map((l) => l.name).sort(), ["Meta ad 999999999999 · System Design", "Vibe Code ad · campaign ending 4200583"]);
+  assert.ok(r.links.filter((l) => l.paid).every((l) => l.ad));
+});
+
+test("every kind of registration is in the trail with its link, newest first", () => {
+  const r = report([lead()], [pay({ email: "p@x.test", campaign: "whatsapp", name: "Priya", course: "System Design", link: paymentLink({ partner_code: "ravi", partner_name: "Ravi Sir", intern_code: null, intern_name: null, referred: false, by_hand: false }) })], {
+    others: [other(), other({ id: "h1", what: "Hackathon", link: hackathonLink("abes", "ABES"), created_at: "2026-12-30T06:00:00.000Z" }), other({ id: "i1", what: "Internship", link: notSaved("Internship"), created_at: "2026-12-27T06:00:00.000Z" })],
+  });
+  assert.deepEqual(r.people.map((p) => [p.what, p.from, p.url]), [
+    ["Hackathon", "ABES · Hackathon", "/h/abes"],
+    ["Webinar", "Webinar ad · webinar_26dec", "/webinar?utm_source=meta&utm_campaign=webinar_26dec"],
+    ["System Design", "Ravi Sir · partner link", "/p/ravi"],
+    ["System Design form", linkName(TAG), `/join?from=${TAG}`],
+    ["Internship", "Internship, link not saved", null],
+  ]);
+  assert.equal(r.people[2].name, "Priya");
+  assert.equal(row(r, "webinar:meta/webinar_26dec")?.ad, true);
+  assert.equal(r.links.reduce((n, l) => n + (l.forms ?? 0), 0), 4);
+});
+
+test("an ad's own tag beats the partner's link, and a coupon is only a clue", () => {
+  const partner = paymentLink({ partner_code: "ravi", partner_name: null, intern_code: null, intern_name: null, referred: false, by_hand: false });
+  const r = report([], [pay({ link: partner }), pay({ email: "c@x.test", campaign: null, coupon: "NEW50" })]);
+  assert.equal(row(r, TAG)?.paid, 1);
+  assert.equal(row(r, "coupon:NEW50")?.name, "Link not marked · coupon NEW50");
+});
+
+test("our own test links and accounts never show, but a real sale always does", () => {
+  for (const t of ["test", "klymb-test", "internal_test", "webinar:internal_test/dec26_qa", "Vibe Code · test"]) assert.equal(isTestLink(t), true, t);
+  for (const t of ["latest", "contest-dec", "ig", ""]) assert.equal(isTestLink(t), false, t);
+  const r = report([lead({ source_detail: "Join form · test", notes: null })], [pay({ email: "a@x.test", campaign: "join-test", status: "created" }), pay({ email: "team@klymb.ai", status: "created" }), pay({ email: "b@x.test", campaign: "join-test" })], {
+    visits: [{ tag: "test", visitors: 9 }], others: [other({ link: webinarLink("internal_test", "x") }), other({ id: "2", email: "klymbofficial@gmail.com" })],
+  });
+  assert.deepEqual(r.people.map((p) => p.email), ["b@x.test"]);
 });

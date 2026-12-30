@@ -15,6 +15,7 @@
  */
 import { JOIN_COURSES, joinLabel, joinLink, joinSource } from "@/lib/join";
 import { labelOf, SOURCES } from "@/lib/sales";
+import { KLYMB_ACCOUNT } from "@/lib/admin/access";
 import { ENGLISH_CAMPAIGN } from "@/lib/sd-offer";
 import { VIBE_COURSE, VIBE_PATH } from "@/lib/vibe-course";
 
@@ -30,6 +31,10 @@ interface Ad {
 export const META_ADS: Readonly<Record<string, Ad>> = {
   "meta-sd-dec26": { name: "System Design ad · interview skit video", running: true },
   "vibe-dec26": { name: "Vibe Code ad · 42 second video", page: VIBE_PATH, running: true },
+  // The same ads when their link carries Meta's campaign number (lib/course-attribution). Kept apart
+  // from the names above on purpose: two ad accounts can run an ad under one name.
+  "meta-120257832037900583": { name: "System Design ad · campaign ending 0583" },
+  "meta-120257837134200583": { name: "Vibe Code ad · campaign ending 4200583", page: VIBE_PATH },
   system_design_dec26: { name: "System Design ad · straight to the course", page: "/system-design" },
 };
 
@@ -63,6 +68,7 @@ export function linkName(link: string): string {
   const course = isVibe(link) ? "Vibe Code" : "System Design";
   if (!tag) return `${course} form, link not marked`;
   if (tag === ENGLISH_CAMPAIGN) return "System Design · English page";
+  if (/^meta-\d+$/.test(tag)) return `Meta ad ${tag.slice(5)} · ${course}`;
   const name = tag === "ig" ? "Instagram" : tag === "whatsapp" ? "WhatsApp" : tag;
   return `${name} · ${course}`;
 }
@@ -82,6 +88,55 @@ export function linkOfCampaign(campaign: string | null | undefined, track: strin
   return joinLabel(track === VIBE_COURSE ? "vibe-code" : "system-design", c === "join" ? "" : c.replace(/^join-/, ""));
 }
 
+/** Our own check links, such as ?from=test or internal_test. */
+export const isTestLink = (link: string) => /(^|[^a-z])test([^a-z]|$)/i.test(link);
+const isOurs = (email: string | null) => email !== null && (email === KLYMB_ACCOUNT || email.endsWith("@klymb.ai"));
+
+/** A link from outside the join forms: a webinar ad, a college's hackathon link, a partner's or an intern's link. */
+export interface OtherLink {
+  /** Holds a colon, so it can never clash with a join tag. */
+  key: string;
+  name: string; kind: string; url: string | null;
+}
+
+/** For sign-ups whose form keeps no link, so "unknown" is never mistaken for "typed the address". */
+export const notSaved = (what: string): OtherLink => ({ key: `unsaved:${what}`, name: `${what}, link not saved`, kind: "Not saved", url: null });
+
+/** A webinar sign-up's link, from the utm tags on its address. */
+export function webinarLink(source: string | null, campaign: string | null): OtherLink {
+  const [s, c] = [source, campaign].map((v) => (v ?? "").trim().toLowerCase());
+  if ((!s || s === "unknown") && !c) return { key: "webinar:", name: "Webinar, link not marked", kind: "Not marked", url: "/webinar" };
+  const meta = ["meta", "facebook", "fb", "ig_ad"].includes(s);
+  return {
+    key: `webinar:${s}/${c}`, name: `${meta ? "Webinar ad" : "Webinar"} · ${c || s}`,
+    kind: meta ? "Meta ad" : /^(wa|whatsapp)/.test(s) ? "WhatsApp" : /^(ig|insta|linkedin|yt|youtube|x$)/.test(s) ? "Socials" : "Other link",
+    url: `/webinar?${new URLSearchParams({ ...(s ? { utm_source: s } : {}), ...(c ? { utm_campaign: c } : {}) })}`,
+  };
+}
+
+/** A hackathon sign-up's link: a college's or community's klymb.ai/h/ address. */
+export const hackathonLink = (slug: string | null, label: string | null): OtherLink => slug
+  ? { key: `hackathon:${slug}`, name: `${label || slug} · Hackathon`, kind: "Hackathon", url: `/h/${slug}` }
+  : { key: "hackathon:", name: "Hackathon, link not marked", kind: "Not marked", url: null };
+
+/** Whose link a payment came through, when it wasn't a campaign tag. */
+export function paymentLink(p: { partner_code: string | null; partner_name: string | null; intern_code: string | null; intern_name: string | null; referred: boolean; by_hand: boolean }): OtherLink | null {
+  if (p.partner_code) return { key: `partner:${p.partner_code}`, name: `${p.partner_name || p.partner_code} · partner link`, kind: "Partner", url: `/p/${p.partner_code}` };
+  if (p.intern_code) return { key: `intern:${p.intern_code}`, name: `${p.intern_name || p.intern_code} · intern link`, kind: "Intern", url: `/i/${p.intern_code}` };
+  if (p.referred) return { key: "referral:", name: "A friend's referral link", kind: "Referral", url: null };
+  if (p.by_hand) return { key: "hand:", name: "Payment added by hand", kind: "By hand", url: null };
+  return null;
+}
+
+/** A registration that isn't a join form: webinar, hackathon, bootcamp, internship and the rest. */
+export interface OtherSignup {
+  id: string; created_at: string; name: string; email: string | null; phone: string | null; org: string | null;
+  /** What they registered for. */
+  what: string;
+  link: OtherLink;
+  leadId?: string | null; stage?: string | null;
+}
+
 export interface SourceLead {
   id: string; created_at: string; name: string; phone: string | null; email: string | null; org: string | null;
   stage: string; source_detail: string | null; notes: string | null;
@@ -92,11 +147,18 @@ export interface SourcePayment {
   email: string; campaign: string | null; status: string; created_at: string; track: string;
   /** Rupee paise, or 0 when it isn't known. */
   amount: number;
+  /** The course's name, and the buyer's own, when known. */
+  course?: string; name?: string | null; phone?: string | null;
+  /** Whose link they came through: see paymentLink. */
+  link?: OtherLink | null;
+  coupon?: string | null;
 }
 export interface SourceVisit { tag: string; visitors: number }
 
 export interface SourcePerson {
   key: string; link: string; name: string; email: string | null; phone: string | null; org: string | null;
+  /** What they registered for, where from, and that link's address when known. */
+  what: string; from: string; kind: string; url: string | null;
   /** The lead in Sales, when they filled a form. */
   leadId: string | null; stage: string | null;
   /** When the link brought them in: the form, or the payment for someone who skipped it. */
@@ -145,14 +207,21 @@ export function leadOrigin(lead: { created_at: string; source: string; source_de
 }
 
 /**
- * Everyone each link brought between two IST days, and what they did next.
+ * Everyone who registered between two IST days, the link that brought them,
+ * and what they did next; then the same people added up link by link.
  *
- * One person counts once per link. A sale is a link's when the payment carries
- * its tag, or when someone who filled its form paid after sending it; if they
- * filled two links' forms, the later one before the payment gets it.
+ * One person counts once per link and thing they registered for. A sale is a
+ * link's when the payment carries it, or when someone who filled a join form
+ * paid after sending it; if they filled two links' forms, the later one before
+ * the payment gets it. Our own test links and accounts are left out.
  */
-export function sourceReport(input: { from: string; to: string; leads: SourceLead[]; payments: SourcePayment[]; visits: SourceVisit[] | null }): { links: SourceRow[]; people: SourcePerson[] } {
+export function sourceReport(input: { from: string; to: string; leads: SourceLead[]; payments: SourcePayment[]; others?: OtherSignup[]; visits: SourceVisit[] | null }): { links: SourceRow[]; people: SourcePerson[] } {
   const inside = (day: string) => day >= input.from && day <= input.to;
+  const named = new Map<string, OtherLink>();
+  const about = (link: string) => {
+    const n = named.get(link);
+    return n ? { from: n.name, kind: n.kind, url: n.url } : { from: linkName(link), kind: linkKind(link), url: linkUrl(link) };
+  };
   const people = new Map<string, SourcePerson>();
   // Every form fill, in the window or not, so a payment finds the right link and lead.
   const fills = input.leads.flatMap((lead) => formFills(lead).map((f) => ({
@@ -163,9 +232,21 @@ export function sourceReport(input: { from: string; to: string; leads: SourceLea
 
   for (const { link, day, at, lead } of fills) {
     const key = `${link}|${lead.id}`;
-    if (!inside(day) || people.has(key)) continue;
+    if (!inside(day) || people.has(key) || isTestLink(link) || isOurs(lead.email)) continue;
     people.set(key, {
-      key, link, name: lead.name, email: lead.email, phone: lead.phone, org: lead.org, leadId: lead.id, stage: lead.stage, at,
+      key, link, ...about(link), what: `${isVibe(link) ? JOIN_COURSES["vibe-code"].name : JOIN_COURSES["system-design"].name} form`,
+      name: lead.name, email: lead.email, phone: lead.phone, org: lead.org, leadId: lead.id, stage: lead.stage, at,
+      filled: true, reachedPayment: false, paid: null, amount: 0, paidLater: false,
+    });
+  }
+
+  for (const o of input.others ?? []) {
+    const email = o.email?.toLowerCase() ?? null;
+    const key = `${o.link.key}|${o.what}|${o.id}`;
+    if (!inside(istDay(o.created_at)) || isTestLink(o.link.key) || isOurs(email)) continue;
+    named.set(o.link.key, o.link);
+    people.set(key, {
+      key, link: o.link.key, ...about(o.link.key), what: o.what, name: o.name, email, phone: o.phone, org: o.org, leadId: o.leadId ?? null, stage: o.stage ?? null, at: o.created_at,
       filled: true, reachedPayment: false, paid: null, amount: 0, paidLater: false,
     });
   }
@@ -173,23 +254,33 @@ export function sourceReport(input: { from: string; to: string; leads: SourceLea
   for (const p of input.payments) {
     const day = istDay(p.created_at);
     const email = p.email.toLowerCase();
-    const own = linkOfCampaign(p.campaign, p.track);
     const money = p.status === "paid" || p.status === "refunded";
-    const fill = fills
-      .filter((f) => f.lead.emails.includes(email) && (own !== null ? f.link === own : Date.parse(f.at) <= Date.parse(p.created_at)))
-      .sort((a, b) => Date.parse(b.at) - Date.parse(a.at))[0];
-    const link = own ?? fill?.link ?? DIRECT;
+    const campaign = linkOfCampaign(p.campaign, p.track);
+    // A real sale is always shown, whatever its link was called.
+    if (isOurs(email) || (!money && campaign !== null && isTestLink(campaign))) continue;
+    // An ad's own tag first, then the person whose link it was, then any other tag.
+    const via = p.link && !(campaign !== null && isMetaAd(campaign)) ? p.link : null;
+    const own = via?.key ?? campaign;
+    if (via) named.set(via.key, via);
+    const theirs = fills.filter((f) => f.lead.emails.includes(email)).sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+    const fill = theirs.find((f) => (own !== null ? f.link === own : Date.parse(f.at) <= Date.parse(p.created_at) && !isTestLink(f.link)));
+    const lead = (fill ?? theirs[0])?.lead;
+    const coupon: OtherLink | null = p.coupon ? { key: `coupon:${p.coupon}`, name: `Link not marked · coupon ${p.coupon}`, kind: "Coupon", url: null } : null;
+    const link = own ?? fill?.link ?? coupon?.key ?? DIRECT;
+    if (coupon && link === coupon.key) named.set(coupon.key, coupon);
     let person = fill && people.get(`${link}|${fill.lead.id}`);
     if (!person) {
       if (!inside(day)) continue;
-      const key = `${link}|${fill?.lead.id ?? email}`;
+      const key = `${link}|${p.track}|${lead?.id ?? email}`;
       person = people.get(key) ?? {
-        key, link, name: fill?.lead.name ?? email, email: fill?.lead.email ?? email, phone: fill?.lead.phone ?? null, org: fill?.lead.org ?? null,
-        leadId: fill?.lead.id ?? null, stage: fill?.lead.stage ?? null, at: p.created_at,
+        key, link, ...about(link), what: p.course ?? p.track, name: lead?.name ?? p.name ?? email, email: lead?.email ?? email, phone: lead?.phone ?? p.phone ?? null, org: lead?.org ?? null,
+        leadId: lead?.id ?? null, stage: lead?.stage ?? null, at: p.created_at,
         filled: false, reachedPayment: false, paid: null, amount: 0, paidLater: false,
       };
       people.set(key, person);
     }
+    // Payments arrive in any order: the first try is when they came.
+    if (!person.filled && Date.parse(p.created_at) < Date.parse(person.at)) person.at = p.created_at;
     person.reachedPayment = true;
     if (!money) continue;
     if (p.status === "paid") { person.amount += p.amount; person.paid = "paid"; }
@@ -197,19 +288,22 @@ export function sourceReport(input: { from: string; to: string; leads: SourceLea
     if (own === null && fill) person.paidLater = true;
   }
 
-  const list = [...people.values()].sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
-  const visited = new Map((input.visits ?? []).map((v) => [v.tag, v.visitors]));
+  const visited = new Map((input.visits ?? []).filter((v) => !isTestLink(v.tag)).map((v) => [v.tag, v.visitors]));
   const running = Object.entries(META_ADS).filter(([, a]) => a.running).map(([tag, a]) => joinLabel(a.page === VIBE_PATH ? "vibe-code" : "system-design", tag));
+  // The address of a link seen only on a payment isn't known: it went to a course page, not its form.
+  const unseen = (link: string, forms: number) => !named.has(link) && !isMetaAd(link) && !visited.has(link) && !forms;
+  const all = [...people.values()].sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
 
-  const links = [...new Set([...running, ...visited.keys(), ...list.map((p) => p.link)])].map((link): SourceRow => {
-    const mine = list.filter((p) => p.link === link);
+  const links = [...new Set([...running, ...visited.keys(), ...all.map((p) => p.link)])].map((link): SourceRow => {
+    const mine = all.filter((p) => p.link === link);
     const forms = mine.filter((p) => p.filled).length;
-    const skipsForm = Boolean(META_ADS[bare(link)]?.page) || link === DIRECT;
-    // Seen only on a payment: the link went to a course page, so its form visits and address aren't known.
-    const unseen = !isMetaAd(link) && !visited.has(link) && !forms;
+    const other = named.has(link);
+    const { from, kind, url } = about(link);
+    const skipsForm = other ? !forms : Boolean(META_ADS[bare(link)]?.page) || link === DIRECT;
+    const lost = unseen(link, forms);
     return {
-      link, name: linkName(link), kind: linkKind(link), url: unseen ? null : linkUrl(link), ad: isMetaAd(link),
-      visitors: !input.visits || skipsForm || unseen ? null : visited.get(link) ?? 0,
+      link, name: from, kind, url: lost ? null : url, ad: kind === "Meta ad",
+      visitors: !input.visits || other || skipsForm || lost ? null : visited.get(link) ?? 0,
       forms: skipsForm && !forms ? null : forms,
       reached: mine.filter((p) => p.reachedPayment).length,
       paid: mine.filter((p) => p.paid === "paid").length,
@@ -218,7 +312,8 @@ export function sourceReport(input: { from: string; to: string; leads: SourceLea
     };
   }).sort((a, b) => Number(b.ad) - Number(a.ad) || b.paid - a.paid || (b.forms ?? 0) - (a.forms ?? 0) || (b.visitors ?? 0) - (a.visitors ?? 0) || a.link.localeCompare(b.link));
 
-  return { links, people: list };
+  const urls = new Map(links.map((l) => [l.link, l.url]));
+  return { links, people: all.map((p) => ({ ...p, url: urls.get(p.link) ?? null })) };
 }
 
 /** Marked links to share, so every sign-up says where it came from. */
