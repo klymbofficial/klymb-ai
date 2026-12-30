@@ -113,3 +113,27 @@ export function parseMark(v: unknown): number | null {
   const n = Number(v);
   return Number.isInteger(n) && n >= 0 && n <= 10 ? n : null;
 }
+
+/**
+ * A LinkedIn post's address in one form, so the same post can't be saved
+ * twice under different spellings: www, no tracking query, no end slash.
+ * Null when it isn't a post.
+ */
+export function normaliseLinkedinPost(input: unknown): string | null {
+  const raw = text(input, 1000);
+  const url = safeUrl(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`, 1000);
+  if (!url) return null;
+  const { hostname, pathname } = new URL(url);
+  if (!/^([a-z]{1,3}\.)?linkedin\.com$/.test(hostname)) return null;
+  const path = pathname.replace(/\/+$/, "");
+  if (!/^\/(posts|feed\/update)\/[^/]+$/.test(path)) return null;
+  const clean = `https://www.linkedin.com${path}`;
+  return clean.length <= 500 ? clean : null;
+}
+
+/** A count an admin typed from LinkedIn: a whole number, not blank. */
+export function parseCount(v: unknown): number | null {
+  const raw = text(v, 12);
+  const n = Number(raw);
+  return raw && Number.isInteger(n) && n >= 0 && n <= 10_000_000 ? n : null;
+}

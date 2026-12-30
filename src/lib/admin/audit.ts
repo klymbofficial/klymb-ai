@@ -88,7 +88,7 @@ export type AuditAction =
   | "catalog.role_save"
   | "hackathon.score"
   | "hackathon.results"
-  | "hackathon.link"
+  | "hackathon.link" | "hackathon.post_counts"
   | "hackathon.export"
   | "hackathon.cases"
   | "hackathon.case-run"

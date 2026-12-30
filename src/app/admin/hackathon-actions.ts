@@ -4,8 +4,9 @@ import { revalidatePath } from "next/cache";
 import { getAdmin } from "@/lib/admin/auth";
 import { logAdmin } from "@/lib/admin/audit";
 import { createLink, saveResults, saveScore } from "@/lib/admin/hackathon";
+import { saveContestCounts } from "@/lib/hackathon-posts";
 import { hackathonBySlug } from "@/data/hackathon";
-import { canManageCollegeLinks, normaliseLinkSlug, parseMark } from "@/lib/hackathon-validate";
+import { canManageCollegeLinks, normaliseLinkSlug, parseCount, parseMark } from "@/lib/hackathon-validate";
 
 export type AdminResult = { ok: true } | { ok: false; message: string };
 
@@ -56,4 +57,16 @@ export async function createHackathonLink(form: FormData): Promise<AdminResult &
   await logAdmin(admin, "hackathon.link", slug, { label });
   revalidatePath("/admin/hackathon");
   return { ok: true, slug };
+}
+
+/** One LinkedIn contest post's engagement, typed in from LinkedIn. */
+export async function countHackathonPost(id: string, postUrl: string, form: FormData): Promise<AdminResult> {
+  const admin = await getAdmin();
+  if (!admin) return { ok: false, message: "Not authorised." };
+  const reactions = parseCount(form.get("reactions")), comments = parseCount(form.get("comments")), reposts = parseCount(form.get("reposts"));
+  if (reactions == null || comments == null || reposts == null) return { ok: false, message: "Fill in all three with whole numbers. Use 0 for none." };
+  if (!(await saveContestCounts(id, postUrl, { reactions, comments, reposts }, admin.email))) return { ok: false, message: "Not saved. Reload the page: the post may have changed." };
+  await logAdmin(admin, "hackathon.post_counts", id, { postUrl, reactions, comments, reposts });
+  revalidatePath("/admin/hackathon");
+  return { ok: true };
 }
