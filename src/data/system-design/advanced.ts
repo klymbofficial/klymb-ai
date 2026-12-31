@@ -13,6 +13,7 @@ export interface AdvancedModule {
 }
 
 export const ADVANCED_TITLE = "Advanced System Design";
+export const ADVANCED_PATH = "/learn/system-design/advanced";
 
 export const ADVANCED_MODULES: readonly AdvancedModule[] = [
   {

@@ -2,6 +2,7 @@ import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { advancedLesson, advancedSlug, ADVANCED_LESSONS, advancedPractice } from "../src/data/system-design/advanced-practice";
+import { advancedViews } from "../src/lib/advanced-course";
 import { MAX_ANSWER, PRACTICE_PARTS, mergeSaves, partsOf, readPracticeSave, totalOf } from "../src/lib/advanced-progress";
 
 const all = ADVANCED_LESSONS.map((l) => ({ id: l.id, p: advancedPractice(l.id)! }));
@@ -85,4 +86,16 @@ test("every lesson has a link name of its own and a video length", () => {
   }
   assert.equal(advancedLesson("2.1"), null);
   assert.equal(advancedLesson("9-1"), null);
+});
+
+test("a passed quiz finishes a lesson; other parts and a missed quiz only start it", () => {
+  const views = advancedViews({ "0.1": { parts: ["quiz"], quiz: 60 }, "0.2": { parts: ["quiz", "notes"], quiz: 40 }, "0.3": { parts: ["warm"], quiz: null } });
+  const of = (id: string) => views.find((l) => l.id === id)!;
+  assert.equal(views.length, 48);
+  assert.deepEqual([of("0.1").done, of("0.2").done, of("0.3").done, of("1.1").done], [true, false, false, false]);
+  assert.deepEqual([of("0.1").score, of("0.2").score, of("0.3").score], [60, 40, undefined]);
+  assert.equal(of("0.2").parts, 2);
+  assert.equal(of("2.10").href, "/learn/system-design/advanced/2-10");
+  for (const l of views) assert.equal(l.of, partsOf(advancedPractice(l.id)!.en).length, l.id);
+  assert.equal(advancedViews(null).filter((l) => l.done || l.parts).length, 0);
 });

@@ -1,8 +1,10 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { auth, currentEmail, signIn, signOut } from "@/auth";
+import { ADVANCED_PATH } from "@/data/system-design/advanced";
 import { advancedPractice } from "@/data/system-design/advanced-practice";
-import { ADVANCED_PATH, advancedAccess } from "@/lib/advanced-access";
+import { advancedAccess } from "@/lib/advanced-access";
 import { readPracticeSave } from "@/lib/advanced-progress";
 import { savePractice } from "@/lib/advanced-progress-data";
 import { normaliseEmail } from "@/lib/email";
@@ -17,7 +19,10 @@ export async function saveAdvancedPractice(lesson: string, change: unknown): Pro
   const save = practice && readPracticeSave(practice.en, change);
   if (!save) return false;
   const limit = await checkRateLimit("sd_advanced_practice", { limit: 600, windowMinutes: 60, identity: email });
-  return limit.allowed && savePractice(email, lesson, save);
+  const saved = limit.allowed && (await savePractice(email, lesson, save));
+  // A finished part changes the ticks and totals on every Advanced page, the open one included.
+  if (saved && save.done) revalidatePath(ADVANCED_PATH, "layout");
+  return saved;
 }
 
 /** Google sign-in that comes back to the lesson list. */

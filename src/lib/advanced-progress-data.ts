@@ -1,5 +1,5 @@
 import "server-only";
-import type { LessonProgress, PracticePart, PracticeSave, PracticeWork } from "@/lib/advanced-progress";
+import type { FinishedParts, LessonProgress, PracticePart, PracticeSave, PracticeWork } from "@/lib/advanced-progress";
 import { db, type Db } from "@/lib/db/client";
 
 /**
@@ -22,14 +22,16 @@ export async function lessonPractice(email: string, lesson: string, sql: Db | nu
   return out;
 }
 
-/** The parts this learner has finished in each lesson. Null when it couldn't be read. */
-export async function finishedParts(email: string, sql: Db | null = db()): Promise<Record<string, PracticePart[]> | null> {
+/** What this learner has finished in each lesson, and their best quiz. Null when it couldn't be read. */
+export async function finishedParts(email: string, sql: Db | null = db()): Promise<FinishedParts | null> {
   if (!sql) return null;
-  const { data, error } = await sql.rows<{ lesson: string; parts: PracticePart[] }>`
-    select lesson, array_agg(part) as parts from course.sd_advanced_practice
+  const { data, error } = await sql.rows<{ lesson: string; parts: PracticePart[]; quiz: number | null }>`
+    select lesson, array_agg(part) as parts,
+           max(case when part = 'quiz' and total > 0 then round(score * 100.0 / total) end)::int as quiz
+      from course.sd_advanced_practice
      where email = ${email} and done_at is not null group by lesson
   `;
-  return error || !data ? null : Object.fromEntries(data.map((r) => [r.lesson, r.parts]));
+  return error || !data ? null : Object.fromEntries(data.map((r) => [r.lesson, { parts: r.parts, quiz: r.quiz }]));
 }
 
 /**

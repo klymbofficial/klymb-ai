@@ -165,6 +165,25 @@ export function Results({ questions, lang, picks, hasNext, selfPaced, children }
   );
 }
 
+/** Before the questions: how many, how long and what passes. */
+export function CheckIntro({ lang, count, retake, onStart }: { lang: Lang; count: number; retake: boolean; onStart: () => void }) {
+  const ui = UI[lang];
+  return (
+    <div className="flex flex-col gap-3.5 rounded-xl bg-sd-surface p-[18px]">
+      <h3 className="m-0 text-[28px] leading-none tracking-[-0.035em] text-balance lg:text-[38px]">{ui.title}</h3>
+      <div className="flex flex-wrap gap-2">
+        <span className="sd-tag sd-tag-neutral rounded-md">{ui.count(count)}</span>
+        <span className="sd-tag sd-tag-neutral rounded-md">{ui.time}</span>
+        <span className="sd-tag sd-tag-accent rounded-md">{ui.mark}</span>
+        <span className="sd-tag sd-tag-neutral rounded-md">{ui.answersEnd}</span>
+      </div>
+      <button type="button" onClick={onStart} className="sd-btn sd-btn-primary h-[52px] justify-between text-base lg:w-[280px]">
+        {retake ? ui.retake : ui.start}<Icon name="arrowR" size={18} />
+      </button>
+    </div>
+  );
+}
+
 /** Sends an attempt to be graded. The answers come back with it, or what the server said, or nothing when it couldn't be reached. */
 async function grade(lesson: string, picks: number[]) {
   const res = await fetch("/api/sd/check", {
@@ -242,18 +261,5 @@ export function LessonCheck({ s, act, id, questions, hasNext, onPass, onRewatch 
     );
   }
 
-  return (
-    <div className="flex flex-col gap-3.5 rounded-xl bg-sd-surface p-[18px]">
-      <h3 className="m-0 text-[28px] leading-none tracking-[-0.035em] text-balance lg:text-[38px]">{ui.title}</h3>
-      <div className="flex flex-wrap gap-2">
-        <span className="sd-tag sd-tag-neutral rounded-md">{ui.count(assessmentParts(id, s.lang).sizes.prove)}</span>
-        <span className="sd-tag sd-tag-neutral rounded-md">{ui.time}</span>
-        <span className="sd-tag sd-tag-accent rounded-md">{ui.mark}</span>
-        <span className="sd-tag sd-tag-neutral rounded-md">{ui.answersEnd}</span>
-      </div>
-      <button type="button" onClick={answer} className="sd-btn sd-btn-primary h-[52px] justify-between text-base lg:w-[280px]">
-        {p.failed ? ui.retake : ui.start}<Icon name="arrowR" size={18} />
-      </button>
-    </div>
-  );
+  return <CheckIntro lang={s.lang} count={assessmentParts(id, s.lang).sizes.prove} retake={!!p.failed} onStart={answer} />;
 }
