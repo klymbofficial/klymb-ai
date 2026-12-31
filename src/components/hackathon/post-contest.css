@@ -38,7 +38,7 @@
 .pw-hero__sub { margin-top: 20px; max-width: 46ch; font-size: clamp(1.02rem, 1.4vw, 1.18rem); line-height: 1.6; }
 .pw-hero .hk-count { justify-content: flex-start; margin-top: 28px; }
 .pw-hero__by { margin-top: 14px; font-size: 15px; }
-.pw-hero__by b, .pw-card b { color: #fff; }
+.pw-hero__by b, .pw-card b, .pw-steps b { color: #fff; }
 .pw-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 .pw-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 28px; border-radius: 16px; font-weight: 800; transition: background-color .16s ease, transform .16s ease; }
 .pw-btn:active { transform: scale(.97); }

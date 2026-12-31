@@ -93,7 +93,7 @@ export default async function PostAndWinPage({ searchParams }: { searchParams: P
     { title: "Post your project", body: "On LinkedIn. Show what you built and how. Keep the post public so we can see it." },
     {
       title: "Tag both of us",
-      body: <>Type @ in your post and pick {c.tags.map((t, i) => <span key={t.name}>{i > 0 && " and "}<a href={t.url} target="_blank" rel="noopener noreferrer" className="pw-link">{t.name}</a></span>)}.</>,
+      body: <>Type @ in your post and pick {c.tags.map((t, i) => <span key={t.name}>{i > 0 && " and "}<a href={t.url} target="_blank" rel="noopener noreferrer" className="pw-link">{t.name}</a></span>)}. <b>This is mandatory:</b> posts without both tags won&rsquo;t be counted.</>,
     },
     { title: "Submit your link", body: "Copy the link to your post and paste it at the bottom of this page." },
   ];
@@ -162,7 +162,7 @@ export default async function PostAndWinPage({ searchParams }: { searchParams: P
           <div className="pw-cards">
             <div className="pw-card"><h3>What we count</h3><p>Reactions, comments and reposts, added together.</p></div>
             <div className="pw-card"><h3>When we count</h3><p><b>{c.countLabel}</b>. Your post keeps growing until then, so post early.</p></div>
-            <div className="pw-card"><h3>Who wins</h3><p>One winner: the submitted post with the highest total.</p></div>
+            <div className="pw-card"><h3>Who wins</h3><p>One winner: the submitted post with the highest total that tags both Klymb.ai and Xpectrum.</p></div>
           </div>
         </section>
 
