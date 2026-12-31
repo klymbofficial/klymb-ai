@@ -3,8 +3,6 @@ import { getAdmin } from "@/lib/admin/auth";
 import { db, type Db } from "@/lib/db/client";
 import { SD_COURSE, SD_OFFER } from "@/lib/sd-offer";
 
-export const ADVANCED_PATH = "/learn/system-design/advanced";
-
 /**
  * Who may open Advanced System Design: everyone who bought System Design
  * before the year-end offer ended (user, 31 Dec), whatever they paid, as the

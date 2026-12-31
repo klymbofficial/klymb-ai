@@ -6,12 +6,13 @@ import { useCallback, useEffect, useRef, useState, type RefObject } from "react"
 import { saveSettings, readPlayer } from "@/components/company/learn/player-store";
 import { PlayerBar, toggleFullscreen, useFullscreen, useMenu, usePlayerShortcuts, type Opt, type PlayerActions } from "@/components/course-app/screens/PlayerControls";
 import { CaptionLine, PausedMark, VideoError, useTouchBar } from "@/components/course-app/screens/PlayerParts";
+import { VideoWatermark } from "@/components/course-app/lesson/VideoWatermark";
 import { SPEED_PRESETS, speedLabel, type SubSize } from "@/lib/course-app";
 
 /**
  * System Design's lesson player for any video file (user, 22 Dec): the same
  * controls bar, shortcuts, captions, play mark and error screen, without
- * the viewer's email on the picture (user, 22 Dec). What a course counts as watched stays with the course,
+ * the viewer's email on the picture (user, 22 Dec) unless a course passes it. What a course counts as watched stays with the course,
  * through the callbacks. Speed, volume and captions are kept in this browser
  * and shared with the workspace's System Design player.
  *
@@ -26,6 +27,10 @@ interface Props {
   videoRef?: RefObject<HTMLVideoElement | null>;
   /** False while something else has the stage: the video pauses and the shortcuts rest. */
   active?: boolean;
+  /** The viewer's email, faint over the picture. */
+  watermark?: string;
+  /** The captions are part of the picture, under the controls: while it plays the controls fade for a mouse as well as for touch. */
+  fadeControls?: boolean;
   onTime?: (v: HTMLVideoElement) => void;
   onPause?: (v: HTMLVideoElement) => void;
   onSeeked?: (v: HTMLVideoElement) => void;
@@ -35,7 +40,7 @@ interface Props {
 /** With several players on a page, the shortcuts belong to the one played last (the first one until then). */
 let keysOwner: HTMLElement | null = null;
 
-export function LessonPlayer({ src, title, poster, captions, preload = "metadata", videoRef, active = true, onTime, onPause, onSeeked, onEnded }: Props) {
+export function LessonPlayer({ src, title, poster, captions, preload = "metadata", videoRef, active = true, watermark, fadeControls = false, onTime, onPause, onSeeked, onEnded }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const own = useRef<HTMLVideoElement>(null);
   const ref = videoRef ?? own;
@@ -54,7 +59,7 @@ export function LessonPlayer({ src, title, poster, captions, preload = "metadata
   const resume = useRef<number | null>(null);
   const ui = useMenu();
   const full = useFullscreen(box);
-  const { barHidden, poke, tapped } = useTouchBar(playing, !!ui.menu);
+  const { barHidden, poke, tapped } = useTouchBar(playing, !!ui.menu, fadeControls);
 
   // The settings this browser kept, after the first render so the server's page and this one match.
   useEffect(() => {
@@ -142,7 +147,7 @@ export function LessonPlayer({ src, title, poster, captions, preload = "metadata
 
   return (
     <div className="sd-app bg-transparent!">
-      <div ref={box} onPointerDownCapture={poke} className="sd-watch @container relative flex items-center justify-center overflow-hidden bg-black">
+      <div ref={box} onPointerDownCapture={poke} onPointerMove={fadeControls ? (e) => { if (e.pointerType === "mouse") poke(); } : undefined} onFocusCapture={fadeControls ? poke : undefined} className="sd-watch @container relative flex items-center justify-center overflow-hidden bg-black">
         {err && (
           <VideoError offline={err === "offline"} t={t} retry={() => { resume.current = t; setErr(null); ref.current?.load(); }} />
         )}
@@ -176,6 +181,7 @@ export function LessonPlayer({ src, title, poster, captions, preload = "metadata
           {captions && <track ref={track} kind="captions" src={captions} srcLang="en" label="English" />}
         </video>
         {captions && subs && line && !err && <CaptionLine text={line} lang="en" size={size} />}
+        {watermark && !err && <VideoWatermark text={watermark} />}
         {!playing && !err && <PausedMark />}
         <div className={clsx("transition-opacity duration-300", barHidden && "pointer-events-none opacity-0")}>
           <PlayerBar ui={ui} on={on} opts={opts} t={t} d={d} playing={playing} muted={muted} volume={volume} speed={speed} subs={captions ? subs : null} full={full} />

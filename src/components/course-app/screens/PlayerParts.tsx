@@ -18,9 +18,9 @@ const useTouch = () => useSyncExternalStore(watchTouch, () => window.matchMedia(
 /** How long the controls stay up after the last tap while the video plays. */
 const BAR_IDLE_MS = 2500;
 
-/** On touch screens the controls fade out BAR_IDLE_MS after the last tap while playing; a tap brings them back. */
-export function useTouchBar(playing: boolean, hold?: boolean) {
-  const touch = useTouch();
+/** On touch screens (and with a mouse too, given `always`) the controls fade out BAR_IDLE_MS after the last tap while playing; a tap brings them back. */
+export function useTouchBar(playing: boolean, hold?: boolean, always = false) {
+  const touch = useTouch() || always;
   const [shown, setShown] = useState(true);
   const [pokes, setPokes] = useState(0);
   // The tap that brings the controls back shouldn't also pause the video.

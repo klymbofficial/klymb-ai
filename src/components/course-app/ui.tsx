@@ -1,7 +1,7 @@
 "use client";
 
 import clsx from "clsx";
-import { useEffect, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { Icon, type IconName } from "./icons";
 import { fmt, isLocked, isPaywalled, isSoon, lesson, practiceLeft, sec, type CourseState } from "@/lib/course-app";
 
@@ -42,6 +42,19 @@ export function useCountUp(to: number) {
     return () => cancelAnimationFrame(raf);
   }, [to]);
   return v;
+}
+
+/** Opens a lesson list at the current lesson. Inside its panel only: scrollIntoView would also move the page behind it, away from the step on screen. */
+export function useCurrentRow<T extends HTMLElement>() {
+  const here = useRef<T>(null);
+  useEffect(() => {
+    const row = here.current;
+    const panel = row?.closest<HTMLElement>("[data-lesson-panel]");
+    if (!row || !panel) return;
+    const top = row.getBoundingClientRect().top - panel.getBoundingClientRect().top;
+    if (top < 0 || top + row.offsetHeight > panel.clientHeight) panel.scrollTop += top;
+  }, []);
+  return here;
 }
 
 export function Bar({ value, className = "h-1.5", grow, style, fillClass = "bg-sd-accent" }: { value: number; className?: string; grow?: boolean; style?: CSSProperties; fillClass?: string }) {
@@ -134,7 +147,7 @@ export function LessonMark({ done, cur, locked }: { done: boolean; cur: boolean;
 }
 
 /** A lesson row's trailing info: length (or time left) and score. `time={false}` leaves the length out; "Soon" still shows. */
-export function Duration({ v, time = true }: { v: ReturnType<typeof lessonView>; time?: boolean }) {
+export function Duration({ v, time = true }: { v: Pick<ReturnType<typeof lessonView>, "soon" | "dur" | "practice" | "score" | "failed">; time?: boolean }) {
   return (
     <span className="flex items-center gap-1 text-xs text-sd-n-700">
       {(time || v.soon) && v.dur}
@@ -171,6 +184,29 @@ export function Segmented<T extends string | number>({ value, options, onChange,
           aria-checked={value === v}
           onClick={() => onChange(v)}
           className={clsx("cursor-pointer truncate font-semibold transition-colors duration-200", itemClass, value === v ? "bg-sd-ink text-sd-bg" : "bg-transparent")}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** The tabs of the panel beside a lesson. */
+export function PanelTabs<T extends string>({ tabs, value, onChange }: { tabs: [T, string][]; value: T; onChange: (v: T) => void }) {
+  return (
+    <div role="tablist" aria-label="Lesson panel" className="mx-5 grid gap-0.5 rounded-xl bg-[#ebe5db] p-1 shadow-[inset_0_1px_2px_rgba(32,30,29,.08)] lg:mx-0" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
+      {tabs.map(([v, label]) => (
+        <button
+          key={v}
+          type="button"
+          role="tab"
+          aria-selected={value === v}
+          onClick={() => onChange(v)}
+          className={clsx(
+            "h-9 cursor-pointer overflow-hidden rounded-[9px] px-1 text-[13px] text-ellipsis whitespace-nowrap transition-colors duration-200",
+            value === v ? "bg-[#fffdf9] font-extrabold text-sd-ink shadow-[0_1px_2px_rgba(32,30,29,.12),0_2px_8px_-2px_rgba(32,30,29,.12)]" : "font-semibold text-sd-n-700 hover:text-sd-ink",
+          )}
         >
           {label}
         </button>

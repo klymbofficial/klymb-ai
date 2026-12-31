@@ -15,7 +15,7 @@ import { Revisit } from "../lesson/Revisit";
 import { Tour } from "../lesson/Tour";
 import { VideoWatermark } from "../lesson/VideoWatermark";
 import { track } from "../track";
-import { BackButton, Duration, LessonMark, lessonView } from "../ui";
+import { BackButton, Duration, LessonMark, PanelTabs, lessonView, useCurrentRow } from "../ui";
 import { useCourseUser } from "../user";
 import type { Act } from "../useCourseApp";
 import { CaptionLine, PausedMark, VideoError, useTouchBar } from "./PlayerParts";
@@ -149,15 +149,7 @@ export function Notes({ s, act }: { s: CourseState; act: Act }) {
 
 /** Every lesson of the course, by module, with the current one scrolled into view. */
 function CourseLessons({ s, act }: { s: CourseState; act: Act }) {
-  const here = useRef<HTMLButtonElement>(null);
-  // Inside the panel only: scrollIntoView would also move the page behind it, away from the step on screen.
-  useEffect(() => {
-    const row = here.current;
-    const panel = row?.closest<HTMLElement>("[data-lesson-panel]");
-    if (!row || !panel) return;
-    const top = row.getBoundingClientRect().top - panel.getBoundingClientRect().top;
-    if (top < 0 || top + row.offsetHeight > panel.clientHeight) panel.scrollTop += top;
-  }, []);
+  const here = useCurrentRow<HTMLButtonElement>();
   return (
     <div className="flex flex-col px-5 py-3.5 lg:px-3.5 lg:pt-2">
       {MODULES.map((m, mi) => (
@@ -248,23 +240,7 @@ export function Player({ s, act }: { s: CourseState; act: Act }) {
         </div>
 
         {!hideChrome && <div data-tour="tabs" className="mt-4 flex flex-col lg:col-start-2 lg:row-start-1 lg:mt-0 lg:overflow-hidden lg:rounded-xl lg:border-2 lg:border-sd-divider">
-          <div role="tablist" aria-label="Lesson panel" className="mx-5 grid gap-0.5 rounded-xl bg-[#ebe5db] p-1 shadow-[inset_0_1px_2px_rgba(32,30,29,.08)] lg:mx-0" style={{ gridTemplateColumns: `repeat(${shownTabs.length}, minmax(0, 1fr))` }}>
-            {shownTabs.map(([v, label]) => (
-              <button
-                key={v}
-                type="button"
-                role="tab"
-                aria-selected={s.ptab === v}
-                onClick={() => act((p) => ({ ...p, ptab: v }))}
-                className={clsx(
-                  "h-9 cursor-pointer overflow-hidden rounded-[9px] px-1 text-[13px] text-ellipsis whitespace-nowrap transition-colors duration-200",
-                  s.ptab === v ? "bg-[#fffdf9] font-extrabold text-sd-ink shadow-[0_1px_2px_rgba(32,30,29,.12),0_2px_8px_-2px_rgba(32,30,29,.12)]" : "font-semibold text-sd-n-700 hover:text-sd-ink",
-                )}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+          <PanelTabs tabs={shownTabs} value={s.ptab} onChange={(ptab) => act((p) => ({ ...p, ptab }))} />
           {/* One height for every tab, so switching never changes the page's length and the tabs stay where they are. */}
           <div data-lesson-panel className="h-[440px] overflow-y-auto overscroll-contain lg:h-[560px]">
             {s.ptab === "lessons" && <CourseLessons s={s} act={act} />}

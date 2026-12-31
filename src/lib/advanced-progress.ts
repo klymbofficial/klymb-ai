@@ -16,6 +16,9 @@ export interface PracticeSave { part: PracticePart; done?: boolean; score?: numb
 export interface PartProgress { done: boolean; score: number | null; total: number | null }
 export interface LessonProgress { parts: Partial<Record<PracticePart, PartProgress>>; board?: Board; design?: Pick<PracticeWork, "text" | "draft" | "ticks"> }
 
+/** By lesson: the parts finished, and the best quiz score in percent. */
+export type FinishedParts = Record<string, { parts: PracticePart[]; quiz: number | null }>;
+
 /** The parts a lesson has, in the suggested order. Not every topic has numbers to work out or a system to draw. */
 export const partsOf = (c: AdvancedPractice): PracticePart[] => [
   "warm", "quiz",

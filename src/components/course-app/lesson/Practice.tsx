@@ -70,18 +70,14 @@ export function inRange(items: { answer: number; tolerance: number }[], mine: nu
 }
 
 /**
- * The assessment's header: what you're in ("Assessment", or "Day complete"),
- * and while the questions run, how far along you are — the big N / 14 that
- * counts the check, the estimates, the build, the design and the follow-ups.
+ * The header of a step: what it is, and while questions run, how far along you
+ * are: the big N / total and its bar. `n` 0 shows the label alone.
  */
-function AssessmentHeader({ s, id, ui }: { s: CourseState; id: string; ui: Ui }) {
-  const extra = PRACTICE_KEYS.includes(s.stage);
-  const n = extra ? practiceStep(s, id) : assessmentStep(s);
-  const total = extra ? practiceTotal(id, s.lang) : assessmentParts(id, s.lang).sizes.prove;
+export function StepHeader({ label, n, total }: { label: string; n: number; total: number }) {
   return (
     <div className="flex flex-col gap-2.5 border-b border-sd-divider pb-3.5">
       <div className="flex items-end justify-between gap-3">
-        <span className="pb-1 text-[11px] font-extrabold tracking-[0.12em] uppercase text-sd-accent-700">{s.stage === "done" ? ui.dayComplete : extra ? ui.extra : ui.assessment}</span>
+        <span className="pb-1 text-[11px] font-extrabold tracking-[0.12em] uppercase text-sd-accent-700">{label}</span>
         {n > 0 && (
           <span aria-label={`Question ${n} of ${total}`} className="flex items-baseline gap-[3px] font-extrabold tracking-[-0.03em]">
             <span className="text-[34px] leading-none">{n}</span>
@@ -95,6 +91,21 @@ function AssessmentHeader({ s, id, ui }: { s: CourseState; id: string; ui: Ui })
         </div>
       )}
     </div>
+  );
+}
+
+/**
+ * The assessment's header: "Assessment", or "Day complete", and the count that
+ * covers the check, the estimates, the build, the design and the follow-ups.
+ */
+function AssessmentHeader({ s, id, ui }: { s: CourseState; id: string; ui: Ui }) {
+  const extra = PRACTICE_KEYS.includes(s.stage);
+  return (
+    <StepHeader
+      label={s.stage === "done" ? ui.dayComplete : extra ? ui.extra : ui.assessment}
+      n={extra ? practiceStep(s, id) : assessmentStep(s)}
+      total={extra ? practiceTotal(id, s.lang) : assessmentParts(id, s.lang).sizes.prove}
+    />
   );
 }
 
