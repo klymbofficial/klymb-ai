@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { TAB_SCREENS, fmt, hasQuickCheck, lesson, miniActive, openLesson, streak, togglePlay, type CourseState, type LessonContent, type Tab } from "@/lib/course-app";
 import { KlymbLogo } from "@/components/layout/KlymbLogo";
+import { ADVANCED_PATH } from "@/data/system-design/advanced";
 import type { ReferralStanding } from "@/lib/sd-offer";
 import type { SdProgress } from "@/lib/sd-pace";
 import { CertificateProvider } from "./Certificate";
@@ -97,6 +98,12 @@ function Sidebar({ s, act, company }: { s: CourseState; act: Act; company: Cours
             </button>
           );
         })}
+        {/* A course of its own, with its own page. Not for a company's seat: see AdvancedCourse. */}
+        {!company && (
+          <Link href={ADVANCED_PATH} className="flex items-center gap-3 border-b border-l-[3px] border-b-sd-divider border-l-transparent px-[21px] py-[13px] text-[15px] font-extrabold no-underline hover:bg-sd-accent-100">
+            <Icon name="trending" />Advanced course
+          </Link>
+        )}
       </nav>
       {INBOX && <button type="button" onClick={() => act((p) => ({ ...p, screen: "notifs" }))} className="-mt-4 flex cursor-pointer items-center gap-3 px-6 py-[13px] text-left text-[15px] font-extrabold hover:bg-sd-accent-100">
         <Icon name="bell" /><span className="flex-1">Notifications</span>
