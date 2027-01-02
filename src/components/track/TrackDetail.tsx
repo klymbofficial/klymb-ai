@@ -1,4 +1,7 @@
 import { HIDE_MONEY } from "@/lib/site-status";
+import { paysFirst } from "@/lib/day-lock";
+import { formatINR } from "@/lib/format";
+import { priceNow } from "@/lib/offer";
 import Image from "next/image";
 import Link from "next/link";
 import * as motion from "motion/react-client";
@@ -64,6 +67,11 @@ export function TrackDetail({ track }: { track: Track }) {
                 <ButtonLink href={enrolHref} soft arrow>Start this track</ButtonLink>
                 <ButtonLink href="#curriculum" variant="secondary" soft className="border-line hover:bg-ink">See the 30 days</ButtonLink>
               </Appear>
+              {track.price > 0 && paysFirst(track.slug) && (
+                <Appear delay={0.26}>
+                  <p className="mt-4 text-sm text-muted"><strong className="text-lg text-ink">{formatINR(priceNow(track.price))}</strong> · one payment, all 30 days</p>
+                </Appear>
+              )}
               <Appear delay={0.28}>
                 <div className="mt-6 flex flex-wrap items-center gap-1.5">
                   <span className="mr-1 text-xs font-extrabold uppercase tracking-[0.14em] text-muted">AI skills</span>

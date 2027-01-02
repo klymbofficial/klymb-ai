@@ -107,7 +107,12 @@ export function RegistrationSuccess({ onRetry, repo, ...outcome }: SuccessState 
 
       {!HIDE_MONEY && <p className="mt-6 text-[15px] text-white/80">{track?.price === 0 ? "This track is free: there is nothing to pay." : "No payment has been taken yet."}</p>}
 
-      {track?.available && track.price > 0 && (
+      {track && m.action === "pay" && (
+        <PayButton email={email} track={track.slug} price={priceNow(track.price)} doneHref={`/learn/tracks/${track.slug}/day/1`} />
+      )}
+
+      {/* Never while the place failed to open: money would be taken for a course they can't reach. */}
+      {track?.available && track.price > 0 && m.action === "start-day-1" && (
         <>
           <p className="mt-6 text-sm text-white/75">Day 1 is free. Pay when you&apos;re ready to unlock Days 2 to 30.</p>
           <PayButton email={email} track={track.slug} price={priceNow(track.price)} />

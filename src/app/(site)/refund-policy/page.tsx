@@ -2,7 +2,7 @@ import { HIDE_MONEY } from "@/lib/site-status";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage, Section } from "@/components/legal/LegalPage";
-import { analystOffer, grievance, refund, sdRefund } from "@/data/legal";
+import { aiPmRefund, analystOffer, grievance, refund, sdRefund } from "@/data/legal";
 import { allFree, priceFrom, priceTo } from "@/data/tracks";
 import { formatINR } from "@/lib/format";
 
@@ -73,6 +73,21 @@ function AnalystRefund({ n }: { n: string }) {
   );
 }
 
+/** AI Product Manager: one fee before Day 1, no refunds but for a duplicate or failed payment. */
+function AiPmRefund({ n }: { n: string }) {
+  return (
+    <Section n={n} title="AI Product Manager" plain="One payment before Day 1. No refunds, except for a duplicate or a failed payment.">
+      <p>{aiPmRefund.refund}</p>
+      <p>{aiPmRefund.duplicate}</p>
+      <p>{aiPmRefund.failed}</p>
+      <p>
+        To claim, or if you disagree with a decision, write to <a href={`mailto:${grievance.email}`}>{grievance.email}</a>. Nothing in
+        this policy limits your rights under India&apos;s consumer protection law.
+      </p>
+    </Section>
+  );
+}
+
 export default function RefundPolicyPage() {
   if (HIDE_MONEY) {
     return (
@@ -80,6 +95,7 @@ export default function RefundPolicyPage() {
         <SystemDesignRefund n="1." />
         <SystemDesignReferral n="2." />
         <AnalystRefund n="3." />
+        <AiPmRefund n="4." />
       </LegalPage>
     );
   }
@@ -91,6 +107,7 @@ export default function RefundPolicyPage() {
       <SystemDesignRefund n="A." />
       <SystemDesignReferral n="B." />
       <AnalystRefund n="C." />
+      <AiPmRefund n="D." />
       {allFree && (
         <p className="mb-8 rounded-card bg-red-tint p-4 text-sm font-semibold text-ink">
           Every Klymb.ai course is free right now: no payment is taken, so there is nothing to refund. This policy applies to paid courses

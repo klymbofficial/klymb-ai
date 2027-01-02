@@ -4,6 +4,9 @@ import { useEffect, useState } from "react";
 import { startGoogleRegistration } from "@/app/(register)/register/actions";
 import { GoogleMark } from "@/components/ui/GoogleMark";
 import { getTrack } from "@/data/tracks";
+import { paysFirst } from "@/lib/day-lock";
+import { formatINR } from "@/lib/format";
+import { priceNow } from "@/lib/offer";
 import type { TrackSlug } from "@/types/program";
 
 /**
@@ -84,7 +87,7 @@ export function RegisterSignIn({
         <ol className="mt-3 space-y-2.5 text-sm leading-relaxed text-ink/80">
           <li className="flex gap-3"><span aria-hidden="true" className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-surface text-[11px] font-bold nums">1</span>Sign in with Google. Nothing is saved yet.</li>
           <li className="flex gap-3"><span aria-hidden="true" className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-surface text-[11px] font-bold nums">2</span>Add a few details: about a minute. Your name and email come from Google.</li>
-          <li className="flex gap-3"><span aria-hidden="true" className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-surface text-[11px] font-bold nums">3</span>You register, and your course opens on the same account.</li>
+          <li className="flex gap-3"><span aria-hidden="true" className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-surface text-[11px] font-bold nums">3</span>{chosen && paysFirst(chosen.slug) ? `You register, pay ${formatINR(priceNow(chosen.price))} once, and your course opens on the same account.` : "You register, and your course opens on the same account."}</li>
         </ol>
         <p className="mt-4 text-xs text-muted">If you back out at Google, nothing is registered or reserved.</p>
       </div>

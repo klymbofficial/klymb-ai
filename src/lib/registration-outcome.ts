@@ -10,6 +10,7 @@
  * those, so the copy does not either.
  */
 import { enrolment } from "@/data/config";
+import { paysFirst } from "@/lib/day-lock";
 import type { Track } from "@/types/program";
 
 export interface RegistrationOutcome {
@@ -23,7 +24,7 @@ export interface RegistrationOutcome {
 }
 
 /** What the primary button does. */
-export type SuccessAction = "start-day-1" | "retry" | "none";
+export type SuccessAction = "start-day-1" | "pay" | "retry" | "none";
 
 export interface SuccessModel {
   /** The seal: a tick for "done", a plain mark where the registration is saved but the place is not open. */
@@ -40,6 +41,22 @@ export interface SuccessModel {
 export function successModel(o: RegistrationOutcome): SuccessModel {
   const name = o.track?.name ?? "your track";
   const repeatNote = o.duplicate ? "This email had already registered, so nothing was duplicated." : undefined;
+
+  // Paid before Day 1: registered, and the payment is the one thing left.
+  if (o.enrolled && o.track && o.track.price > 0 && paysFirst(o.track.slug)) {
+    return {
+      tone: "saved",
+      title: "One step left: payment.",
+      lead: `Your details for the ${name} track are saved. Pay to open your course.`,
+      repeatNote,
+      steps: [
+        "Pay once by UPI, card or net banking, through Razorpay.",
+        "Day 1 opens as soon as the payment is confirmed.",
+        "Each day is one problem. A day opens once you have submitted the one before.",
+      ],
+      action: "pay",
+    };
+  }
 
   if (o.enrolled) {
     return {

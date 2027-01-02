@@ -347,7 +347,7 @@ export const allTracks: Track[] = [
     slug: "ai-product-manager",
     available: true,
     contentLive: true,
-    price: 0,
+    price: 999, // paid before Day 1, no refund promise: see paysFirst in lib/day-lock
     name: "AI Product Manager",
     becomes: "AI Product Lead",
     description: "Own AI products end to end: opportunity, retrieval and agents, evaluation, safety, economics and the executive case.",

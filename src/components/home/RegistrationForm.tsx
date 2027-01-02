@@ -15,6 +15,9 @@ import { registerInterest, startGoogleRegistration, switchGoogleAccount, type Re
 import { GoogleMark } from "@/components/ui/GoogleMark";
 import { track } from "@/lib/analytics";
 import { COURSE_REPO_NAMES, emptyRegistration, orderedErrors, validateRegistration, type RegistrationData, type RegistrationErrors } from "@/lib/validation";
+import { paysFirst } from "@/lib/day-lock";
+import { formatINR } from "@/lib/format";
+import { priceNow } from "@/lib/offer";
 import type { TrackSlug } from "@/types/program";
 import { keepPhoneChars } from "@/lib/phone-input";
 import { GitHubMark } from "@/components/ui/BrandMarks";
@@ -70,7 +73,6 @@ export function RegistrationForm({
   const [errors, setErrors] = useState<RegistrationErrors>({});
   const [result, setResult] = useState<SuccessState | null>(null);
   const [pending, setPending] = useState(false);
-  const [honeypot, setHoneypot] = useState("");
   const [failure, setFailure] = useState<{ message: string; kind?: Failure["kind"] } | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
   /** A field to focus as soon as the form unlocks, after the server found a mistake in it. */
@@ -143,7 +145,7 @@ export function RegistrationForm({
 
     setPending(true);
     try {
-      const response = await registerInterest(data, honeypot);
+      const response = await registerInterest(data);
       if (!response.ok) {
         // The form is locked while the request runs, and a locked field cannot take focus: go there once it is unlocked.
         if (response.errors) { setErrors(response.errors); refocus.current = orderedErrors(response.errors)[0]?.[0] ?? null; }
@@ -236,7 +238,7 @@ export function RegistrationForm({
           <p className="mt-2 text-xs leading-relaxed text-ink/70">
             <span className="font-semibold text-ink">{chosenTrack.name} to {chosenTrack.becomes}.</span>{" "}
             30 days, {enrolment.dailyTime}.{" "}
-            {chosenTrack.contentLive ? "Day 1 opens as soon as you register." : "Registering reserves your place; we email you when Day 1 opens."}
+            {chosenTrack.contentLive ? (paysFirst(chosenTrack.slug) ? "Day 1 opens as soon as you pay." : "Day 1 opens as soon as you register.") : "Registering reserves your place; we email you when Day 1 opens."}
           </p>
         )}
       </div>
@@ -280,12 +282,6 @@ export function RegistrationForm({
         </div>
         {errors.consent && <p id="consent-error" className="mt-1.5 text-xs font-medium text-error">{errors.consent}</p>}
       </div>
-      {/* Honeypot: hidden from people, irresistible to bots. */}
-      <div aria-hidden="true" className="pointer-events-none absolute left-[-9999px] size-0 overflow-hidden">
-        <label htmlFor="company-website">Company website</label>
-        <input id="company-website" name="company-website" type="text" tabIndex={-1} autoComplete="off"
-          value={honeypot} onChange={(e) => setHoneypot(e.target.value)} />
-      </div>
       </fieldset>
       <div className="sm:col-span-2">
         {problems.length > 0 && (
@@ -323,7 +319,9 @@ export function RegistrationForm({
           </Button>
         </div>
         <p role="status" className="sr-only">{pending ? "Saving your registration…" : ""}</p>
-        {!HIDE_MONEY && <p className="mt-3 text-center text-xs text-muted">You pay on the next screen, after registering.</p>}
+        {chosenTrack && paysFirst(chosenTrack.slug) ? (
+          <p className="mt-3 text-center text-sm text-muted"><strong className="text-ink">{formatINR(priceNow(chosenTrack.price))}</strong>, one payment. You pay on the next screen, then Day 1 opens.</p>
+        ) : !HIDE_MONEY && <p className="mt-3 text-center text-xs text-muted">You pay on the next screen, after registering.</p>}
       </div>
       </form>
       </div>

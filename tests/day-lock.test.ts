@@ -63,3 +63,13 @@ test("a track without a setup day has no Day 0", () => {
   assert.equal(dayZeroHref("data-science"), null);
   assert.equal(dayZeroHref("not-a-track"), null);
 });
+
+test("AI Product Manager is paid before Day 1; other paid tracks keep Day 1 free", () => {
+  const pm = { price: 999, track: "ai-product-manager" };
+  assert.equal(dayLockFor({ ...pm, day: 1, paid: false, submittedDays: [] }), "pay");
+  assert.equal(dayLockFor({ ...pm, day: 1, paid: true, submittedDays: [] }), "open");
+  assert.equal(dayLockFor({ ...pm, day: 2, paid: true, submittedDays: [] }), "previous");
+  assert.equal(dayLockFor({ ...pm, day: 1, paid: false, submittedDays: [1] }), "open", "work already submitted stays open");
+  assert.equal(dayLockFor({ ...pm, day: 2, paid: false, submittedDays: [1] }), "pay");
+  assert.equal(dayLockFor({ day: 1, price: 999, paid: false, submittedDays: [], track: "qa-engineer" }), "open");
+});

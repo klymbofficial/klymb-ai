@@ -11,6 +11,7 @@ import { followUpSdClaims } from "@/lib/sd-followups";
 import { inviteSdPreregistrations } from "@/lib/sd-invites";
 import { db } from "@/lib/db/client";
 import { refreshCommitDays } from "@/lib/learner/commits";
+import { paysFirst } from "@/lib/day-lock";
 import { LAUNCH_OFFER, offerOpen, priceNow } from "@/lib/offer";
 
 /** At most this many per run: Brevo's free plan sends 300 a day. */
@@ -76,8 +77,8 @@ export async function GET(req: Request) {
 
   for (const r of rows ?? []) {
     const track = getTrack(r.track);
-    // Free track, or already paid: the sequence is over.
-    if (!track || track.price === 0 || (await hasPaid(r.email, r.track))) {
+    // Free track, or already paid: the sequence is over. Its emails sell a free Day 1 and a refund, so a paysFirst track never gets them.
+    if (!track || track.price === 0 || paysFirst(track.slug) || (await hasPaid(r.email, r.track))) {
       await sql.run`update course.registrations set followup_stage = ${FOLLOWUP_DONE} where id = ${r.id}`;
       closed++;
       continue;

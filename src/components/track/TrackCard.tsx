@@ -1,4 +1,5 @@
 import { HIDE_MONEY } from "@/lib/site-status";
+import { paysFirst } from "@/lib/day-lock";
 import { OfferPrice } from "@/components/ui/OfferPrice";
 import Image from "next/image";
 import Link from "next/link";
@@ -48,7 +49,7 @@ export function TrackCard({ track }: { track: Track }) {
         ) : (
           <>
             <OfferPrice listPrice={track.price} className="text-lg font-extrabold nums" strikeClassName="text-sm font-semibold nums" />
-            <span className="text-xs font-semibold text-muted">{track.price === 0 ? "All 30 days · no card needed" : "Day 1 free · 100% back"}</span>
+            <span className="text-xs font-semibold text-muted">{track.price === 0 ? "All 30 days · no card needed" : paysFirst(track.slug) ? "One payment · all 30 days" : "Day 1 free · 100% back"}</span>
           </>
         )}
       </p>

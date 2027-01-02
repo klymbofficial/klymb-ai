@@ -1,12 +1,13 @@
 import "server-only";
 import { getTrack } from "@/data/tracks";
 import { getAdmin } from "@/lib/admin/auth";
-import { dayLockFor, lastOpenDay } from "@/lib/day-lock";
+import { dayLockFor, lastOpenDay, paysFirst } from "@/lib/day-lock";
 import { db } from "@/lib/db/client";
 import { normaliseEmail } from "@/lib/email";
 
 /**
- * Day 1 is free on every paid track; Days 2 to 30 need a paid seat. Free
+ * Day 1 is free on every paid track; Days 2 to 30 need a paid seat (Day 1
+ * too where paysFirst). Free
  * tracks open everything. Fails open on a database error, so an outage never
  * locks a paying learner out.
  */
@@ -146,7 +147,7 @@ export async function adminOnChallenge(email: string, track: string) {
 
 /** The day lock for a learner, with their payment looked up only when it matters. */
 export async function dayLock({ email, track, price, day, submittedDays }: { email: string; track: string; price: number; day: number; submittedDays: number[] }) {
-  const needsPayment = price > 0 && day > 1 && !submittedDays.includes(day);
+  const needsPayment = price > 0 && (day > 1 || paysFirst(track)) && !submittedDays.includes(day);
   const needsAdmin = day > 1 && !submittedDays.includes(day);
   const admin = needsAdmin && (await adminOnChallenge(email, track));
   if (day > lastOpenDay(track)) return "soon";

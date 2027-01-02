@@ -51,9 +51,10 @@ export type RegisterResult =
  * before it reads or writes anything (no GitHub call, no rate-limit row, no
  * database access), so a signed-out attempt leaves no trace.
  */
-export async function registerInterest(input: RegistrationData, honeypot?: string): Promise<RegisterResult> {
-  // Bots fill every field, including the hidden one. Humans never see it.
-  if (honeypot) return { ok: true };
+export async function registerInterest(input: RegistrationData): Promise<RegisterResult> {
+  // No hidden bot-trap field here: browser autofill filled it for real people,
+  // whose registrations were then dropped while the page said "Saved". The
+  // Google sign-in and the rate limit below are what keep bots out.
 
   // The verified Google account is the identity, whatever the browser sent, so
   // the registration and the enrolment match the sign-in exactly.

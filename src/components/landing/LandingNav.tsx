@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AccountLink } from "@/components/layout/AccountLink";
 import { useLogoClimb } from "@/components/layout/KlymbLogo";
+import { paysFirst } from "@/lib/day-lock";
 import { Brand, IconShieldCheck } from "./parts";
 
 const LINKS = [
@@ -25,9 +26,10 @@ const LINKS = [
 export function LandingNav({ site = false }: { site?: boolean }) {
   const base = site ? "/" : "";
   // The money-back promise is about the 30-day tracks; on the free counseling page it would only confuse,
-  // and the Data Analyst course has no refunds, so it must not sit beside that fee.
+  // and the Data Analyst and AI Product Manager courses have no refunds, so it must not sit beside their fees.
   const pathname = usePathname();
-  const free = pathname === "/counseling" || pathname.startsWith("/courses/data-analyst");
+  const noRefund = pathname.startsWith("/courses/data-analyst") || paysFirst(pathname.match(/^\/(?:courses|tracks)\/([^/]+)/)?.[1]);
+  const free = pathname === "/counseling" || noRefund;
   const brand = useRef<HTMLAnchorElement>(null);
   const bar = useRef<HTMLDivElement>(null);
 
