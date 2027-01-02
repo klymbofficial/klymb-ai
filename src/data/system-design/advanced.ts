@@ -1,6 +1,6 @@
 /**
  * Advanced System Design: the follow-on course that comes free with System
- * Design Essentials for everyone who joins while the year-end offer runs
+ * Design Essentials for everyone who joins while the New Year offer runs
  * (SD_OFFER.endsAt). This is its outline, for the offer page, the course page and
  * the lessons themselves; lib/advanced-access says who may open them.
  *
