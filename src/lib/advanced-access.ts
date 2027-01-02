@@ -5,7 +5,7 @@ import { SD_COURSE, SD_OFFER } from "@/lib/sd-offer";
 
 /**
  * Who may open Advanced System Design: everyone who bought System Design
- * before the year-end offer ended (user, 31 Dec), whatever they paid, as the
+ * before the New Year offer ended (user, 5 Jan), whatever they paid, as the
  * site promised. Seats given by hand or by a company didn't come from the
  * offer. A finisher's refund leaves their seat active, so they keep this too.
  * The team's admins can open it to check it.

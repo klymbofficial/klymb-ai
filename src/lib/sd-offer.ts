@@ -1,6 +1,6 @@
 /**
- * The System Design Christmas & year-end offer: ₹499 (75% off) until the end of
- * 31 December 2026 (IST), then ₹1,999. Pure, so it is unit-tested and usable
+ * The System Design New Year offer: ₹499 (75% off) until the end of
+ * 5 January 2027 (IST), then ₹1,999. Pure, so it is unit-tested and usable
  * in the browser. The countdown on the page and the amount on the order both read this, so they can't
  * disagree: when the clock reaches zero the price really changes.
  */
@@ -10,14 +10,14 @@ export const SD_COURSE = "system-design";
 
 export const SD_OFFER = {
   /** What the page calls the offer while it runs. */
-  name: "Christmas & year-end offer",
+  name: "New Year offer",
   price: 499,
   /** What the course costs once the offer ends, so the struck-out price is a real one. */
   full: 1999,
-  /** Exclusive end: midnight IST at the start of 1 January. */
-  endsAt: "2027-01-01T00:00:00+05:30",
+  /** Exclusive end: midnight IST at the start of 6 January. */
+  endsAt: "2027-01-06T00:00:00+05:30",
   /** The last day of the offer, in words. */
-  endsLabel: "31 Dec",
+  endsLabel: "5 Jan",
 } as const;
 
 /** The course at a glance, on the offer page and the home page. */

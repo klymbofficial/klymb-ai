@@ -44,7 +44,7 @@ export function OfferView({ offer, email, name, phone, linkedin, role, campaign,
           </div>
           {offerShown && (
             <p className="m-0 mt-2 w-fit rounded-[10px] bg-[#e7c97a] px-3 py-2 text-sm leading-tight font-extrabold text-[#2a1d05]">
-              <span aria-hidden="true">🎄 </span>{SD_OFFER.name}: <span className="whitespace-nowrap">{money(offer.price)} until {SD_OFFER.endsLabel}</span>
+              <span aria-hidden="true">🎉 </span>{SD_OFFER.name}: <span className="whitespace-nowrap">{money(offer.price)} until {SD_OFFER.endsLabel}</span>
             </p>
           )}
           <h1 className="m-0 mt-2 text-[44px] leading-[.9] font-extrabold tracking-[-.055em] text-balance text-[#fbf6ee] lg:text-[clamp(48px,5.6cqw,80px)]">System design, <span className="text-[#f0868b]">{english ? "on your phone." : "phone pe."}</span></h1>
