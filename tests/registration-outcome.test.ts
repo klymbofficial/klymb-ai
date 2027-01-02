@@ -86,3 +86,18 @@ test("the registration form has no email field and the page never sends details 
   const signIn = readFileSync(new URL("../src/components/home/RegisterSignIn.tsx", import.meta.url), "utf8").replace(/\r\n/g, "\n");
   assert.doesNotMatch(signIn, /name="(name|email|phone|github|linkedin)"/);
 });
+
+test("AI Product Manager: registered means pay ₹999 next, and a place that failed never asks for money", () => {
+  const pm = getTrack("ai-product-manager")!;
+  assert.equal(pm.price, 999);
+  const m = successModel({ ...base, track: pm });
+  assert.equal(m.action, "pay");
+  assert.doesNotMatch(JSON.stringify(m), /free|refund|100%/i);
+  assert.equal(successModel({ ...base, track: pm, enrolled: false }).action, "retry");
+});
+
+test("registration has no hidden trap field: autofill filled it and real sign-ups were dropped", () => {
+  const read = (p: string) => readFileSync(new URL(p, import.meta.url), "utf8");
+  assert.doesNotMatch(read("../src/components/home/RegistrationForm.tsx"), /honeypot|company-website/i);
+  assert.doesNotMatch(read("../src/app/(register)/register/actions.ts"), /honeypot/i);
+});

@@ -28,7 +28,7 @@ export async function POST(req: Request) {
   const sql = db();
   if (!keys || !sql) return NextResponse.json({ error: "Payments are not available right now." }, { status: 500 });
 
-  // A registration, or failing that a learner enrolled directly by an admin.
+  // A registration, or failing that a learner enrolled directly by an admin, whose start date is the day they joined.
   let { data: reg } = await sql.row<{ name: string; phone: string; track: string }>`
     select name, phone, track from course.registrations
      where email = ${email} and cohort_start = ${cohort.startDate} and (${wanted}::text is null or track = ${wanted})
@@ -38,7 +38,7 @@ export async function POST(req: Request) {
   if (!reg) {
     const { data: learner } = await sql.row<{ name: string; track: string }>`
       select name, track from course.learners
-       where email = ${email} and cohort_start = ${cohort.startDate} and (${wanted}::text is null or track = ${wanted})
+       where email = ${email} and (${wanted}::text is null or track = ${wanted})
        order by created_at desc
        limit 1
     `;

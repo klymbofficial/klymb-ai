@@ -1,3 +1,6 @@
+import { priceNow } from "@/lib/offer";
+import { formatINR } from "@/lib/format";
+import { paysFirst } from "@/lib/day-lock";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -123,7 +126,7 @@ function TrackProgram({ p }: { p: Program }) {
   return (
     <>
       <Hero p={p}>
-        <ButtonLink href={p.startHref} soft arrow>Enrol on this track</ButtonLink>
+        <ButtonLink href={p.startHref} soft arrow>{track.price > 0 && paysFirst(track.slug) ? `Enrol for ${formatINR(priceNow(track.price))}` : "Enrol on this track"}</ButtonLink>
         <ButtonLink href={`/tracks/${track.slug}`} variant="secondary" soft className="border-line hover:bg-ink">See the full 30 days</ButtonLink>
       </Hero>
 

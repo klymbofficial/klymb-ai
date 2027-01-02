@@ -10,9 +10,17 @@ export function lastOpenDay(slug: string | undefined): number {
 }
 
 /**
+ * A track paid for before Day 1, with no free day and no "100% back" promise
+ * (user, 2 Jan 2027). On every other paid track Day 1 is free.
+ */
+export function paysFirst(slug: string | undefined): boolean {
+  return slug === "ai-product-manager";
+}
+
+/**
  * Why a day is locked, if it is. Days unlock in order: Day N opens once Day
  * N-1 is submitted, so nobody skips ahead. On a paid track Days 2 to 30 also
- * need a paid seat; payment is asked first. A day already submitted always
+ * need a paid seat (Day 1 too where paysFirst); payment is asked first. A day already submitted always
  * stays open for review.
  *
  * `admin`: a Klymb admin taking a challenge opens every day, in any order,
@@ -24,8 +32,9 @@ export function dayLockFor({ day, price, paid, submittedDays, admin = false, tra
   if (day > lastOpenDay(track)) return "soon";
   if (admin) return "open";
   const done = new Set(submittedDays);
-  if (day <= 1 || done.has(day)) return "open";
-  if (price > 0 && !paid) return "pay";
+  if (done.has(day)) return "open";
+  if (price > 0 && !paid && (day > 1 || (day === 1 && paysFirst(track)))) return "pay";
+  if (day <= 1) return "open";
   return done.has(day - 1) ? "open" : "previous";
 }
 

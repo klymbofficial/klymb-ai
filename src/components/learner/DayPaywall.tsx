@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Lock } from "lucide-react";
 import { PayButton } from "@/components/home/PayButton";
+import { paysFirst } from "@/lib/day-lock";
 import { LAUNCH_OFFER, offerOpen, priceNow } from "@/lib/offer";
 import { formatINR } from "@/lib/format";
 import type { Track } from "@/types/program";
@@ -14,6 +15,7 @@ export function DayPaywall({
   email, track, day, title,
 }: { email: string; track: Track; day: number; title: string }) {
   const offer = offerOpen();
+  const first = paysFirst(track.slug);
   const price = priceNow(track.price);
 
   return (
@@ -24,7 +26,9 @@ export function DayPaywall({
       <p className="mt-6 text-xs font-extrabold uppercase tracking-[0.16em] text-red-deep">Day {day} · {track.name}</p>
       <h1 className="display mt-3 text-[clamp(1.8rem,4vw,2.6rem)] text-balance">{title}</h1>
       <p className="mt-4 text-muted">
-        You&apos;ve seen Day 1. Unlock the full course to keep going: Days 2 to 30, four graded checkpoints and interview prep.
+        {first
+          ? "Pay once to open the full course: all 30 days, four graded checkpoints and interview prep."
+          : "You've seen Day 1. Unlock the full course to keep going: Days 2 to 30, four graded checkpoints and interview prep."}
       </p>
 
       <div className="mt-8 rounded-card bg-surface p-6 text-left ring-1 ring-line/30">
@@ -38,14 +42,18 @@ export function DayPaywall({
           {offer && <span className="text-lg text-muted line-through tabular-nums">{formatINR(track.price)}</span>}
         </p>
         <p className="mt-1 text-sm text-muted">
-          One payment. 100% back when you complete all 30 days.{" "}
-          <Link href="/refund-policy" className="font-semibold underline underline-offset-2">How the refund works</Link>
+          {first ? "One payment, by UPI, card or net banking." : (
+            <>
+              One payment. 100% back when you complete all 30 days.{" "}
+              <Link href="/refund-policy" className="font-semibold underline underline-offset-2">How the refund works</Link>
+            </>
+          )}
         </p>
-        <PayButton email={email} track={track.slug} price={price} tone="light" />
+        <PayButton email={email} track={track.slug} price={price} tone="light" doneHref={`/learn/tracks/${track.slug}/day/${day}`} />
       </div>
 
-      <Link href={`/learn/tracks/${track.slug}/day/1`} className="mt-6 inline-block text-sm font-semibold text-muted underline underline-offset-4 hover:text-ink">
-        Back to Day 1
+      <Link href={first ? `/learn/tracks/${track.slug}` : `/learn/tracks/${track.slug}/day/1`} className="mt-6 inline-block text-sm font-semibold text-muted underline underline-offset-4 hover:text-ink">
+        {first ? "Back to your days" : "Back to Day 1"}
       </Link>
     </div>
   );

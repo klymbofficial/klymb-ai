@@ -3,6 +3,7 @@ import { site } from "@/data/config";
 import { getTrack } from "@/data/tracks";
 import { formatMinor } from "@/lib/pricing";
 import { db } from "@/lib/db/client";
+import { paysFirst } from "@/lib/day-lock";
 import { analystOffer } from "@/data/legal";
 import { ANALYST_COURSE } from "@/lib/analyst-course";
 import { MAIL_SUPPORT, analystReceiptEmail, mailReady, sdReceiptEmail, sendMail, subscriptionReceiptEmail, thankYouEmail, vibeReceiptEmail } from "@/lib/mail";
@@ -67,7 +68,7 @@ export async function sendReceiptOnce(orderId: string, opts: { name?: string } =
     ? vibeReceiptEmail({ ...details, path: VIBE_PATH })
     : analyst
     ? analystReceiptEmail({ ...details, promise: analystOffer.promise, finishing: analystOffer.finishing, notAJob: analystOffer.notAJob, refund: analystOffer.refund })
-    : thankYouEmail({ ...details, trackName: getTrack(pay.track)?.name ?? pay.track });
+    : thankYouEmail({ ...details, trackName: getTrack(pay.track)?.name ?? pay.track, refund: !paysFirst(pay.track) });
 
   const sent = await sendMail({
     to: { email: pay.email, name: fullName ?? undefined },

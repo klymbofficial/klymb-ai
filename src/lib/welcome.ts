@@ -1,6 +1,7 @@
 import "server-only";
 import { site } from "@/data/config";
 import { getTrack } from "@/data/tracks";
+import { paysFirst } from "@/lib/day-lock";
 import { formatINR } from "@/lib/format";
 import { offerOpen, priceNow } from "@/lib/offer";
 import { opensLater, releaseDay } from "@/lib/release";
@@ -25,6 +26,7 @@ export async function sendWelcome({ email, name, track }: { email: string; name:
     // The date-limited offer; the server applies the seat limit when the order is created.
     price: offerOpen() ? `${formatINR(priceNow(t.price))} (launch offer, was ${formatINR(t.price)})` : formatINR(t.price),
     free: t.price === 0,
+    payFirst: paysFirst(t.slug),
     siteUrl: site.url,
     supportEmail: MAIL_SUPPORT,
   });

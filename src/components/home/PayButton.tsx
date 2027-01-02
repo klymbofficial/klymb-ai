@@ -26,7 +26,7 @@ function setShared(email: string, next: State | ((s: State) => State)) {
 
 /** Razorpay Standard Checkout for a registered learner. */
 /** `light` sits on a pale surface (dashboard, /pay); the default sits on the dark success card. */
-export function PayButton({ email, track, price, tone = "dark" }: { email: string; track?: string; price?: number; tone?: "dark" | "light" }) {
+export function PayButton({ email, track, price, tone = "dark", doneHref }: { email: string; track?: string; price?: number; tone?: "dark" | "light"; /** Where "Open your course" goes once paid. */ doneHref?: string }) {
   const light = tone === "light";
   const state = useSyncExternalStore(subscribe, () => states.get(email) ?? IDLE, () => IDLE);
   const setState = (next: State | ((s: State) => State)) => setShared(email, next);
@@ -74,7 +74,11 @@ export function PayButton({ email, track, price, tone = "dark" }: { email: strin
   }
 
   if (state.kind === "paid") {
-    return <p role="status" className={light ? "rounded-card bg-card px-5 py-3 text-[15px] font-bold text-ink shadow-card" : "mt-8 rounded-card bg-white/10 px-5 py-4 text-[15px] font-bold text-white"}>Payment received. Your seat is confirmed.</p>;
+    return <p role="status" className={light ? "rounded-card bg-card px-5 py-3 text-[15px] font-bold text-ink shadow-card" : "mt-8 rounded-card bg-white/10 px-5 py-4 text-[15px] font-bold text-white"}>
+      Payment received. Your seat is confirmed.
+      {/* A full page load, so the course is read again with the payment on it. */}
+      {doneHref && <>{" "}<a href={doneHref} className="underline underline-offset-4">Open your course</a></>}
+    </p>;
   }
 
   return (

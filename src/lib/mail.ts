@@ -207,7 +207,7 @@ ${para(`Regards,<br>${o.signOff.map(esc).join("<br>")}`)}
 }
 
 /** The receipt and welcome sent once a payment verifies. */
-export function thankYouEmail(p: { name: string; trackName: string; amount: string; paymentId: string; siteUrl: string; supportEmail: string }) {
+export function thankYouEmail(p: { name: string; trackName: string; amount: string; paymentId: string; siteUrl: string; supportEmail: string; /** False on a track sold with no "100% back" promise. */ refund?: boolean }) {
   const site = esc(p.siteUrl);
   const subject = `You're in: ${p.trackName} cohort`;
   const text = [
@@ -217,7 +217,7 @@ export function thankYouEmail(p: { name: string; trackName: string; amount: stri
     "What happens next",
     `1. Sign in with this email at ${p.siteUrl}/learn`,
     `2. Day 1 opens as soon as you are enrolled. One real workplace problem a day, about 90 to 120 minutes.`,
-    "3. Finish all 30 days and we refund 100% of your fee.", "",
+    p.refund === false ? "3. Submit each day to open the next, through to interview prep on Days 29 and 30." : "3. Finish all 30 days and we refund 100% of your fee.", "",
     `Questions? Reply to this email or write to ${p.supportEmail}.`, "", "Team Klymb.ai",
   ].join("\n");
   const html = layout({
@@ -231,7 +231,7 @@ export function thankYouEmail(p: { name: string; trackName: string; amount: stri
       `${sectionTitle("What happens next")}<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
         ${step(1, "Sign in with this email", "Use Continue with Google on the sign-in page, with the same email you paid with.")}
         ${step(2, "Day 1 opens as soon as you are enrolled", "One real workplace problem a day, about 90 to 120 minutes. Your course also works offline.")}
-        ${step(3, "Finish all 30 days, get 100% back", `Submit every day, defend the four checkpoints and both interview-prep days. <a href="${site}/refund-policy" style="color:${C.maroon}">How the refund works</a>`)}
+        ${p.refund === false ? step(3, "Submit each day to open the next", "Four checkpoints along the way, then interview prep on Days 29 and 30.") : step(3, "Finish all 30 days, get 100% back", `Submit every day, defend the four checkpoints and both interview-prep days. <a href="${site}/refund-policy" style="color:${C.maroon}">How the refund works</a>`)}
       </table>`,
     ],
   });
@@ -638,14 +638,14 @@ export function sdAnnouncementEmail(p: { name: string; title: string; body: stri
 }
 
 /** Sent once, on a new registration: a welcome, what the 30 days hold, and how to confirm the seat. */
-export function welcomeEmail(p: { name: string; trackName: string; becomes: string; price: string; free?: boolean; siteUrl: string; supportEmail: string }) {
+export function welcomeEmail(p: { name: string; trackName: string; becomes: string; price: string; free?: boolean; /** Paid before Day 1: no free day, no refund promise. */ payFirst?: boolean; siteUrl: string; supportEmail: string }) {
   const site = esc(p.siteUrl);
   const subject = `Welcome to Klymb.ai, ${p.name}`;
   const text = [
     `Hi ${p.name},`, "",
     `Welcome to Klymb.ai. Your place on the ${p.trackName} track (heading to ${p.becomes}) is reserved.`, "",
-    p.free ? `Start Day 1: ${p.siteUrl}/learn` : `Day 1 is free: start now at ${p.siteUrl}/learn. Unlock Days 2 to 30 for ${p.price}, 100% back when you complete all 30 days: ${p.siteUrl}/pay`,
-    "Start any day: Day 1 opens as soon as you are enrolled.", "",
+    p.free ? `Start Day 1: ${p.siteUrl}/learn` : p.payFirst ? `Pay ${p.price} once to open all 30 days: ${p.siteUrl}/learn. Already paid? Your course is open there.` : `Day 1 is free: start now at ${p.siteUrl}/learn. Unlock Days 2 to 30 for ${p.price}, 100% back when you complete all 30 days: ${p.siteUrl}/pay`,
+    p.payFirst ? "Start any day: Day 1 opens as soon as you pay." : "Start any day: Day 1 opens as soon as you are enrolled.", "",
     "Your 30 days",
     "Week 1-4: one real workplace problem a day, about 90 to 120 minutes.",
     "Days 7, 14, 21, 28: a checkpoint you defend on camera.",
@@ -656,13 +656,15 @@ export function welcomeEmail(p: { name: string; trackName: string; becomes: stri
   ].join("\n");
   const html = layout({
     site, supportEmail: p.supportEmail,
-    preview: p.free ? `Your ${p.trackName} place is ready. Day 1 is open.` : `Your ${p.trackName} place is ready. Day 1 is free: start today.`,
+    preview: p.free ? `Your ${p.trackName} place is ready. Day 1 is open.` : p.payFirst ? `Your ${p.trackName} registration is saved. Pay once to open Day 1.` : `Your ${p.trackName} place is ready. Day 1 is free: start today.`,
     eyebrow: "Welcome to Klymb.ai",
     title: `Glad you're here, ${esc(p.name)}.`,
     intro: `Your place on the <strong style="color:#fff">${esc(p.trackName)}</strong> track is reserved. Thirty days from now, you'll have the work to prove you're ready for <strong style="color:#fff">${esc(p.becomes)}</strong>.`,
     sections: [
       p.free
         ? `${sectionTitle("Start when you're ready")}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid ${C.line}">${row("Track", p.trackName)}${row("Starts", "Any day you choose")}</table>${button(`${site}/learn`, "Start Day 1")}`
+        : p.payFirst
+        ? `${sectionTitle("Open your course")}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid ${C.line}">${row("Track", p.trackName)}${row("All 30 days", `${p.price}, one payment`)}</table>${button(`${site}/learn`, "Open my course")}`
         : `${sectionTitle("Day 1 is free")}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid ${C.line}">${row("Track", p.trackName)}${row("Day 1", "Free, open now")}${row("Days 2 to 30", `${p.price} · 100% back when you complete`)}</table>${button(`${site}/learn`, "Start Day 1 free")}`,
       `${sectionTitle("Your 30 days")}<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
         ${step(1, "One real problem a day", "About 90 to 120 minutes, built around the work this role actually does. Works offline too.")}

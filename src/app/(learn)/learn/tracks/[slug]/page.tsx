@@ -134,6 +134,7 @@ export default async function TrackHomePage({ params }: { params: Promise<{ slug
   const firstName = learner.name.split(" ")[0] || "there";
   const buddyMessage =
     action.kind === "complete" ? `All ${days.length} days done, ${firstName}. Proud of you.`
+    : action.kind === "pay" ? `Hi ${firstName}, I'm Kamran. Day ${action.day} opens as soon as you pay.`
     : doneDays.size === 0 ? `Hi ${firstName}, I'm Kamran. Day ${startAtDayZero ? 0 : 1} is ready when you are.`
     : action.kind === "soon" ? `Every ready day is done, ${firstName}. Day ${action.day} opens once it's ready.`
     : action.kind === "paced" ? `That's today's limit, ${firstName}. Day ${action.day} is ready tomorrow.`

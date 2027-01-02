@@ -66,7 +66,7 @@ export default async function CoachPage({ params }: { params: Promise<{ slug: st
           <h1 className="display mt-3 text-[clamp(1.8rem,4vw,2.6rem)] text-balance">Practise out loud before the interview does</h1>
           <p className="mt-4 text-muted">
             A spoken five-minute check on one topic at a time, with a short summary saved after each session. It comes with the
-            full course, along with Days 2 to 30, the four checkpoints and interview prep.
+            full course, along with the daily problems, the four checkpoints and interview prep.
           </p>
           <div className="mt-8 rounded-card bg-surface p-6 text-left ring-1 ring-line/30">
             {offer && (
